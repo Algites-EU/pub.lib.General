@@ -1,5 +1,9 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
+import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
+import eu.algites.lib.common.object.cloning.AIcDeepCloneContext;
+import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import eu.algites.lib.data.dataobject.AIaDataObjectField;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldDefault;
 import eu.algites.lib.data.dataobject.AIiFieldDefaultValueFactory;
@@ -37,9 +41,59 @@ import java.util.regex.Pattern;
  *
  * @author linhart1
  */
-public abstract class AIcSmartDataObject implements AIiSmartDataObject {
+public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
+        implements AIiSmartDataObject, AIiDeeplyCloneable<AIcSmartDataObject<ROP>> {
     private static final Object EMPTY = new Object();
     private final Map<String, Object> values = new LinkedHashMap<>();
+    private final Map<String, Object> collectionViews = new LinkedHashMap<>();
+
+    /**
+     * Supplies the actual raw field store to the package-local graph algorithms.
+     * This is a non-modifiable live view and preserves the internal EMPTY marker.
+     * @return unmodifiable raw-state map without reading effective getters
+     */
+    final Map<String, Object> rawGraphFields() { return Collections.unmodifiableMap(values); }
+
+    /**
+     * Identifies the internal explicit-empty sentinel without materializing it.
+     * @param aValue candidate raw field value
+     * @return whether it is the private EMPTY sentinel
+     */
+    static boolean isRawEmptySentinel(Object aValue) { return aValue == EMPTY; }
+
+    /**
+     * Compares the complete raw field graph, including explicit field presence,
+     * sharing and cycles. Read-only proxies compare as their underlying SDOs.
+     * The comparison never invokes generated getters or resolves defaults.
+     *
+     * @param aOther potential SDO or generated read-only proxy
+     * @return true if the rooted raw graphs have the same concrete SDO classes,
+     *         field states, values and shared-reference topology
+     */
+    @Override public final boolean equals(Object aOther) {
+        return AIsSmartDataObjectGraphValues.equivalent(this, aOther);
+    }
+
+    /**
+     * Computes a mutable, cycle-safe content hash compatible with graph equality.
+     * Do not use an SDO as a hash-based collection key while modifying its graph.
+     * @return current raw graph hash; may change after any nested mutation
+     */
+    @Override public final int hashCode() {
+        return AIsSmartDataObjectGraphValues.hash(this);
+    }
+
+    /**
+     * Returns the unique stable read-only proxy owned by this instance.
+     * Concrete generated SDOs supply a final, instance-initialized proxy;
+     * the base constructor never calls an overridable implementation method.
+     *
+     * @return non-null proxy exposing only the generated read contract
+     */
+    public ROP getReadOnlyProxy() {
+        throw new UnsupportedOperationException(
+                "This SDO was generated before read-only proxies were supported; regenerate its sources.");
+    }
 
     /** Initializes a new, empty SDO. */
     protected AIcSmartDataObject() { }
@@ -51,6 +105,93 @@ public abstract class AIcSmartDataObject implements AIiSmartDataObject {
     protected AIcSmartDataObject(Map<String, AIidVirtualFieldValue> aMapping) {
         if (aMapping != null) aMapping.forEach((name, value) ->
                 set_RawField(name, value == null ? null : value.getValueRepresentation()));
+    }
+
+    /**
+     * Allocates a distinct instance of the concrete generated SDO type. Its
+     * constructor initializes a fresh read-only proxy owned by the new instance.
+     * Subclasses with nonstandard construction can override this method.
+     * @return empty clone of exactly the same runtime class
+     */
+    @SuppressWarnings("unchecked")
+    protected AIcSmartDataObject<ROP> createEmptyClone() {
+        try {
+            var constructor = getClass().getDeclaredConstructor();
+            return (AIcSmartDataObject<ROP>) constructor.newInstance();
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot construct SDO clone of "
+                    + getClass().getName() + "; a no-argument constructor is required", error);
+        }
+    }
+
+    /**
+     * Creates an operation context when this object begins a deep-cloning operation.
+     * Nested clone calls reuse the active context and do not invoke this method.
+     * @return context with an identity map for source/clone pairs
+     */
+    protected AIiDeepCloneContext createDeepCloneContext() { return new AIcDeepCloneContext(); }
+
+    /**
+     * Extension hook for cloning arbitrary field values. Derived SDO bases can
+     * recognize application types and otherwise delegate to this implementation.
+     * @param aValue raw value or nested graph node
+     * @param aContext operation context, never null
+     * @return copied or shared value following its supported clone contract
+     */
+    protected Object deepCloneValue(Object aValue, AIiDeepCloneContext aContext) {
+        return AIsDeepCloneUtils.deepCloneValue(aValue, aContext, this::deepCloneValue);
+    }
+
+    /**
+     * Hook for copying implementation-specific state outside the annotated raw
+     * fields (for example, synthetic JSON/YAML parent-property values). Default
+     * implementation has no additional state to copy.
+     * @param aClone target clone of the exact same runtime class
+     * @param aContext current deep cloning context or null for shallow cloning
+     */
+    protected void copyAdditionalCloneStateTo(AIcSmartDataObject<ROP> aClone,
+            AIiDeepCloneContext aContext) { }
+
+    /**
+     * Copies raw state without evaluating defaults or sharing internal field
+     * storage. Referenced raw values remain shared by identity.
+     * @return shallow clone with fresh read-only proxy
+     */
+    @Override public AIcSmartDataObject<ROP> clone() {
+        AIcSmartDataObject<ROP> clone = AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
+        clone.values.putAll(values);
+        copyAdditionalCloneStateTo(clone, null);
+        return clone;
+    }
+
+    /**
+     * Performs a deep clone with a supplied operation context, registering the
+     * new SDO before descending into raw members. Absent, explicit null, and
+     * the explicit-empty sentinel retain their original states.
+     * @param aContext shared graph context
+     * @return cloned SDO of exactly the same runtime class
+     */
+    @SuppressWarnings("unchecked")
+    @Override public AIcSmartDataObject<ROP> deepCloneWithContext(AIiDeepCloneContext aContext) {
+        Object existing = AIsDeepCloneUtils.findClone(this, aContext);
+        if (existing != null) return (AIcSmartDataObject<ROP>) existing;
+        AIcSmartDataObject<ROP> clone = AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
+        AIsDeepCloneUtils.registerClone(this, clone, aContext);
+        for (Map.Entry<String, Object> field : values.entrySet()) {
+            Object value = field.getValue();
+            clone.values.put(field.getKey(), value == EMPTY ? EMPTY : deepCloneValue(value, aContext));
+        }
+        copyAdditionalCloneStateTo(clone, aContext);
+        return clone;
+    }
+
+    /**
+     * Entry point using a customizable context factory at the outermost level.
+     * The context is uninstalled by the common utility even after exceptions.
+     * @return complete graph clone preserving the concrete runtime class
+     */
+    @Override public final AIcSmartDataObject<ROP> deepClone() {
+        return AIsDeepCloneUtils.executeDeepCloningWithContext(this::createDeepCloneContext, this);
     }
 
     /**
@@ -167,27 +308,118 @@ public abstract class AIcSmartDataObject implements AIiSmartDataObject {
     }
 
     /**
-     * Creates a writable list or indexed list once and keeps the same attached instance.
+     * Returns a field-bound writable list without attaching an ordinary absent
+     * collection on getter access. A successful nonempty mutation attaches the
+     * validated candidate. Indexed lists also expose lazy field-bound key maps
+     * and permit explicit index-definition changes without eager attachment.
      * @param aSemanticFieldName collection field
      * @param aMapped true when a multi-mapped list is required
      * @return previously assigned or new collection
      */
     protected final Object get_OrCreateCollectionField(String aSemanticFieldName, boolean aMapped) {
         AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
+        if (values.containsKey(aSemanticFieldName)
+                && (values.get(aSemanticFieldName) == null || values.get(aSemanticFieldName) == EMPTY))
+            return get_RawField(aSemanticFieldName);
+        Object cached = collectionViews.get(aSemanticFieldName);
+        if (cached != null) {
+            if (aMapped != (cached instanceof eu.algites.lib.common.list.AIiMultiMappedList<?>))
+                throw new IllegalArgumentException("Inconsistent indexed collection getter: "
+                        + aSemanticFieldName);
+            return cached;
+        }
         if (values.containsKey(aSemanticFieldName)) return get_RawField(aSemanticFieldName);
         Integer minimum = cardinalityMin(field);
         Integer maximum = cardinalityMax(field);
-        Object result;
-        if (aMapped) {
+        if (!aMapped) {
+            @SuppressWarnings("unchecked")
+            eu.algites.lib.common.list.AIiBoundedList<Object> prototype =
+                    (eu.algites.lib.common.list.AIiBoundedList<Object>)
+                    createEmptyCollection(field, false, minimum, maximum);
+            Object view = new AIcSdoLazyBoundedList<>(
+                    () -> {
+                        if (!values.containsKey(aSemanticFieldName)) return prototype;
+                        Object current = values.get(aSemanticFieldName);
+                        if (!(current instanceof eu.algites.lib.common.list.AIiBoundedList<?>))
+                            throw new IllegalStateException("Collection field is not a bounded list: "
+                                    + aSemanticFieldName);
+                        @SuppressWarnings("unchecked")
+                        eu.algites.lib.common.list.AIiBoundedList<Object> list =
+                                (eu.algites.lib.common.list.AIiBoundedList<Object>) current;
+                        return list;
+                    },
+                    () -> (eu.algites.lib.common.list.AIiBoundedList<Object>)
+                            createEmptyCollection(field, false, minimum, maximum),
+                    candidate -> set_RawField(aSemanticFieldName, candidate),
+                    () -> values.containsKey(aSemanticFieldName));
+            collectionViews.put(aSemanticFieldName, view);
+            return view;
+        }
+        @SuppressWarnings("unchecked")
+        eu.algites.lib.common.list.AIiMultiMappedList<Object> prototype =
+                (eu.algites.lib.common.list.AIiMultiMappedList<Object>)
+                createEmptyCollection(field, true, minimum, maximum);
+        Object view = new AIcSdoLazyMultiMappedList<>(
+                () -> {
+                    if (!values.containsKey(aSemanticFieldName)) return prototype;
+                    Object current = values.get(aSemanticFieldName);
+                    if (!(current instanceof eu.algites.lib.common.list.AIiMultiMappedList<?>))
+                        throw new IllegalStateException("Collection field is not a multi-mapped list: "
+                                + aSemanticFieldName);
+                    @SuppressWarnings("unchecked")
+                    eu.algites.lib.common.list.AIiMultiMappedList<Object> list =
+                            (eu.algites.lib.common.list.AIiMultiMappedList<Object>) current;
+                    return list;
+                },
+                () -> (eu.algites.lib.common.list.AIiMultiMappedList<Object>)
+                        createEmptyCollection(field, true, minimum, maximum),
+                candidate -> set_RawField(aSemanticFieldName, candidate),
+                () -> values.containsKey(aSemanticFieldName));
+        collectionViews.put(aSemanticFieldName, view);
+        return view;
+    }
+
+    /**
+     * Returns a safe read-only collection view without materializing an absent
+     * field. For absent values a freshly constructed empty collection enforces
+     * the declared bounds and indexes without being attached to raw storage.
+     * Explicitly null fields still return null and remain distinct from unset.
+     *
+     * @param aSemanticFieldName schema-declared field name
+     * @param aMapped whether the field has a multi-key collection contract
+     * @return read-only list, or null for explicitly null field
+     */
+    @SuppressWarnings("unchecked")
+    protected final Object get_ReadOnlyCollectionField(String aSemanticFieldName, boolean aMapped) {
+        AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
+        if (values.containsKey(aSemanticFieldName) && values.get(aSemanticFieldName) == null)
+            return null;
+        final Object virtualEmpty = createEmptyCollection(field, aMapped,
+                cardinalityMin(field), cardinalityMax(field));
+        java.util.function.Supplier<Object> source = () -> {
+            if (!values.containsKey(aSemanticFieldName)) return virtualEmpty;
+            Object current = values.get(aSemanticFieldName);
+            if (current == null || current == EMPTY)
+                throw new IllegalStateException("The collection field no longer holds a list: "
+                        + aSemanticFieldName);
+            return current;
+        };
+        if (aMapped)
+            return new AIcSdoReadOnlyMultiMappedList<>(() ->
+                    (eu.algites.lib.common.list.AIiMultiMappedList<Object>) source.get());
+        return new AIcSdoReadOnlyBoundedList<>(() ->
+                (eu.algites.lib.common.list.AIiBoundedList<Object>) source.get());
+    }
+
+    private static Object createEmptyCollection(AIiSmartDataObjectFieldMetadata field,
+            boolean mapped, Integer minimum, Integer maximum) {
+        if (mapped) {
             var definitions = indexDefinitions(field);
-            result = new eu.algites.lib.common.list.AIcMultiMappedList<>(minimum, maximum,
+            return new eu.algites.lib.common.list.AIcMultiMappedList<>(minimum, maximum,
                     eu.algites.lib.common.list.AInBoundsMutationPolicy.PREVENT_WORSENING,
                     definitions.isEmpty(), definitions);
-        } else {
-            result = new eu.algites.lib.common.list.AIcBoundedList<>(minimum, maximum);
         }
-        set_RawField(aSemanticFieldName, result);
-        return result;
+        return new eu.algites.lib.common.list.AIcBoundedList<>(minimum, maximum);
     }
 
     /**
@@ -418,7 +650,7 @@ public abstract class AIcSmartDataObject implements AIiSmartDataObject {
     private static void collectIssues(Object node, boolean effective, String path,
             IdentityHashMap<Object, Boolean> seen, List<AIcdSmartDataValidationIssue> result) {
         if (node == null || seen.put(node, Boolean.TRUE) != null) return;
-        if (node instanceof AIcSmartDataObject sdo) {
+        if (node instanceof AIcSmartDataObject<?> sdo) {
             for (AIcdSmartDataValidationIssue issue : sdo._getValidationIssues(effective
                     ? AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES : AInSdoFieldValueLoadingMode.RAW_VALUES))
                 result.add(new AIcdSmartDataValidationIssue(path + issue.path(), issue.code(), issue.message()));
@@ -459,16 +691,68 @@ public abstract class AIcSmartDataObject implements AIiSmartDataObject {
     }
 
     /** {@inheritDoc} */
-    @Override public final Map<String, AIidVirtualFieldValue> _toMapping(AInSdoFieldValueLoadingMode aMode) {
+    @Override
+    public final Map<String, AIidVirtualFieldValue> _toMapping(AInSdoFieldValueLoadingMode aMode,
+            boolean aReadOnly) {
         Objects.requireNonNull(aMode, "aMode");
         Map<String, AIidVirtualFieldValue> result = new LinkedHashMap<>();
         snapshot(aMode == AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES).forEach((name, value) ->
-                result.put(name, new VirtualValue(value)));
+                result.put(name, new VirtualValue(value == null ? Void.class : value.getClass(),
+                        aReadOnly ? readOnlyValue(value) : value)));
         return Collections.unmodifiableMap(result);
     }
-    private record VirtualValue(Object value) implements AIidVirtualFieldValue {
+
+    /**
+     * Creates a read-only view without changing source presence or collection
+     * membership. Values shared across a graph retain proxy identity by
+     * delegating object wrapping to the owning SDO's getReadOnlyProxy().
+     *
+     * @param aValue mutable or immutable source value
+     * @return a non-modifiable supported value, or the original immutable scalar
+     */
+    public static Object readOnlyValue(Object aValue) {
+        return readOnlyValue(aValue, new IdentityHashMap<>());
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object readOnlyValue(Object value, IdentityHashMap<Object, Object> visited) {
+        if (value == null) return null;
+        Object existing = visited.get(value);
+        if (existing != null) return existing;
+        if (value instanceof AIcSmartDataObject<?> sdo) return sdo.getReadOnlyProxy();
+        if (value instanceof eu.algites.lib.common.list.AIiMultiMappedList<?> indexed)
+            return new AIcSdoReadOnlyMultiMappedList((eu.algites.lib.common.list.AIiMultiMappedList) indexed);
+        if (value instanceof eu.algites.lib.common.list.AIiBoundedList<?> bounded)
+            return new AIcSdoReadOnlyBoundedList(bounded);
+        if (value instanceof Map<?, ?> source) {
+            Map<Object, Object> projected = new LinkedHashMap<>();
+            Map<Object, Object> view = Collections.unmodifiableMap(projected);
+            visited.put(value, view);
+            source.forEach((key, item) -> projected.put(readOnlyValue(key, visited), readOnlyValue(item, visited)));
+            return view;
+        }
+        if (value instanceof List<?> source) {
+            List<Object> projected = new ArrayList<>(source.size());
+            List<Object> view = Collections.unmodifiableList(projected);
+            visited.put(value, view);
+            source.forEach(item -> projected.add(readOnlyValue(item, visited)));
+            return view;
+        }
+        if (value instanceof Set<?> source) {
+            Set<Object> projected = new LinkedHashSet<>();
+            Set<Object> view = Collections.unmodifiableSet(projected);
+            visited.put(value, view);
+            source.forEach(item -> projected.add(readOnlyValue(item, visited)));
+            return view;
+        }
+        return value;
+    }
+
+    private record VirtualValue(Class<?> originalValueClass, Object value) implements AIidVirtualFieldValue {
+        /** {@inheritDoc} */
         @Override public Object getValueRepresentation() { return value; }
-        @Override public Class<?> getValueClass() { return value == null ? Void.class : value.getClass(); }
+        /** {@inheritDoc} */
+        @Override public Class<?> getValueClass() { return originalValueClass; }
     }
 
     /** {@inheritDoc} */
@@ -479,14 +763,21 @@ public abstract class AIcSmartDataObject implements AIiSmartDataObject {
     @Override public final String toString_EffectiveValues(AIiTextFormatProfile aProfile, AInTextOutputObjectReferenceMode aMode) {
         return render(aProfile, aMode, true);
     }
+    /**
+     * Uses the configured default diagnostic renderer and preserves aliases.
+     * This method is independent of schema-specific marshalling.
+     * @return raw-value text under the current renderer profile
+     */
+    @Override public final String toString() {
+        return toString_RawValues(AIsSdoStringRenderingDefaults.getDefaultProfile(),
+                AInTextOutputObjectReferenceMode.REPEATED_OBJECTS);
+    }
+
     private String render(AIiTextFormatProfile profile, AInTextOutputObjectReferenceMode mode, boolean effective) {
         Objects.requireNonNull(profile, "profile");
         Objects.requireNonNull(mode, "mode");
-        String formatId = profile.getFormatType().code();
-        var providers = AIsSmartDataObjectFormatBindingProviderRegistry.getProviders(formatId);
-        if (providers.size() != 1) throw new IllegalStateException("Exactly one format provider required for " + formatId
-                + ", found " + providers.size());
-        return providers.get(0).createMarshaller().marshal(this,
-                AIcSmartDataObjectBindingRegistry.builder().register(getClass()).build());
+        return AIsSdoStringRendererDiscovery.createRenderer(profile).render(this,
+                effective ? AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES
+                        : AInSdoFieldValueLoadingMode.RAW_VALUES, mode);
     }
 }

@@ -15,6 +15,10 @@ import java.util.Set;
 
 /** Verifies provider metadata inspection, ordered fallback and nullable factory selection. */
 public final class AItcCategoryProviderRegistryInspectionTest {
+    /** Erased Java class token for the unspecialized generic factory SPI. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static final Class<? extends AIiCategoryProviderFactory<?, ?>> ANY_FACTORY_TYPE =
+            (Class) AIiCategoryProviderFactory.class;
     /** Service returned by the test factory. */
     public interface AIiTestService {
         /** @return the selected provider's ID */
@@ -73,6 +77,16 @@ public final class AItcCategoryProviderRegistryInspectionTest {
             registry.registerClassLoaderFactories(loader);
             Assert.assertEquals(registry.getAvailableCategories(AIiTestFactory.class),
                     Set.of("execute:source_generation", "bind:product_api"));
+            Assert.assertEquals(registry.getAvailableCategories(
+                    ANY_FACTORY_TYPE), Set.of("execute:source_generation", "bind:product_api"));
+            Assert.assertEquals(registry.getAvailableCategories(
+                    AIiTestFactory.class, "provider-a"),
+                    Set.of("execute:source_generation", "bind:product_api"));
+            Assert.assertEquals(registry.getAvailableCategories(
+                    ANY_FACTORY_TYPE, "provider-b"),
+                    Set.of("execute:source_generation"));
+            Assert.assertTrue(registry.getAvailableCategories(
+                    AIiTestFactory.class, "missing").isEmpty());
             Assert.assertEquals(registry.getAvailableProviderIds(AIiTestFactory.class, "execute:source_generation"),
                     Set.of("provider-a", "provider-b"));
             Assert.assertTrue(registry.hasProvider(AIiTestFactory.class, "bind:product_api", "provider-a"));

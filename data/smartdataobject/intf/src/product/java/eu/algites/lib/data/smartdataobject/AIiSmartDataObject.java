@@ -99,7 +99,28 @@ public interface AIiSmartDataObject extends AIiDataObject, AIiValidatable<AIiSdo
      * @return identity-preserving typed virtual mapping
      * @throws NullPointerException if aMode is null
      */
-    Map<String, AIidVirtualFieldValue> _toMapping(AInSdoFieldValueLoadingMode aMode);
+    default Map<String, AIidVirtualFieldValue> _toMapping(AInSdoFieldValueLoadingMode aMode) {
+        return _toMapping(aMode, false);
+    }
+
+    /**
+     * Builds a semantic field snapshot under the selected loading mode. An
+     * enabled read-only projection recursively replaces supported mutable SDOs
+     * and collections with live non-modifiable views; it does not mutate raw
+     * field presence or materialize absent collections.
+     *
+     * <p>The returned map itself cannot be modified in either mode. In the
+     * writable mode nested values retain their original references; in the
+     * read-only mode unsupported arbitrary user-defined mutable scalar classes
+     * are not magically frozen.</p>
+     *
+     * @param aMode non-null raw/effective selection
+     * @param aReadOnly whether nested values must be presented as safe views
+     * @return unmodifiable semantic field snapshot containing typed virtual values
+     * @throws NullPointerException if aMode is null
+     */
+    Map<String, AIidVirtualFieldValue> _toMapping(
+            AInSdoFieldValueLoadingMode aMode, boolean aReadOnly);
     /**
      * Renders directly stored field values without applying defaults.
      * @param aProfile profile supplied to the operation

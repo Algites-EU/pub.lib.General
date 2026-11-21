@@ -5,18 +5,20 @@ from decimal import Decimal
 from typing import Any
 import re
 
+from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
+from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
+from eu.algites.lib.common.object.cloning.aic_deep_clone_context import AIcDeepCloneContext
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 from eu.algites.lib.data.smartdataobject.aicd_smart_data_validation_issue import AIcdSmartDataValidationIssue
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
-from .ais_smart_data_object_format_binding_provider_registry import AIsSmartDataObjectFormatBindingProviderRegistry
 from eu.algites.lib.data.dataobject.aii_field_default_value_factory import AIiFieldDefaultValueFactory
 from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 
 _EMPTY = object()
 
-class AIcSmartDataObject(AIiSmartDataObject):
+class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObject"]):
     """Common SDO with semantic storage, presence and schema-neutral validation.
 
     Neither this implementation nor the metadata registry consults legacy SDO
@@ -25,10 +27,88 @@ class AIcSmartDataObject(AIiSmartDataObject):
 
     def __init__(self, aMapping: Mapping[str, Any] | None = None) -> None:
         self._sdo_values: dict[str, Any] = {}
+        self._sdo_collection_views: dict[str, Any] = {}
         if aMapping is not None:
             for key, value in aMapping.items():
                 self.set_RawField(key, value.getValueRepresentation()
                                   if hasattr(value, 'getValueRepresentation') else value)
+
+    def createDeepCloneContext(self):
+        """Override to select an operation context when this SDO starts cloning."""
+        return AIcDeepCloneContext()
+
+    def deepCloneValue(self, aValue, aContext):
+        """Override to clone additional application-defined field value types."""
+        return AIsDeepCloneUtils.deepCloneValue(aValue, aContext, self.deepCloneValue)
+
+    def createEmptyClone(self):
+        """Allocate the same concrete type with new fields and read-only proxy."""
+        try:
+            clone = type(self)()
+        except TypeError as exc:
+            raise TypeError(f'Cannot construct SDO clone of {type(self).__module__}.{type(self).__qualname__}; a no-argument constructor is required') from exc
+        return AIsDeepCloneUtils.checkedClone(self, clone)
+
+    def copyAdditionalCloneStateTo(self, aClone, aContext):
+        """Copy non-field instance state, excluding SDO caches and owned proxy."""
+        excluded = {'_sdo_values', '_sdo_collection_views', '_sdo_read_only_proxy'}
+        for name, value in vars(self).items():
+            if name not in excluded:
+                setattr(aClone, name, value if aContext is None else self.deepCloneValue(value, aContext))
+
+    def clone(self):
+        """Copy raw storage and a new read-only proxy, sharing contained values."""
+        clone = self.createEmptyClone()
+        clone._sdo_values.update(self._sdo_values)
+        self.copyAdditionalCloneStateTo(clone, None)
+        return clone
+
+    def deepCloneWithContext(self, aContext):
+        """Clone raw field graphs, registering the new SDO before recursion."""
+        existing = AIsDeepCloneUtils.findClone(self, aContext)
+        if existing is not None:
+            return existing
+        clone = self.createEmptyClone()
+        AIsDeepCloneUtils.registerClone(self, clone, aContext)
+        for name, value in self._sdo_values.items():
+            clone._sdo_values[name] = (_EMPTY if value is _EMPTY
+                                       else self.deepCloneValue(value, aContext))
+        self.copyAdditionalCloneStateTo(clone, aContext)
+        return clone
+
+    def deepClone(self):
+        """Start or join a deep clone with a customizable context factory."""
+        return AIsDeepCloneUtils.executeDeepCloningWithContext(self, self.createDeepCloneContext)
+
+    def __eq__(self, aOther: object) -> bool:
+        """Compare raw fields and the entire alias-preserving object graph.
+
+        The implementation never calls generated getters, so absent fields,
+        explicit null and EMPTY stay distinct. Generated read-only proxies
+        compare equal to their underlying writable object.
+        """
+        from .ais_smart_data_object_graph_values import equivalent
+        return equivalent(self, aOther)
+
+    def __hash__(self) -> int:
+        """Return a cycle-safe mutable structural hash compatible with equality.
+
+        An SDO should not be used as a dictionary/set key while its raw graph
+        may change; this hash intentionally is not cached.
+        """
+        from .ais_smart_data_object_graph_values import graph_hash
+        return graph_hash(self)
+
+    def getReadOnlyProxy(self):
+        """Return the single proxy owned by a generated SDO instance.
+
+        Generated concrete SDO constructors install the final proxy after
+        completing initialization of their writable superclass.
+        """
+        try:
+            return self._sdo_read_only_proxy
+        except AttributeError as exc:
+            raise NotImplementedError('SDO implementation has no generated read-only proxy') from exc
 
     def getRawValues(self) -> dict[str, Any]:
         """Copy raw, explicitly present semantic field values."""
@@ -191,59 +271,156 @@ class AIcSmartDataObject(AIiSmartDataObject):
         self._sdo_values.pop(name, None)
 
     def get_OrCreateCollectionField(self, name: str, mapped: bool) -> Any:
-        """Return the stable writable list, creating an indexed list when requested.
+        """Return a field-bound writable collection with lazy first-write attachment.
 
         Args:
             name: Semantic identifier of an existing collection field.
             mapped: Whether the generated getter requires AIiMultiMappedList.
 
         Returns:
-            The current field value or a newly attached mutable collection.
+            The present field value, or a field-bound writable view when an
+            indexed or ordinary bounded list is absent. Explicit None remains None.
             An explicitly assigned None remains None, not an empty collection.
 
         Raises:
             ValueError: When the field is unknown or forbidden by its definition.
             TypeError: When the new collection violates the declared field type.
         """
+        self._field(name)
+        if name in self._sdo_values and (
+                self._sdo_values[name] is None or self._sdo_values[name] is _EMPTY):
+            return self.get_RawField(name)
+        if name in self._sdo_collection_views:
+            view = self._sdo_collection_views[name]
+            from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+            if bool(mapped) != isinstance(view, AIiMultiMappedList):
+                raise ValueError('Inconsistent indexed collection getter: ' + name)
+            return view
+        if name in self._sdo_values:
+            return self.get_RawField(name)
+        if mapped:
+            from .aic_sdo_lazy_multi_mapped_list import AIcSdoLazyMultiMappedList
+            view = AIcSdoLazyMultiMappedList(self, name)
+        else:
+            from .aic_sdo_lazy_bounded_list import AIcSdoLazyBoundedList
+            view = AIcSdoLazyBoundedList(self, name)
+        self._sdo_collection_views[name] = view
+        return view
+
+    def _newCollectionField(self, name: str, mapped: bool):
+        """Create an unattached empty collection with schema-derived bounds/indexes."""
         field = self._field(name)
-        if name not in self._sdo_values:
-            from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
-            definition = field.getDefinition()
-            constraints = field.getListConstraints()
-            minimum = (constraints.min_items if constraints is not None and constraints.min_items >= 0
-                       else definition.min_item_count)
-            maximum = (constraints.max_items if constraints is not None and constraints.max_items >= 0
-                       else definition.max_item_count)
-            bounds = dict(min_size=minimum if minimum >= 0 else None,
-                          max_size=maximum if maximum >= 0 else None)
-            if mapped:
-                from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
-                from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
-                definitions = []
-                for key_name, key_fields, required in field.getKeyDefinitions():
-                    if not key_name or not key_fields:
-                        raise ValueError('Invalid indexed list definition on ' + name)
-                    paths = tuple(str(path).split('.') for path in key_fields)
-                    def extract(item, paths=paths):
-                        values = []
-                        for path in paths:
-                            current = item
-                            for component in path:
-                                if not component:
-                                    raise ValueError('Empty indexed list field path')
-                                getter = getattr(current, 'get' + component, None) if current is not None else None
-                                current = getter() if callable(getter) else None
-                            if current is None:
-                                return None
-                            values.append(current)
-                        return values[0] if len(values) == 1 else tuple(values)
-                    definitions.append(AIcKeyDefinition(str(key_name), extract, unique=True,
-                                                       required=bool(required)))
-                value = AIcMultiMappedList(definitions, dynamic_key_defs=not bool(definitions), **bounds)
-            else:
-                value = AIcBoundedList(bounds['min_size'], bounds['max_size'])
-            self.set_RawField(name, value)
-        return self.get_RawField(name)
+        from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+        definition = field.getDefinition()
+        constraints = field.getListConstraints()
+        minimum = (constraints.min_items if constraints is not None and constraints.min_items >= 0
+                   else definition.min_item_count)
+        maximum = (constraints.max_items if constraints is not None and constraints.max_items >= 0
+                   else definition.max_item_count)
+        bounds = dict(min_size=minimum if minimum >= 0 else None,
+                      max_size=maximum if maximum >= 0 else None)
+        if mapped:
+            from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+            from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
+            definitions = []
+            for key_name, key_fields, required in field.getKeyDefinitions():
+                if not key_name or not key_fields:
+                    raise ValueError('Invalid indexed list definition on ' + name)
+                paths = tuple(str(path).split('.') for path in key_fields)
+                def extract(item, paths=paths):
+                    values = []
+                    for path in paths:
+                        current = item
+                        for component in path:
+                            if not component:
+                                raise ValueError('Empty indexed list field path')
+                            getter = getattr(current, 'get' + component, None) if current is not None else None
+                            current = getter() if callable(getter) else None
+                        if current is None:
+                            return None
+                        values.append(current)
+                    return values[0] if len(values) == 1 else tuple(values)
+                definitions.append(AIcKeyDefinition(str(key_name), extract, unique=True,
+                                                   required=bool(required)))
+            value = AIcMultiMappedList(definitions, dynamic_key_defs=not bool(definitions), **bounds)
+        else:
+            value = AIcBoundedList(bounds['min_size'], bounds['max_size'])
+        return value
+
+    def get_ReadOnlyCollectionField(self, name: str, mapped: bool):
+        """Return a protected list without changing raw presence or null state."""
+        self._field(name)
+        if name in self._sdo_values and self._sdo_values[name] is None:
+            return None
+        virtual_empty = self._newCollectionField(name, mapped)
+
+        def resolve():
+            """Never attach the prototype or silently replace explicit null/EMPTY."""
+            if name not in self._sdo_values:
+                return virtual_empty
+            value = self._sdo_values[name]
+            if value is None or value is _EMPTY:
+                raise RuntimeError('Collection field no longer contains a list: ' + name)
+            return value
+
+        if mapped:
+            from .aic_sdo_read_only_multi_mapped_list import AIcSdoReadOnlyMultiMappedList
+            return AIcSdoReadOnlyMultiMappedList(resolve)
+        from .aic_sdo_read_only_bounded_list import AIcSdoReadOnlyBoundedList
+        return AIcSdoReadOnlyBoundedList(resolve)
+
+    @staticmethod
+    def _read_only_value(value, memo=None):
+        """Deeply project supported SDO, list and mapping values without writes."""
+        from types import MappingProxyType
+        from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+        from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
+        from .aic_sdo_read_only_bounded_list import AIcSdoReadOnlyBoundedList
+        from .aic_sdo_read_only_multi_mapped_list import AIcSdoReadOnlyMultiMappedList
+        if value is None:
+            return None
+        if isinstance(value, AIcSmartDataObject):
+            return value.getReadOnlyProxy()
+        if isinstance(value, AIiMultiMappedList):
+            return AIcSdoReadOnlyMultiMappedList(value)
+        if isinstance(value, AIiBoundedList):
+            return AIcSdoReadOnlyBoundedList(value)
+        if memo is None:
+            memo = {}
+        oid = id(value)
+        if oid in memo:
+            return memo[oid]
+        if isinstance(value, dict):
+            copied = {}
+            view = MappingProxyType(copied)
+            memo[oid] = view
+            for key, child in value.items():
+                copied[AIcSmartDataObject._read_only_value(key, memo)] = AIcSmartDataObject._read_only_value(child, memo)
+            return view
+        if isinstance(value, (list, tuple)):
+            class ReadOnlySequence:
+                """Live read-only iterable over a regular Python sequence."""
+                def __init__(self, source, existing_memo):
+                    """Capture a source and its identity-preserving conversion context."""
+                    self.source = source
+                    self.memo = existing_memo
+                def __len__(self):
+                    """Read the original sequence length."""
+                    return len(self.source)
+                def __getitem__(self, index):
+                    """Project an indexed element or range without mutating source."""
+                    if isinstance(index, slice):
+                        return tuple(AIcSmartDataObject._read_only_value(v, self.memo)
+                                     for v in self.source[index])
+                    return AIcSmartDataObject._read_only_value(self.source[index], self.memo)
+                def __iter__(self):
+                    """Yield read-only projections of all sequence elements."""
+                    for index in range(len(self)):
+                        yield self[index]
+            view = ReadOnlySequence(value, memo)
+            memo[oid] = view
+            return view
+        return value
 
     def _snapshot(self, effective: bool) -> dict[str, Any]:
         result: dict[str, Any] = {}
@@ -320,29 +497,51 @@ class AIcSmartDataObject(AIiSmartDataObject):
     def get_DeeplyEffectiveNotPresentRequiredFields(self):
         return {i.path for i in self.get_DeeplyEffectiveValuesValidationIssues() if i.code == 'REQUIRED_ABSENT'}
 
-    def _toMapping(self, aMode: AInSdoFieldValueLoadingMode):
-        """Return a typed in-process snapshot preserving raw presence."""
+    def _toMapping(self, aMode: AInSdoFieldValueLoadingMode, aReadOnly: bool = False):
+        """Snapshot raw/effective virtual values, optionally using safe nested views."""
         from dataclasses import dataclass
+        from types import MappingProxyType
+        if aMode is None:
+            raise TypeError('aMode must not be None')
         @dataclass(frozen=True)
         class VirtualValue:
+            """One typed virtual field, retaining its original runtime value type."""
             value: Any
-            def getValueRepresentation(self): return self.value
-            def getValueClass(self): return type(self.value)
-        return {name: VirtualValue(value) for name, value in self._snapshot(
-            aMode is AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES).items()}
+            original_class: type
+            def getValueRepresentation(self):
+                """Return the writable value or protected projection as selected."""
+                return self.value
+            def getValueClass(self):
+                """Return the unprojected runtime value type for metadata consumers."""
+                return self.original_class
+        return MappingProxyType({name: VirtualValue(
+            self._read_only_value(value) if aReadOnly else value, type(value))
+            for name, value in self._snapshot(
+                aMode is AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES).items()})
 
     def _render(self, aProfile, aMode, effective: bool) -> str:
-        format_kind = aProfile.getFormatType()
-        code = format_kind.code() if hasattr(format_kind, 'code') else format_kind.value
-        providers = AIsSmartDataObjectFormatBindingProviderRegistry.getProviders(code)
-        if len(providers) != 1:
-            raise ValueError(f'Exactly one format binding provider required for {code}: {len(providers)} found')
-        from .aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
-        registry = AIcSmartDataObjectBindingRegistry.builder().register(type(self)).build()
-        return providers[0].createMarshaller().marshal(self, registry)
+        """Select the profile-ID renderer through CPDiscovery, never a wire codec."""
+        from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
+        from .ais_sdo_string_renderer_discovery import AIsSdoStringRendererDiscovery
+        if aProfile is None:
+            raise TypeError('Text formatting profile is required')
+        if aMode is None:
+            from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode as Ref
+            aMode = (Ref.REPEATED_OBJECTS if not hasattr(aProfile, 'isReferenceModeSupported') or
+                     aProfile.isReferenceModeSupported(Ref.REPEATED_OBJECTS) else Ref.NO_REFERENCES)
+        selection = (AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES if effective
+                     else AInSdoFieldValueLoadingMode.RAW_VALUES)
+        return AIsSdoStringRendererDiscovery.createRenderer(aProfile).render(self, selection, aMode)
 
     def toString_RawValues(self, aProfile, aMode=None) -> str:
+        """Render explicitly present values through the requested text profile."""
         return self._render(aProfile, aMode, False)
 
     def toString_EffectiveValues(self, aProfile, aMode=None) -> str:
+        """Render effective values, including virtual defaults, without writes."""
         return self._render(aProfile, aMode, True)
+
+    def __str__(self) -> str:
+        """Render raw fields using the default profile and cycle-safe references."""
+        from .ais_sdo_string_rendering_defaults import AIsSdoStringRenderingDefaults
+        return self.toString_RawValues(AIsSdoStringRenderingDefaults.getDefaultProfile())

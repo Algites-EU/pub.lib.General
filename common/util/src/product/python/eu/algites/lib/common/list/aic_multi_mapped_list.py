@@ -14,6 +14,8 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping, MutableSequence
 from typing import Generic, TypeVar, cast, overload
 
+from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
+from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from .aii_key_definition import AIiKeyDefinition
 from .aii_multi_mapped_list import AIiMultiMappedList
 from .ain_bounds_mutation_policy import AInBoundsMutationPolicy
@@ -159,7 +161,7 @@ class _SubList(MutableSequence[V], Generic[V]):
         return self._owner._track(self._members[start:end], hint)
 
 
-class AIcMultiMappedList(AIiMultiMappedList[V], Generic[V]):
+class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMappedList[V]"], Generic[V]):
     """Mutable, order-preserving list with many live key maps.
 
     Args:
@@ -209,6 +211,26 @@ class AIcMultiMappedList(AIiMultiMappedList[V], Generic[V]):
         initial = [_Entry(value) for value in values]
         if initial:
             self._publish(initial)
+
+    def clone(self):
+        """Shallow-copy values into independent indexes and tracked-view storage."""
+        cloned = type(self)(self._definitions, self, min_size=self._min_size,
+                                    max_size=self._max_size, mutation_policy=self._policy,
+                                    dynamic_key_defs=self._dynamic_key_defs)
+        return AIsDeepCloneUtils.checkedClone(self, cloned)
+
+    def deepCloneWithContext(self, aContext):
+        """Clone values graph-wise and rebuild local index structures."""
+        existing = AIsDeepCloneUtils.findClone(self, aContext)
+        if existing is not None:
+            return existing
+        cloned = type(self)(self._definitions, min_size=self._min_size,
+                                    max_size=self._max_size, mutation_policy=self._policy,
+                                    dynamic_key_defs=self._dynamic_key_defs)
+        AIsDeepCloneUtils.registerClone(self, cloned, aContext)
+        values = [AIsDeepCloneUtils.deepCloneValue(value, aContext) for value in self]
+        cloned.extend(values)
+        return cloned
 
     def getMinSize(self) -> int | None: return self._min_size
     def getMaxSize(self) -> int | None: return self._max_size

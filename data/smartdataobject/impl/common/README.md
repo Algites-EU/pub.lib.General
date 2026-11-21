@@ -1,11 +1,59 @@
-# SmartDataObject common metadata and binding
+# Independent SmartDataObject runtime: common implementation
 
-This artifact contains the **new**, independent metadata and implementation-binding APIs for Java and Python. The legacy `data/smartdataobject/impl` runtime remains unchanged and will be deprecated and removed after the new runtime is fully migrated.
+This artifact contains the Java and Python implementations of `AIcSmartDataObject`,
+`AIcSmartDataObjectProxy`, raw/effective value handling, common metadata,
+read-only projections, collection handling, graph equality and the format-independent
+text renderer. It does **not** depend on the JSON, YAML or XML implementation artifacts.
 
-- `AIsSmartDataObjectMetadataRegistry.forType(...)` provides common per-implementation-class metadata (`ClassValue` in Java; class-owned cache in Python), independent of the legacy cache. Reading common fields does **not** discover format providers; discovery is deferred until `getFormatBindings()` / `getFormatBinding()` (or explicit format serialization) is requested.
-- `AIcSmartDataObjectBindingRegistry.builder().register(...).build()` selects a purpose-scoped subset of concrete implementations. Multiple implementations for one read-only contract are valid.
-- `AIaSmartDataObjectImplementationBinding(readContracts=...)` defines class-level contracts, including inherited declarations.
-- `AIaSmartDataObjectFieldImplementationBinding` optionally chooses a concrete implementation for an SDO-valued field; an overriding getter can replace the inherited choice.
-- `AIiSmartDataObjectFormatBindingProvider` is an independently discoverable service. The common descriptor does not hardcode XML/JSON/YAML annotations.
+- `AIsSmartDataObjectMetadataRegistry.forType(...)` caches common field metadata
+  per implementation type; optional format binding providers augment the
+  metadata as they are discovered.
+- `AIcSmartDataObjectBindingRegistry.builder().register(...).build()` registers
+  concrete object implementations explicitly, including multiple implementations
+  of the same read contract.
+- `AIaSmartDataObjectImplementationBinding` and
+  `AIaSmartDataObjectFieldImplementationBinding` control implementation selection.
+- `_toMapping(AInSdoFieldValueLoadingMode, boolean)` separates raw/effective
+  value selection from writable/read-only projection. Reading defaults does not
+  materialize absent fields.
+- Read-only proxies are live views. Graph equality and hashing are cycle-safe,
+  account for raw presence and preserve shared-reference topology.
 
-See [SDO-BINDING-REFERENCE.md](SDO-BINDING-REFERENCE.md) for the contracts and lifecycle rules.
+## Always-available text rendering
+
+`AIsSdoStringRenderingDefaults.BUILTIN_DEFAULT_PROFILE` has the stable ID
+`algites-sdo-default-output_1` and format code `ALGITES_SDO`. It is the initial
+process default for `toString()` and is served by the common artifact's
+`AIcDefaultSdoStringRendererFactory`. The renderer produces an IDE-style,
+format-independent diagnostic representation, for example:
+
+```text
+PayloadSdo#1{Payload=Set{List[Map{"back"=<ref#1>}]}}
+```
+
+SDO fields use their semantic names. Lists, sets, maps, and Java arrays are
+traversed explicitly, so cycles passing through non-SDO containers are safe.
+`<ref#N>` points to the node first declared with `#N`. This is a diagnostic
+syntax, not a reversible interchange format. The renderer requires no JSON,
+YAML, or XML implementation libraries. Raw and effective field maps are
+snapshotted once per operation, so defaults are never materialized by rendering.
+
+`toString()` selects **raw values** and `REPEATED_OBJECTS` by default.
+The explicit `toString_RawValues(profile, mode)` and
+`toString_EffectiveValues(profile, mode)` methods select another installed
+renderer via its profile ID and never change the normal wire marshalling path.
+`AIsSdoStringRenderingDefaults.setDefaultProfile(profile)` changes the
+process-wide default only; choosing a profile without an installed implementation
+produces a discovery error rather than silently selecting another format.
+
+Format-specific text renderers and immutable standard descriptors belong to
+`impl/format/json`, `impl/format/yaml` and `impl/format/xml`. Their artifacts
+are optional, independently deployable dependencies. The common artifact
+registers only the default renderer via
+`src/product/config.java/META-INF/services`. Python entry-point declarations
+are inputs to the bootstrap at `src/develop/config.python/pyproject-entry-points.toml`
+and are not packaged as product files.
+
+See [SDO binding and rendering reference](SDO-BINDING-REFERENCE.md),
+[format profiles](../../../../text/format/README.md), and the
+[XML format module](../format/xml/README.md).

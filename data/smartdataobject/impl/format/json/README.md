@@ -1,6 +1,24 @@
-# JSON SDO format provider
+# JSON SmartDataObject format implementation
 
-Java SPI is declared under `META-INF/services` and discovered by `ServiceLoader`.
-Python entry point is declared in `pyproject.toml`.
+The JSON artifact supplies JSON marshalling/unmarshalling, format-binding
+metadata and JSON-specific SmartDataObject string rendering in Java and Python.
+It can be excluded from an application that does not require JSON support.
 
-The provider contributes metadata independently of the legacy SDO runtime.
+`AIsJsonTextFormatProfiles` supplies the immutable `JSON_STANDARD`,
+`JSON_DOTNET_PRESERVE` and `JSON_DIAGNOSTIC` descriptors. Their renderers and
+`AIiSdoStringRendererFactory` implementations reside **in this artifact**,
+not in `impl/common`. Factory discovery selects the profile using its stable
+category ID (`json-standard-1`, `json-dotnet-preserve-1`, or `json-diagnostic-1`).
+`JSON_STANDARD` permits only `NO_REFERENCES`; the .NET preserve and diagnostic
+profiles can encode object identities, including cyclic graphs. The choice of
+RAW or EFFECTIVE values is independent of reference encoding.
+
+Java factories are registered under
+`src/product/config.java/META-INF/services/eu.algites.lib.factory.cpdiscovery.AIiCategoryProviderFactory`.
+The independent legacy-format binding SPI also uses Java `ServiceLoader` and
+**remains required** for marshalling/unmarshalling discovery. Python factory
+entry-point declarations are read from
+`src/develop/config.python/pyproject-entry-points.toml` by the native bootstrap;
+installed wheel metadata, not that source TOML, provides runtime discovery.
+
+See the [common SDO reference](../../common/SDO-BINDING-REFERENCE.md).

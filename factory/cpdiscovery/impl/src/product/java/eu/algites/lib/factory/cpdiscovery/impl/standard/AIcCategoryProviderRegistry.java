@@ -171,27 +171,38 @@ public final class AIcCategoryProviderRegistry implements AIiCategoryProviderReg
         if (aProviderIds != null && !aProviderIds.isEmpty()) {
             for (String providerId : aProviderIds) {
                 String validId = requireName(providerId, "providerId");
-                AIcdRegistration match = snapshot.factories.get(new AIcdKey(aFactoryType, category, validId));
-                if (match != null) return castFactory(aFactoryType, match);
+                AIcdRegistration selected = null;
+                for (var entry : snapshot.factories.entrySet()) {
+                    if (!matchesFactoryType(aFactoryType, entry.getKey().factoryInterface())
+                            || !entry.getKey().category().equals(category)
+                            || !entry.getKey().providerId().equals(validId)) continue;
+                    if (selected != null && selected.factory() != entry.getValue().factory())
+                        throw new AIxCategoryProviderConflictException(
+                                "Ambiguous provider across factory specializations: " + validId);
+                    selected = entry.getValue();
+                }
+                if (selected != null) return castFactory(aFactoryType, selected);
             }
             return null;
         }
         AIcdDefaultEntry configured = snapshot.defaults.get(aFactoryType.getName() + "." + category);
-        if (configured != null) {
-            AIcdRegistration match = snapshot.factories.get(new AIcdKey(aFactoryType, category, configured.providerId()));
-            return match == null ? null : castFactory(aFactoryType, match);
-        }
+        if (configured != null)
+            return findFactory(aFactoryType, category, List.of(configured.providerId()));
         AIcdRegistration selected = null;
         for (var entry : snapshot.factories.entrySet()) {
-            if (entry.getKey().factoryInterface() != aFactoryType || !entry.getKey().category().equals(category))
-                continue;
-            if (selected != null)
+            if (!matchesFactoryType(aFactoryType, entry.getKey().factoryInterface())
+                    || !entry.getKey().category().equals(category)) continue;
+            if (selected != null && selected.factory() != entry.getValue().factory())
                 throw new AIxCategoryProviderUnavailableException(
                     "Ambiguous provider for " + aFactoryType.getName() + "/" + category +
                     "; select an explicit provider or configure a default");
             selected = entry.getValue();
         }
         return selected == null ? null : castFactory(aFactoryType, selected);
+    }
+
+    private static boolean matchesFactoryType(Class<?> requested, Class<?> specialization) {
+        return requested.isAssignableFrom(specialization);
     }
 
     private static <I, C> AIiCategoryProviderFactory<I, C> castFactory(
@@ -209,7 +220,20 @@ public final class AIcCategoryProviderRegistry implements AIiCategoryProviderReg
         Objects.requireNonNull(aFactoryType, "factoryType");
         Set<String> result = new java.util.TreeSet<>();
         for (AIcdKey key : current.get().factories.keySet())
-            if (key.factoryInterface() == aFactoryType) result.add(key.category());
+            if (matchesFactoryType(aFactoryType, key.factoryInterface())) result.add(key.category());
+        return Collections.unmodifiableSet(result);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Set<String> getAvailableCategories(
+            Class<? extends AIiCategoryProviderFactory<?, ?>> aFactoryType, String aProviderId) {
+        Objects.requireNonNull(aFactoryType, "factoryType");
+        String providerId = requireName(aProviderId, "providerId");
+        Set<String> result = new java.util.TreeSet<>();
+        for (AIcdKey key : current.get().factories.keySet())
+            if (matchesFactoryType(aFactoryType, key.factoryInterface())
+                    && key.providerId().equals(providerId)) result.add(key.category());
         return Collections.unmodifiableSet(result);
     }
 
@@ -221,7 +245,7 @@ public final class AIcCategoryProviderRegistry implements AIiCategoryProviderReg
         String category = requireName(aCategory, "category");
         Set<String> result = new java.util.TreeSet<>();
         for (AIcdKey key : current.get().factories.keySet())
-            if (key.factoryInterface() == aFactoryType && key.category().equals(category))
+            if (matchesFactoryType(aFactoryType, key.factoryInterface()) && key.category().equals(category))
                 result.add(key.providerId());
         return Collections.unmodifiableSet(result);
     }
@@ -235,7 +259,7 @@ public final class AIcCategoryProviderRegistry implements AIiCategoryProviderReg
         List<AIiCategoryProviderFactoryMetadata> result = new ArrayList<>();
         for (var entry : snapshot.factories.entrySet()) {
             AIcdKey key = entry.getKey();
-            if (key.factoryInterface() != aFactoryType) continue;
+            if (!matchesFactoryType(aFactoryType, key.factoryInterface())) continue;
             AIiCategoryProviderFactory<?, ?> factory = entry.getValue().factory();
             AIcdDefaultEntry configured = snapshot.defaults.get(aFactoryType.getName() + "." + key.category());
             result.add(new AIcdCategoryProviderFactoryMetadata(

@@ -3,11 +3,18 @@ package eu.algites.lib.factory.cpdiscovery;
 import java.util.List;
 import java.util.Set;
 
-/** Atomic catalog of factory implementations discovered from explicitly registered scopes. */
+/**
+ * Atomic catalog of factory implementations discovered from explicitly registered scopes.
+ * Factory-type queries use assignability: a requested specialized interface accepts
+ * factories implementing that interface or any of its subinterfaces. Requesting
+ * {@link AIiCategoryProviderFactory} matches every registered factory specialization.
+ * Inspection methods do not instantiate the provided service implementations.
+ */
 public interface AIiCategoryProviderRegistry {
     /**
      * Returns the instance.
-     * @param aFactoryType interface identifying the desired provider factory
+     * @param aFactoryType queried factory interface; registered factory specializations
+     *        must be assignable to it, with a unique matching selection
      * @param aCategory category of the required provider
      * @param aContext context used to create or select an implementation
      * @return the instance
@@ -17,7 +24,8 @@ public interface AIiCategoryProviderRegistry {
 
     /**
      * Returns the instance.
-     * @param aFactoryType interface identifying the desired provider factory
+     * @param aFactoryType queried factory interface; registered factory specializations
+     *        must be assignable to it, with a unique matching selection
      * @param aCategory category of the required provider
      * @param aProviderId explicit identifier of the required provider
      * @param aContext context used to create or select an implementation
@@ -33,7 +41,8 @@ public interface AIiCategoryProviderRegistry {
      * if unambiguous. A missing category, provider, or factory interface returns null.
      * Multiple providers without an explicit preference/default remain an error.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @param aCategory requested category
      * @param aProviderIds ordered provider preferences, or null for default selection
      * @param <I> implementation contract
@@ -48,15 +57,30 @@ public interface AIiCategoryProviderRegistry {
     /**
      * Lists all categories advertised by a specialized factory interface.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @return immutable category set, empty if no factories are registered
      */
     Set<String> getAvailableCategories(Class<? extends AIiCategoryProviderFactory<?, ?>> aFactoryType);
 
     /**
+     * Lists categories advertised by a particular provider under the requested
+     * factory contract. The query uses interface assignability; passing the base
+     * {@link AIiCategoryProviderFactory} includes all its registered subinterfaces.
+     * No renderer/provider implementation is created by this inspection.
+     *
+     * @param aFactoryType factory interface used to filter registrations
+     * @param aProviderId exact, nonblank provider identifier
+     * @return immutable category set; empty when the provider is absent
+     */
+    Set<String> getAvailableCategories(
+            Class<? extends AIiCategoryProviderFactory<?, ?>> aFactoryType, String aProviderId);
+
+    /**
      * Lists registered provider identities for one specialized interface and category.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @param aCategory category identifier
      * @return immutable provider set, empty when absent
      */
@@ -68,7 +92,8 @@ public interface AIiCategoryProviderRegistry {
      * The data comes from one immutable registry snapshot and does not instantiate
      * implementation objects.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @return immutable, deterministically ordered metadata list
      */
     List<AIiCategoryProviderFactoryMetadata> getAvailableFactoryMetadata(
@@ -77,7 +102,8 @@ public interface AIiCategoryProviderRegistry {
     /**
      * Tests category presence for a specialized factory interface.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @param aCategory category identifier
      * @return true if a provider registered this category
      */
@@ -88,7 +114,8 @@ public interface AIiCategoryProviderRegistry {
     /**
      * Tests a specific registered category/provider combination.
      *
-     * @param aFactoryType specialized factory interface
+     * @param aFactoryType queried factory interface; matching registered factories
+     *        implement this interface or one of its subinterfaces (assignable)
      * @param aCategory category identifier
      * @param aProviderId provider identifier
      * @return true if the provider implements the requested category

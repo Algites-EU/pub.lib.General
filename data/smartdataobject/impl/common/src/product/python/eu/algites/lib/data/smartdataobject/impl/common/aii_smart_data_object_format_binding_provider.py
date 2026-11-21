@@ -1,7 +1,8 @@
 """Extensible metadata and codec service-provider contract."""
 from __future__ import annotations
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
+@runtime_checkable
 class AIiSmartDataObjectFormatBindingProvider(Protocol):
     """Discoverable service providing one binding interpretation of a format."""
     def getFormatId(self) -> str: ...

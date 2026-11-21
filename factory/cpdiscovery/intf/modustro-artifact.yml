@@ -5,3 +5,13 @@ Artifact:
   Name: Category Provider Discovery contracts
   Description: Technology-neutral provider-category factory discovery and selection contracts.
   TechnologyKinds: [java, python]
+Dependencies:
+  - DependencyKind: java
+    Items:
+      - GroupId: org.testng
+        ArtifactId: testng
+        Usages: [develop_implementation]
+        VersionRequirement:
+          Minimum: ">=7.0.0"
+          Maximum: "<8.0.0"
+          MaximumStrict: true

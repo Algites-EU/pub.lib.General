@@ -11,6 +11,9 @@ Dependencies:
       - GroupId: eu.algites.lib.data
         ArtifactId: pub.lib.General_data.smartdataobject.impl.common
         Usages: [product_api]
+      - GroupId: eu.algites.lib.common
+        ArtifactId: pub.lib.General_factory.cpdiscovery.intf
+        Usages: [product_api]
       - GroupId: eu.algites.lib.data
         ArtifactId: pub.lib.General_data.smartdataobject.intf
         Usages: [product_api]
@@ -27,4 +30,13 @@ Dependencies:
         VersionRequirement:
           Minimum: ">=6.0"
           Maximum: "<7.0"
+          MaximumStrict: true
+  - DependencyKind: java
+    Items:
+      - GroupId: org.testng
+        ArtifactId: testng
+        Usages: [develop_implementation]
+        VersionRequirement:
+          Minimum: ">=7.0.0"
+          Maximum: "<8.0.0"
           MaximumStrict: true

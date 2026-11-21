@@ -16,6 +16,10 @@ T = TypeVar('T')
 class AIiBoundedList(MutableSequence[T], AIiValidatable[AIcdBoundedListValidationIssue], Generic[T]):
     """List with optional inclusive bounds and a selected mutation policy."""
 
+    def isReadOnly(self) -> bool:
+        """Whether writes through this list are forbidden; other references may still mutate it."""
+        return False
+
     @abstractmethod
     def getMinSize(self) -> int | None: ...
 

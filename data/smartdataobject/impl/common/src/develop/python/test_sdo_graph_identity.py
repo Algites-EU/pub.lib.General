@@ -82,3 +82,38 @@ def test_strict_decoding_for_builtin_types() -> None:
         with pytest.raises((ValueError, TypeError)):
             _convert(bad, int, None, 'Age', registry(), {})
     assert _convert('42', int, None, 'Age', registry(), {}) == 42
+
+
+def test_sdo_read_only_indexed_sublist_and_copy_never_expose_writable_nodes() -> None:
+    """Mapped views, tracked sublists and copies must project every SDO member."""
+    from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_sdo_read_only_multi_mapped_list import (
+        AIcSdoReadOnlyMultiMappedList,
+    )
+
+    class _NodeReadOnlyProxy:
+        """Small stand-in for the generated nested read-only proxy."""
+
+        def __init__(self, source: NodeSDO):
+            """Keep the source private to this test-only proxy."""
+            self._source = source
+
+        def getColor(self) -> Color:
+            """Read the color through the original SDO getter."""
+            return self._source.getColor()
+
+    source = NodeSDO()
+    source.setColor(Color.RED)
+    source._sdo_read_only_proxy = _NodeReadOnlyProxy(source)
+    indexed = AIcMultiMappedList()
+    indexed.append(source)
+    view = AIcSdoReadOnlyMultiMappedList(indexed)
+    copied = view.copy_range(0, 1)
+    tracked = view.sub_list(0, 1)
+    assert view[0] is source.getReadOnlyProxy()
+    assert copied[0] is source.getReadOnlyProxy()
+    assert tracked[0] is source.getReadOnlyProxy()
+    assert copied.isReadOnly()
+    assert not hasattr(tracked[0], 'setColor')
+    with pytest.raises((TypeError, AttributeError)):
+        tracked[0] = source

@@ -1,5 +1,8 @@
 package eu.algites.lib.common.list;
 
+import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
+import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
+import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -51,7 +54,7 @@ import java.util.function.UnaryOperator;
  * @param <V> non-null type of stored values
  * @author linhart1
  */
-public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiMultiMappedList<V> {
+public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiMultiMappedList<V>, AIiDeeplyCloneable<AIcMultiMappedList<V>> {
     private static final class Entry<V> {
         private final V value;
         private Entry(V value) { this.value = Objects.requireNonNull(value, "value"); }
@@ -158,6 +161,40 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
     @Deprecated(since = "1.1", forRemoval = false)
     public AIcMultiMappedList(Collection<? extends AIiKeyDefinition<V, ?>> definitions) {
         this(false, definitions);
+    }
+
+    /**
+     * Creates a detached list preserving key-definition identities, bounds and
+     * mutation policy. Indexes are rebuilt rather than shared.
+     * @return shallow copy with shared elements and independent indexes/views
+     */
+    @Override public AIcMultiMappedList<V> clone() {
+        AIcMultiMappedList<V> cloned = new AIcMultiMappedList<>(minSize, maxSize,
+                mutationPolicy, dynamicKeyDefs,
+                indexes.stream().map(index -> index.definition).toList());
+        cloned.addAll(this);
+        return AIsDeepCloneUtils.checkedClone(this, cloned);
+    }
+
+    /**
+     * Clones elements with a common context, then rebuilds indexes from cloned
+     * values. Key definitions are configuration and remain shared by identity.
+     * @param aContext graph-clone context
+     * @return detached graph-aware list preserving its index contracts
+     */
+    @SuppressWarnings("unchecked")
+    @Override public AIcMultiMappedList<V> deepCloneWithContext(AIiDeepCloneContext aContext) {
+        Object existing = AIsDeepCloneUtils.findClone(this, aContext);
+        if (existing != null) return (AIcMultiMappedList<V>) existing;
+        AIcMultiMappedList<V> cloned = new AIcMultiMappedList<>(minSize, maxSize,
+                mutationPolicy, dynamicKeyDefs,
+                indexes.stream().map(index -> index.definition).toList());
+        AIsDeepCloneUtils.registerClone(this, cloned, aContext);
+        List<V> clonedValues = new ArrayList<>(size());
+        for (V value : this)
+            clonedValues.add((V) AIsDeepCloneUtils.deepCloneValue(value, aContext));
+        cloned.addAll(clonedValues);
+        return cloned;
     }
 
     private void validateDefinition(AIiKeyDefinition<V, ?> definition) {

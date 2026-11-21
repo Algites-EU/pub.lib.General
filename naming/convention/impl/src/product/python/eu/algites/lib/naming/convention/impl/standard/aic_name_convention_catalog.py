@@ -471,7 +471,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                       'synthetic_choice_variant_type', 'synthetic_group_type',
                       'synthetic_inline_enum_type',
                       'string_enum_item', 'non_string_enum_item'}
-        sdo_roles = {'raw_getter', 'raw_presence_checker_method', 'raw_unsetter', 'raw_empty_setter', 'raw_empty_checker_method'}
+        sdo_roles = {'raw_getter', 'raw_presence_checker_method', 'raw_unsetter', 'raw_empty_setter', 'raw_empty_checker_method', 'read_only_proxy_class'}
         shared = common.get('StructureNaming')
         special = specific.get('StructureNaming')
         if not isinstance(shared, dict) or not isinstance(special, dict):

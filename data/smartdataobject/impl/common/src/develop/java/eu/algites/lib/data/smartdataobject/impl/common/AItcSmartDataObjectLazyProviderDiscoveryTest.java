@@ -1,73 +1,34 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.Enumeration;
+import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
+import org.testng.annotations.Test;
 
-/**
- * Regression: eagerly initialized SDO metadata must discover and instantiate
- * format providers only once per runtime classloader.
- *
- * @author linhart1
- */
+/** Verifies that the SDO metadata snapshot is stable with CPDiscovery providers. */
 public final class AItcSmartDataObjectLazyProviderDiscoveryTest {
-    /** An SDO without format-specific metadata. */
+    /** Neutral SDO without format annotations. */
     private static final class NeutralSDO extends AIcSmartDataObject { }
-    /** A separate implementation for testing shared provider discovery. */
+    /** Separate SDO to test the shared discovery environment. */
     private static final class SecondNeutralSDO extends AIcSmartDataObject { }
 
-    /** A context loader which counts Java ServiceLoader resource discovery. */
-    private static final class CountingLoader extends ClassLoader {
-        private int scans;
-
-        /**
-         * Creates a counting child of the given classloader.
-         * @param parent parent to delegate other classes and resources to
-         */
-        CountingLoader(ClassLoader parent) { super(parent); }
-
-        /**
-         * Detects discovery of SDO format providers.
-         * @param name resource name sought by ServiceLoader
-         * @return matching resources from the parent loader
-         * @throws IOException when the underlying loader cannot read resources
-         */
-        @Override public Enumeration<URL> getResources(String name) throws IOException {
-            if (name.equals("META-INF/services/" +
-                    AIiSmartDataObjectFormatBindingProvider.class.getName())) scans++;
-            return super.getResources(name);
-        }
-    }
-
     /**
-     * Runs the executable regression without a test framework.
-     * @param args unused arguments
-     * @throws AssertionError if provider discovery repeats or is not eager
+     * Metadata are resolved once per class, without a duplicate provider registry.
+     * CPDiscovery inspection of factories does not instantiate bindings.
      */
-    public static void main(String[] args) {
-        Thread thread = Thread.currentThread();
-        ClassLoader original = thread.getContextClassLoader();
-        CountingLoader counting = new CountingLoader(original);
-        try {
-            thread.setContextClassLoader(counting);
-            var metadata = AIsSmartDataObjectMetadataRegistry.forType(NeutralSDO.class);
-            int firstScanCount = counting.scans;
-            if (firstScanCount == 0) throw new AssertionError("first metadata access did not discover providers");
-            var providers = AIsSmartDataObjectFormatBindingProviderRegistry.getProviders();
-            for (int i = 0; i < 100; i++) {
-                if (!metadata.getFields().isEmpty()) throw new AssertionError("neutral metadata changed");
-                if (AIsSmartDataObjectMetadataRegistry.forType(NeutralSDO.class) != metadata)
-                    throw new AssertionError("metadata were not cached by class identity");
-                metadata.getFormatBindings();
-                if (AIsSmartDataObjectFormatBindingProviderRegistry.getProviders() != providers)
-                    throw new AssertionError("provider instances were not cached");
-            }
-            AIsSmartDataObjectMetadataRegistry.forType(SecondNeutralSDO.class);
-            if (counting.scans != firstScanCount)
-                throw new AssertionError("repeated provider discovery: " + counting.scans);
-            System.out.println("OK: eager Java metadata and once-only ServiceLoader discovery");
-        } finally {
-            thread.setContextClassLoader(original);
+    @Test
+    public void testMetadataSnapshot() {
+        var catalog = AIsCategoryProviderDiscovery.getRegistry();
+        var registrations = catalog.getAvailableFactoryMetadata(
+                AIiSmartDataObjectFormatBindingProviderFactory.class);
+        var metadata = AIsSmartDataObjectMetadataRegistry.forType(NeutralSDO.class);
+        for (int i = 0; i < 100; i++) {
+            if (AIsSmartDataObjectMetadataRegistry.forType(NeutralSDO.class) != metadata)
+                throw new AssertionError("SDO metadata lost its class-identity cache");
+            if (!metadata.getFields().isEmpty())
+                throw new AssertionError("Neutral SDO has unexpected fields");
+            if (!registrations.equals(catalog.getAvailableFactoryMetadata(
+                    AIiSmartDataObjectFormatBindingProviderFactory.class)))
+                throw new AssertionError("CPDiscovery catalog changed without registration");
         }
+        AIsSmartDataObjectMetadataRegistry.forType(SecondNeutralSDO.class);
     }
 }

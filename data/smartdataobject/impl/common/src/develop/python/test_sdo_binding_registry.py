@@ -89,105 +89,93 @@ def test_empty_dataobject_implementation_is_valid():
     assert len(registry.getBindingsForReadContract(AIigEmpty)) == 1
 
 
-def test_eager_format_metadata_with_single_process_discovery(monkeypatch) -> None:
-    """Format metadata are eager, while service discovery is once per process."""
-    import eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry as discovery
-    from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry import (
-        AIsSmartDataObjectFormatBindingProviderRegistry as Registry,
-    )
-    calls = {'entry_points': 0, 'load': 0, 'instantiate': 0, 'resolve': 0}
+def test_cpdiscovery_metadata_resolution_uses_one_cached_provider_per_factory():
+    """One CPDiscovery factory instance serves multiple SDO types and stable metadata."""
+    from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
+    from eu.algites.lib.factory.cpdiscovery.impl.standard.aic_category_provider_registry import AIcCategoryProviderRegistry
+    from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
+    from eu.algites.lib.factory.cpdiscovery.aii_category_provider_resolution_context import AIiCategoryProviderResolutionContext
+    from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_provider_factory import AIiSmartDataObjectFormatBindingProviderFactory
+    from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_provider import AIiSmartDataObjectFormatBindingProvider
 
+    counts = {'create': 0, 'resolve': 0}
     class FormatMetadata:
         def getFormatId(self): return 'TEST'
         def getProviderId(self): return 'unit-test'
-
     class Provider:
-        def __init__(self): calls['instantiate'] += 1
         def getFormatId(self): return 'TEST'
         def getProviderId(self): return 'unit-test'
         def resolveMetadata(self, metadata):
-            calls['resolve'] += 1
-            assert metadata.getFields()  # Common metadata must be fully available.
+            counts['resolve'] += 1
+            assert len(metadata.getFields()) == 1
             return FormatMetadata()
+        def createMarshaller(self): return None
+        def createUnmarshaller(self): return None
 
-    class EntryPoint:
-        def load(self):
-            calls['load'] += 1
-            return Provider
+    @category_provider_factory(provider_id='unit-test', categories=('TEST',))
+    class Factory(AIiSmartDataObjectFormatBindingProviderFactory):
+        def __init__(self): self.provider = Provider()
+        def get_implementation_interface_type(self): return AIiSmartDataObjectFormatBindingProvider
+        def get_context_interface_type(self): return AIiCategoryProviderResolutionContext
+        def create_instance(self, category, context):
+            counts['create'] += 1
+            assert category == 'TEST' and context is None
+            return self.provider
 
-    def entry_points(**kwargs):
-        assert kwargs['group'] == Registry.ENTRY_POINT_GROUP
-        calls['entry_points'] += 1
-        # Duplicate service declarations must not instantiate a provider twice.
-        return (EntryPoint(), EntryPoint())
-
-    # Isolate this test from the runtime's process-scoped provider snapshot.
-    monkeypatch.setattr(discovery, 'entry_points', entry_points)
-    monkeypatch.setattr(Registry, '_discovered', None)
-    monkeypatch.setattr(Registry, '_explicit', {})
-
-    class First(AIcSmartDataObject):
-        @AIaDataObjectField(dataFieldName='first')
-        def getFirst(self) -> str: return self.get_RawField('First')
-
-    class Second(AIcSmartDataObject):
-        @AIaDataObjectField(dataFieldName='second')
-        def getSecond(self) -> str: return self.get_RawField('Second')
-
-    first = AIsSmartDataObjectMetadataRegistry.forType(First)
-    assert first.getFormatBinding('TEST', 'unit-test') is not None
-    assert calls == {'entry_points': 1, 'load': 2, 'instantiate': 1, 'resolve': 1}
-
-    for _ in range(100):
-        assert AIsSmartDataObjectMetadataRegistry.forType(First) is first
-        assert First().get_RawField('First') is None
-        assert Registry.getProviders('TEST')[0] is Registry.getProviders()[0]
-
-    assert calls == {'entry_points': 1, 'load': 2, 'instantiate': 1, 'resolve': 1}
-    second = AIsSmartDataObjectMetadataRegistry.forType(Second)
-    assert second.getFormatBinding('TEST', 'unit-test') is not None
-    assert calls == {'entry_points': 1, 'load': 2, 'instantiate': 1, 'resolve': 2}
+    registry = AIcCategoryProviderRegistry()
+    factory = Factory()
+    registry.register_factories('tests', (factory,))
+    previous = AIsCategoryProviderDiscovery._registry
+    AIsCategoryProviderDiscovery.set_registry(registry)
+    try:
+        class First(AIcSmartDataObject):
+            @AIaDataObjectField(dataFieldName='first')
+            def getFirst(self) -> str: return self.get_RawField('First')
+        class Second(AIcSmartDataObject):
+            @AIaDataObjectField(dataFieldName='second')
+            def getSecond(self) -> str: return self.get_RawField('Second')
+        first = AIsSmartDataObjectMetadataRegistry.forType(First)
+        assert first.getFormatBinding('TEST', 'unit-test') is not None
+        for _ in range(20):
+            assert AIsSmartDataObjectMetadataRegistry.forType(First) is first
+        second = AIsSmartDataObjectMetadataRegistry.forType(Second)
+        assert second.getFormatBinding('TEST', 'unit-test') is not None
+        assert counts == {'create': 2, 'resolve': 2}
+        assert registry.get_instance(AIiSmartDataObjectFormatBindingProviderFactory, 'TEST', None) is factory.provider
+        assert registry.get_available_categories(AIiSmartDataObjectFormatBindingProviderFactory) == {'TEST'}
+    finally:
+        AIsCategoryProviderDiscovery.set_registry(previous)
 
 
-def test_empty_discovery_result_is_cached(monkeypatch) -> None:
-    """No entry points is a stable result, not a reason for another scan."""
-    import eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry as discovery
-    from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry import (
-        AIsSmartDataObjectFormatBindingProviderRegistry as Registry,
-    )
-    scans = []
-
-    def no_entry_points(**kwargs):
-        scans.append(kwargs['group'])
-        return ()
-
-    monkeypatch.setattr(discovery, 'entry_points', no_entry_points)
-    monkeypatch.setattr(Registry, '_discovered', None)
-    monkeypatch.setattr(Registry, '_explicit', {})
-    assert Registry.getProviders('XML') == ()
-    assert Registry.getProviders('JSON') == ()
-    assert Registry.getProviders('YAML') == ()
-    assert len(scans) == 1
+def test_unconfigured_cpdiscovery_has_no_format_contributions():
+    """Common SDO can exist without an installed optional format provider."""
+    from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
+    previous = AIsCategoryProviderDiscovery._registry
+    AIsCategoryProviderDiscovery.set_registry(None)
+    try:
+        class Neutral(AIcSmartDataObject):
+            @AIaDataObjectField()
+            def getValue(self) -> str: return self.get_RawField('Value')
+        metadata = AIsSmartDataObjectMetadataRegistry.forType(Neutral)
+        assert metadata.getFormatBindings() == ()
+        assert AIsSmartDataObjectMetadataRegistry.forType(Neutral) is metadata
+    finally:
+        AIsCategoryProviderDiscovery.set_registry(previous)
 
 
-def test_concurrent_metadata_requests_share_one_discovery(monkeypatch) -> None:
-    """Multiple parallel first callers cannot instantiate the same service twice."""
+def test_concurrent_metadata_requests_use_one_cpdiscovery_snapshot():
+    """Concurrent metadata creation uses the same selected factory provider."""
     from concurrent.futures import ThreadPoolExecutor
-    import eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry as discovery
-    from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry import (
-        AIsSmartDataObjectFormatBindingProviderRegistry as Registry,
-    )
-    scans = []
-
-    def no_entry_points(**kwargs):
-        scans.append(kwargs['group'])
-        return ()
-
-    monkeypatch.setattr(discovery, 'entry_points', no_entry_points)
-    monkeypatch.setattr(Registry, '_discovered', None)
-    monkeypatch.setattr(Registry, '_explicit', {})
-    classes = [type('ConcurrentSDO' + str(i), (AIcSmartDataObject,), {}) for i in range(20)]
-    with ThreadPoolExecutor(max_workers=8) as executor:
-        results = list(executor.map(AIsSmartDataObjectMetadataRegistry.forType, classes))
-    assert len(results) == 20
-    assert len(scans) == 1
+    from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
+    from eu.algites.lib.factory.cpdiscovery.impl.standard.aic_category_provider_registry import AIcCategoryProviderRegistry
+    registry = AIcCategoryProviderRegistry()
+    previous = AIsCategoryProviderDiscovery._registry
+    AIsCategoryProviderDiscovery.set_registry(registry)
+    try:
+        classes = [type('ConcurrentSDO' + str(i), (AIcSmartDataObject,), {}) for i in range(20)]
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            results = list(executor.map(AIsSmartDataObjectMetadataRegistry.forType, classes))
+        assert len(results) == 20
+        assert all(not result.getFormatBindings() for result in results)
+    finally:
+        AIsCategoryProviderDiscovery.set_registry(previous)

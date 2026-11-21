@@ -9,6 +9,18 @@
 
 Serializer scope: XML/XSD output supports namespace-qualified nodes, XML attributes and repeated `maxOccurs` element siblings using the original QName; empty collections emit no repeated elements. Java and Python both emit XSD lexical boolean values (`true`/`false`) and canonical enum wire values (Java generated enums implement `AIiEnumItem.code()`, Python generated enums expose `code()` and `value`). Collection-style `<Item>` wrappers are restricted to generic/diagnostic collection output, not canonical repeating XML fields. The runtime does **not** yet provide a schema-aware XML decoder accepting elements out of input order. Strict XSD validation, including `xs:sequence` ordering, is a separate operation. Normal JSON schema-compatible output refuses cycles; reference-preserving JSON uses its own encoding. See tests for supported cases.
 
+### Cloning and read-only proxy identity
+
+Writable SDO implementations provide `clone()` and `deepClone()` through the
+cloning interfaces in `common/util` (`eu.algites.lib.common.object.cloning`).
+Shallow cloning copies raw-state storage but shares referenced values; deep
+cloning traverses supported SDO and container types, preserving aliasing and
+cycles via a single identity context. Clones must own newly initialized
+read-only proxies, rather than retaining the proxy of the source SDO.
+See the [binding reference](common/SDO-BINDING-REFERENCE.md) and
+[general cloning API](../../../common/util/README.md#identity-preserving-cloning)
+for extension hooks, exact-class validation and hash-container caveats.
+
 ### Semantic field identity versus external data name
 
 A standard getter `getCustomerId()` defines internal semantic identity
@@ -50,23 +62,26 @@ specific DTO classes. Cyclic inline object graphs are rejected because canonical
 mapping has no universal reference encoding; use the configurable general SDO
 text format profiles for reference-preserving serialization.
 
-## Cachování efektivních metadat polí
+## Effective field metadata caching
 
-Java runtime `AIcSmartDataMetadata` vyhodnocuje read-only DO gettery,
-zděděné anotace a technologická XML mapování **při prvním přístupu k typu**.
-Výsledný neměnný deskriptor v `ClassValue` uchovává vedle identity/getteru
-přímo odkazy na anotace string/numeric/list/object constraints, deklarované
-indexové klíče, pravidla čtení a normalizované XML QName. Validace a tvorba
-indexovaných kolekcí tak anotace z getteru opakovaně nevyhledávají.
-Covariantní override bez opakovaných constraints přebírá omezení ze svého
-předka; XML-only override doplňuje mapování, aniž by ztratil obecná metadata.
+The Java SDO metadata registry resolves inherited annotations and
+format-specific XML bindings **on first access to the concrete type**.
+Its immutable descriptor, cached using `ClassValue`, retains the getter
+identity and references to string, numeric, list, and object constraints,
+index-key declarations, default policies, and normalized XML QNames.
+Validation and indexed-collection creation use these resolved descriptors
+rather than repeatedly reflecting on getters.
 
-Python runtime má odpovídající efektivní field deskriptory v cache
-vlastněné **konkrétní třídou**. Cache rodiče se nesmí použít pro potomka;
-explicitní resolver vlastní naming konvence pro jednu operaci cache obchází.
-Schématové metadatové anotace tak zůstávají jediným autoritativním zdrojem
-struktury, ale serializace a validace pracují s již sjednocenými deskriptory.
-To nemění read-only DO API ani nezávislost Defs a SDO generátorů.
+Covariant overrides inherit constraints not redeclared on the overriding
+getter. An XML-only override can refine the wire mapping without losing
+schema-neutral field metadata. Python maintains corresponding effective
+field descriptors in a cache **owned by the exact implementation class**;
+a subclass never reuses its parent's class cache. An explicit per-operation
+naming resolver bypasses the cache when its semantics require it.
+
+Source DataObject annotations remain authoritative, while serialization and
+validation use the resolved effective metadata. Neither read-only DataObject
+API nor the separation of Defs and SDO Codegen changes.
 
 ## Typed virtual SDO mappings (Java and Python)
 
@@ -159,37 +174,38 @@ contract graph. Defs/SDO generators in `pub.tool.General` are independently vers
 need to be synchronized with the technology-specific API in this library.
 
 
-## Živé kolekce, dynamické indexy a raw empty (1.1-SNAPSHOT)
+## Live collections, dynamic indexes, and explicit raw empty
 
-SDO gettery pro seznamy/objektové kolekce vracejí *živou* instanci vlastněnou
-příslušným objektem. Po prvním getteru je připravena k `add()`/`append()` a
-není potřeba veřejný `setX(list)`; SDO generátor takový setter nevytváří.
-`_unset_Xxxx()` odpojí původní kolekci; stará reference zůstává modifikovatelná,
-ale nadále neovlivňuje nový seznam vrácený následujícím getterem. Indexovaný
-seznam používá `AIiMultiMappedList`, jehož klíče jsou v anotacích read-only DO.
+An SDO list/object-collection getter returns a **live instance** owned by the
+containing object. It is ready for `add()` or `append()` after the first
+getter call; SDO Codegen does not emit a public `setX(list)` method.
+`_unset_Xxxx()` detaches the current collection. An older reference remains
+mutable but no longer affects the new collection returned by the getter.
+Indexed lists implement `AIiMultiMappedList`; their key definitions come
+from the read-only DataObject annotations.
 
-`AIcMultiMappedList()` má **dynamické** definice. Konstruktor s definicemi
-přijímá explicitní `dynamicKeyDefs` (Python `dynamic_key_defs`), staré
-jednoargumentové přetížení zůstává dočasně deprecated/fixed. Operace
-`getKeyCount()`, `isOneKeyList()`, `isDynamicKeyDefsList()`, `addKeyDefinition()`,
-`removeKeyDefinition()`, `clearKeyDefinitions()` a `getOneKeyMap()` jsou
-k dispozici v Javě a ekvivalentně Pythonu. Jediný klíč se mapuje na **skupinu
-hodnot**, nikoli na jednu hodnotu. Přidání nové definice již obsazenému seznamu
-validuje index před publikací a na konfliktu zůstane beze změny.
+`AIcMultiMappedList()` supports **dynamic key definitions**. The constructor
+accepting definitions takes `dynamicKeyDefs` (`dynamic_key_defs` in Python).
+The older one-argument overload remains temporarily deprecated and fixed.
+The Java API includes `getKeyCount()`, `isOneKeyList()`,
+`isDynamicKeyDefsList()`, `addKeyDefinition()`, `removeKeyDefinition()`,
+`clearKeyDefinitions()`, and `getOneKeyMap()`; Python provides matching
+operations. A key maps to a **group of values**, not a single value.
+When adding a key definition to a populated list, the new index is validated
+before publication; a conflict leaves the list unchanged.
 
-SDO ukládá jediný interní sentinel `EMPTY_VALUE`; `setXxx("")` nadále
-ukládá skutečný řetězec. U polí s povoleným empty může `_setEmpty_Xxxx()`
-nastavit sentinel, `_isEmpty_Xxxx()` jej rozpozná. Při XML parsování
-prázdného elementu a `isEmptyAllowed=true` vzniká sentinel; XML serializace
-vypíše prázdný element a nevloží efektivní default. Proto round-trip
-`setXxx("") → XML → parse` může dát jiný **raw** objekt, ale totéž XML.
-`CONSTRAINT_DEFAULT` odmítá přiřazení odlišné od XSD fixed hodnoty i explicitní
-empty a nenasazuje hodnotu do nepřítomného pole. Fixed hodnota se porovnává
-v deklarovaném typu (například `fixed="1"` pro `int` je číslo 1, nikoli text
-`"1"`). Java runtime při ukládání akceptuje boxované hodnoty primitivních
-getterů (`int` ↔ `Integer`), Python nedovoluje použít `True` jako `int`.
-Při neplatném typu nebo jiné fixed hodnotě setter odmítne zápis beze změny
-raw úložiště.
+An SDO uses one internal `EMPTY_VALUE` sentinel. `setXxx("")` still stores a
+real string. `_setEmpty_Xxxx()` sets the sentinel for fields permitting empty,
+and `_isEmpty_Xxxx()` detects it. Parsing an empty XML element for a field
+with `isEmptyAllowed=true` creates the sentinel; XML serialization emits an
+empty element without substituting the effective default. Thus
+`setXxx("") → XML → parse` may produce different **raw** state but identical
+XML. `CONSTRAINT_DEFAULT` rejects assignments not equal to the XSD `fixed`
+value, including explicit empty, and does not populate absent fields.
+Fixed values are compared in the declared type (`fixed="1"` for `int` is
+integer 1, not string `"1"`). Java accepts boxed values for primitive getters
+(`int` / `Integer`); Python does not treat `True` as an integer value.
+Invalid type or fixed-value assignments leave raw storage unchanged.
 
 ## Canonical QName-aware XML input
 

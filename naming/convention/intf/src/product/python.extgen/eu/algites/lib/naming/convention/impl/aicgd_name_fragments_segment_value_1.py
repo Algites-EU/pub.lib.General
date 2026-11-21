@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_1 import AIigNameFragmentsSegmentValueContent_1
 from eu.algites.lib.data.dataobject.aicd_data_object import AIcdDataObject
 from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import AInFieldSetterInheritancePolicy
+from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
 from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_yaml_schema import AIaDataObjectYamlSchema
 from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
 from eu.algites.lib.naming.convention.impl.intf.aiigd_name_fragments_segment_value_1 import AIigdNameFragmentsSegmentValue_1
@@ -50,3 +51,26 @@ class AIcgdNameFragmentsSegmentValue_1(AIcSmartDataObject, AIigdNameFragmentsSeg
 
     def _unset_Content(self):
         self.unset_Field('Content')
+
+    def __init__(self, aMapping=None):
+        """Initialize writable semantic fields and one stable read-only proxy."""
+        super().__init__(aMapping)
+        self._sdo_read_only_proxy = self.ROP(self)
+
+    def getReadOnlyProxy(self) -> "AIcgdNameFragmentsSegmentValue_1.ROP":
+        """Return this SDO instance’s unique live read-only proxy."""
+        return self._sdo_read_only_proxy
+
+    class ROP(AIcSmartDataObjectProxy, AIigNameFragmentsSegmentValue_1):
+        """Read-only schema interface projection with stable nested SDO identity."""
+        def __init__(self, aOwner):
+            """Retain the parent SDO; never examine an incomplete object."""
+            super().__init__(aOwner)
+
+        def getKind(self):
+            """Return a non-mutating read-only view of Kind."""
+            return self._getReadOnlyEffectiveField('Kind')
+
+        def getContent(self):
+            """Return a non-mutating read-only view of Content."""
+            return self._getReadOnlyEffectiveField('Content')

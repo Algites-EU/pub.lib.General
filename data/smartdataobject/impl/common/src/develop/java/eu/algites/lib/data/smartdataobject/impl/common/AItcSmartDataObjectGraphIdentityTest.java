@@ -1,5 +1,7 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+
+import org.testng.annotations.Test;
 import eu.algites.lib.common.enums.AIiEnumItem;
 import eu.algites.lib.data.dataobject.AIaDataObjectField;
 import eu.algites.lib.data.dataobject.AIiDataObject;
@@ -13,7 +15,6 @@ import java.util.Map;
  * @author linhart1
  */
 public final class AItcSmartDataObjectGraphIdentityTest {
-    private AItcSmartDataObjectGraphIdentityTest() { }
 
     /** External codes must not be derived from Java enum constant names. */
     enum Color implements AIiEnumItem<String> {
@@ -46,9 +47,9 @@ public final class AItcSmartDataObjectGraphIdentityTest {
     }
 
     /** Executes the regression assertions.
-     * @param args unused command-line arguments
      */
-    public static void main(String[] args) {
+    @Test
+    public void testRegression() {
         var registry = AIcSmartDataObjectBindingRegistry.builder().register(NodeSDO.class).build();
         var node = new NodeSDO(); node.setColor(Color.RED);
         var tree = AIsSmartDataObjectDataTree.toData(node, registry);

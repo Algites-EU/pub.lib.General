@@ -318,6 +318,16 @@ For a standalone native Java/Python release without GitHub Actions or the Modust
 `bash devops/bootstrap/bootstrap.sh --prepare-only` to compile and verify every product, then
 `bash devops/bootstrap/bootstrap.sh --upload` to prepare afresh and publish them in one authenticated
 Cloudsmith session. The bootstrap has a fast `--plan-only` dry run. See
-[`devtools/bootstrap/README.md`](devtools/bootstrap/README.md) for prerequisites, manifests,
+[`devops/bootstrap/README.md`](devops/bootstrap/README.md) for prerequisites, manifests,
 repo/version options and limitations.
+
+## SmartDataObject and CPDiscovery APIs
+
+The independent SDO runtime lives in `data/smartdataobject/impl/common`, with
+separate JSON/YAML/XML binding artifacts and CPDiscovery-selected string
+renderers. See the [SDO binding and renderer reference](data/smartdataobject/impl/common/SDO-BINDING-REFERENCE.md),
+[XML_XSD guide](data/smartdataobject/impl/format/xml/README.md),
+[text profiles](text/format/README.md) and [CPDiscovery reference](factory/cpdiscovery/README.md).
+Java development tests use TestNG rather than standalone `main()` methods;
+`devops/bootstrap-tests/test_lib_java_testng_policy.py` guards this convention.
 

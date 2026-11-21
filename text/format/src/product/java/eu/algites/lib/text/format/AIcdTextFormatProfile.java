@@ -16,7 +16,7 @@ public record AIcdTextFormatProfile(
         AInTextFormatType formatType,
         AInTextReferenceEncoding referenceEncoding,
         boolean diagnostic,
-        Set<AInTextOutputObjectReferenceMode> supportedModes) implements AIiTextFormatProfile {
+        Set<AInTextOutputObjectReferenceMode> supportedModes) implements AIiStandardTextFormatProfile {
     /**
      * Creates an immutable text formatting profile and its supported reference modes.
      * @param id id supplied to the operation
@@ -34,8 +34,12 @@ public record AIcdTextFormatProfile(
     }
     /** {@inheritDoc} */
     @Override public String getId() { return id; }
+    /** Returns the previous enum-valued format type for existing callers.
+     * @return enumerated built-in format type
+     */
+    public AInTextFormatType getFormatType() { return formatType; }
     /** {@inheritDoc} */
-    @Override public AInTextFormatType getFormatType() { return formatType; }
+    @Override public String getFormatTypeCode() { return formatType.code(); }
     /** {@inheritDoc} */
     @Override public AInTextReferenceEncoding getReferenceEncoding() { return referenceEncoding; }
     /** {@inheritDoc} */

@@ -1,12 +1,14 @@
 from __future__ import annotations
 from collections.abc import Iterable, MutableSequence, Callable
+from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
+from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from eu.algites.lib.common.interval.ais_interval_utils import AIsIntervalUtils
 from eu.algites.lib.common.list.ain_bounds_mutation_policy import AInBoundsMutationPolicy
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from eu.algites.lib.common.list.aicd_bounded_list_validation_issue import AIcdBoundedListValidationIssue
 T = __import__('typing').TypeVar('T')
 
-class AIcBoundedList(AIiBoundedList[T]):
+class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"]):
     """Bounded mutable list. Every size change is transactional; callbacks edit a detached copy.
 
     Constructor accepts (min_size, max_size[, policy]) or (AIiInterval[, policy]).
@@ -31,6 +33,25 @@ class AIcBoundedList(AIiBoundedList[T]):
         if self._min_size is not None and self._max_size is not None and self._min_size > self._max_size:
             raise ValueError('Minimum size exceeds maximum size')
         self._values: list[T] = []
+
+    def clone(self):
+        """Create independent list storage with the original element references."""
+        cloned = AIsDeepCloneUtils.checkedClone(self,
+                                                type(self)(self._min_size, self._max_size, self._policy))
+        cloned._values[:] = self._values
+        return cloned
+
+    def deepCloneWithContext(self, aContext):
+        """Graph-aware clone preserving aliases and cardinality constraints."""
+        existing = AIsDeepCloneUtils.findClone(self, aContext)
+        if existing is not None:
+            return existing
+        cloned = self.clone()
+        cloned._values.clear()
+        AIsDeepCloneUtils.registerClone(self, cloned, aContext)
+        cloned._values.extend(AIsDeepCloneUtils.deepCloneValue(value, aContext)
+                              for value in self._values)
+        return cloned
 
     def getMinSize(self) -> int | None: return self._min_size
     def getMaxSize(self) -> int | None: return self._max_size

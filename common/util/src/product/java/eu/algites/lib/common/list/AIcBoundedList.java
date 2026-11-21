@@ -1,5 +1,8 @@
 package eu.algites.lib.common.list;
 
+import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
+import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
+import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import eu.algites.lib.common.interval.AIiInterval;
 import eu.algites.lib.common.interval.AInIntervalBoundary;
 import eu.algites.lib.common.interval.AIsIntervalUtils;
@@ -26,8 +29,8 @@ import java.util.function.Predicate;
  *
  * @param <T> element type
  */
-public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, AIiBoundedList<T> {
-    private final List<T> values = new ArrayList<>();
+public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, AIiBoundedList<T>, AIiDeeplyCloneable<AIcBoundedList<T>> {
+    private List<T> values = new ArrayList<>();
     private final Integer minSize;
     private final Integer maxSize;
     private final AInBoundsMutationPolicy mutationPolicy;
@@ -90,6 +93,39 @@ public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, 
     public Integer getMaxSize() { return maxSize; }
     /** Returns the selected mutation policy. */
     public AInBoundsMutationPolicy getMutationPolicy() { return mutationPolicy; }
+
+    /**
+     * Copies list storage and cardinality policy but preserves value references.
+     * A subclass inherits the same runtime-class-preserving shallow operation.
+     * @return a new list with independent storage and the same element references
+     */
+    @SuppressWarnings("unchecked")
+    @Override public AIcBoundedList<T> clone() {
+        try {
+            AIcBoundedList<T> cloned = (AIcBoundedList<T>) super.clone();
+            cloned.values = new ArrayList<>(values);
+            cloned.modCount = 0;
+            return AIsDeepCloneUtils.checkedClone(this, cloned);
+        } catch (CloneNotSupportedException error) {
+            throw new AssertionError("AIcBoundedList implements Cloneable", error);
+        }
+    }
+
+    /**
+     * Deep-clones elements using one shared identity map for reference cycles.
+     * @param aContext context shared by all nested graph nodes
+     * @return a detached list with cloned supported element graphs
+     */
+    @SuppressWarnings("unchecked")
+    @Override public AIcBoundedList<T> deepCloneWithContext(AIiDeepCloneContext aContext) {
+        Object existing = AIsDeepCloneUtils.findClone(this, aContext);
+        if (existing != null) return (AIcBoundedList<T>) existing;
+        AIcBoundedList<T> cloned = clone();
+        cloned.values.clear();
+        AIsDeepCloneUtils.registerClone(this, cloned, aContext);
+        for (T value : values) cloned.values.add((T) AIsDeepCloneUtils.deepCloneValue(value, aContext));
+        return cloned;
+    }
 
     /** {@inheritDoc} */
     @Override public int size() { return values.size(); }

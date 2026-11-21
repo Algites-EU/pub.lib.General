@@ -481,7 +481,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 ? Set.of("synthetic_property_type", "synthetic_list_item_type", "synthetic_map_value_type",
                         "synthetic_positional_item_type", "synthetic_choice_variant_type",
                         "synthetic_group_type", "synthetic_inline_enum_type", "string_enum_item", "non_string_enum_item")
-                : Set.of("raw_getter", "raw_presence_checker_method", "raw_unsetter", "raw_empty_setter", "raw_empty_checker_method");
+                : Set.of("raw_getter", "raw_presence_checker_method", "raw_unsetter", "raw_empty_setter", "raw_empty_checker_method", "read_only_proxy_class");
         JsonNode locCommonRoles = locCommon.path("StructureNaming");
         JsonNode locSpecificRoles = locSpecific.path("StructureNaming");
         if (!locCommonRoles.isObject() || !locSpecificRoles.isObject()

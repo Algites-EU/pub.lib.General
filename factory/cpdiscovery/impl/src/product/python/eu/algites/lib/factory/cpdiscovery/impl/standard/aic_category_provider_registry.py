@@ -104,43 +104,57 @@ class AIcCategoryProviderRegistry(AIiCategoryProviderRegistry):
         if not category or category.strip() != category:
             raise ValueError(f'Invalid category: {category!r}')
         snapshot = self._snapshot
+        def matching(provider_id=None):
+            return [factory for (kind, name, pid), factory in snapshot.factories.items()
+                    if issubclass(kind, factory_type) and name == category
+                    and (provider_id is None or pid == provider_id)]
         if provider_ids:
             for provider_id in provider_ids:
                 if not provider_id or provider_id.strip() != provider_id:
                     raise ValueError(f'Invalid provider ID: {provider_id!r}')
-                factory = snapshot.factories.get((factory_type, category, provider_id))
-                if factory is not None:
-                    return factory
+                matches = matching(provider_id)
+                unique = {id(item): item for item in matches}
+                if len(unique) > 1:
+                    raise AIxCategoryProviderConflictException(
+                        f'Ambiguous provider {provider_id} across factory specializations')
+                if unique:
+                    return next(iter(unique.values()))
             return None
         default_provider = snapshot.defaults.get((factory_type, category))
         if default_provider is not None:
-            return snapshot.factories.get((factory_type, category, default_provider))
-        matches = [factory for (kind, name, _), factory in snapshot.factories.items()
-                   if kind is factory_type and name == category]
+            return self.find_factory(factory_type, category, [default_provider])
+        matches = {id(item): item for item in matching()}
         if len(matches) > 1:
             raise AIxCategoryProviderUnavailableException(
                 f'Ambiguous provider for {factory_type}/{category}; supply preferred provider IDs')
-        return matches[0] if matches else None
+        return next(iter(matches.values())) if matches else None
 
     def get_available_categories(self, factory_type: type) -> frozenset[str]:
-        """Inspect category presence without instantiating any implementation."""
+        """Inspect categories of matching specializations without creating implementations."""
         return frozenset(category for kind, category, _ in self._snapshot.factories
-                         if kind is factory_type)
+                         if issubclass(kind, factory_type))
+
+    def get_available_categories_for_provider(self, factory_type: type, provider_id: str) -> frozenset[str]:
+        """Inspect all categories for the exact provider under assignable factory types."""
+        if not provider_id or provider_id.strip() != provider_id:
+            raise ValueError(f'Invalid provider ID: {provider_id!r}')
+        return frozenset(category for kind, category, pid in self._snapshot.factories
+                         if issubclass(kind, factory_type) and pid == provider_id)
 
     def get_available_provider_ids(self, factory_type: type, category: str) -> frozenset[str]:
-        """Inspect registered providers for an interface and category."""
+        """Inspect registered provider IDs for an assignable interface and category."""
         return frozenset(provider_id for kind, name, provider_id in self._snapshot.factories
-                         if kind is factory_type and name == category)
+                         if issubclass(kind, factory_type) and name == category)
 
     def get_available_factory_metadata(self, factory_type: type) -> tuple[AIiCategoryProviderFactoryMetadata, ...]:
-        """Return immutable, sorted metadata for one specialized factory contract."""
+        """Return metadata of all assignable factory specializations."""
         snapshot = self._snapshot
         result = [AIcdCategoryProviderFactoryMetadata(category, provider_id,
                    factory.get_implementation_interface_type(), factory.get_context_interface_type(),
                    snapshot.defaults.get((kind, category)) == provider_id,
                    f'{type(factory).__module__}.{type(factory).__qualname__}')
                   for (kind, category, provider_id), factory in snapshot.factories.items()
-                  if kind is factory_type]
+                  if issubclass(kind, factory_type)]
         return tuple(sorted(result, key=lambda item: (item.category, item.provider_id)))
 
     @staticmethod

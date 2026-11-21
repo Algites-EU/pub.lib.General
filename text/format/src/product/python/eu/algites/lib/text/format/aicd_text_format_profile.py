@@ -13,3 +13,10 @@ class AIcdTextFormatProfile:
     supported_modes: frozenset[AInTextOutputObjectReferenceMode]
     def is_reference_mode_supported(self, mode: AInTextOutputObjectReferenceMode) -> bool:
         return mode in self.supported_modes
+
+    def getId(self) -> str: return self.id
+    def getFormatTypeCode(self) -> str: return self.format_type.code()
+    def getReferenceEncoding(self) -> AInTextReferenceEncoding: return self.reference_encoding
+    def isDiagnostic(self) -> bool: return self.diagnostic
+    def isReferenceModeSupported(self, aMode: AInTextOutputObjectReferenceMode) -> bool:
+        return aMode in self.supported_modes

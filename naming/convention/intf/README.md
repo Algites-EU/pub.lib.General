@@ -6,21 +6,20 @@ Both schemas publish directly beneath `eu/algites/lib/naming/convention/`, with 
 
 Source-code-specific JSONDEFS/YAMLDEFS/XMLDEFS and their typed generated API belong to the sibling artifact `pub.lib.General_naming.convention.sourcecode`. Source-code profiles continue to live in their named `profile/*` artifacts.
 
-Bázové JSONDEFS/YAMLDEFS schéma `common-naming-conventions_1` je záměrně
-otevřené pro specializované profily: na kořenovém objektu **vynechává**
-`additionalProperties`. Standardní JSON Schema tím další vlastnosti stále
-povoluje, ale Defs Codegen nevytváří netypovaný getter
-`Map<String, Object>`/`dict[str, Any]`. Explicitní
-`additionalProperties: true` nelze použít pro veřejné typované API bez
-konkrétního schématu hodnot.
+The base JSONDEFS/YAMLDEFS schema `common-naming-conventions_1` is
+intentionally open to specialized profiles: its root **omits**
+`additionalProperties`. JSON Schema still allows extra properties, but
+Defs Codegen does not invent an untyped `Map<String,Object>` or
+`dict[str, Any]` getter. Explicit `additionalProperties: true` cannot
+provide a typed public API without a concrete value schema.
 
-Kolekce `$defs` (`IdentifierConventions`, `VersionConventions`, `NameFragments`,
-`NameCompositions`) odpovídají XSD: objekt s pojmenovaným polem
-`IdentifierConvention` / `VersionConvention` / `NameFragment` /
-`NameComposition`, obsahujícím seznam položek s povinným `name`.
-Původní mapy pod dynamickými klíči nejsou publikovaným vstupním formátem.
-Java a Python katalogy při načtení vytvoří interní index podle `name` a
-odmítají duplicity; pořadí položek a segmentů zůstává zachované.
+The `$defs` collection structures (`IdentifierConventions`,
+`VersionConventions`, `NameFragments`, `NameCompositions`) mirror XSD:
+objects contain named `IdentifierConvention`, `VersionConvention`,
+`NameFragment`, or `NameComposition` lists with a mandatory `name` per item.
+Dynamically keyed maps are not a published input format. Java and Python
+catalog readers build an internal `name` index, reject duplicate names,
+and preserve the declaration order of items and segments.
 
 Each list's `items` references an **explicit, named** `$defs` type; the
 matching XMLDEFS `xs:element` references the corresponding named

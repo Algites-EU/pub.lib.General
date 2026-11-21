@@ -29,7 +29,7 @@ An optional default property uses the key
 `<providerId>`. Conflicting values for the same key are errors. Without a
 default, unique-provider selection is automatic; multiple candidates are an error.
 
-## Presence checks and ordered provider fallback (17 November 2026)
+## Presence checks and ordered provider fallback
 
 The registry supports **inspection without implementation creation** in Java and Python.
 `findFactory(factoryInterface, category, providerIds)` / `find_factory(factory_type,
@@ -40,6 +40,14 @@ An explicit preference list is authoritative: a registry default is not appended
 implicitly. A null/empty preference list uses the configured default, otherwise
 a unique registered provider; multiple providers without a default are ambiguous
 and raise `AIxCategoryProviderUnavailableException`.
+
+For every `Class<? extends AIiCategoryProviderFactory<?, ?>>` query,
+factory types are filtered by **assignability**: a query for the base
+`AIiCategoryProviderFactory` includes all specialized factories; querying a
+subinterface includes only matching registered specializations. The overloaded
+`getAvailableCategories(aFactoryType, aProviderId)` restricts the result to the
+given provider ID, or returns an empty set if no such registration exists.
+These inspection operations do not create a provider implementation.
 
 The API also exposes `getAvailableCategories`, `getAvailableProviderIds`,
 `getAvailableFactoryMetadata`, `hasCategory` and `hasProvider` (or Python's
@@ -68,7 +76,7 @@ according to standard `java.util.Properties` syntax, for example
 The `algites-standard` fallback is only an example of **caller-supplied**
 preferences; CPDiscovery does not hardcode a fallback or silently resolve one.
 
-## Metadata interface and representation (17 November 2026)
+## Metadata interface and representation
 
 Public metadata is returned as `AIiCategoryProviderFactoryMetadata` (Java interface,
 Python read-only `Protocol`). The registry implementation constructs immutable
@@ -84,10 +92,6 @@ ClassLoader and ModuleLayer scopes through the returned registry instead.
 Python's existing explicit `set_registry()` remains for its current application
 bootstrap and test injection workflow pending a separate lifecycle redesign.
 
-Migration: before overlaying the new repository archive, run
-`devops/migrations/git-mv-cpdiscovery-metadata-20261117.sh` from this delivery
-(in the original Git worktree) to preserve `git mv` history for both Java and
-Python concrete metadata classes.
 
 ## Optional factory instance caching
 
@@ -106,3 +110,20 @@ hashable contexts. A protected invalidation method is available when factory
 inputs are deliberately changed, but it does not revoke previously handed-out
 instances. Failed creations are not cached. Registry registration and provider
 selection are unchanged and stay independent of instance caching.
+
+## SDO renderer factories
+
+The independent SDO runtime exposes `AIiSdoStringRendererFactory` and
+`AIiSdoStringRendererFactoryContext`. Categories are **exactly** stable
+`AIiTextFormatProfile.getId()` values. `AIsSdoStringRendererDiscovery` resolves
+an unambiguous factory from CPDiscovery and constructs the renderer using the
+full format profile in the context. The renderer's `render` method receives
+an SDO, loading mode and reference mode. These are **not** the same as
+`AIiSmartDataObjectFormatBindingProvider` services, which own format binding
+metadata and normal marshalling/unmarshalling.
+
+Java service files belong to `src/product/config.java/META-INF/services` under the
+artifact declaring each factory. Python PEP 621 entry-point declarations are
+source controlled under `src/develop/config.python/pyproject-entry-points.toml`;
+Modustro's native bootstrap copies them into staged wheel metadata. This must
+not be replaced by editing generated `pyproject.toml` files.

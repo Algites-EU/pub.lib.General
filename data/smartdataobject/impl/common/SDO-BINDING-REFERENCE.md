@@ -1,69 +1,210 @@
-# SmartDataObject metadata and binding reference
+# SmartDataObject metadata, binding and renderer reference
 
-## Ownership and type identity
+## Implementation identity and discovery
 
-`AIiSmartDataObjectMetadata` describes **one actual implementation class**: one effective list of fields (semantic and canonical data names, getter signatures and common constraints) plus plugin format-binding metadata. No metadata is copied from the legacy `AIcSmartDataMetadata` cache or wrapper. It is cached by actual `Class<?>` identity, not by binary class name.
+`AIiSmartDataObjectMetadata` describes one concrete SDO implementation class,
+its declared getter-derived fields and format-specific binding contributions.
+The common metadata cache is keyed by actual class identity. Format binding
+providers are resolved through the same CPDiscovery registry used by renderer
+factories. `AIiSmartDataObjectFormatBindingProviderFactory` specializes
+`AIiCategoryProviderFactory<AIiSmartDataObjectFormatBindingProvider,
+AIiCategoryProviderResolutionContext>`; its category is the exact stable format
+code (`JSON`, `XML`, `YAML`), not a text-renderer profile ID. The creation
+context is `null`, and each built-in factory retains one reusable stateless
+provider instance. `createInstance()` rejects other categories or a non-null
+context; the registry rejects a missing/blank category. An omitted *provider ID*
+means CPDiscovery's configured default or unique implementation.
 
-`AIiSmartDataObjectBinding` describes **one registered concrete implementation** within an `AIiSmartDataObjectBindingRegistry`. Its `getDeclaredReadContracts()` returns contracts directly annotated on that implementation class; `getEffectiveReadContracts()` additionally includes contracts from annotated implementation superclasses and the read-only superinterface closure.
+The `AIiSmartDataObjectFormatBindingProvider` contract itself is unchanged:
+`getFormatId()`, `getProviderId()`, `resolveMetadata()`, `createMarshaller()`
+and `createUnmarshaller()`. Metadata construction enumerates **all registered
+category/provider pairs**, not merely the default provider for one format, and
+verifies that the resolved provider's IDs match the registration. Contributions
+are added to the per-SDO-class metadata snapshot once; subsequent registry
+registrations do not retroactively update already resolved metadata. Register
+format factories before the first metadata access to each implementation type.
 
-The registry is limited to explicitly registered implementations and does not enumerate all classes for which metadata have been cached. Multiple implementations of one contract are permitted. An unmarshaller must choose one implementation using explicit field binding, polymorphic input, or an agreed unambiguous default rule; the registry itself does not silently select a candidate.
+`AIsSmartDataObjectFormatBindingProviderRegistry` and its separate Java/Python
+provider registrations are no longer part of the runtime. Java `ServiceLoader`
+resolves CPDiscovery factories, not format providers directly. Python wheels
+expose these factories under the common CPDiscovery entry-point group.
 
-## Field names and overrides
+The `AIcSmartDataObjectBindingRegistry` is built from explicit concrete
+registrations. `getDeclaredReadContracts()` describes direct implementation
+contracts and `getEffectiveReadContracts()` adds inherited declarations.
+Multiple implementations of the same read contract are possible; the
+registry does **not** silently choose an ambiguous implementation when
+unmarshalling.
 
-`getSemanticFieldName()` is the normalized getter identity (`PostalCode`). `getDataFieldName()` is the canonical data field name (`postal_code`), supplied by the new `AIaDataObjectField.dataFieldName()` attribute or inherited from the original getter declaration. XML QName and other format-specific mapping are separate provider metadata. `AIaDataObjectField.fieldName()` remains deprecated temporarily for the legacy runtime.
+`AIaSmartDataObjectImplementationBinding` specifies the read contract(s).
+`AIaSmartDataObjectFieldImplementationBinding` can select a concrete value
+implementation, and an overriding getter can refine an inherited binding.
+`AIaDataObjectField` holds the schema-independent data field name, its semantic
+getter identity, presence, defaults (via separate annotation), and `order`;
+XML QName and attribute/element kind belong to separate XML metadata.
 
-`AIaSmartDataObjectFieldImplementationBinding` on an overriding getter replaces the nearest inherited implementation selection. The requested concrete class must be type-compatible and present in the binding registry when used for unmarshalling.
+## Values, read-only projections and graph semantics
 
-## Provider discovery
+`AIcSmartDataObject` exposes raw vs effective presence/values without storing
+computed defaults into the raw state. An explicit null and an unset field are
+different. The existing
+`_toMapping(AInSdoFieldValueLoadingMode aMode, boolean aReadOnly)` maps values
+according to the selected loading mode; `aReadOnly=true` projects supported
+mutable values using read-only wrappers and stable nested SDO proxies.
+Read-only proxies are **live** views, not independent snapshots. Bounded and
+multi-mapped lists remain distinct collection abstractions; getter access to
+an absent collection must not attach it to the raw object until mutation.
 
-Java discovers `AIiSmartDataObjectFormatBindingProvider` using `ServiceLoader`, including explicitly registered classloaders and named-module `ModuleLayer` scopes. Python discovers entry points in the `eu.algites.lib.data.smartdataobject.format_binding_providers` group. Each provider declares its own stable `getFormatId()` and `getProviderId()` and contributes metadata independently.
+Graph equality/hash compare raw state and preserve graph topology, including
+cycles and shared references; a proxy is equivalent to its backing object.
+Hash values are recomputed for mutable graphs. Do not retain a mutable SDO as
+a hash-map key across mutations.
 
-**Eager metadata with one-time cached discovery.** On the first call to
-`AIsSmartDataObjectMetadataRegistry.forType()` for an implementation class, common
-field metadata and all available XML/JSON/YAML provider contributions are resolved
-immediately. The provider registry enumerates the Java `ServiceLoader` or Python
-`importlib.metadata.entry_points()` group and instantiates its services **once**
-per registry lifetime (per Java registry classloader, per Python process). The
-immutable discovery result, including the empty set, is cached in memory;
-subsequent metadata initialization for other classes reuses the same service
-instances. Each concrete DataObject class also caches the result of
-`resolveMetadata()` and does not recompute it on its getter/setter calls.
+## Shallow and deep SDO cloning
 
-The provider set is assumed stable during a Codegen run. Java discovery scopes
-(`registerClassLoader`, `registerModuleLayer`) should be configured before the
-first metadata lookup. Python explicitly registered providers are supported as
-an alternative to installed distribution entry points and should be registered
-before their target metadata is first initialized; later registration does not
-retroactively modify previously cached class metadata. No persistent manifest,
-on-disk cache or implicit provider invalidation is used.
+`AIcSmartDataObject` implements `AIiDeeplyCloneable` in both Java and Python.
+`clone()` creates a new object of the **exact same concrete runtime class**,
+including a newly owned generated read-only proxy, and copies raw field presence
+and values into independent internal storage; contained object references remain
+shared. `deepClone()` recursively clones supported values while retaining raw
+absence, explicit `null`, explicit empty and alias topology, without evaluating
+field defaults or materializing lazy collections.
 
+The implementation uses `eu.algites.lib.common.object.cloning.AIsDeepCloneUtils`
+and an operation-scoped `AIiDeepCloneContext` from the same package.
+A clone is recorded before its children are visited;
+cycles across SDOs, standard collections and arrays can therefore resolve to
+the already allocated clone. Two extension hooks are available on the SDO base:
+`createDeepCloneContext()` chooses the context for an outermost operation, and
+`deepCloneValue(value, context)` can clone additional application-defined
+value types, including values reached through arbitrary nesting of supported
+standard containers. The overridden method should delegate unknown types to
+its superclass, register its own cloned objects before visiting their children,
+and reuse the provided identity context. Implementations with additional non-field state may override
+`createEmptyClone()` and `copyAdditionalCloneStateTo(clone, context)`; generated
+JSON/YAML synthetic map-entry fields use the latter to preserve their contents.
 
-`AInTextFormatType` implements `AIiEnumItem<String>` with stable `code()` values for the built-in formats. The `formatId` interface also accepts codes supplied by future formats.
+The default `createEmptyClone()` requires a usable no-argument constructor of
+the concrete generated SDO class. All new clones must retain a separate owned
+read-only proxy. The common utility verifies the exact runtime class and
+reports `Expected: <fully-qualified-source-class>, actual: <result-class-or-null>`
+when a clone violates this contract. Mutable objects used as hash keys are
+subject to normal hash-container stability requirements during cloning.
 
-## Compatibility and limitations
+The `AIiCloneable`, `AIiDeeplyCloneable`, context and entry types are defined
+in `common/util` under `eu.algites.lib.common.object.cloning`, not in the SDO
+artifact. The utility retains source and clone instances by identity, and
+cleans the operation-scoped context in `finally` after the outermost call.
+The Java context is an `IdentityHashMap`; the Python equivalent indexes
+strongly retained source/clone entries by `id(source)`.
 
-The legacy runtime in `data/smartdataobject/impl` and its original metadata cache are **independent** of the new implementation. Neither runtime delegates to, adapts, or shares its cache with the other. The new `AIcSmartDataObject` resides in `impl/common`, not in the legacy artifact. Generated sources must be migrated by Defs/SDO Codegen; do not edit `src/product/java.gen` or `src/product/python.gen` manually.
+Non-field state is not copied automatically in Java; derived implementations
+should override `copyAdditionalCloneStateTo` as needed. Python's standard
+implementation may copy ordinary extra instance attributes. Java list-backed
+clone-time sets avoid storing hashes of unfinished SDO nodes, but are not
+required to preserve the source Set's concrete implementation. Python native
+sets require hashable members. Arbitrary mutable hash keys in maps cannot be
+made safe merely by keeping an identity memo. These limits apply even when
+cyclic SDO and container references themselves are cloned correctly.
 
-The new `impl/format/{json,yaml,xml}` artifacts provide concrete Java and Python codecs and metadata resolvers. The Java implementations are declared with `META-INF/services` files, the Python implementations with distribution entry points. A package existing in a source checkout does not by itself install Python distribution entry points: installation/build metadata must make the wheels available.
+## CPDiscovery renderer SPI
 
-Current tests cover nested XML/JSON/YAML roundtrips, discovery, raw-field presence, inherited field constraints, duplicate data names, input graph identity and cyclic serialization rejection. These checks are **not** a full Gradle/Modustro bootstrap or full-schema conformance verification. Advanced YAML tags and aliases, all XML Schema constructs and arbitrary polymorphic discriminator strategies require separate coverage before declaring the replacement complete.
+`AIiSdoStringRendererFactory` specializes
+`AIiCategoryProviderFactory<AIiSdoStringRenderer, AIiSdoStringRendererFactoryContext>`.
+`AIsSdoStringRendererDiscovery.createRenderer(profile[, providerId])` resolves
+a factory by category **exactly equal to `profile.getId()`**. Its factory context contains no separate profile selector; the selected
+renderer exposes the profile it implements via `getTextFormatProfile()` and
+receives the SDO, `AInSdoFieldValueLoadingMode` and
+`AInTextOutputObjectReferenceMode`. An explicit provider ID, configured
+default, or unique candidate resolves ambiguity; no silent fallback to a
+format-binding marshaller occurs. The profile ID must contain non-whitespace characters
+in both languages; the process default additionally requires a nonblank
+format type code.
 
-## Artifact coordinates and Git migration
+The text renderer is **different** from the format binding used for normal
+marshalling/unmarshalling. It can preserve cyclic aliases and choose RAW or
+EFFECTIVE field views independently of the wire protocol. `toString()` uses
+`AIsSdoStringRenderingDefaults` (initially `algites-sdo-default-output_1`) with
+`RAW_VALUES` and `REPEATED_OBJECTS`. The built-in renderer writes
+`ClassName{field=value}` text, recursively expands standard containers, and
+uses numbered identity markers such as `#1` / `<ref#1>` to terminate cycles
+through SDOs, maps, sets, lists and arrays (Python sequences also include
+tuples). A cycle entirely within a container is supported even when the
+back-reference does not lead to an SDO. Non-container user objects remain
+scalar leaves; their own `toString()` / `__str__()` implementation is not
+recursively inspected or protected against arbitrary custom recursion.
+Callers may explicitly choose `toString_RawValues(profile, mode)` or
+`toString_EffectiveValues(profile, mode)`.
+The default profile is process/classloader scoped and does not affect normal
+wire serialization. The renderer caches evaluated virtual fields for each
+render operation, not across modifications of the SDO.
 
-The independent implementation artifacts use these coordinates (group `eu.algites.lib.data`):
-
-| Module | Artifact ID | Dependency role |
+| Renderer provider | Artifact | Profiles |
 | --- | --- | --- |
-| Shared SDO runtime | `pub.lib.General_data.smartdataobject.impl.common` | Public dependency of each format module |
-| XML | `pub.lib.General_data.smartdataobject.impl.format.xml` | XML codec/provider |
-| JSON | `pub.lib.General_data.smartdataobject.impl.format.json` | JSON codec/provider |
-| YAML | `pub.lib.General_data.smartdataobject.impl.format.yaml` | YAML codec/provider |
-| Legacy compatibility | `pub.lib.General_data.smartdataobject.impl` | Existing generated code only until migration |
+| Built-in diagnostic renderer | `impl/common` | `BUILTIN_DEFAULT_PROFILE` (`algites-sdo-default-output_1`) |
+| JSON | `impl/format/json` | `JSON_STANDARD`, `JSON_DOTNET_PRESERVE`, `JSON_DIAGNOSTIC` |
+| YAML | `impl/format/yaml` | `YAML_STANDARD`, `YAML_NATIVE_REFERENCES`, `YAML_DIAGNOSTIC` |
+| Diagnostic and XSD XML | `impl/format/xml` | `XML_DIAGNOSTIC`, `XML_XSD` |
 
-The existing `documentation/intf` and `naming/convention/intf` artifacts temporarily depend on both the legacy and new SDO runtimes; the legacy dependency is intentional while their existing generated sources still use the former base class.
+`NO_REFERENCES` rejects cycles; shared acyclic nodes can be serialized as
+repeated subtrees. YAML native profiles use YAML anchors/aliases. JSON .NET
+preserve mode uses `$id`, `$ref` and `$values`; diagnostic profiles isolate
+their metadata from ordinary data field names. See
+[`text/format/README.md`](../../../../text/format/README.md) for the complete
+built-in reference mode/profile matrix.
 
-The only existing tracked file **renamed** by this source-tree layout change is `data/smartdataobject/README.md` (the former legacy runtime reference), which moves to `data/smartdataobject/impl/README.md`. The newly created root `README.md` is a different file. The common and format modules consist of new sources rather than renamed legacy sources; therefore, do not `git mv` the legacy runtime into common. Before extracting the updated `.tgz` into a Git checkout, run `bash devops/migrations/git-mv-sdo-modules.sh <checkout-root>` from the archive's migration script, then extract and inspect `git diff --cached` plus `git status`.
+## Java/Python installation
 
-## Java discovery and roundtrip test
+Java SPI files are versioned under `src/product/config.java/META-INF/services`.
+The common artifact registers only its built-in default renderer factory.
+Each format artifact registers its own renderer factory/factories and its
+format-binding **factory**, which produces the provider used by normal
+marshalling/unmarshalling. The classpath/module layer must contain the relevant
+artifact and its CPDiscovery SPI resource at discovery time.
 
-The test `AItcSmartDataObjectFormatRoundtripTest` in `impl/format/xml/src/develop/java` checks that all three provider services can be discovered from classpath resource directories and roundtrip nested data. Test execution must include each format artifact's `src/product/resources` or the corresponding built JAR on the classpath. Explicit `ModuleLayer` registration is available for providers declared in named Java modules. Providers can also be exposed via `registerClassLoader()` before first discovery. Subsequent `unregisterClassLoader()` does not mutate an already-cached provider snapshot.
+Python wheel entry points are declared in each artifact's
+`src/develop/config.python/pyproject-entry-points.toml`, under
+`eu.algites.lib.factory.cpdiscovery.factories`, and are copied into the
+**generated** `pyproject.toml` by the native bootstrap. Do not hand-edit that
+generated file. The resulting wheel must be installed (or factories registered
+explicitly in a development process) to make discovery work.
+
+## XML binding and XSD expectations
+
+`XML_XSD` uses `AIaDataObjectXmlSchema` and
+`AIaDataObjectFieldXmlSchema` plus schema-neutral
+`AIaDataObjectField.order`. A root must have an XML `ELEMENT` declaration;
+an XML `TYPE` declaration alone does not name a valid root element. Nested
+polymorphism uses inherited read interfaces: derived ELEMENT declarations
+select a substitution member; derived TYPE declarations may use `xsi:type`
+while preserving the enclosing element name. Explicit nonnegative `order`
+values precede unnumbered getters, which retain declaration order in the
+DataObject interface/class hierarchy. The Java implementation uses compiled
+class-file method order rather than unspecified reflection iteration order.
+
+The XML renderer intentionally allows incomplete object snapshots, so its
+output may be well-formed but not valid against a full XSD. It may write
+`xsi:nil` for an explicitly null field without evaluating `nillable`; an
+unspecified XML field binding defaults to an element. XML date/time
+scalars use ISO-8601-compatible lexical representations (including the `T`
+separator for `dateTime`). Full schema validation,
+all complex `xs:choice`/`xs:sequence` constraints and arbitrary XSD
+polymorphism are not proven by the current regression suite.
+
+## Testing and known boundaries
+
+Java regression classes are **TestNG** tests under `src/develop/java` and
+must be included by each artifact's Gradle `test` lifecycle. No Java test
+entry point may use `main()`; only production CLI programs do so. Python tests
+use pytest. The cross-repository `devops/bootstrap-tests/test_*java_testng_policy.py`
+checks for `main()` regressions, missing `@Test`, and missing descriptor
+TestNG dependencies. That static guard does not replace execution through
+the full Modustro Gradle build.
+
+Targeted tests cover format rendering, field order and XML polymorphism. The full Java/Modustro build and all schema-to-runtime tests
+remain to be executed against the real governance build conventions. The
+baseline Java Defs model has reported pre-existing generated-type conflicts
+(`equals`/`hashCode` and `AIiValidatable`) that must be assessed separately.
+Do not modify `src/product/java.gen` or `python.gen` manually to hide those
+failures. The reference specifies current behavior; planning documents and transient
+work logs are separate from the API contract.

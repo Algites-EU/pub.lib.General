@@ -8,6 +8,9 @@ import eu.algites.lib.data.dataobject.AIaDataObjectFieldObjectConstraints;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints;
 import eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition;
 
+import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
+import eu.algites.lib.factory.cpdiscovery.AIiCategoryProviderFactoryMetadata;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
@@ -234,8 +237,18 @@ public final class AIsSmartDataObjectMetadataRegistry {
             if (formatBindingsInitialized) return;
             synchronized (this) {
                 if (formatBindingsInitialized) return;
-                for (AIiSmartDataObjectFormatBindingProvider locProvider :
-                        AIsSmartDataObjectFormatBindingProviderRegistry.getProviders(implementationClass.getClassLoader())) {
+                for (AIiCategoryProviderFactoryMetadata locRegistration :
+                        AIsCategoryProviderDiscovery.getAvailableFactoryMetadata(
+                                AIiSmartDataObjectFormatBindingProviderFactory.class)) {
+                    AIiSmartDataObjectFormatBindingProvider locProvider =
+                            AIsCategoryProviderDiscovery.getRegistry().getInstance(
+                                    AIiSmartDataObjectFormatBindingProviderFactory.class,
+                                    locRegistration.category(), locRegistration.providerId(), null);
+                    if (!locRegistration.category().equals(locProvider.getFormatId()) ||
+                            !locRegistration.providerId().equals(locProvider.getProviderId())) {
+                        throw new IllegalArgumentException("Inconsistent format provider identity: "
+                                + locRegistration.category() + "/" + locRegistration.providerId());
+                    }
                     formatContributions.computeIfAbsent(locProvider.getClass(), aIgnored -> {
                         Optional<? extends AIiSmartDataObjectFormatBindingMetadata> locResolved =
                                 Objects.requireNonNull(locProvider.resolveMetadata(this), "provider metadata result");

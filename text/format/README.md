@@ -1,21 +1,53 @@
-# General text-format profiles
+# Text format profile API
 
-`text/format/intf` supplies the public, technology-neutral contracts:
+The `text/format` artifact provides **format-independent descriptors and
+policies**. It does not implement JSON, YAML, XML, or SmartDataObject
+serialization. `AIiTextFormatProfile.getId()` supplies the stable renderer
+category; `getFormatTypeCode()` identifies the family of formats.
+`AIiStandardTextFormatProfile` additionally describes diagnostic intent,
+reference encoding, and supported reference modes.
 
-- `AInTextFormatType`: JSON, YAML, XML.
-- `AIiTextFormatProfile`: immutable descriptor of text syntax, reference encoding, diagnostic intent and supported reference policies.
-- `AInTextOutputObjectReferenceMode`: `NO_REFERENCES`, `ALL_OBJECTS`, `CYCLIC_REFERENCES_ONLY`, `REPEATED_OBJECTS`, `OPTIMIZED_TEXT_OUTPUT_SIZE`.
-- `AIsTextFormatProfiles`: **static**, non-instantiable catalog of predefined immutable profiles.
-- `AInTextReferenceEncoding` and `AIcdTextFormatProfile`: protocol encoding descriptor and immutable profile value.
+The standard format descriptors are provided by the corresponding optional
+implementation artifacts, rather than by this API artifact:
 
-`text/format/impl` supplies generic JSON / XML string escaping helpers. `data/smartdo/impl` currently provides the schema-aware object graph renderer that consumes these profiles. Other applications can reuse the profiles independently; no `text/format` module depends on SmartDataObject, AAC, or Defs Codegen.
+| Profile constant | Artifact | Stable ID | Reference representation |
+| --- | --- | --- | --- |
+| `AIsJsonTextFormatProfiles.JSON_STANDARD` | `impl/format/json` | `json-standard-1` | No references |
+| `AIsJsonTextFormatProfiles.JSON_DOTNET_PRESERVE` | `impl/format/json` | `json-dotnet-preserve-1` | `$id`, `$ref`, `$values` |
+| `AIsJsonTextFormatProfiles.JSON_DIAGNOSTIC` | `impl/format/json` | `json-diagnostic-1` | Diagnostic identity markers |
+| `AIsYamlTextFormatProfiles.YAML_STANDARD` | `impl/format/yaml` | `yaml-standard-1` | No references |
+| `AIsYamlTextFormatProfiles.YAML_NATIVE_REFERENCES` | `impl/format/yaml` | `yaml-native-references-1` | Native YAML anchors and aliases |
+| `AIsYamlTextFormatProfiles.YAML_DIAGNOSTIC` | `impl/format/yaml` | `yaml-diagnostic-1` | Native YAML anchors and aliases |
+| `AIsXmlTextFormatProfiles.XML_DIAGNOSTIC` | `impl/format/xml` | `xml-diagnostic-1` | Dedicated diagnostic XML namespace |
+| `AIsXmlTextFormatProfiles.XML_XSD` | `impl/format/xml` | `xml-xsd-1` | Schema-aware XML, no graph references |
 
-Reference policies describe **when** to emit identities and references. The profile determines **how** to represent them. Unsupported combinations throw rather than silently rewriting the wire contract. An object's per-output `dNr` is not a persistent ID; aliases use identity, never equality. Raw/effective values are independent of the reference mode.
+The common runtime additionally defines `BUILTIN_DEFAULT_PROFILE` with ID
+`algites-sdo-default-output_1` in `AIsSdoStringRenderingDefaults`. This is **not** a JSON, YAML or XML profile. It renders a cycle-safe
+diagnostic representation such as `ClassName{field=value}`, with numbered
+identity markers (`#N`, `<ref#N>`), and remains usable without optional
+format-specific libraries.
 
-`JSON_DOTNET_PRESERVE` uses `$id` / `$ref` / `$values`; unescaped user fields with reserved names must not collide with protocol metadata. Canonical plain JSON and XML XSD profiles deliberately support only `NO_REFERENCES`. Diagnostic profiles can render cycles using transient references. YAML's native profile writes `&anchor` and `*alias`.
+`AInTextOutputObjectReferenceMode` defines `NO_REFERENCES`, `ALL_OBJECTS`,
+`CYCLIC_REFERENCES_ONLY`, `REPEATED_OBJECTS` and `OPTIMIZED_TEXT_OUTPUT_SIZE`.
+The renderer's profile determines which modes are supported and how references
+are represented. `JSON_STANDARD` and `YAML_STANDARD` support only
+`NO_REFERENCES`; the XSD-oriented XML renderer also supports only
+`NO_REFERENCES`. Unsupported combinations are errors.
 
+## Renderer selection
 
+`AIiSdoStringRendererFactory` is a CPDiscovery factory. Its **category** is the
+requested profile ID; its context does **not** contain another, potentially
+conflicting, profile value. The selected renderer publishes its immutable
+`AIiTextFormatProfile` through `getTextFormatProfile()`. The discovery layer
+checks the returned descriptor against the requested category and format code.
 
+`AIsSdoStringRenderingDefaults.setDefaultProfile(profile)` selects the process
+`toString()` default. Changing this setting does not install an implementation:
+when a format artifact is absent, its profile will not resolve. Explicit
+`toString_RawValues(profile, mode)` and `toString_EffectiveValues(profile, mode)`
+select the field-value view independently of reference handling. Evaluating
+effective defaults must not alter the raw SDO state.
 
-## Integrated text formatting implementation
-
+See [SDO binding reference](../../data/smartdataobject/impl/common/SDO-BINDING-REFERENCE.md)
+and [CPDiscovery](../../factory/cpdiscovery/README.md).

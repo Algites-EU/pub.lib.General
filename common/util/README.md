@@ -6,6 +6,66 @@ Algites type name and Python snake-case module name. Python counterparts expose
 the Java-named public operations where meaningful; standard Python collection
 operations are supported on the bounded list as well.
 
+## Identity-preserving cloning
+
+`eu.algites.lib.common.object.cloning` provides the technology-neutral cloning contract
+in Java and its Python counterpart:
+
+- `AIiCloneable<T>` extends Java `Cloneable` with a publicly callable, typed
+  `clone()`. Unlike Java's marker-only `Cloneable`, this interface guarantees
+  that the operation is part of the public API.
+- `AIiDeeplyCloneable<T>` adds `deepCloneWithContext(AIiDeepCloneContext)` and
+  the default `deepClone()`. Callers normally invoke `deepClone()`; individual
+  implementations allocate their clone and register it **before** recursively
+  cloning contained values.
+- `AIsDeepCloneUtils.executeDeepCloningWithContext(...)` creates the context
+  only for the outermost call, optionally using a supplied factory. Nested calls
+  reuse the active context; `finally` removes it even if an exception occurs.
+  `getCurrentContext()` exposes the active context to participating code.
+- `AIiDeepCloneContext.getClonedObjects()` holds a live Java
+  `IdentityHashMap<Object, AIiDeepCloneEntry>` (Python: `id(original)` keyed
+  entries retaining strong original/clone references). Lookup never invokes
+  user-defined equality or hash functions.
+- `checkedClone(original, clone)` rejects a missing or differently typed result,
+  reporting the fully qualified **expected** and **actual** runtime classes.
+
+Graph-aware handling covers nested SDOs and standard Java arrays, `List`,
+`Set` and `Map` containers (Python lists, tuples, sets and dictionaries).
+Repeated references to one object map to the same clone, including cycles
+crossing container kinds. Derived SDO implementations may override their
+protected `deepCloneValue(value, context)` hook to handle custom values nested
+inside these containers. Handlers must register a newly allocated clone
+**before** cloning its children and must reuse the supplied context.
+
+`AIiDeeplyCloneable` objects participate recursively. An `AIiCloneable` object
+without deep-cloning support is cloned shallowly, once per source identity.
+Unsupported objects remain shared. Java's marker-only `Cloneable` has no
+publicly callable `clone()` and is not invoked through reflection.
+
+`AIcBoundedList` clones retain bounds and mutation policy with separate list
+storage. `AIcMultiMappedList` clones also rebuild their internal indexes
+instead of sharing index caches or tracked views.
+
+### Extension and compatibility boundaries
+
+All seven cloning API types (interfaces, implementations, utility and entry)
+reside in `eu.algites.lib.common.object.cloning` in Java and in the matching
+Python package; consumers must use the new import paths. Python memo keys
+use `id(source)`, but each entry retains a strong source reference to prevent
+identity reuse. Only the outermost deep-clone call installs and clears the
+operation context; nested calls reuse it and exceptional exits trigger cleanup.
+The clone utility checks exact runtime-class preservation, reporting the fully
+qualified expected and actual classes, including `null` when returned.
+
+Mutable hash keys can invalidate ordinary hash-based containers while the
+cloned graph is under construction. The Java list-backed clone-time Set avoids
+caching hashes of unfinished objects, but does not guarantee preservation of
+the source Set's concrete class. Python sets require hashable elements.
+Additional non-field SDO state must be copied explicitly by Java subclasses;
+Python currently copies ordinary additional instance attributes. See the
+[SDO binding reference](../../data/smartdataobject/impl/common/SDO-BINDING-REFERENCE.md)
+for the SDO allocation, proxy and state-copy hooks.
+
 ## Validation and bounded collection
 
 - `eu.algites.lib.common.validation.AIiValidatable`: current-state validity and

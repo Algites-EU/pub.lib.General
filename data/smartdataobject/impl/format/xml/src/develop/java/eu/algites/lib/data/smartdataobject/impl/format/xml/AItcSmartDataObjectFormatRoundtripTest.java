@@ -1,17 +1,19 @@
 package eu.algites.lib.data.smartdataobject.impl.format.xml;
 
+
+import org.testng.annotations.Test;
 import eu.algites.lib.data.dataobject.*;
-import eu.algites.lib.data.dataobject.jsonschema.*;
-import eu.algites.lib.data.dataobject.xmlschema.*;
+import eu.algites.lib.data.dataobject.jsondefs.*;
 import eu.algites.lib.data.dataobject.xmldefs.*;
 import eu.algites.lib.data.smartdataobject.impl.common.*;
+import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
 import eu.algites.lib.data.smartdataobject.impl.format.json.*;
 import eu.algites.lib.data.smartdataobject.impl.format.yaml.*;
 import eu.algites.lib.data.smartdataobject.impl.format.xml.*;
 
 /**
  * Full independent-format roundtrip and ServiceLoader discovery regression.
- * Execute {@link #main(String[])} with format module service resources on classpath.
+ * Execute the TestNG regression method with format module service resources on classpath.
  *
  * @author linhart1
  */
@@ -56,10 +58,10 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
     /**
      * Runs the three codec roundtrips and verifies Java service discovery.
      *
-     * @param args unused command line arguments
      * @throws AssertionError if a format is missing or a roundtrip is invalid
      */
-    public static void main(String[] args) {
+    @Test
+    public void testRegression() {
         var registry = AIcSmartDataObjectBindingRegistry.builder()
                 .register(PersonSDO.class).register(AddressSDO.class).build();
         AddressSDO address = new AddressSDO();
@@ -69,41 +71,32 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
         person.setAge(42);
         person.setAddress(address);
 
-        var providers = AIsSmartDataObjectFormatBindingProviderRegistry.getProviders();
+        var catalog = AIsCategoryProviderDiscovery.getRegistry();
+        var registrations = catalog.getAvailableFactoryMetadata(
+                AIiSmartDataObjectFormatBindingProviderFactory.class);
         var formats = new java.util.LinkedHashSet<String>();
-        for (var provider : providers) {
-            formats.add(provider.getFormatId());
+        for (var registration : registrations) {
+            String category = registration.category();
+            String providerId = registration.providerId();
+            var provider = catalog.getInstance(AIiSmartDataObjectFormatBindingProviderFactory.class,
+                    category, providerId, null);
+            if (!category.equals(provider.getFormatId()) || !providerId.equals(provider.getProviderId()))
+                throw new AssertionError("CPDiscovery binding identity mismatch");
+            if (catalog.getInstance(AIiSmartDataObjectFormatBindingProviderFactory.class,
+                    category, providerId, null) != provider)
+                throw new AssertionError("Factory did not cache its binding provider");
+            formats.add(category);
             String serialized = provider.createMarshaller().marshal(person, registry);
             Person restored = (Person) provider.createUnmarshaller()
                     .unmarshal(serialized, Person.class, registry);
             if (!"Příliš žluťoučký".equals(restored.getName()) ||
                     restored.getAge() != 42 ||
                     !"Brno".equals(restored.getAddress().getCity())) {
-                throw new AssertionError("Format roundtrip failed: " + provider.getFormatId());
-            }
-            if (AIsSmartDataObjectFormatBindingProviderRegistry
-                    .getProviders(provider.getFormatId()).stream()
-                    .noneMatch(candidate -> candidate.getClass() == provider.getClass())) {
-                throw new AssertionError("Provider not found by formatId: " + provider.getFormatId());
+                throw new AssertionError("Format roundtrip failed: " + category);
             }
         }
-        if (!formats.equals(java.util.Set.of("XML", "JSON", "YAML"))) {
-            throw new AssertionError("Missing or unexpected ServiceLoader providers: " + formats);
-        }
-        // Registering additional discovery scopes cannot produce duplicate
-        // providers for the same actual Java implementation class.
-        var loader = AItcSmartDataObjectFormatRoundtripTest.class.getClassLoader();
-        AIsSmartDataObjectFormatBindingProviderRegistry.registerClassLoader(loader);
-        AIsSmartDataObjectFormatBindingProviderRegistry.registerModuleLayer(ModuleLayer.boot());
-        try {
-            var after = AIsSmartDataObjectFormatBindingProviderRegistry.getProviders();
-            if (after.size() != providers.size()) {
-                throw new AssertionError("Duplicated providers across discovery scopes");
-            }
-        } finally {
-            AIsSmartDataObjectFormatBindingProviderRegistry.unregisterModuleLayer(ModuleLayer.boot());
-            AIsSmartDataObjectFormatBindingProviderRegistry.unregisterClassLoader(loader);
-        }
-        System.out.println("OK: ServiceLoader discovery and XML/JSON/YAML SDO roundtrips");
+        if (!formats.equals(java.util.Set.of("XML", "JSON", "YAML")))
+            throw new AssertionError("Missing or unexpected CPDiscovery format bindings: " + formats);
+        System.out.println("OK: CPDiscovery format bindings and XML/JSON/YAML SDO roundtrips");
     }
 }

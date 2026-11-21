@@ -1,31 +1,20 @@
 package eu.algites.lib.text.format;
 
-/** Immutable serialization protocol descriptor, independent of model implementation. */
+/**
+ * Format-independent identifier and syntax code for a text-rendering profile.
+ * The profile ID is also the CPDiscovery category for renderer selection.
+ * Custom format providers may define additional immutable profile properties.
+ */
 public interface AIiTextFormatProfile {
     /**
-     * Returns the id.
-     * @return the id
+     * Returns the stable semantic identifier shared by providers implementing this profile.
+     * @return nonblank profile ID, for example {@code json-diagnostic-1}
      */
     String getId();
+
     /**
-     * Returns the format type.
-     * @return the format type
+     * Returns the open-ended syntax code; additional formats need not modify an enum.
+     * @return nonblank format code, for example {@code JSON}, {@code YAML}, or {@code XML}
      */
-    AInTextFormatType getFormatType();
-    /**
-     * Returns the reference encoding.
-     * @return the reference encoding
-     */
-    AInTextReferenceEncoding getReferenceEncoding();
-    /**
-     * Checks whether diagnostic is enabled or present.
-     * @return the diagnostic
-     */
-    boolean isDiagnostic();
-    /**
-     * Checks whether reference mode supported is enabled or present.
-     * @param aMode mode supplied to the operation
-     * @return the reference mode supported
-     */
-    boolean isReferenceModeSupported(AInTextOutputObjectReferenceMode aMode);
+    String getFormatTypeCode();
 }

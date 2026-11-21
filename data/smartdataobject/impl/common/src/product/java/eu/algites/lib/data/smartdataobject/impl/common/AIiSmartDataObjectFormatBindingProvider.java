@@ -3,8 +3,8 @@ package eu.algites.lib.data.smartdataobject.impl.common;
 import java.util.Optional;
 
 /** Pluggable format semantics, metadata, and codec creation for SDO objects.
- * Providers are found through Java ServiceLoader and may be discovered from
- * explicitly supplied classloaders or module layers.
+ * Providers are created through specialized CPDiscovery factories,
+ * selected by stable format category and provider identifier.
  * @author linhart1
  */
 public interface AIiSmartDataObjectFormatBindingProvider {

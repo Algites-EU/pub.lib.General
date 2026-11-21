@@ -46,6 +46,13 @@ class AIsCategoryProviderDiscovery:
         return cls._registry.get_available_categories(factory_class)
 
     @classmethod
+    def get_available_categories_for_provider(cls, factory_class: type, provider_id: str):
+        """List categories implemented by the named provider for this factory hierarchy."""
+        if cls._registry is None:
+            raise AIxCategoryProviderUnavailableException('No CategoryProvider registry configured')
+        return cls._registry.get_available_categories_for_provider(factory_class, provider_id)
+
+    @classmethod
     def get_available_provider_ids(cls, factory_class: type, category: str):
         """Return available provider IDs for a category."""
         if cls._registry is None:

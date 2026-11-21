@@ -3,7 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from threading import RLock
 from typing import Any, get_type_hints
-from .ais_smart_data_object_format_binding_provider_registry import AIsSmartDataObjectFormatBindingProviderRegistry
+from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
+from .aii_smart_data_object_format_binding_provider_factory import AIiSmartDataObjectFormatBindingProviderFactory
 from .aic_smart_data_object import AIcSmartDataObject
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ class _Metadata:
             raise ValueError('Ambiguous format binding provider: ' + aFormatId + '/' + aProviderId)
         return hits[0] if hits else None
     def ensureInitialized(self) -> None:
-        """Populate format metadata once from the process-cached providers.
+        """Populate format metadata once from CPDiscovery-selected providers.
 
         Common fields are scanned first, so providers can inspect the complete
         common descriptor. An exception leaves initialization retryable.
@@ -61,7 +62,17 @@ class _Metadata:
         with self.lock:
             if self._initialized:
                 return
-            for provider in AIsSmartDataObjectFormatBindingProviderRegistry.getProviders():
+            registry = AIsCategoryProviderDiscovery._registry
+            # Format bindings are optional. An unconfigured CPDiscovery environment
+            # has no registered format factories and therefore no contributions.
+            registrations = (registry.get_available_factory_metadata(
+                AIiSmartDataObjectFormatBindingProviderFactory) if registry is not None else ())
+            for registration in registrations:
+                provider = registry.get_instance(
+                    AIiSmartDataObjectFormatBindingProviderFactory,
+                    registration.category, None, registration.provider_id)
+                if provider.getFormatId() != registration.category or provider.getProviderId() != registration.provider_id:
+                    raise ValueError('Format binding provider identity differs from CPDiscovery registration')
                 if type(provider) not in self.format_bindings:
                     result = provider.resolveMetadata(self)
                     if result is not None and (result.getFormatId() != provider.getFormatId() or
@@ -71,7 +82,7 @@ class _Metadata:
             self._initialized = True
 
 class AIsSmartDataObjectMetadataRegistry:
-    """One lazy metadata object per type, independent of the legacy metadata cache."""
+    """One lazy metadata object per type, independent of legacy SDO metadata."""
     _lock = RLock()
 
     @classmethod

@@ -1,12 +1,14 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+
+import org.testng.annotations.Test;
 import eu.algites.lib.data.dataobject.*;
 
 import eu.algites.lib.data.smartdataobject.impl.common.*;
 import java.util.*;
 
 /** Smoke regression for typed metadata, inherited contracts and per-registry isolation.
- * Run its {@link #main(String[])} without a test framework.
+ * Run its the TestNG regression method through the Gradle TestNG test task.
  * @author linhart1
  */
 public final class AItcSmartDataObjectBindingRegistryTest {
@@ -37,10 +39,10 @@ public final class AItcSmartDataObjectBindingRegistryTest {
     }
     /**
      * Executes the metadata and binding regression assertions.
-     * @param args unused command-line arguments
      * @throws AssertionError when a binding invariant is violated
      */
-    public static void main(String[] args) {
+    @Test
+    public void testRegression() {
         if (!AIsSmartDataObjectMetadataRegistry.forType(EmptySDO.class).getFields().isEmpty())
             throw new AssertionError("empty SDO contract");
         var emptyRegistry = AIcSmartDataObjectBindingRegistry.builder().register(EmptySDO.class).build();

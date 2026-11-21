@@ -15,6 +15,16 @@ import java.util.function.Consumer;
  * @author linhart1
  */
 public interface AIiBoundedList<T> extends List<T>, AIiValidatable<AIcdBoundedListValidationIssue> {
+    /**
+     * Indicates whether this list is a read-only view. Read-only wrappers still
+     * implement the standard List interface, but reject every modification,
+     * including changes through iterators and sublists. A live read-only view
+     * may reflect modifications made through other writable references.
+     *
+     * @return {@code true} for a read-only view; {@code false} for writable lists
+     */
+    default boolean isReadOnly() { return false; }
+
     /** @return inclusive minimum size, or null when unconstrained */
     Integer getMinSize();
     /** @return inclusive maximum size, or null when unconstrained */

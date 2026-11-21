@@ -4,7 +4,7 @@ $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs
 Artifact:
   TechnologyKinds: [java, python]
   Name: Smart Data Object common binding implementation
-  Description: Independent SDO binding registry and implementation declaration annotations.
+  Description: Independent SDO metadata and binding implementation with CPDiscovery-backed provider factories.
 Dependencies:
   - DependencyKind: modustro
     Items:
@@ -15,6 +15,9 @@ Dependencies:
         ArtifactId: pub.lib.General_data.dataobject.intf
         Usages: [product_api]
       - GroupId: eu.algites.lib.common
+        ArtifactId: pub.lib.General_factory.cpdiscovery.intf
+        Usages: [product_api]
+      - GroupId: eu.algites.lib.common
         ArtifactId: pub.lib.General_factory.cpdiscovery.impl
         Usages: [product_implementation]
       - GroupId: eu.algites.lib.text
@@ -23,6 +26,15 @@ Dependencies:
       - GroupId: eu.algites.lib.common
         ArtifactId: pub.lib.General_common.util
         Usages: [product_api]
+  - DependencyKind: java
+    Items:
+      - GroupId: org.testng
+        ArtifactId: testng
+        Usages: [develop_implementation]
+        VersionRequirement:
+          Minimum: ">=7.0.0"
+          Maximum: "<8.0.0"
+          MaximumStrict: true
   - DependencyKind: python
     Items:
       - ArtifactId: pytest

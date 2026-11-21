@@ -1,5 +1,7 @@
 package eu.algites.lib.data.smartdataobject.impl.format.xml;
 
+
+import org.testng.annotations.Test;
 import java.util.*;
 import eu.algites.lib.common.list.AIiMultiMappedList;
 import eu.algites.lib.data.dataobject.*;
@@ -41,7 +43,8 @@ public final class AItcSmartDataObjectXmlIndexedRootTest {
         public void setId(String id){set_RawField("Id",id);}
     }
     static void check(boolean ok,String what){if(!ok)throw new AssertionError(what);}
-    public static void main(String[] ignored) {
+    @Test
+    public void testRegression() {
         var registry=AIcSmartDataObjectBindingRegistry.builder().register(PersonsSdo.class).register(PersonSdo.class).build();
         var result=AIsSmartDataObjectFactory.fromData(Persons.class, Map.of("Person",List.of(Map.of("Id","alice"))),registry);
         check(result.getPersonList().size()==1,"factory list size");

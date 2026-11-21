@@ -6,6 +6,7 @@ import pytest
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
+from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_value_kind import AInXmlValueKind
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
@@ -13,10 +14,15 @@ from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_bindi
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_field_implementation_binding import AIaSmartDataObjectFieldImplementationBinding
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
-from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_format_binding_provider_registry import AIsSmartDataObjectFormatBindingProviderRegistry
 from eu.algites.lib.data.smartdataobject.impl.format.xml.aic_xml_format_binding_provider import AIcXmlFormatBindingProvider
 from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider import AIcJsonFormatBindingProvider
 from eu.algites.lib.data.smartdataobject.impl.format.yaml.aic_yaml_format_binding_provider import AIcYamlFormatBindingProvider
+from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
+from eu.algites.lib.factory.cpdiscovery.impl.standard.aic_category_provider_registry import AIcCategoryProviderRegistry
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_provider_factory import AIiSmartDataObjectFormatBindingProviderFactory
+from eu.algites.lib.data.smartdataobject.impl.format.xml.aic_xml_format_binding_provider_factory import AIcXmlFormatBindingProviderFactory
+from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider_factory import AIcJsonFormatBindingProviderFactory
+from eu.algites.lib.data.smartdataobject.impl.format.yaml.aic_yaml_format_binding_provider_factory import AIcYamlFormatBindingProviderFactory
 
 
 class Address(AIiDataObject):
@@ -56,7 +62,7 @@ class Person(AIiDataObject):
 class PersonSDO(AIcSmartDataObject, Person):
     """Generated-style person implementation with explicit address binding."""
 
-    __xml_schema__ = AIaDataObjectXmlSchema(namespace='urn:people', namespace_local_name='Person')
+    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:people', namespace_local_name='Person')
     __xml_schema_fields__ = {
         'Name': AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Name'),
         'Age': AIaDataObjectFieldXmlSchema(namespace_local_name='age', value_kind=AInXmlValueKind.ATTRIBUTE),
@@ -79,9 +85,12 @@ class PersonSDO(AIcSmartDataObject, Person):
 
 
 def _registry():
-    for provider_class in (AIcXmlFormatBindingProvider, AIcJsonFormatBindingProvider,
-                           AIcYamlFormatBindingProvider):
-        AIsSmartDataObjectFormatBindingProviderRegistry.registerProvider(provider_class())
+    if AIsCategoryProviderDiscovery._registry is None or not AIsCategoryProviderDiscovery._registry.get_available_categories(
+            AIiSmartDataObjectFormatBindingProviderFactory):
+        catalog = AIcCategoryProviderRegistry()
+        catalog.register_factories('format-bindings', (AIcXmlFormatBindingProviderFactory(),
+                                   AIcJsonFormatBindingProviderFactory(), AIcYamlFormatBindingProviderFactory()))
+        AIsCategoryProviderDiscovery.set_registry(catalog)
     return (AIcSmartDataObjectBindingRegistry.builder()
             .register(PersonSDO).register(AddressSDO).build())
 

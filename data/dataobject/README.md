@@ -13,12 +13,15 @@ replaced with a default.
 XML metadata is separate, in `eu.algites.lib.data.dataobject.xmldefs` and the
 Python `xmldefs` package. `AIaDataObjectXmlSchema` represents XML types or global
 elements; `AIaDataObjectFieldXmlSchema` marks XML QNames and ELEMENT/ATTRIBUTE fields.
-Its optional `order` (default `-1`) is the zero-based declaration position
-within the XML type. Generated XML contracts provide this position explicitly;
-the Java SmartDataObject metadata scanner sorts annotated getters by position
-within each declaring contract, because reflection order is unspecified. Python
-metadata retains the same position and maintains declaration order. Strict XSD
-validation of sequence ordering is separate from tolerant QName-based parsing.
+The **schema-neutral** `AIaDataObjectField.order` (default `-1`) holds a
+zero-based declaration position shared by XML, JSON and YAML. Defs Codegen
+sets it automatically on emitted Java/Python getters from the canonical
+source-property order. The XML renderer uses explicit nonnegative order values
+first, then getters without an order in their declaration order within the
+read DataObject interface hierarchy. Java obtains the latter from class-file
+method order (reflection enumeration order is unspecified). The optional
+legacy XML-specific `order` is not the canonical field-order property.
+Strict XSD validation remains separate from schema-aware text rendering.
 The shared DataObject APIs do not carry XML namespace or attribute flags.
 
 XML substitution-group relationships are declared through generated `_xe`
@@ -27,41 +30,43 @@ head `_xe` interface. No OpenChoice annotations, runtime role registry or specia
 runtime assignment check are used. XML schema legality is decided by Defs Codegen,
 not by this core data-object marker library.
 
-## Typově specifická omezení a výchozí hodnoty (1.1-SNAPSHOT)
+## Type-specific constraints and field defaults
 
-`AIaDataObjectFieldStringConstraints`, `AIaDataObjectFieldNumericConstraints`,
-`AIaDataObjectFieldListConstraints` a `AIaDataObjectFieldObjectConstraints`
-patří přímo na getter; nesou jen omezení příslušného typu. Obecné `order`, `isEmptyAllowed` a `presence` náleží `AIaDataObjectField`;
-výchozí hodnota je **samostatná anotace getteru** `AIaDataObjectFieldDefault`.
-Technologicky specifická metadata XML/JSON/YAML neovlivňují její význam.
+The getter annotations `AIaDataObjectFieldStringConstraints`,
+`AIaDataObjectFieldNumericConstraints`, `AIaDataObjectFieldListConstraints`,
+and `AIaDataObjectFieldObjectConstraints` contain constraints for their
+respective value types. The common `order`, `isEmptyAllowed`, and `presence`
+properties belong to `AIaDataObjectField`. A default is declared with the
+**separate getter annotation** `AIaDataObjectFieldDefault`; XML/JSON/YAML
+wire metadata do not change the meaning of that default.
 
-Přítomnost anotace určuje, zda je default vůbec deklarovaný — atribut
-`defined` již neexistuje. `defaultValueFactory` obsahuje výběr CPDiscovery
-(`factoryInterface`, nepovinné `factoryCategory` a `factoryProviderId`).
-`defaultArguments` poskytuje lexikální parametry pro factory. Metadata SDO
-uchovávají tuto deklaraci na fieldu; při efektivním vyhodnocování předají
-`expectedType` (typ getteru) a argumenty vybrané factory. CPDiscovery drží
-registry již objevených providerů, a proto opakovaný lookup nespouští
-ServiceLoader scan. SDO neukládá sdílenou instanci defaultní hodnoty.
-`Optional.empty()` je explicitní default `null`, nikoliv chybějící anotace.
+The presence of the annotation indicates that a default is declared; there is
+no `defined` member. `defaultValueFactory` identifies the CPDiscovery factory
+through `factoryInterface`, optional `factoryCategory`, and optional
+`factoryProviderId`. `defaultArguments` supplies lexical factory arguments.
+During effective-value evaluation the SDO metadata layer supplies the getter's
+`expectedType` and the arguments to the selected factory. CPDiscovery caches
+its discovered providers, avoiding repeated `ServiceLoader` scans; the SDO
+does not keep a shared default-value instance. `Optional.empty()` denotes an
+explicit `null` default, not an absent annotation.
 
-Standardní `AIiFieldDefaultScalarValueFactory` zpracovává jednu řetězcovou
-hodnotu (String, boolean/Boolean, celočíselné a desetinné typy, BigInteger,
-BigDecimal a enumy s `AIiEnumItem.code()`). Nepotřebuje explicitní kategorii;
-standardní CPDiscovery kategorie je `"default"`.
+The standard `AIiFieldDefaultScalarValueFactory` accepts a single lexical
+string for `String`, booleans, integer and decimal numbers, `BigInteger`,
+`BigDecimal`, and enums implementing `AIiEnumItem.code()`. Its default
+CPDiscovery category is `"default"`; an explicit category is not required.
 
-`AInDataObjectFieldDefaultKind` má čtyři režimy:
+`AInDataObjectFieldDefaultKind` defines four policies:
 
-- `DECLARATION_ONLY`: default pouze dokumentuje, efektivní hodnotu nenahrazuje;
-- `IF_FIELD_VALUE_NOT_PRESENT`: dosadí default, jen když raw field chybí;
-- `IF_FIELD_VALUE_EMPTY`: dosadí default pouze pro technický sentinel EMPTY,
-  nikoliv při obyčejném `setXxx("")`;
-- `CONSTRAINT_DEFAULT`: neprovádí dosazení, ale odmítne přidělení hodnoty,
-  která se nerovná deklarovanému defaultu (XSD `fixed`).
+- `DECLARATION_ONLY`: documents a default without substituting a value.
+- `IF_FIELD_VALUE_NOT_PRESENT`: substitutes a default only if the raw field is absent.
+- `IF_FIELD_VALUE_EMPTY`: substitutes only for the internal `EMPTY` sentinel,
+  **not** for an ordinary call to `setXxx("")`.
+- `CONSTRAINT_DEFAULT`: checks assignments against a required fixed value
+  (XSD `fixed`) rather than substituting a missing value.
 
-XML atribut `default` odpovídá `IF_FIELD_VALUE_NOT_PRESENT`, XML element
-`default` odpovídá `IF_FIELD_VALUE_EMPTY`. Raw serializace nikdy nevypisuje
-efektivní default místo uložené raw hodnoty.
+An XML attribute `default` maps to `IF_FIELD_VALUE_NOT_PRESENT`; an XML element
+`default` maps to `IF_FIELD_VALUE_EMPTY`. Raw serialization never substitutes
+an effective default for the stored raw value.
 
 ```java
 @AIaDataObjectField(dataFieldName = "Name", isEmptyAllowed = true)
@@ -75,8 +80,8 @@ efektivní default místo uložené raw hodnoty.
 String getName();
 ```
 
-V Pythonu jde o analogický samostatný dekorátor `@AIaDataObjectFieldDefault`
-s konfigurací `default_value_factory` a `default_arguments`.
+Python exposes the equivalent independent `@AIaDataObjectFieldDefault`
+decorator with `default_value_factory` and `default_arguments` parameters.
 
 ## Canonical field identity and metadata inheritance
 
@@ -182,34 +187,35 @@ serialization, an explicitly declared property with the same target metadata
 name is emitted **once**; a conflicting stored value fails rather than silently
 overriding the contract metadata. Missing or disabled metadata is not guessed.
 
-## Schématové anotace (1.1-SNAPSHOT)
+## Independent schema annotations
 
-Pro identitu formátů se používají výhradně nezávislé anotace
-`AIaDataObjectXmlSchema` a `AIaDataObjectFieldXmlSchema` v `xmldefs`,
-`AIaDataObjectJsonSchema` v `jsondefs` a `AIaDataObjectYamlSchema` v
-`yamldefs`. Každá identita schématu je samostatná, i když více formátů
-sdílí jeden typ odvozený z `AIiDataObject`.
+XML, JSON and YAML identities are represented by independent annotations:
+`AIaDataObjectXmlSchema` and `AIaDataObjectFieldXmlSchema` for `xmldefs`,
+`AIaDataObjectJsonSchema` for `jsondefs`, and `AIaDataObjectYamlSchema` for
+`yamldefs`. Each schema identity is independent, even when different formats
+share one type implementing `AIiDataObject`.
 
-`AIaDataObject` a `AIaDataObjectField` nadále popisují společnou
-sémantiku typu a jeho polí; Defs i SDO Codegen zapisují pouze platné
-schématové anotace. Původní technologické markery a staré anotace
-nejsou součástí API. Pravidla výchozích hodnot a jejich resolverů se v
-této fázi nemění.
+`AIaDataObject` and `AIaDataObjectField` continue to describe the common
+type and field semantics. Defs/SDO Codegen emit only compatible schema
+annotations; obsolete technology-specific marker interfaces are not part of
+the schema-neutral API. Default-value semantics and resolver contracts are
+independent of these format annotations.
 
-## Umístění nových schématových anotací
+## Schema annotation packages
 
-**Umístění nových anotací (Java/Python):**
+Java and Python use independent format-specific packages. The source
+interfaces and aliases are maintained for compatibility; the schema-neutral
+`AIaDataObject` and `AIaDataObjectField` remain in
+`eu.algites.lib.data.dataobject` on shared `AIig*` contracts.
 
-| Anotace | Java package | Python modul |
-|---|---|---|
+| Annotation | Java package | Python module |
+| --- | --- | --- |
 | `AIaDataObjectJsonSchema` | `eu.algites.lib.data.dataobject.jsonschema` | `eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema` |
 | `AIaDataObjectXmlSchema` | `eu.algites.lib.data.dataobject.xmlschema` | `eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema` |
 | `AIaDataObjectFieldXmlSchema` | `eu.algites.lib.data.dataobject.xmlschema` | `eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema` |
 
-Původní formátové anotace (`AIaDataObjectJsonSchema`, `AIaDataObjectYamlSchema`,
-`AIaDataObjectXmlSchema`, `AIaDataObjectFieldXmlSchema`) zůstávají v dosavadních
-`jsondefs`, `yamldefs` a `xmldefs` packages jako deprecated; jejich veřejná
-signatura se nemění. Obecné `AIaDataObject` / `AIaDataObjectField` zůstávají
-v `eu.algites.lib.data.dataobject` a náleží výhradně společným `AIig…`
-kontraktům. Při generování se importy nových anotací vytvářejí pro nové
-packages; pro kompatibilitu se nadále emitují i původní anotace.
+Older format annotation entry points in `jsondefs`, `yamldefs`, and
+`xmldefs` retain their published signatures where provided as compatibility
+aliases. Generated contracts use the current packages and retain the
+necessary compatibility declarations.
+

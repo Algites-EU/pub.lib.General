@@ -1,15 +1,14 @@
 package eu.algites.lib.factory.cpdiscovery;
 
+
+import org.testng.annotations.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Standalone regression tests for opt-in CPDiscovery factory instance caching. */
+/** TestNG regression tests for opt-in CPDiscovery factory instance caching. */
 public final class AItcCachingCategoryProviderFactoryTest {
-    /** Prevents instantiation of the test entry point. */
-    private AItcCachingCategoryProviderFactoryTest() {
-    }
 
     /** Stable value object that is safe to use as a cache context. */
     private record AIcdContext(String value) implements AIiCategoryProviderResolutionContext {
@@ -33,11 +32,11 @@ public final class AItcCachingCategoryProviderFactoryTest {
 
     /**
      * Verifies null contexts, category/context distinctions, value equality and once-only
-     * concurrent creation without relying on an external test runner.
-     * @param aArguments ignored
+     * concurrent creation through the Gradle TestNG test task.
      * @throws InterruptedException if the concurrency test is interrupted
      */
-    public static void main(String[] aArguments) throws InterruptedException {
+    @Test
+    public void testRegression() throws InterruptedException {
         AIcTestFactory locFactory = new AIcTestFactory();
         Object locDefault = locFactory.createInstance("a", null);
         check(locDefault == locFactory.createInstance("a", null), "null-context cache miss");

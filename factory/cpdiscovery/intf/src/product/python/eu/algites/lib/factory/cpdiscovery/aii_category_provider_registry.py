@@ -16,7 +16,11 @@ class AIiCategoryProviderRegistry(ABC):
 
     @abstractmethod
     def get_available_categories(self, factory_type: type) -> frozenset[str]:
-        """Return the categories supported by the specialized factory interface."""
+        """Return categories of all factory implementations assignable to the queried interface."""
+
+    @abstractmethod
+    def get_available_categories_for_provider(self, factory_type: type, provider_id: str) -> frozenset[str]:
+        """Return categories of an exact provider ID across assignable factory specializations."""
 
     @abstractmethod
     def get_available_provider_ids(self, factory_type: type, category: str) -> frozenset[str]:
