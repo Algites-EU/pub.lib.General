@@ -19,10 +19,10 @@ from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import A
 from eu.algites.lib.naming.convention.aiig_name_fragments_1 import AIigNameFragments_1
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 
-TNameFragmentList = TypeVar('TNameFragmentList', bound='AIigdNameFragment_1')
+TNameFragmentListItem = TypeVar('TNameFragmentListItem', bound='AIigdNameFragment_1')
 
 
-class AIigdNameFragments_1(AIigNameFragments_1, AIiSmartDataObject, Generic[TNameFragmentList]):
+class AIigdNameFragments_1(AIigNameFragments_1, AIiSmartDataObject, Generic[TNameFragmentListItem]):
     __data_object__ = AIcdDataObject(title='', description='NameFragments', setter_inheritance_policy=AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     """Presence-aware setters, raw getters and unsetters."""
     __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragments', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
@@ -36,10 +36,10 @@ class AIigdNameFragments_1(AIigNameFragments_1, AIiSmartDataObject, Generic[TNam
     }
 
     @abstractmethod
-    def getNameFragmentList(self) -> AIiMultiMappedList[TNameFragmentList]: ...
+    def getNameFragmentList(self) -> AIiMultiMappedList[TNameFragmentListItem]: ...
 
     @abstractmethod
-    def _getRaw_NameFragmentList(self) -> AIiMultiMappedList[TNameFragmentList]: ...
+    def _getRaw_NameFragmentList(self) -> AIiMultiMappedList[TNameFragmentListItem]: ...
 
     @abstractmethod
     def _isPresent_NameFragmentList(self) -> bool: ...

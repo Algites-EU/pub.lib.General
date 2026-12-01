@@ -19,10 +19,10 @@ from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import A
 from eu.algites.lib.naming.convention.aiig_name_compositions_1 import AIigNameCompositions_1
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 
-TNameCompositionList = TypeVar('TNameCompositionList', bound='AIigdNameComposition_1')
+TNameCompositionListItem = TypeVar('TNameCompositionListItem', bound='AIigdNameComposition_1')
 
 
-class AIigdNameCompositions_1(AIigNameCompositions_1, AIiSmartDataObject, Generic[TNameCompositionList]):
+class AIigdNameCompositions_1(AIigNameCompositions_1, AIiSmartDataObject, Generic[TNameCompositionListItem]):
     __data_object__ = AIcdDataObject(title='', description='NameCompositions', setter_inheritance_policy=AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     """Presence-aware setters, raw getters and unsetters."""
     __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
@@ -36,10 +36,10 @@ class AIigdNameCompositions_1(AIigNameCompositions_1, AIiSmartDataObject, Generi
     }
 
     @abstractmethod
-    def getNameCompositionList(self) -> AIiMultiMappedList[TNameCompositionList]: ...
+    def getNameCompositionList(self) -> AIiMultiMappedList[TNameCompositionListItem]: ...
 
     @abstractmethod
-    def _getRaw_NameCompositionList(self) -> AIiMultiMappedList[TNameCompositionList]: ...
+    def _getRaw_NameCompositionList(self) -> AIiMultiMappedList[TNameCompositionListItem]: ...
 
     @abstractmethod
     def _isPresent_NameCompositionList(self) -> bool: ...

@@ -19,10 +19,10 @@ from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import A
 from eu.algites.lib.naming.convention.aiig_version_conventions_1 import AIigVersionConventions_1
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 
-TVersionConventionList = TypeVar('TVersionConventionList', bound='AIigdVersionConvention_1')
+TVersionConventionListItem = TypeVar('TVersionConventionListItem', bound='AIigdVersionConvention_1')
 
 
-class AIigdVersionConventions_1(AIigVersionConventions_1, AIiSmartDataObject, Generic[TVersionConventionList]):
+class AIigdVersionConventions_1(AIigVersionConventions_1, AIiSmartDataObject, Generic[TVersionConventionListItem]):
     __data_object__ = AIcdDataObject(title='', description='VersionConventions', setter_inheritance_policy=AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     """Presence-aware setters, raw getters and unsetters."""
     __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
@@ -36,10 +36,10 @@ class AIigdVersionConventions_1(AIigVersionConventions_1, AIiSmartDataObject, Ge
     }
 
     @abstractmethod
-    def getVersionConventionList(self) -> AIiMultiMappedList[TVersionConventionList]: ...
+    def getVersionConventionList(self) -> AIiMultiMappedList[TVersionConventionListItem]: ...
 
     @abstractmethod
-    def _getRaw_VersionConventionList(self) -> AIiMultiMappedList[TVersionConventionList]: ...
+    def _getRaw_VersionConventionList(self) -> AIiMultiMappedList[TVersionConventionListItem]: ...
 
     @abstractmethod
     def _isPresent_VersionConventionList(self) -> bool: ...

@@ -19,10 +19,10 @@ from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import A
 from eu.algites.lib.naming.convention.aiig_identifier_conventions_1 import AIigIdentifierConventions_1
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 
-TIdentifierConventionList = TypeVar('TIdentifierConventionList', bound='AIigdIdentifierConvention_1')
+TIdentifierConventionListItem = TypeVar('TIdentifierConventionListItem', bound='AIigdIdentifierConvention_1')
 
 
-class AIigdIdentifierConventions_1(AIigIdentifierConventions_1, AIiSmartDataObject, Generic[TIdentifierConventionList]):
+class AIigdIdentifierConventions_1(AIigIdentifierConventions_1, AIiSmartDataObject, Generic[TIdentifierConventionListItem]):
     __data_object__ = AIcdDataObject(title='', description='IdentifierConventions', setter_inheritance_policy=AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     """Presence-aware setters, raw getters and unsetters."""
     __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/IdentifierConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
@@ -36,10 +36,10 @@ class AIigdIdentifierConventions_1(AIigIdentifierConventions_1, AIiSmartDataObje
     }
 
     @abstractmethod
-    def getIdentifierConventionList(self) -> AIiMultiMappedList[TIdentifierConventionList]: ...
+    def getIdentifierConventionList(self) -> AIiMultiMappedList[TIdentifierConventionListItem]: ...
 
     @abstractmethod
-    def _getRaw_IdentifierConventionList(self) -> AIiMultiMappedList[TIdentifierConventionList]: ...
+    def _getRaw_IdentifierConventionList(self) -> AIiMultiMappedList[TIdentifierConventionListItem]: ...
 
     @abstractmethod
     def _isPresent_IdentifierConventionList(self) -> bool: ...
