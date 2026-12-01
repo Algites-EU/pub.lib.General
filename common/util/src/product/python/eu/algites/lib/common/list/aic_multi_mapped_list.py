@@ -14,6 +14,8 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping, MutableSequence
 from typing import Generic, TypeVar, cast, overload
 
+from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from .aicd_list_change_event import AIcdListChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from .aii_key_definition import AIiKeyDefinition
@@ -44,6 +46,7 @@ class _KeyMap(MutableMapping[K, tuple[V, ...]], Generic[V, K]):
     def _groups(self) -> dict[K, list[_Entry[V]]]:
         if self._owner._by_id.get(id(self._definition)) is not self._definition:
             raise ValueError("This key definition is no longer registered")
+        self._owner._ensureIndexesCurrent()
         return cast(dict[K, list[_Entry[V]]], self._owner._groups[id(self._definition)])
 
     def __getitem__(self, key: K) -> tuple[V, ...]:
@@ -208,9 +211,27 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
         }
         self._maps: dict[int, _KeyMap[V, object]] = {}
         self._views: weakref.WeakSet[_SubList[V]] = weakref.WeakSet()
+        self._change_listeners = AIcWeakChangeListeners()
+        self._indexes_dirty = False
         initial = [_Entry(value) for value in values]
         if initial:
             self._publish(initial)
+
+    def addChangeListener(self, listener) -> None:
+        self._change_listeners.addChangeListener(listener)
+
+    def removeChangeListener(self, listener) -> None:
+        self._change_listeners.removeChangeListener(listener)
+
+    def invalidateIndexes(self) -> None:
+        """Mark all cached key maps stale after a tracked item's key mutation."""
+        self._indexes_dirty = True
+
+    def _ensureIndexesCurrent(self) -> None:
+        if self._indexes_dirty:
+            rebuilt = self._build(self._items)
+            self._groups = rebuilt
+            self._indexes_dirty = False
 
     def clone(self):
         """Shallow-copy values into independent indexes and tracked-view storage."""
@@ -318,6 +339,7 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
         if definition.id in (d.id for d in self._definitions) or id(definition) in self._by_id:
             raise ValueError(f'Repeated key definition: {definition.id}')
         # Build on a temporary definition tuple; do not publish partial state.
+        self._ensureIndexesCurrent()
         old_definitions = self._definitions
         self._definitions += (definition,)
         try:
@@ -377,15 +399,22 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
 
     def _publish(self, candidate: list[_Entry[V]],
                  replacements: Mapping[_Entry[V], _Entry[V]] | None = None) -> None:
+        AIcWeakChangeListeners.requireMutationAllowed()
         if self._policy is AInBoundsMutationPolicy.PREVENT_WORSENING:
             if self._below(len(candidate)) > self._below(len(self)) or self._above(len(candidate)) > self._above(len(self)):
                 raise ValueError('List mutation increases a cardinality constraint violation')
         indexed = self._build(candidate)
+        event = AIcdListChangeEvent(self,
+                                    (entry.value for entry in self._items),
+                                    (entry.value for entry in candidate))
+        self._change_listeners.beforeChange(event)
         self._items = candidate
         self._groups = indexed
+        self._indexes_dirty = False
         surviving = set(candidate)
         for view in tuple(self._views):
             view._synchronize(surviving, replacements or {})
+        self._change_listeners.afterChange(event)
 
     def _position(self, target: _Entry[V]) -> int:
         for index, entry in enumerate(self._items):

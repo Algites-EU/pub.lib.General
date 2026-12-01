@@ -1,10 +1,14 @@
 """Format-independent mutable SmartDataObject runtime, separate from deprecated runtime."""
 from __future__ import annotations
 from collections.abc import Mapping
+from functools import lru_cache
 from decimal import Decimal
 from typing import Any
 import re
 
+from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from eu.algites.lib.common.object.change.aii_change_listener import AIiChangeListener
+from .aic_sdo_change_event import AIcSdoChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from eu.algites.lib.common.object.cloning.aic_deep_clone_context import AIcDeepCloneContext
@@ -28,10 +32,59 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
     def __init__(self, aMapping: Mapping[str, Any] | None = None) -> None:
         self._sdo_values: dict[str, Any] = {}
         self._sdo_collection_views: dict[str, Any] = {}
+        self._sdo_change_listeners = AIcWeakChangeListeners()
+        self._sdo_child_subscriptions: dict[str, _SdoChildSubscription] = {}
+        self._sdo_list_subscriptions: dict[str, _SdoListSubscription] = {}
+        self._sdo_writing = False
         if aMapping is not None:
             for key, value in aMapping.items():
                 self.set_RawField(key, value.getValueRepresentation()
                                   if hasattr(value, 'getValueRepresentation') else value)
+
+    def addChangeListener(self, listener: AIiChangeListener) -> None:
+        self._sdo_change_listeners.addChangeListener(listener)
+
+    def removeChangeListener(self, listener: AIiChangeListener) -> None:
+        self._sdo_change_listeners.removeChangeListener(listener)
+
+    def _updateChildSubscription(self, name: str, value: Any) -> None:
+        previous = self._sdo_child_subscriptions.pop(name, None)
+        if previous is not None:
+            previous.detach()
+        old_list = self._sdo_list_subscriptions.pop(name, None)
+        if old_list is not None:
+            old_list.detach()
+        if isinstance(value, AIcSmartDataObject):
+            self._sdo_child_subscriptions[name] = _SdoChildSubscription(self, name, value)
+        from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+        from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+        if isinstance(value, (AIcBoundedList, AIcMultiMappedList)):
+            self._sdo_list_subscriptions[name] = _SdoListSubscription(self, name, value)
+
+    def _restoreChildSubscriptions(self) -> None:
+        for name, value in self._sdo_values.items():
+            self._updateChildSubscription(name, value)
+
+    def _applyFieldChange(self, name: str, present: bool, value: Any) -> None:
+        AIcWeakChangeListeners.requireMutationAllowed()
+        if self._sdo_writing:
+            raise RuntimeError('Reentrant SDO field mutation during change notification')
+        old_present = name in self._sdo_values
+        old_value = self._sdo_values.get(name)
+        event = AIcSdoChangeEvent.forField(
+            self, name, old_present, '' if old_value is _EMPTY else old_value,
+            present, '' if value is _EMPTY else value)
+        self._sdo_writing = True
+        try:
+            self._sdo_change_listeners.beforeChange(event)
+            if present:
+                self._sdo_values[name] = value
+            else:
+                self._sdo_values.pop(name, None)
+            self._updateChildSubscription(name, value if present else None)
+            self._sdo_change_listeners.afterChange(event)
+        finally:
+            self._sdo_writing = False
 
     def createDeepCloneContext(self):
         """Override to select an operation context when this SDO starts cloning."""
@@ -51,7 +104,9 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
 
     def copyAdditionalCloneStateTo(self, aClone, aContext):
         """Copy non-field instance state, excluding SDO caches and owned proxy."""
-        excluded = {'_sdo_values', '_sdo_collection_views', '_sdo_read_only_proxy'}
+        excluded = {'_sdo_values', '_sdo_collection_views', '_sdo_read_only_proxy',
+                    '_sdo_change_listeners', '_sdo_child_subscriptions',
+                    '_sdo_list_subscriptions', '_sdo_writing'}
         for name, value in vars(self).items():
             if name not in excluded:
                 setattr(aClone, name, value if aContext is None else self.deepCloneValue(value, aContext))
@@ -60,6 +115,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         """Copy raw storage and a new read-only proxy, sharing contained values."""
         clone = self.createEmptyClone()
         clone._sdo_values.update(self._sdo_values)
+        clone._restoreChildSubscriptions()
         self.copyAdditionalCloneStateTo(clone, None)
         return clone
 
@@ -73,6 +129,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         for name, value in self._sdo_values.items():
             clone._sdo_values[name] = (_EMPTY if value is _EMPTY
                                        else self.deepCloneValue(value, aContext))
+        clone._restoreChildSubscriptions()
         self.copyAdditionalCloneStateTo(clone, aContext)
         return clone
 
@@ -155,7 +212,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                  (expected_class is int and isinstance(value, bool)))):
             raise TypeError(f'Incompatible field value for {name}: {type(value)}; expected {expected_class}')
         self._validate(field, value)
-        self._sdo_values[name] = value
+        self._applyFieldChange(name, True, value)
 
     def get_RawField(self, name: str) -> Any:
         """Return the raw value without materializing defaults."""
@@ -254,7 +311,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         default = field.getDefault()
         if default is not None and default.kind is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
             raise ValueError('FIXED constraint violated: ' + name)
-        self._sdo_values[name] = _EMPTY
+        self._applyFieldChange(name, True, _EMPTY)
 
     def isEmpty_Field(self, name: str) -> bool:
         """Check explicit empty sentinel."""
@@ -268,7 +325,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
     def unset_Field(self, name: str) -> None:
         """Unset a field without mutating external retained collection instances."""
         self._field(name)
-        self._sdo_values.pop(name, None)
+        self._applyFieldChange(name, False, None)
 
     def get_OrCreateCollectionField(self, name: str, mapped: bool) -> Any:
         """Return a field-bound writable collection with lazy first-write attachment.
@@ -322,30 +379,21 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         if mapped:
             from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
             from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
-            definitions = []
-            for key_name, key_fields, required in field.getKeyDefinitions():
-                if not key_name or not key_fields:
-                    raise ValueError('Invalid indexed list definition on ' + name)
-                paths = tuple(str(path).split('.') for path in key_fields)
-                def extract(item, paths=paths):
-                    values = []
-                    for path in paths:
-                        current = item
-                        for component in path:
-                            if not component:
-                                raise ValueError('Empty indexed list field path')
-                            getter = getattr(current, 'get' + component, None) if current is not None else None
-                            current = getter() if callable(getter) else None
-                        if current is None:
-                            return None
-                        values.append(current)
-                    return values[0] if len(values) == 1 else tuple(values)
-                definitions.append(AIcKeyDefinition(str(key_name), extract, unique=True,
-                                                   required=bool(required)))
+            definitions = self._compiledKeyDefinitions(type(self), name)
             value = AIcMultiMappedList(definitions, dynamic_key_defs=not bool(definitions), **bounds)
         else:
             value = AIcBoundedList(bounds['min_size'], bounds['max_size'])
         return value
+
+    @staticmethod
+    @lru_cache(maxsize=None)
+    def _compiledKeyDefinitions(implementation_type: type, field_name: str):
+        """Immutable schema-derived index definitions shared by SDO instances."""
+        from .ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
+        from .aic_sdo_resolved_key_definition import AIcSdoResolvedKeyDefinition
+        field = AIsSmartDataObjectMetadataRegistry.forType(implementation_type).getField(field_name)
+        return tuple(AIcSdoResolvedKeyDefinition(str(name), tuple(paths), bool(required))
+                     for name, paths, required in field.getKeyDefinitions())
 
     def get_ReadOnlyCollectionField(self, name: str, mapped: bool):
         """Return a protected list without changing raw presence or null state."""
@@ -545,3 +593,118 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         """Render raw fields using the default profile and cycle-safe references."""
         from .ais_sdo_string_rendering_defaults import AIsSdoStringRenderingDefaults
         return self.toString_RawValues(AIsSdoStringRenderingDefaults.getDefaultProfile())
+
+
+class _SdoChildSubscription(AIiChangeListener):
+    """Strongly retained by the parent; held only weakly by the child."""
+    def __init__(self, parent: AIcSmartDataObject, field_name: str,
+                 child: AIcSmartDataObject):
+        self.parent, self.field_name, self.child = parent, field_name, child
+        child.addChangeListener(self)
+
+    def detach(self):
+        self.child.removeChangeListener(self)
+
+    def beforeChange(self, event):
+        propagated = event.prepend(self.parent, self.field_name)
+        if propagated is not None:
+            self.parent._sdo_change_listeners.beforeChange(propagated)
+
+    def afterChange(self, event):
+        propagated = event.prepend(self.parent, self.field_name)
+        if propagated is not None:
+            self.parent._sdo_change_listeners.afterChange(propagated)
+
+
+class _SdoListSubscription(AIiChangeListener):
+    """Observes list structure and all distinct SDO items by object identity."""
+    def __init__(self, parent: AIcSmartDataObject, field_name: str, storage):
+        self.parent, self.field_name, self.storage = parent, field_name, storage
+        self._items: dict[int, _SdoItemSubscription] = {}
+        storage.addChangeListener(self)
+        self._synchronize()
+
+    def _synchronize(self):
+        present = {id(item): item for item in self.storage if isinstance(item, AIcSmartDataObject)}
+        for key in list(self._items):
+            if key not in present:
+                self._items.pop(key).detach()
+        for key, item in present.items():
+            if key not in self._items:
+                self._items[key] = _SdoItemSubscription(self, item)
+
+    def detach(self):
+        self.storage.removeChangeListener(self)
+        for sub in self._items.values(): sub.detach()
+        self._items.clear()
+
+    def _event(self, event):
+        return AIcSdoChangeEvent.forField(
+            self.parent, self.field_name, True, event.getOldValues(),
+            True, event.getNewValues())
+
+    def beforeChange(self, event):
+        self.parent._sdo_change_listeners.beforeChange(self._event(event))
+
+    def afterChange(self, event):
+        self._synchronize()
+        self.parent._sdo_change_listeners.afterChange(self._event(event))
+
+
+class _SdoItemSubscription(AIiChangeListener):
+    def __init__(self, list_subscription: _SdoListSubscription, item: AIcSmartDataObject):
+        self.list_subscription = list_subscription
+        self.item = item
+        item.addChangeListener(self)
+
+    def detach(self):
+        self.item.removeChangeListener(self)
+
+    def _validate_indexes(self, event):
+        from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+        sub = self.list_subscription
+        if not isinstance(sub.storage, AIcMultiMappedList):
+            return
+        for definition in sub.storage._definitions:
+            if not hasattr(definition, 'prospective_key'):
+                # Non-schema index extractors cannot be evaluated against proposed
+                # state without invoking arbitrary user code on mutated values.
+                raise ValueError('Untrackable indexed SDO key definition: ' + definition.id)
+            prospective = definition.prospective_key(self.item, event)
+            if prospective is None and definition.required:
+                raise ValueError('Missing required indexed key: ' + definition.id)
+            if prospective is None or not definition.unique:
+                continue
+            seen_self = False
+            for other in sub.storage:
+                if other is self.item and not seen_self:
+                    seen_self = True
+                    continue
+                if definition.extract_key(other) == prospective:
+                    raise ValueError('Duplicate unique index ' + definition.id + ': ' + str(prospective))
+
+    def _propagate(self, event, before):
+        sub = self.list_subscription
+        for index, value in enumerate(sub.storage):
+            if value is not self.item:
+                continue
+            via_list = event.prepend(sub.storage, index)
+            if via_list is None:
+                continue
+            via_parent = via_list.prepend(sub.parent, sub.field_name)
+            if via_parent is not None:
+                if before:
+                    sub.parent._sdo_change_listeners.beforeChange(via_parent)
+                else:
+                    sub.parent._sdo_change_listeners.afterChange(via_parent)
+
+    def beforeChange(self, event):
+        self._validate_indexes(event)
+        self._propagate(event, True)
+
+    def afterChange(self, event):
+        from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+        storage = self.list_subscription.storage
+        if isinstance(storage, AIcMultiMappedList):
+            storage.invalidateIndexes()
+        self._propagate(event, False)

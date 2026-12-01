@@ -1,5 +1,12 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+import eu.algites.lib.common.object.change.AIiChangeListener;
+import eu.algites.lib.common.list.AIcBoundedList;
+import eu.algites.lib.common.list.AIcMultiMappedList;
+import eu.algites.lib.common.list.AIcdListChangeEvent;
+import eu.algites.lib.common.list.AIiKeyDefinition;
+import eu.algites.lib.common.object.change.AIcChangeListenersManager;
+import eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent;
 import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
 import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIcDeepCloneContext;
@@ -46,6 +53,203 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
     private static final Object EMPTY = new Object();
     private final Map<String, Object> values = new LinkedHashMap<>();
     private final Map<String, Object> collectionViews = new LinkedHashMap<>();
+    private final AIcChangeListenersManager<AIiSdoChangeEvent> changeListenersManager =
+            new AIcChangeListenersManager<>();
+    private final Map<String, ChildSubscription> childSubscriptions = new LinkedHashMap<>();
+    private final Map<String, ListSubscription> listSubscriptions = new LinkedHashMap<>();
+    private boolean changingField;
+
+    /** Listeners are weakly held here; parents retain their own subscriptions. */
+    @Override public final void addChangeListener(AIiChangeListener<? super AIiSdoChangeEvent> aListener) {
+        changeListenersManager.addChangeListener(aListener);
+    }
+
+    /** Deregisters a listener by identity. */
+    @Override public final void removeChangeListener(AIiChangeListener<? super AIiSdoChangeEvent> aListener) {
+        changeListenersManager.removeChangeListener(aListener);
+    }
+
+    private final class ChildSubscription implements AIiChangeListener<AIiSdoChangeEvent> {
+        private final String fieldName;
+        private final AIcSmartDataObject<?> child;
+
+        ChildSubscription(String aFieldName, AIcSmartDataObject<?> aChild) {
+            fieldName = aFieldName;
+            child = aChild;
+            child.addChangeListener(this);
+        }
+
+        private AIcSdoChangeEvent propagate(AIiSdoChangeEvent aEvent) {
+            return aEvent instanceof AIcSdoChangeEvent event
+                    ? event.prepend(AIcSmartDataObject.this, fieldName) : null;
+        }
+
+        @Override public void beforeChange(AIiSdoChangeEvent aEvent) {
+            AIcSdoChangeEvent event = propagate(aEvent);
+            if (event != null) changeListenersManager.beforeChange(event);
+        }
+
+        @Override public void afterChange(AIiSdoChangeEvent aEvent) {
+            AIcSdoChangeEvent event = propagate(aEvent);
+            if (event != null) changeListenersManager.afterChange(event);
+        }
+
+        void detach() { child.removeChangeListener(this); }
+    }
+
+    /** SDO-specific observer of a stored common list and all its SDO elements. */
+    private final class ListSubscription
+            implements AIiChangeListener<AIcdListChangeEvent<Object>> {
+        private final String fieldName;
+        private final Object storage;
+        private final IdentityHashMap<AIcSmartDataObject<?>, ItemSubscription> items =
+                new IdentityHashMap<>();
+
+        @SuppressWarnings("unchecked")
+        ListSubscription(String aField, Object aStorage) {
+            fieldName = aField;
+            storage = aStorage;
+            if (storage instanceof AIcMultiMappedList<?> mapped)
+                ((AIcMultiMappedList<Object>) mapped).addChangeListener(this);
+            else if (storage instanceof AIcBoundedList<?> bounded)
+                ((AIcBoundedList<Object>) bounded).addChangeListener(this);
+            else throw new IllegalArgumentException("Unsupported observable SDO list");
+            synchronizeItems();
+        }
+
+        @SuppressWarnings("unchecked")
+        private List<Object> elements() { return (List<Object>) storage; }
+
+        private void synchronizeItems() {
+            var present = new IdentityHashMap<AIcSmartDataObject<?>, Boolean>();
+            for (Object element : elements()) {
+                if (element instanceof AIcSmartDataObject<?> child) {
+                    present.put(child, true);
+                    if (!items.containsKey(child)) items.put(child, new ItemSubscription(child));
+                }
+            }
+            var iterator = items.entrySet().iterator();
+            while (iterator.hasNext()) {
+                var entry = iterator.next();
+                if (!present.containsKey(entry.getKey())) {
+                    entry.getValue().detach();
+                    iterator.remove();
+                }
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        void detach() {
+            if (storage instanceof AIcMultiMappedList<?> mapped)
+                ((AIcMultiMappedList<Object>) mapped).removeChangeListener(this);
+            else ((AIcBoundedList<Object>) storage).removeChangeListener(this);
+            for (ItemSubscription sub : items.values()) sub.detach();
+            items.clear();
+        }
+
+        @Override public void beforeChange(AIcdListChangeEvent<Object> aEvent) {
+            var event = new AIcSdoChangeEvent(AIcSmartDataObject.this, fieldName,
+                    true, aEvent.getOldValues(), true, aEvent.getNewValues());
+            changeListenersManager.beforeChange(event);
+        }
+
+        @Override public void afterChange(AIcdListChangeEvent<Object> aEvent) {
+            synchronizeItems();
+            var event = new AIcSdoChangeEvent(AIcSmartDataObject.this, fieldName,
+                    true, aEvent.getOldValues(), true, aEvent.getNewValues());
+            changeListenersManager.afterChange(event);
+        }
+
+        private final class ItemSubscription implements AIiChangeListener<AIiSdoChangeEvent> {
+            private final AIcSmartDataObject<?> child;
+            ItemSubscription(AIcSmartDataObject<?> aChild) {
+                child = aChild;
+                child.addChangeListener(this);
+            }
+            void detach() { child.removeChangeListener(this); }
+
+            @SuppressWarnings("unchecked")
+            private void validateIndexes(AIiSdoChangeEvent aEvent) {
+                if (!(storage instanceof AIcMultiMappedList<?>)) return;
+                AIcMultiMappedList<Object> mapped = (AIcMultiMappedList<Object>) storage;
+                // Validate every unique / required index, not merely one merge key.
+                for (AIiKeyDefinition<Object, ?> definition : mapped.getKeyDefinitions()) {
+                    if (!(definition instanceof AIcSdoResolvedKeyDefinition key))
+                        throw new IllegalStateException("Untrackable indexed SDO key definition: "
+                                + definition.getId());
+                    Object proposed = key.prospectiveKey(child, aEvent);
+                    if (proposed == null && key.isRequired())
+                        throw new IllegalArgumentException("Missing required index key: " + key.getId());
+                    if (proposed == null || !key.isUnique()) continue;
+                    int selfSeen = 0;
+                    for (Object other : elements()) {
+                        if (other == child && ++selfSeen == 1) continue;
+                        if (Objects.equals(proposed, key.extractKey(other)))
+                            throw new IllegalArgumentException("Duplicate unique key for "
+                                    + key.getId() + ": " + proposed);
+                    }
+                }
+            }
+
+            private void propagate(AIiSdoChangeEvent aEvent, boolean aBefore) {
+                if (!(aEvent instanceof AIcSdoChangeEvent event)) return;
+                List<Object> members = elements();
+                for (int i = 0; i < members.size(); i++) {
+                    if (members.get(i) != child) continue;
+                    AIcSdoChangeEvent viaList = event.prepend(storage, i);
+                    if (viaList == null) continue;
+                    AIcSdoChangeEvent viaField = viaList.prepend(AIcSmartDataObject.this, fieldName);
+                    if (viaField != null) {
+                        if (aBefore) changeListenersManager.beforeChange(viaField);
+                        else changeListenersManager.afterChange(viaField);
+                    }
+                }
+            }
+
+            @Override public void beforeChange(AIiSdoChangeEvent aEvent) {
+                validateIndexes(aEvent);
+                propagate(aEvent, true);
+            }
+            @Override public void afterChange(AIiSdoChangeEvent aEvent) {
+                if (storage instanceof AIcMultiMappedList<?> mapped) mapped.invalidateIndexes();
+                propagate(aEvent, false);
+            }
+        }
+    }
+
+    /** Update parent/child subscriptions after the associated raw field commit. */
+    private void updateChildSubscription(String aName, Object aValue) {
+        ChildSubscription previous = childSubscriptions.remove(aName);
+        if (previous != null) previous.detach();
+        ListSubscription oldList = listSubscriptions.remove(aName);
+        if (oldList != null) oldList.detach();
+        if (aValue instanceof AIcSmartDataObject<?> child)
+            childSubscriptions.put(aName, new ChildSubscription(aName, child));
+        if (aValue instanceof AIcBoundedList<?> || aValue instanceof AIcMultiMappedList<?>)
+            listSubscriptions.put(aName, new ListSubscription(aName, aValue));
+    }
+
+    private void restoreChildSubscriptions() {
+        values.forEach(this::updateChildSubscription);
+    }
+
+    /** Begins one non-reentrant, validated notification before a raw field write. */
+    private void applyFieldChange(String aName, boolean aPresent, Object aValue) {
+        AIcChangeListenersManager.requireMutationAllowed();
+        if (changingField) throw new IllegalStateException("Reentrant SDO field mutation");
+        changingField = true;
+        try {
+        boolean wasPresent = values.containsKey(aName);
+        Object oldValue = values.get(aName);
+        var event = new AIcSdoChangeEvent(this, aName, wasPresent,
+                oldValue == EMPTY ? "" : oldValue, aPresent, aValue == EMPTY ? "" : aValue);
+        changeListenersManager.beforeChange(event);
+        if (aPresent) values.put(aName, aValue);
+        else values.remove(aName);
+        updateChildSubscription(aName, aPresent ? aValue : null);
+        changeListenersManager.afterChange(event);
+        } finally { changingField = false; }
+    }
 
     /**
      * Supplies the actual raw field store to the package-local graph algorithms.
@@ -160,6 +364,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
     @Override public AIcSmartDataObject<ROP> clone() {
         AIcSmartDataObject<ROP> clone = AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
         clone.values.putAll(values);
+        clone.restoreChildSubscriptions();
         copyAdditionalCloneStateTo(clone, null);
         return clone;
     }
@@ -181,6 +386,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
             Object value = field.getValue();
             clone.values.put(field.getKey(), value == EMPTY ? EMPTY : deepCloneValue(value, aContext));
         }
+        clone.restoreChildSubscriptions();
         copyAdditionalCloneStateTo(clone, aContext);
         return clone;
     }
@@ -241,7 +447,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         if (aValue != null && !boxed(field.getEffectiveGetter().getReturnType()).isInstance(aValue))
             throw new IllegalArgumentException("Wrong field type for " + aSemanticFieldName + ": " + aValue.getClass());
         validateValue(field, aValue);
-        values.put(aSemanticFieldName, aValue);
+        applyFieldChange(aSemanticFieldName, true, aValue);
     }
 
     /**
@@ -287,7 +493,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         if (!field.getDefinition().isEmptyAllowed()) throw new IllegalArgumentException("EMPTY forbidden: " + aSemanticFieldName);
         if (field.getDefault() != null && field.getDefault().kind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
             throw new IllegalArgumentException("FIXED constraint violated: " + aSemanticFieldName);
-        values.put(aSemanticFieldName, EMPTY);
+        applyFieldChange(aSemanticFieldName, true, EMPTY);
     }
 
     /** @param aSemanticFieldName semantic field name @return explicit empty sentinel status */
@@ -304,7 +510,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
     /** @param aSemanticFieldName semantic field name to clear */
     protected final void unset_Field(String aSemanticFieldName) {
         requireField(aSemanticFieldName);
-        values.remove(aSemanticFieldName);
+        applyFieldChange(aSemanticFieldName, false, null);
     }
 
     /**
@@ -411,7 +617,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
                 (eu.algites.lib.common.list.AIiBoundedList<Object>) source.get());
     }
 
-    private static Object createEmptyCollection(AIiSmartDataObjectFieldMetadata field,
+    private Object createEmptyCollection(AIiSmartDataObjectFieldMetadata field,
             boolean mapped, Integer minimum, Integer maximum) {
         if (mapped) {
             var definitions = indexDefinitions(field);
@@ -431,53 +637,35 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         set_RawField(aSemanticFieldName, aValue);
     }
 
-    /**
-     * Compile direct, schema-declared indexes for a collection before it becomes
-     * visible. Nested selectors belong to their nested collection owners rather
-     * than the current field, and therefore are not registered on this list.
-     *
-     * @param aField resolved common field metadata
-     * @return stable key definitions owned by a newly materialized collection
-     */
-    private static java.util.List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>
-            indexDefinitions(AIiSmartDataObjectFieldMetadata aField) {
-        var definitions = new java.util.ArrayList<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>();
-        for (var key : aField.getKeyDefinitions()) {
-            if (!key.selector().isEmpty()) continue;
-            if (key.name().isBlank() || key.fields().length == 0)
-                throw new IllegalArgumentException("Invalid indexed list definition for "
-                        + aField.getSemanticFieldName());
-            String[] paths = key.fields().clone();
-            definitions.add(new eu.algites.lib.common.list.AIcKeyDefinition<Object, Object>(
-                    key.name(), item -> indexedKey(item, paths), true, key.required()));
-        }
-        return java.util.List.copyOf(definitions);
-    }
-
-    /**
-     * Evaluate logical DataObject getter paths, without using wire-format keys.
-     * @param aItem list element
-     * @param aPaths getter paths for one composite key
-     * @return scalar key, immutable tuple, or null when an optional component is absent
-     */
-    private static Object indexedKey(Object aItem, String[] aPaths) {
-        var values = new java.util.ArrayList<Object>(aPaths.length);
-        for (String path : aPaths) {
-            Object current = aItem;
-            for (String component : path.split("\\.", -1)) {
-                if (component.isBlank())
-                    throw new IllegalArgumentException("Invalid indexed list getter path: " + path);
-                if (current == null) break;
-                try {
-                    current = current.getClass().getMethod("get" + component).invoke(current);
-                } catch (ReflectiveOperationException error) {
-                    throw new IllegalArgumentException("Cannot resolve indexed list getter: " + path, error);
+    /** Class-local compiled schema keys; shared by all instances of a generated SDO type. */
+    private static final ClassValue<Map<String,
+            List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>>> INDEX_DEFINITIONS =
+            new ClassValue<>() {
+        @Override protected Map<String, List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>>
+                computeValue(Class<?> aType) {
+            Map<String, List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>> result =
+                    new LinkedHashMap<>();
+            @SuppressWarnings("unchecked")
+            Class<? extends AIcSmartDataObject> concrete =
+                    (Class<? extends AIcSmartDataObject>) aType;
+            for (var field : AIsSmartDataObjectMetadataRegistry.forType(concrete).getFields()) {
+                var definitions = new ArrayList<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>();
+                for (var key : field.getKeyDefinitions()) {
+                    if (!key.selector().isEmpty()) continue;
+                    definitions.add(new AIcSdoResolvedKeyDefinition(
+                            key.name(), key.fields(), key.required()));
                 }
+                result.put(field.getSemanticFieldName(), List.copyOf(definitions));
             }
-            if (current == null) return null;
-            values.add(current);
+            return Collections.unmodifiableMap(result);
         }
-        return values.size() == 1 ? values.get(0) : java.util.List.copyOf(values);
+    };
+
+    /** Returns compiled direct schema keys for the named collection field. */
+    private List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>>
+            indexDefinitions(AIiSmartDataObjectFieldMetadata aField) {
+        return INDEX_DEFINITIONS.get(getClass()).getOrDefault(
+                aField.getSemanticFieldName(), List.of());
     }
 
     private static Integer cardinalityMin(AIiSmartDataObjectFieldMetadata field) {

@@ -1,6 +1,7 @@
 package eu.algites.lib.data.smartdataobject;
 
 import eu.algites.lib.data.dataobject.AIiDataObject;
+import eu.algites.lib.common.object.change.AIiChangeObservable;
 import java.util.Objects;
 import eu.algites.lib.common.object.props.labels.AIaFieldLabel;
 import eu.algites.lib.common.validation.AIiValidatable;
@@ -12,7 +13,8 @@ import java.util.Map;
 import java.util.Set;
 
 /** Public mutable data-object state, presence, validation and textual output contract. */
-public interface AIiSmartDataObject extends AIiDataObject, AIiValidatable<AIiSdoValidationIssue> {
+public interface AIiSmartDataObject extends AIiDataObject, AIiValidatable<AIiSdoValidationIssue>,
+        AIiChangeObservable<AIiSdoChangeEvent> {
 
     /** {@inheritDoc} */
     @Override

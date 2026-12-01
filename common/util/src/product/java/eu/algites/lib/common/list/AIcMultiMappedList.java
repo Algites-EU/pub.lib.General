@@ -1,5 +1,8 @@
 package eu.algites.lib.common.list;
 
+import eu.algites.lib.common.object.change.AIiChangeListener;
+import eu.algites.lib.common.object.change.AIiChangeObservable;
+import eu.algites.lib.common.object.change.AIcChangeListenersManager;
 import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
 import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
@@ -54,7 +57,8 @@ import java.util.function.UnaryOperator;
  * @param <V> non-null type of stored values
  * @author linhart1
  */
-public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiMultiMappedList<V>, AIiDeeplyCloneable<AIcMultiMappedList<V>> {
+public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiMultiMappedList<V>, AIiDeeplyCloneable<AIcMultiMappedList<V>>,
+        AIiChangeObservable<AIcdListChangeEvent<V>> {
     private static final class Entry<V> {
         private final V value;
         private Entry(V value) { this.value = Objects.requireNonNull(value, "value"); }
@@ -74,6 +78,31 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
     private final ReferenceQueue<TrackedSubList> subListQueue = new ReferenceQueue<>();
     private final Set<WeakReference<TrackedSubList>> subLists = new HashSet<>();
     private long mutationVersion;
+    private boolean indexesDirty;
+    private final AIcChangeListenersManager<AIcdListChangeEvent<V>> changeListenersManager =
+            new AIcChangeListenersManager<>();
+
+    @Override public void addChangeListener(
+            AIiChangeListener<? super AIcdListChangeEvent<V>> aListener) {
+        changeListenersManager.addChangeListener(aListener);
+    }
+
+    @Override public void removeChangeListener(
+            AIiChangeListener<? super AIcdListChangeEvent<V>> aListener) {
+        changeListenersManager.removeChangeListener(aListener);
+    }
+
+    /** Marks indexes dirty after a tracked item's key mutation. */
+    public void invalidateIndexes() { indexesDirty = true; }
+
+    /** Rebuilds every index, validating all required and unique keys as one unit. */
+    private void ensureIndexesCurrent() {
+        if (!indexesDirty) return;
+        Map<Index<V>, Map<Object, List<Entry<V>>>> fresh = buildIndexes(entries);
+        for (Index<V> index : indexes) index.groups = fresh.get(index);
+        indexesDirty = false;
+        mutationVersion++;
+    }
     private final boolean dynamicKeyDefs;
     private final Integer minSize;
     private final Integer maxSize;
@@ -214,6 +243,13 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         if (!dynamicKeyDefs) throw new IllegalStateException("Key definitions are fixed");
     }
 
+    /** Returns the exact indexed definitions, in their declared order. */
+    public List<AIiKeyDefinition<V, ?>> getKeyDefinitions() {
+        var result = new ArrayList<AIiKeyDefinition<V, ?>>();
+        for (Index<V> index : indexes) result.add(index.definition);
+        return List.copyOf(result);
+    }
+
     /** {@inheritDoc} */
     @Override public int getKeyCount() { return indexes.size(); }
 
@@ -229,6 +265,7 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         validateDefinition(definition);
         // Do not mutate the registered definitions until the new index is valid.
         Index<V> candidate = new Index<>(definition);
+        ensureIndexesCurrent();
         candidate.groups = buildIndex(candidate, entries);
         registerDefinition(definition);
         indexes.get(indexes.size() - 1).groups = candidate.groups;
@@ -481,23 +518,32 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
     }
 
     private void publish(List<Entry<V>> candidate, Map<Entry<V>, Entry<V>> replacements, boolean structural) {
+        AIcChangeListenersManager.requireMutationAllowed();
         if (mutationPolicy == AInBoundsMutationPolicy.PREVENT_WORSENING &&
                 (below(candidate.size()) > below(entries.size()) ||
                  above(candidate.size()) > above(entries.size())))
             throw new IllegalStateException("List mutation increases a cardinality constraint violation");
         Map<Index<V>, Map<Object, List<Entry<V>>>> next = buildIndexes(candidate);
+        var before = new ArrayList<V>(entries.size());
+        var after = new ArrayList<V>(candidate.size());
+        for (Entry<V> entry : entries) before.add(entry.value);
+        for (Entry<V> entry : candidate) after.add(entry.value);
+        var event = new AIcdListChangeEvent<>(this, before, after);
+        changeListenersManager.beforeChange(event);
         Set<Entry<V>> surviving = Collections.newSetFromMap(new IdentityHashMap<>());
         surviving.addAll(candidate);
         entries.clear();
         entries.addAll(candidate);
         for (Index<V> index : indexes) index.groups = next.get(index);
         mutationVersion++;
+        indexesDirty = false;
         if (structural) modCount++;
         cleanSubLists();
         for (WeakReference<TrackedSubList> weak : subLists) {
             TrackedSubList view = weak.get();
             if (view != null) view.synchronizeMembers(surviving, replacements);
         }
+        changeListenersManager.afterChange(event);
     }
 
     private long below(long aSize) { return minSize == null ? 0 : Math.max(0L, (long) minSize - aSize); }
@@ -603,6 +649,7 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
     }
 
     private List<V> removeGroup(Index<V> index, Object key) {
+        ensureIndexesCurrent();
         List<Entry<V>> matching = index.groups.get(key);
         if (matching == null) return null;
         List<V> result = snapshot(matching);
@@ -622,6 +669,7 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         private void ensureRegistered() {
             if (byDefinition.get(index.definition) != index)
                 throw new IllegalStateException("This key definition is no longer registered");
+            ensureIndexesCurrent();
         }
         /** {@inheritDoc} */
         @Override public int size() { ensureRegistered(); return index.groups.size(); }

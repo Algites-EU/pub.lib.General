@@ -1,12 +1,14 @@
 package eu.algites.lib.common.list;
 
+import eu.algites.lib.common.object.change.AIiChangeListener;
+import eu.algites.lib.common.object.change.AIiChangeObservable;
+import eu.algites.lib.common.object.change.AIcChangeListenersManager;
 import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
 import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import eu.algites.lib.common.interval.AIiInterval;
-import eu.algites.lib.common.interval.AInIntervalBoundary;
 import eu.algites.lib.common.interval.AIsIntervalUtils;
-import eu.algites.lib.common.validation.AIiValidatable;
+
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,8 +31,21 @@ import java.util.function.Predicate;
  *
  * @param <T> element type
  */
-public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, AIiBoundedList<T>, AIiDeeplyCloneable<AIcBoundedList<T>> {
+public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, AIiBoundedList<T>, AIiDeeplyCloneable<AIcBoundedList<T>>,
+        AIiChangeObservable<AIcdListChangeEvent<T>> {
     private List<T> values = new ArrayList<>();
+    private AIcChangeListenersManager<AIcdListChangeEvent<T>> changeListenersManager =
+            new AIcChangeListenersManager<>();
+
+    @Override public final void addChangeListener(
+            AIiChangeListener<? super AIcdListChangeEvent<T>> aListener) {
+        changeListenersManager.addChangeListener(aListener);
+    }
+
+    @Override public final void removeChangeListener(
+            AIiChangeListener<? super AIcdListChangeEvent<T>> aListener) {
+        changeListenersManager.removeChangeListener(aListener);
+    }
     private final Integer minSize;
     private final Integer maxSize;
     private final AInBoundsMutationPolicy mutationPolicy;
@@ -104,6 +119,7 @@ public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, 
         try {
             AIcBoundedList<T> cloned = (AIcBoundedList<T>) super.clone();
             cloned.values = new ArrayList<>(values);
+            cloned.changeListenersManager = new AIcChangeListenersManager<>();
             cloned.modCount = 0;
             return AIsDeepCloneUtils.checkedClone(this, cloned);
         } catch (CloneNotSupportedException error) {
@@ -133,7 +149,13 @@ public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, 
     @Override public T get(int aIndex) { return values.get(aIndex); }
 
     /** Replaces an element; the list size is unchanged. */
-    @Override public T set(int aIndex, T aElement) { return values.set(aIndex, aElement); }
+    @Override public T set(int aIndex, T aElement) {
+        T previous = values.get(aIndex);
+        List<T> candidate = new ArrayList<>(values);
+        candidate.set(aIndex, aElement);
+        publish(candidate, true);
+        return previous;
+    }
 
     /** {@inheritDoc} */
     @Override public void add(int aIndex, T aElement) {
@@ -217,15 +239,19 @@ public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, 
     }
 
     private void publish(List<T> aCandidate, boolean aChanged) {
+        AIcChangeListenersManager.requireMutationAllowed();
         if (mutationPolicy == AInBoundsMutationPolicy.PREVENT_WORSENING) {
             long locBefore = values.size(), locAfter = aCandidate.size();
             if (below(locAfter) > below(locBefore) || above(locAfter) > above(locBefore))
                 throw new IllegalStateException("List mutation increases a cardinality constraint violation");
         }
         if (aChanged) {
+            var event = new AIcdListChangeEvent<>(this, values, aCandidate);
+            changeListenersManager.beforeChange(event);
             values.clear();
             values.addAll(aCandidate);
             modCount++;
+            changeListenersManager.afterChange(event);
         }
     }
 

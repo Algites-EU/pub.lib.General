@@ -2,6 +2,8 @@ from __future__ import annotations
 from abc import abstractmethod
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
+from eu.algites.lib.common.object.change.aii_change_observable import AIiChangeObservable
+from eu.algites.lib.data.smartdataobject.aii_sdo_change_event import AIiSdoChangeEvent
 from eu.algites.lib.common.validation.aii_validatable import AIiValidatable
 from eu.algites.lib.data.smartdataobject.aii_sdo_validation_issue import AIiSdoValidationIssue
 from typing import Set, Mapping
@@ -10,7 +12,8 @@ from eu.algites.lib.data.smartdataobject.aicd_smart_data_validation_issue import
 from eu.algites.lib.text.format.aii_text_format_profile import AIiTextFormatProfile
 from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
 
-class AIiSmartDataObject(AIiDataObject, AIiValidatable[AIiSdoValidationIssue]):
+class AIiSmartDataObject(AIiDataObject, AIiValidatable[AIiSdoValidationIssue],
+                         AIiChangeObservable[AIiSdoChangeEvent]):
 
     def getValidationIssues(self) -> list[AIiSdoValidationIssue]:
         return self.get_DeeplyEffectiveValuesValidationIssues()

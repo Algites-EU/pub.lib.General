@@ -1,5 +1,7 @@
 from __future__ import annotations
 from collections.abc import Iterable, MutableSequence, Callable
+from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from .aicd_list_change_event import AIcdListChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from eu.algites.lib.common.interval.ais_interval_utils import AIsIntervalUtils
@@ -33,6 +35,13 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
         if self._min_size is not None and self._max_size is not None and self._min_size > self._max_size:
             raise ValueError('Minimum size exceeds maximum size')
         self._values: list[T] = []
+        self._change_listeners = AIcWeakChangeListeners()
+
+    def addChangeListener(self, listener) -> None:
+        self._change_listeners.addChangeListener(listener)
+
+    def removeChangeListener(self, listener) -> None:
+        self._change_listeners.removeChangeListener(listener)
 
     def clone(self):
         """Create independent list storage with the original element references."""
@@ -69,6 +78,7 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
     def _above(self, n): return max(0, n-self._max_size) if self._max_size is not None else 0
 
     def modifyAtomically(self, aChange: Callable[[list[T]], object]) -> None:
+        AIcWeakChangeListeners.requireMutationAllowed()
         if aChange is None: raise ValueError('Change callback is required')
         candidate = list(self._values)
         aChange(candidate)
@@ -76,7 +86,11 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
         if self._policy is AInBoundsMutationPolicy.PREVENT_WORSENING:
             if self._below(len(candidate)) > self._below(len(self)) or self._above(len(candidate)) > self._above(len(self)):
                 raise ValueError('List mutation increases a cardinality constraint violation')
-        self._values[:] = candidate
+        if any(before is not after for before, after in zip(self._values, candidate)) or len(self._values) != len(candidate):
+            event = AIcdListChangeEvent(self, self._values, candidate)
+            self._change_listeners.beforeChange(event)
+            self._values[:] = candidate
+            self._change_listeners.afterChange(event)
 
     def get(self, aIndex: int) -> T: return self[aIndex]
     def set(self, aIndex: int, aElement: T) -> T:
