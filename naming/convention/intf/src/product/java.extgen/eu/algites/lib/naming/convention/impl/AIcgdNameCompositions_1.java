@@ -17,8 +17,8 @@ public class AIcgdNameCompositions_1 extends eu.algites.lib.data.smartdataobject
     public AIcgdNameCompositions_1() { super(); }
     /** Reconstruct an identity-preserving typed SmartDataObject graph. */
     public AIcgdNameCompositions_1(java.util.Map<String, eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue> aMapping) { super(aMapping); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> getNameCompositionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>>) get_OrCreateCollectionField("NameCompositionList", true); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> _getRaw_NameCompositionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>>) get_RawField("NameCompositionList"); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> getNameCompositionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>>) get_OrCreateCollectionField("NameCompositionList", true); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> _getRaw_NameCompositionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>>) get_RawField("NameCompositionList"); }
     @Override public boolean _isPresent_NameCompositionList() { return isPresent_Field("NameCompositionList"); }
     @Override public void _unset_NameCompositionList() { unset_Field("NameCompositionList"); }
     /** Live, non-writable projection of AIigNameCompositions_1. Nested SDO values are returned as their own stable read-only proxies. */

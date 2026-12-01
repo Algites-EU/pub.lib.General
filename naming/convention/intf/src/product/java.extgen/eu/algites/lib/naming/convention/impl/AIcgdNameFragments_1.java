@@ -17,8 +17,8 @@ public class AIcgdNameFragments_1 extends eu.algites.lib.data.smartdataobject.im
     public AIcgdNameFragments_1() { super(); }
     /** Reconstruct an identity-preserving typed SmartDataObject graph. */
     public AIcgdNameFragments_1(java.util.Map<String, eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue> aMapping) { super(aMapping); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>> getNameFragmentList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>>) get_OrCreateCollectionField("NameFragmentList", true); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>> _getRaw_NameFragmentList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>>) get_RawField("NameFragmentList"); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>> getNameFragmentList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>>) get_OrCreateCollectionField("NameFragmentList", true); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>> _getRaw_NameFragmentList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdNameFragment_1<?>>) get_RawField("NameFragmentList"); }
     @Override public boolean _isPresent_NameFragmentList() { return isPresent_Field("NameFragmentList"); }
     @Override public void _unset_NameFragmentList() { unset_Field("NameFragmentList"); }
     /** Live, non-writable projection of AIigNameFragments_1. Nested SDO values are returned as their own stable read-only proxies. */

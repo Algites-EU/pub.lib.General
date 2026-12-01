@@ -17,8 +17,8 @@ public class AIcgdVersionConventions_1 extends eu.algites.lib.data.smartdataobje
     public AIcgdVersionConventions_1() { super(); }
     /** Reconstruct an identity-preserving typed SmartDataObject graph. */
     public AIcgdVersionConventions_1(java.util.Map<String, eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue> aMapping) { super(aMapping); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> getVersionConventionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1>) get_OrCreateCollectionField("VersionConventionList", true); }
-    @Override public eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> _getRaw_VersionConventionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<? extends eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1>) get_RawField("VersionConventionList"); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> getVersionConventionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1>) get_OrCreateCollectionField("VersionConventionList", true); }
+    @Override public eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> _getRaw_VersionConventionList() { return (eu.algites.lib.common.list.AIiMultiMappedList<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1>) get_RawField("VersionConventionList"); }
     @Override public boolean _isPresent_VersionConventionList() { return isPresent_Field("VersionConventionList"); }
     @Override public void _unset_VersionConventionList() { unset_Field("VersionConventionList"); }
     /** Live, non-writable projection of AIigVersionConventions_1. Nested SDO values are returned as their own stable read-only proxies. */

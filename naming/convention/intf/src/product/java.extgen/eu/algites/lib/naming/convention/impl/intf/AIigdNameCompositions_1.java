@@ -5,13 +5,13 @@ package eu.algites.lib.naming.convention.impl.intf;
 @eu.algites.lib.data.dataobject.jsondefs.AIaDataObjectJsonSchema(schemaId = "eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd", namespaceLocalName = "NameCompositions")
-public interface AIigdNameCompositions_1<TNameCompositionList extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> extends eu.algites.lib.naming.convention.AIigNameCompositions_1, eu.algites.lib.data.smartdataobject.AIiSmartDataObject {
+public interface AIigdNameCompositions_1<TNameCompositionListItem extends eu.algites.lib.naming.convention.impl.intf.AIigdNameComposition_1<?>> extends eu.algites.lib.naming.convention.AIigNameCompositions_1, eu.algites.lib.data.smartdataobject.AIiSmartDataObject {
     /** Typed writable access to field NameCompositionList under the published setter policy. */
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameComposition", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 0, minItemCount = 0, maxItemCount = -1, isEmptyAllowed = false, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
         @eu.algites.lib.common.object.props.labels.AIaFieldLabel(label = "Name composition list")
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameComposition", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-            @Override eu.algites.lib.common.list.AIiMultiMappedList<? extends TNameCompositionList> getNameCompositionList();
-    eu.algites.lib.common.list.AIiMultiMappedList<? extends TNameCompositionList> _getRaw_NameCompositionList();
+            @Override eu.algites.lib.common.list.AIiMultiMappedList<TNameCompositionListItem> getNameCompositionList();
+    eu.algites.lib.common.list.AIiMultiMappedList<TNameCompositionListItem> _getRaw_NameCompositionList();
     boolean _isPresent_NameCompositionList();
     void _unset_NameCompositionList();
 }
