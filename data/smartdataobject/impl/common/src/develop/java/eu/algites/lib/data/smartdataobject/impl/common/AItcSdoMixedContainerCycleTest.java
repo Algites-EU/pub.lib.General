@@ -28,7 +28,7 @@ public final class AItcSdoMixedContainerCycleTest {
 
     /** Minimal writable node with a read-only projection. */
     @AIaSmartDataObjectImplementationBinding(readContracts = {PayloadNode.class})
-    public static final class PayloadSdo extends AIcSmartDataObject<PayloadSdo.ReadOnlyPayload>
+    public static final class PayloadSdo extends AIcSmartDataObject<PayloadSdo, PayloadSdo.ReadOnlyPayload>
             implements PayloadNode {
         private final ReadOnlyPayload proxy = new ReadOnlyPayload(this);
 

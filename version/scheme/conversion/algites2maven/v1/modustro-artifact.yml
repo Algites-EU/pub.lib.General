@@ -3,7 +3,9 @@
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
 
 Artifact:
-  TechnologyKinds: [java]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
   Name: Algites v1 to Maven version conversion
   Description: Conversion of Algites version scheme v1 to Maven version semantics.
 

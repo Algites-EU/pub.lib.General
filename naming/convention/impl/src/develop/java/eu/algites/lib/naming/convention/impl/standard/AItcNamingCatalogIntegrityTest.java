@@ -1,0 +1,56 @@
+package eu.algites.lib.naming.convention.impl.standard;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+/** Tests the real catalog parser and grammar independently of bootstrap helpers. */
+public final class AItcNamingCatalogIntegrityTest {
+    private static final String HEADER = """
+            SourceStructureNameConventions:
+              NameConventions:
+                NameConvention:
+            """;
+    private static final String PROFILE = """
+                  - name: example_1
+                    StructureNaming:
+                      Rule:
+                        - kind: file_name_stem
+                          Value: example-stem
+            """;
+
+    @Test
+    public void testSharedGrammarConvertsToFlatLowercase() throws Exception {
+        Assert.assertEquals(load("StandardConventionsFile: standard-conventions.yml\n")
+                .convertIdentifierByDeclaredStyle("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
+                "customeraddress");
+    }
+
+    @Test
+    public void testNamedRulesAreResolvedWithoutBootstrapHelpers() throws Exception {
+        Assert.assertEquals(load(HEADER + PROFILE).compositionReference("example_1", "file_name_stem"), "example-stem");
+    }
+
+    @Test
+    public void testDuplicateProfileAndStructureRoleAreRejected() {
+        var locProfileError = Assert.expectThrows(IllegalArgumentException.class,
+                () -> load(HEADER + PROFILE + PROFILE));
+        Assert.assertTrue(locProfileError.getMessage().contains("duplicate name"));
+        var locRoleError = Assert.expectThrows(IllegalArgumentException.class,
+                () -> load(HEADER + PROFILE + "            - kind: file_name_stem\n              Value: other-stem\n"));
+        Assert.assertTrue(locRoleError.getMessage().contains("duplicate kind"));
+    }
+
+    private static AIcNameConventionCatalog load(String aYaml) throws Exception {
+        Path locDirectory = Files.createTempDirectory("naming-catalog-test-");
+        Path locFile = locDirectory.resolve("catalog.yml");
+        try {
+            Files.writeString(locFile, aYaml);
+            return AIcNameConventionCatalog.load(locFile);
+        } finally {
+            Files.deleteIfExists(locFile);
+            Files.deleteIfExists(locDirectory);
+        }
+    }
+}

@@ -2,6 +2,11 @@ package eu.algites.lib.data.smartdataobject.impl.common;
 
 import eu.algites.lib.common.enums.AIiEnumItem;
 import eu.algites.lib.data.dataobject.AIiDataObject;
+import eu.algites.lib.data.dataobject.AInFieldPresenceKind;
+import eu.algites.lib.common.list.AIiBoundedList;
+import eu.algites.lib.common.list.AIiMultiMappedList;
+import eu.algites.lib.common.list.AIcBoundedList;
+import eu.algites.lib.common.list.AIcReadOnlyBoundedList;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.ParameterizedType;
@@ -73,12 +78,29 @@ public final class AIsSmartDataObjectFactory {
         AIcSmartDataObject result = create(binding.getImplementationClass());
         visited.put(data, result);
         Map<String, AIiSmartDataObjectFieldMetadata> byData = new LinkedHashMap<>();
+        Map<String, AIiSmartDataObjectFieldMetadata> locEmbedded = new LinkedHashMap<>();
         for (AIiSmartDataObjectFieldMetadata field : binding.getMetadata().getFields()) {
-            byData.put(field.getDataFieldName(), field);
-            byData.putIfAbsent(field.getSemanticFieldName(), field);
+            if (field.getDefinition().embedded() && field.getEffectiveReturnType() instanceof Class<?> locType
+                    && !AIsSmartDataObjectChoice.variants(locType).isEmpty()) {
+                for (String locName : AIsSmartDataObjectChoice.names(locType)) {
+                    if (locEmbedded.putIfAbsent(locName, field) != null)
+                        throw new IllegalArgumentException("Overlapping embedded CHOICE data field: " + locName);
+                }
+            } else {
+                byData.put(field.getDataFieldName(), field);
+                byData.putIfAbsent(field.getSemanticFieldName(), field);
+            }
         }
+        if (!java.util.Collections.disjoint(byData.keySet(), locEmbedded.keySet()))
+            throw new IllegalArgumentException("Embedded CHOICE collides with ordinary data fields");
+        Map<AIiSmartDataObjectFieldMetadata, Map<String, Object>> locGroups = new LinkedHashMap<>();
         java.util.Set<String> assignedSemanticFields = new java.util.HashSet<>();
         for (Map.Entry<String, ?> entry : data.entrySet()) {
+            var locEmbeddedField = locEmbedded.get(entry.getKey());
+            if (locEmbeddedField != null) {
+                locGroups.computeIfAbsent(locEmbeddedField, aField -> new LinkedHashMap<>()).put(entry.getKey(), entry.getValue());
+                continue;
+            }
             AIiSmartDataObjectFieldMetadata field = byData.get(entry.getKey());
             if (field == null) throw new IllegalArgumentException("Unknown data field " + entry.getKey()
                     + " for " + binding.getImplementationClass().getName());
@@ -103,6 +125,11 @@ public final class AIsSmartDataObjectFactory {
             } else {
                 result.populateField(field.getSemanticFieldName(), decoded);
             }
+        }
+        for (var locGroup : locGroups.entrySet()) {
+            var locField = locGroup.getKey();
+            result.populateField(locField.getSemanticFieldName(), convert(locGroup.getValue(), locField.getEffectiveReturnType(),
+                    binding, locField.getSemanticFieldName(), registry, visited));
         }
         return result;
     }
@@ -156,6 +183,18 @@ public final class AIsSmartDataObjectFactory {
             return convert(value, raw, owner, field, registry, visited);
         }
         if (!(required instanceof Class<?> cls)) return value;
+        if (!AIsSmartDataObjectChoice.variants(cls).isEmpty() && value instanceof Map<?, ?> locData) {
+            var locVariant = AIsSmartDataObjectChoice.selectVariant(cls, locData);
+            List<Object> locValues = new ArrayList<>();
+            for (var locField : AIsSmartDataObjectChoice.fields(locVariant)) {
+                String locName = locField.definition().dataFieldName();
+                Object locRaw = locData.get(locName);
+                if (locRaw == null && locField.definition().presence() == AInFieldPresenceKind.REQUIRED)
+                    throw new IllegalArgumentException("Required CHOICE component is null: " + locName);
+                locValues.add(convertChoiceComponent(locRaw, locField.getter().getGenericReturnType(), owner, field, registry, visited));
+            }
+            return AIsSmartDataObjectChoice.instantiate(locVariant, locValues);
+        }
         if (AIiDataObject.class.isAssignableFrom(cls) && value instanceof Map<?, ?> map) {
             @SuppressWarnings("unchecked") Class<? extends AIiDataObject> contract = (Class<? extends AIiDataObject>) cls;
             var binding = registry.resolveBinding(contract, owner, field);
@@ -221,4 +260,20 @@ public final class AIsSmartDataObjectFactory {
         throw new IllegalArgumentException("Value of type " + value.getClass().getName()
                 + " cannot be converted to " + cls.getName() + " at " + field);
     }
+
+    /** Constructs an independent bounded collection for an immutable variant. */
+    private static Object convertChoiceComponent(Object aValue, Type aType, AIiSmartDataObjectBinding aOwner,
+            String aField, AIiSmartDataObjectBindingRegistry aRegistry, IdentityHashMap<Object, Object> aVisited) {
+        if (aValue != null && aType instanceof ParameterizedType locParameterized &&
+                locParameterized.getRawType() instanceof Class<?> locRaw && AIiBoundedList.class.isAssignableFrom(locRaw)) {
+            if (AIiMultiMappedList.class.isAssignableFrom(locRaw) || !(aValue instanceof List<?> locItems))
+                throw new IllegalArgumentException("Unsupported CHOICE collection: " + aField);
+            AIcBoundedList<Object> locList = new AIcBoundedList<>();
+            for (Object locItem : locItems) locList.add(convert(locItem, locParameterized.getActualTypeArguments()[0],
+                    aOwner, aField, aRegistry, aVisited));
+            return new AIcReadOnlyBoundedList<>(locList);
+        }
+        return convert(aValue, aType, aOwner, aField, aRegistry, aVisited);
+    }
+
 }

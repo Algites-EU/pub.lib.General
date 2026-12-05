@@ -3,7 +3,10 @@
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
 
 Artifact:
-  TechnologyKinds: [java, python]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
+      - TechnologyKind: python
   Name: Generic naming catalog implementation
   Description: Reusable, profile-neutral Java/Python YAML naming catalog parser and renderer.
 

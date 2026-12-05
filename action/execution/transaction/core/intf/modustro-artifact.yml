@@ -3,7 +3,9 @@
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
 
 Artifact:
-  TechnologyKinds: [java]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
   Name: Action execution transaction contracts
   Description: Hierarchical top-level transactions, joined scopes, typed finalization, rollback and reactions.
 

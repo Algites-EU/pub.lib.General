@@ -11,7 +11,7 @@ GeneratedSourceSelection:
       - '**/impl/aicgd*.py'
 Snapshots:
   - ArtifactPath: naming/convention/intf
-    Program: promote-naming-extgen.py
+    Program: promote-naming-gen-boot.py
     CheckSeed: --check
     BeforeGeneration: --check
     BeforeGenerationSeedOnly: true

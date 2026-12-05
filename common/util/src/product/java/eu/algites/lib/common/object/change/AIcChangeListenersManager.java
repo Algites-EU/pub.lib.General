@@ -28,10 +28,24 @@ public final class AIcChangeListenersManager<CE extends AIiChangeEvent>
         Integer previous = NOTIFICATION_DEPTH.get();
         NOTIFICATION_DEPTH.set(previous == null ? 1 : previous + 1);
         try {
+            AIxChangeNotificationException failures = null;
             for (var listener : snapshot()) {
-                if (aBefore) listener.beforeChange(aEvent);
-                else listener.afterChange(aEvent);
+                try {
+                    if (aBefore) listener.beforeChange(aEvent);
+                    else listener.afterChange(aEvent);
+                } catch (RuntimeException error) {
+                    if (aBefore) {
+                        if (error instanceof AIxChangeRejectedException || error instanceof IllegalStateException)
+                            throw error;
+                        throw new AIxChangeRejectedException("Change rejected by beforeChange listener: "
+                                + error.getMessage(), error);
+                    }
+                    if (failures == null) failures = new AIxChangeNotificationException(
+                            "One or more afterChange listeners failed; mutation was already committed", error);
+                    else failures.addSuppressed(error);
+                }
             }
+            if (failures != null) throw failures;
         } finally {
             if (previous == null) NOTIFICATION_DEPTH.remove();
             else NOTIFICATION_DEPTH.set(previous);

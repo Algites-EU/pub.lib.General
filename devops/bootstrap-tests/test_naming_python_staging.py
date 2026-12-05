@@ -22,7 +22,7 @@ def prepare():
 def naming(tmp_path):
     artifact = tmp_path / 'naming/convention/intf'
     path = 'eu/algites/lib/naming/convention/aiig_common_naming_conventions_1.py'
-    for root, data in [('python.extgen', 'SEED\n'), ('python.gen', 'GENERATED\n')]:
+    for root, data in [('python.gen.boot', 'SEED\n'), ('python.gen', 'GENERATED\n')]:
         target = artifact / 'src/product' / root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(data, encoding='utf-8')
@@ -60,9 +60,10 @@ def test_complete_generated_tree_selected(monkeypatch, naming, tmp_path):
     assert stage(naming, tmp_path / 'generated') == 'GENERATED\n'
 
 
-def test_incomplete_generated_tree_falls_back_to_seed(monkeypatch, naming, tmp_path):
+def test_incomplete_generated_tree_fails_without_explicit_seed_phase(monkeypatch, naming, tmp_path):
     monkeypatch.delenv('MODUSTRO_BOOTSTRAP_SDO_ABI_SEED', raising=False)
-    assert stage(naming, tmp_path / 'fallback') == 'SEED\n'
+    with pytest.raises(ValueError, match='Incomplete generated sources'):
+        stage(naming, tmp_path / 'fallback')
 
 
 def test_unrelated_sources_still_cannot_conflict(monkeypatch, naming, tmp_path):
@@ -77,7 +78,8 @@ def test_unrelated_sources_still_cannot_conflict(monkeypatch, naming, tmp_path):
 
 
 def test_other_artifact_conflicting_extgen_and_gen_still_fails(naming, tmp_path):
-    repo, _, record, _ = naming
+    repo, artifact, record, _ = naming
+    (artifact / 'src/product/python.gen.boot').rename(artifact / 'src/product/python.extgen')
     record['artifactId'] = 'pub.lib.General_other'
     with pytest.raises(ValueError, match='Conflicting resource'):
         prepare().stage_one_python(repo,tmp_path / 'other',record,'1.1.dev1')

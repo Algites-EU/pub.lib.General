@@ -30,7 +30,7 @@ public final class AItcSdoDeepCloneTest {
 
     /** Test SDO with its own read-only projection. */
     @AIaSmartDataObjectImplementationBinding(readContracts={Payload.class})
-    public static final class Node extends AIcSmartDataObject<Node.Proxy> implements Payload {
+    public static final class Node extends AIcSmartDataObject<Node, Node.Proxy> implements Payload {
         private final Proxy proxy = new Proxy(this);
         /** {@inheritDoc} */
         @Override public Proxy getReadOnlyProxy() { return proxy; }
@@ -65,7 +65,7 @@ public final class AItcSdoDeepCloneTest {
     }
 
     /** A custom clone context extension point. */
-    public static final class CustomNode extends AIcSmartDataObject<CustomNode.Proxy> implements Payload {
+    public static final class CustomNode extends AIcSmartDataObject<CustomNode, CustomNode.Proxy> implements Payload {
         private final Proxy proxy = new Proxy(this);
         private int contextCreations;
         /** {@inheritDoc} */
@@ -187,7 +187,7 @@ public final class AItcSdoDeepCloneTest {
     }
 
     /** Test SDO that extends deep cloning for application-specific nested values. */
-    public static final class ExtensibleNode extends AIcSmartDataObject<ExtensibleNode.Proxy> implements Payload {
+    public static final class ExtensibleNode extends AIcSmartDataObject<ExtensibleNode, ExtensibleNode.Proxy> implements Payload {
         private final Proxy proxy = new Proxy(this);
         /** {@inheritDoc} */
         @Override public Proxy getReadOnlyProxy() { return proxy; }

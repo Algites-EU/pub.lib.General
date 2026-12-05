@@ -27,7 +27,7 @@ public final class AIcSdoComplexChangeGraphFixture {
 
     /** Mutable node; conventional generated-style proxy and semantic getters. */
     @AIaSmartDataObjectImplementationBinding(readContracts = {GraphNode.class})
-    public static final class Node extends AIcSmartDataObject<Node.ReadOnly> implements GraphNode {
+    public static final class Node extends AIcSmartDataObject<Node, Node.ReadOnly> implements GraphNode {
         private final ReadOnly proxy = new ReadOnly(this);
         /** {@inheritDoc} */
         @Override public ReadOnly getReadOnlyProxy() { return proxy; }

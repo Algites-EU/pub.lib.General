@@ -61,7 +61,7 @@ final class AIsSmartDataObjectGraphValues {
 
     /** @return true if the object is a recursively comparable graph node */
     private static boolean isNode(Object aValue) {
-        return aValue instanceof AIcSmartDataObject<?>
+        return aValue instanceof AIcSmartDataObject<?, ?>
                 || aValue instanceof List<?> || aValue instanceof Map<?, ?>
                 || aValue instanceof Set<?> || aValue.getClass().isArray();
     }
@@ -114,8 +114,8 @@ final class AIsSmartDataObjectGraphValues {
             if (AIcSmartDataObject.isRawEmptySentinel(left)
                     || AIcSmartDataObject.isRawEmptySentinel(right)) return left == right;
             if (!isNode(left) || !isNode(right)) return Objects.equals(left, right);
-            if (left instanceof AIcSmartDataObject<?> ls) {
-                if (!(right instanceof AIcSmartDataObject<?> rs) || ls.getClass() != rs.getClass())
+            if (left instanceof AIcSmartDataObject<?, ?> ls) {
+                if (!(right instanceof AIcSmartDataObject<?, ?> rs) || ls.getClass() != rs.getClass())
                     return false;
             } else if (left instanceof List<?>) {
                 if (!(right instanceof List<?>)) return false;
@@ -131,8 +131,8 @@ final class AIsSmartDataObjectGraphValues {
                 return leftToRight.get(left) == right && rightToLeft.get(right) == left;
             leftToRight.put(left, right);
             rightToLeft.put(right, left);
-            if (left instanceof AIcSmartDataObject<?> ls)
-                return equal(ls.rawGraphFields(), ((AIcSmartDataObject<?>) right).rawGraphFields());
+            if (left instanceof AIcSmartDataObject<?, ?> ls)
+                return equal(ls.rawGraphFields(), ((AIcSmartDataObject<?, ?>) right).rawGraphFields());
             if (left instanceof List<?> ll) {
                 List<?> rl = (List<?>) right;
                 if (ll.size() != rl.size()) return false;
@@ -231,7 +231,7 @@ final class AIsSmartDataObjectGraphValues {
         Integer previous = aMemo.get(aDepth).get(value);
         if (previous != null) return previous;
         int code;
-        if (value instanceof AIcSmartDataObject<?> sdo) {
+        if (value instanceof AIcSmartDataObject<?, ?> sdo) {
             code = 0x11b17 ^ sdo.getClass().getName().hashCode();
             if (aDepth > 0) code = combine(code, hash(sdo.rawGraphFields(), aDepth - 1, aMemo));
         } else if (value instanceof List<?> list) {

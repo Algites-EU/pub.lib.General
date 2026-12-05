@@ -3,12 +3,14 @@ package eu.algites.lib.common.list;
 import eu.algites.lib.common.object.change.AIiChangeListener;
 import eu.algites.lib.common.object.change.AIiChangeObservable;
 import eu.algites.lib.common.object.change.AIcChangeListenersManager;
+import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
 import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import eu.algites.lib.common.interval.AIiInterval;
+import eu.algites.lib.common.interval.AInIntervalBoundary;
 import eu.algites.lib.common.interval.AIsIntervalUtils;
-
+import eu.algites.lib.common.validation.AIiValidatable;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -238,21 +240,32 @@ public class AIcBoundedList<T> extends AbstractList<T> implements RandomAccess, 
         publish(locCandidate, !locCandidate.equals(values));
     }
 
-    private void publish(List<T> aCandidate, boolean aChanged) {
+    /** Validates and stages a complete list replacement without modifying the list. */
+    public AIiPreparedChange prepareAtomicReplacement(List<? extends T> aValues) {
         AIcChangeListenersManager.requireMutationAllowed();
-        if (mutationPolicy == AInBoundsMutationPolicy.PREVENT_WORSENING) {
-            long locBefore = values.size(), locAfter = aCandidate.size();
-            if (below(locAfter) > below(locBefore) || above(locAfter) > above(locBefore))
-                throw new IllegalStateException("List mutation increases a cardinality constraint violation");
-        }
-        if (aChanged) {
-            var event = new AIcdListChangeEvent<>(this, values, aCandidate);
-            changeListenersManager.beforeChange(event);
-            values.clear();
-            values.addAll(aCandidate);
-            modCount++;
-            changeListenersManager.afterChange(event);
-        }
+        List<T> candidate = new ArrayList<>(Objects.requireNonNull(aValues, "values"));
+        if (mutationPolicy == AInBoundsMutationPolicy.PREVENT_WORSENING &&
+                (below(candidate.size()) > below(values.size()) ||
+                 above(candidate.size()) > above(values.size())))
+            throw new IllegalStateException("List mutation increases a cardinality constraint violation");
+        var event = new AIcdListChangeEvent<>(this, values, candidate);
+        return AIiPreparedChange.guarded(new AIiPreparedChange() {
+            @Override public void beforeChange() { changeListenersManager.beforeChange(event); }
+            @Override public void commitWithoutValidation() {
+                values.clear();
+                values.addAll(candidate);
+                modCount++;
+            }
+            @Override public void afterChange() { changeListenersManager.afterChange(event); }
+        });
+    }
+
+    private void publish(List<T> aCandidate, boolean aChanged) {
+        if (!aChanged) return;
+        AIiPreparedChange mutation = prepareAtomicReplacement(aCandidate);
+        mutation.beforeChange();
+        mutation.commitWithoutValidation();
+        mutation.afterChange();
     }
 
     private long below(long aSize) { return minSize == null ? 0 : Math.max(0L, (long) minSize - aSize); }

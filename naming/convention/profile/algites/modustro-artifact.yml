@@ -3,7 +3,10 @@
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
 
 Artifact:
-  TechnologyKinds: [java, python]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
+      - TechnologyKind: python
   Name: Naming convention Implementation
   Description: Standard Algites naming profiles and reusable default convention definitions.
 

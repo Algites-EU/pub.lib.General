@@ -13,7 +13,8 @@ import java.util.Objects;
  *
  * @param <PO> concrete writable SDO implementation being represented
  */
-public abstract class AIcSmartDataObjectProxy<PO extends AIcSmartDataObject<?>> {
+public abstract class AIcSmartDataObjectProxy<PO extends AIcSmartDataObject<?, ?>>
+        implements eu.algites.lib.data.smartdataobject.AIiSdoValueSource {
     private final PO proxiedObject;
 
     /**
@@ -32,6 +33,10 @@ public abstract class AIcSmartDataObjectProxy<PO extends AIcSmartDataObject<?>> 
      * @return underlying writable SDO instance
      */
     protected final PO getProxiedObject() { return proxiedObject; }
+
+
+    /** Internal package-only backing accessor; not part of public read-only contracts. */
+    final PO sdoBackingObject() { return proxiedObject; }
 
     /**
      * Compares this read-only view as the underlying SDO raw object graph.

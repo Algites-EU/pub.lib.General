@@ -1,0 +1,230 @@
+"""Python parity checks for assignment, proxy sources and indexed graph merge."""
+import pytest
+from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIiSdoMergePolicy
+from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
+from eu.algites.lib.data.smartdataobject.impl.common.aic_sdo_resolved_key_definition import AIcSdoResolvedKeyDefinition
+from sdo_complex_change_graph_fixture import GraphNodeSDO, make_complex_graph, make_dual_indexed_list
+
+
+def node(value):
+    result = GraphNodeSDO()
+    result.setId(value)
+    return result
+
+
+def test_assign_proxy_preserves_missing_fields():
+    target = node('target')
+    old = node('old')
+    target.setNext(old)
+    source = node('source')
+    target.assignReferencesFrom(AIcSmartDataObjectProxy(source))
+    assert target.getId() == 'source'
+    assert target.getNext() is old
+
+
+def test_deep_assign_proxy_isolates_nested_graph():
+    originals = make_complex_graph()
+    target = node('target')
+    target.assignFromDeepCloneOf(AIcSmartDataObjectProxy(originals[0]))
+    assert target.getNext() is not originals[1]
+    originals[1].setId('changed')
+    assert target.getNext().getId() == 'node-1'
+
+
+def test_recursive_merge_cyclic_graph_retains_nested_target():
+    target = make_complex_graph()
+    source = make_complex_graph()
+    source[4].setId('new-four')
+    original_child = target[0].getNext()
+    target[0].mergeReferencesFrom(AIcSmartDataObjectProxy(source[0]))
+    assert target[0].getNext() is original_child
+    assert target[4].getId() == 'new-four'
+
+
+def test_bounded_append_distinct():
+    target, source = node('target'), node('source')
+    target_list = AIcBoundedList()
+    source_list = AIcBoundedList()
+    target_list.extend(['one', 'two'])
+    source_list.extend(['two', 'three'])
+    target.setPayload(target_list)
+    source.setPayload(source_list)
+    target.mergeReferencesFrom(source)
+    assert target.getPayload() is target_list
+    assert list(target_list) == ['one', 'two', 'three']
+
+
+def test_multi_index_conflict_preserves_candidate_and_live_views():
+    original = make_complex_graph()
+    target_list = make_dual_indexed_list(original)
+    target, source = node('holder'), node('holder')
+    target.setPayload(target_list)
+    view_id = target_list.map_by_key_id('ById')
+    view_alias = target_list.map_by_key_id('ByAliasId')
+    clone = original[0].deepClone()
+    clone.getAlias().setId(original[1].getAlias().getId())
+    definitions = (AIcSdoResolvedKeyDefinition('ById', ('Id',), True),
+                   AIcSdoResolvedKeyDefinition('ByAliasId', ('Alias.Id',), True))
+    incoming = AIcMultiMappedList(definitions, dynamic_key_defs=False)
+    incoming.append(clone)
+    source.setPayload(incoming)
+
+    class ById(AIiSdoMergePolicy):
+        def mergeKeyId(self, path): return 'ById'
+
+    with pytest.raises(ValueError, match='Duplicate unique'):
+        target.mergeReferencesFrom(AIcSmartDataObjectProxy(source), ById())
+    assert target_list[0] is original[0]
+    assert view_id['node-0'] == (original[0],)
+    assert view_alias[original[0].getAlias().getId()] == (original[0],)
+
+
+def test_ambiguous_merge_key_requires_policy():
+    original = make_complex_graph()
+    target = node('holder')
+    target_list = make_dual_indexed_list(original)
+    target.setPayload(target_list)
+    source = node('holder')
+    incoming = AIcMultiMappedList((AIcSdoResolvedKeyDefinition('ById', ('Id',), True),
+                                   AIcSdoResolvedKeyDefinition('ByAliasId', ('Alias.Id',), True)),
+                                  dynamic_key_defs=False)
+    incoming.append(original[2].deepClone())
+    source.setPayload(incoming)
+    with pytest.raises(ValueError, match='Ambiguous'):
+        target.mergeReferencesFrom(source)
+    assert len(target_list) == 2
+
+
+def test_merge_failure_in_last_field_does_not_commit_earlier_field():
+    from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
+    original = make_complex_graph()
+    target, source = node('original-id'), node('new-id')
+    original_list = make_dual_indexed_list(original)
+    target.setPayload(original_list)
+    view = original_list.map_by_key_id('ById')
+    clone = original[0].deepClone()
+    clone.getAlias().setId(original[1].getAlias().getId())
+    source_list = AIcMultiMappedList((AIcSdoResolvedKeyDefinition('ById', ('Id',), True),
+                                     AIcSdoResolvedKeyDefinition('ByAliasId', ('Alias.Id',), True)),
+                                    dynamic_key_defs=False)
+    source_list.append(clone)
+    source.setPayload(source_list)
+
+    class ById(AIiSdoMergePolicy):
+        def mergeKeyId(self, path): return 'ById'
+
+    with pytest.raises(AIxSdoMergeConflictException, match='Duplicate unique'):
+        target.mergeReferencesFrom(source, ById())
+    assert target.getId() == 'original-id'
+    assert target.getPayload() is original_list
+    assert view['node-0'] == (original[0],)
+
+
+def test_before_all_then_commit_all_then_after_all_and_veto():
+    from eu.algites.lib.common.object.change.aix_change_rejected_exception import AIxChangeRejectedException
+    target, source = node('OLD'), node('NEW')
+    source.setPayload(AIcBoundedList())
+    events = []
+
+    class Observer:
+        def beforeChange(self, event):
+            events.append(('before', event.getFieldName(), target.getId()))
+            if event.getFieldName() == 'Payload':
+                raise ValueError('payload veto')
+        def afterChange(self, event):
+            events.append(('after', event.getFieldName(), target.getId()))
+
+    observer = Observer()
+    target.addChangeListener(observer)
+    with pytest.raises(AIxChangeRejectedException, match='payload veto'):
+        target.assignReferencesFrom(source)
+    assert target.getId() == 'OLD'
+    assert not target.isRawFieldPresent('Payload')
+    assert events == [('before', 'Id', 'OLD'), ('before', 'Payload', 'OLD')]
+    target.removeChangeListener(observer)
+    events.clear()
+
+    class Recorder:
+        def beforeChange(self, event):
+            events.append(('before', event.getFieldName(), target.getId()))
+        def afterChange(self, event):
+            events.append(('after', event.getFieldName(), target.getId()))
+
+    recorder = Recorder()
+    target.addChangeListener(recorder)
+    target.assignReferencesFrom(source)
+    assert events == [('before', 'Id', 'OLD'), ('before', 'Payload', 'OLD'),
+                      ('after', 'Id', 'NEW'), ('after', 'Payload', 'NEW')]
+
+
+def test_after_failure_does_not_prevent_other_observers_or_other_fields():
+    from eu.algites.lib.common.object.change.aix_change_notification_exception import AIxChangeNotificationException
+    target, source = node('OLD'), node('NEW')
+    source.setPayload(AIcBoundedList())
+    calls = []
+
+    class Failing:
+        def beforeChange(self, event): pass
+        def afterChange(self, event):
+            calls.append(('failing', event.getFieldName()))
+            raise ValueError('observer failure')
+
+    class Receiving:
+        def beforeChange(self, event): pass
+        def afterChange(self, event):
+            calls.append(('receiving', event.getFieldName()))
+
+    failing, receiving = Failing(), Receiving()
+    target.addChangeListener(failing)
+    target.addChangeListener(receiving)
+    with pytest.raises(AIxChangeNotificationException) as exception:
+        target.assignReferencesFrom(source)
+    assert target.getId() == 'NEW'
+    assert target.getPayload() is source.getPayload()
+    assert calls == [('failing', 'Id'), ('receiving', 'Id'),
+                     ('failing', 'Payload'), ('receiving', 'Payload')]
+    assert exception.value.failures
+
+
+def test_cyclic_graph_merge_notifies_before_original_and_after_final_state():
+    targets, sources = make_complex_graph(), make_complex_graph()
+    sources[5].setId('UPDATED-FIVE')
+    before_ids, after_ids = [], []
+
+    class GraphListener:
+        def beforeChange(self, event):
+            if event.getOrigin() is targets[5] and event.getFieldName() == 'Id':
+                before_ids.append(targets[5].getId())
+        def afterChange(self, event):
+            if event.getOrigin() is targets[5] and event.getFieldName() == 'Id':
+                after_ids.append(targets[5].getId())
+
+    listener = GraphListener()
+    targets[0].addChangeListener(listener)
+    targets[0].mergeReferencesFrom(sources[0])
+    assert before_ids and len(before_ids) == len(after_ids)
+    assert set(before_ids) == {'node-5'}
+    assert set(after_ids) == {'UPDATED-FIVE'}
+
+
+def test_two_indexed_items_can_swap_unique_keys_in_one_merge():
+    a, b = node('A'), node('B')
+    indexed = AIcMultiMappedList(
+        (AIcSdoResolvedKeyDefinition('ById', ('Id',), True),),
+        dynamic_key_defs=False)
+    indexed.extend([a, b])
+    target = node('holder')
+    target.setPayload(indexed)
+    target.setNext(a)
+    target.setAlias(b)
+    source = node('holder')
+    source.setNext(node('B'))
+    source.setAlias(node('A'))
+    by_id = indexed.map_by_key_id('ById')
+    target.mergeReferencesFrom(source)
+    assert target.getNext() is a and target.getAlias() is b
+    assert a.getId() == 'B' and b.getId() == 'A'
+    assert by_id['A'] == (b,)
+    assert by_id['B'] == (a,)

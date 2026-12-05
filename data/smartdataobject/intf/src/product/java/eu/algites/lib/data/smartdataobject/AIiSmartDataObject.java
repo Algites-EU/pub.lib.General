@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Public mutable data-object state, presence, validation and textual output contract. */
-public interface AIiSmartDataObject extends AIiDataObject, AIiValidatable<AIiSdoValidationIssue>,
+public interface AIiSmartDataObject extends AIiSdoValueSource, AIiValidatable<AIiSdoValidationIssue>,
         AIiChangeObservable<AIiSdoChangeEvent> {
 
     /** {@inheritDoc} */

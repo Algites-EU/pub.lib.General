@@ -1,11 +1,12 @@
 """Shared base for nested generated read-only SmartDataObject proxies."""
 from __future__ import annotations
 from typing import Generic, TypeVar
+from eu.algites.lib.data.smartdataobject.aii_sdo_value_source import AIiSdoValueSource
 
 P = TypeVar('P')
 
 
-class AIcSmartDataObjectProxy(Generic[P]):
+class AIcSmartDataObjectProxy(AIiSdoValueSource, Generic[P]):
     """Live non-writable view of a specific SDO, holding only one source reference."""
 
     def __init__(self, aObject: P) -> None:

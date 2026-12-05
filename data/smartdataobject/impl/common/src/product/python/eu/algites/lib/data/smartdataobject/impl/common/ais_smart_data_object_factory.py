@@ -5,12 +5,16 @@ from decimal import Decimal
 from enum import Enum
 from importlib import import_module
 import re
-from typing import Any, get_args, get_origin, get_type_hints
+from typing import Any, get_args, get_origin, get_type_hints, Union
+from types import UnionType
+from .ais_smart_data_object_choice import (choice_variants, choice_names, select_variant, variant_fields,
+                                           variant_return_type, declared_type_namespace)
 
 from .aic_smart_data_object import AIcSmartDataObject
 from .aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
 
-def resolve_effective_return_type(field: Any, registry: AIcSmartDataObjectBindingRegistry) -> Any:
+def resolve_effective_return_type(field: Any, registry: AIcSmartDataObjectBindingRegistry,
+                                  aOwnerType: type | None = None) -> Any:
     """Resolve generated forward annotations against registered SDO contracts.
 
     Codegen keeps nested contracts behind TYPE_CHECKING to avoid circular
@@ -58,9 +62,19 @@ def resolve_effective_return_type(field: Any, registry: AIcSmartDataObjectBindin
                     ambiguous.add(class_name)
                 else:
                     known[class_name] = enum_type
+    if aOwnerType is not None:
+        locDeclared = declared_type_namespace(aOwnerType, referenced)
+        known.update(locDeclared)
+        ambiguous.difference_update(locDeclared)
     if referenced.intersection(ambiguous):
         raise ValueError('Ambiguous generated forward annotation: ' + raw)
     getter = field.getEffectiveGetter()
+    if aOwnerType is not None and 'return' not in getattr(getter, '__annotations__', {}):
+        # Some generated writable implementations intentionally omit annotations.
+        # Resolve the original declared getter, including its generic parameters.
+        getter = next((locBase.__dict__[getter.__name__] for locBase in aOwnerType.__mro__
+                       if getter.__name__ in locBase.__dict__ and 'return' in
+                       getattr(locBase.__dict__[getter.__name__], '__annotations__', {})), getter)
     try:
         resolved = get_type_hints(getter, localns=known).get('return')
     except (NameError, TypeError, AttributeError) as exc:
@@ -104,18 +118,41 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
         raise ValueError('A zero-argument SDO constructor is required') from exc
     visited[id(data)] = instance
     by_name = {}
+    locEmbedded = {}
     for field in binding.getMetadata().getFields():
-        by_name[field.getDataFieldName()] = field
-        by_name.setdefault(field.getSemanticFieldName(), field)
+        if field.getDefinition().embedded:
+            requested = resolve_effective_return_type(field, registry, binding.getImplementationClass())
+            if not isinstance(requested, type) or not choice_variants(requested):
+                # Preserve the existing logical-field input for other embedded
+                # groups until their transparent decoding is implemented.
+                by_name[field.getDataFieldName()] = field
+                by_name.setdefault(field.getSemanticFieldName(), field)
+                continue
+            for locName in choice_names(requested):
+                if locName in locEmbedded:
+                    raise ValueError('Overlapping embedded CHOICE data field: ' + locName)
+                locEmbedded[locName] = field
+        else:
+            by_name[field.getDataFieldName()] = field
+            by_name.setdefault(field.getSemanticFieldName(), field)
+    if set(by_name).intersection(locEmbedded):
+        raise ValueError('Embedded CHOICE collides with ordinary data fields')
+    locGroups = {}
+    for locName, locValue in data.items():
+        if locName in locEmbedded:
+            locField = locEmbedded[locName]
+            locGroups.setdefault(locField.getSemanticFieldName(), (locField, {}))[1][locName] = locValue
     assigned_semantics: set[str] = set()
     for name, raw_value in data.items():
+        if name in locEmbedded:
+            continue
         field = by_name.get(name)
         if field is None: raise ValueError('Unknown SDO data field: ' + str(name))
         semantic = field.getSemanticFieldName()
         if semantic in assigned_semantics:
             raise ValueError('Duplicate aliases for semantic SDO field: ' + semantic)
         assigned_semantics.add(semantic)
-        requested = resolve_effective_return_type(field, registry)
+        requested = resolve_effective_return_type(field, registry, binding.getImplementationClass())
         # Generated collection getters are getter-only. Build the bounded (or
         # indexed) list through the owning SDO, never replace it with a plain
         # list or look for a non-existent collection setter.
@@ -135,6 +172,9 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
             converted = _convert(raw_value, requested, binding, semantic,
                                  registry, visited)
             instance.set_RawField(semantic, converted)
+    for locSemantic, (locField, locData) in locGroups.items():
+        locType = resolve_effective_return_type(locField, registry, binding.getImplementationClass())
+        instance.set_RawField(locSemantic, _convert(locData, locType, binding, locSemantic, registry, visited))
     return instance
 
 
@@ -142,6 +182,23 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
     if value is None: return None
     origin = get_origin(requested)
     args = get_args(requested)
+    if origin in (Union, UnionType):
+        locTypes = [aType for aType in args if aType is not type(None)]
+        if len(locTypes) != 1:
+            raise ValueError('Untyped union is not a closed CHOICE: ' + field)
+        return _convert(value, locTypes[0], owner, field, registry, visited)
+    if isinstance(requested, type) and choice_variants(requested) and isinstance(value, Mapping):
+        locVariant = select_variant(requested, value)
+        locValues = []
+        for locDefinition, locGetter in variant_fields(locVariant):
+            locName = locDefinition.dataFieldName
+            locType = variant_return_type(locVariant, locGetter)
+            locRaw = value.get(locName)
+            from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
+            if locRaw is None and locDefinition.presence is AInFieldPresenceKind.REQUIRED:
+                raise ValueError('Required CHOICE component is null: ' + locName)
+            locValues.append(_convert_choice_component(locRaw, locType, owner, field, registry, visited))
+        return locVariant(*locValues)
     if origin in (list, tuple) and isinstance(value, list):
         if id(value) in visited: return visited[id(value)]
         result = []
@@ -201,3 +258,27 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
         raise ValueError('Value of type ' + type(value).__name__ + ' cannot become ' +
                          requested.__name__ + ' for field ' + field)
     return value
+
+
+def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited):
+    """Construct an independent bounded list for an immutable variant."""
+    from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
+    from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+    from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+    from eu.algites.lib.common.list.aic_read_only_bounded_list import AIcReadOnlyBoundedList
+    locOrigin = get_origin(aType) or aType
+    if locOrigin in (Union, UnionType):
+        locTypes = [aPart for aPart in get_args(aType) if aPart is not type(None)]
+        if len(locTypes) == 1:
+            return _convert_choice_component(aValue, locTypes[0], aOwner, aField, aRegistry, aVisited)
+    if aValue is not None and isinstance(locOrigin, type) and issubclass(locOrigin, AIiBoundedList):
+        if issubclass(locOrigin, AIiMultiMappedList) or not isinstance(aValue, list):
+            raise ValueError('Unsupported CHOICE collection: ' + aField)
+        locArgs = get_args(aType)
+        if len(locArgs) != 1:
+            raise ValueError('CHOICE collection requires a declared element type: ' + aField)
+        locList = AIcBoundedList()
+        for locItem in aValue:
+            locList.append(_convert(locItem, locArgs[0], aOwner, aField, aRegistry, aVisited))
+        return AIcReadOnlyBoundedList(locList)
+    return _convert(aValue, aType, aOwner, aField, aRegistry, aVisited)

@@ -30,9 +30,9 @@ element/property; `NameRegexp` also has its own named type. An example YAML
 segment is `NameFragmentsSegmentValue: {Kind: identifier, Content:
 {Convention: upper_camel_case_1}}` (shown compactly for readability).
 
-## Temporary naming bootstrap ABI (`*.extgen`)
+## Temporary naming bootstrap ABI (`*.gen.boot`)
 
-The interim bootstrap uses a repository-local `java.extgen` / `python.extgen`
+The interim bootstrap uses a repository-local `java.gen.boot` / `python.gen.boot`
 compiler snapshot to break the initial dependency cycle: the first source-mode
 build of `naming.convention.intf` cannot yet run Java SDO Codegen, because that
 generator itself depends on naming types. Originally, Java used minimal
@@ -45,13 +45,13 @@ contract per type, without technology-specific interface projections.
 The current repository snapshot has already been promoted from real generated
 sources, so rechecking it must not depend on a removed historical manifest.
 
-The initial naming compiler phase uses `java.extgen` instead of `java.gen`
+The initial naming compiler phase uses `java.gen.boot` instead of `java.gen`
 so Java classes are not compiled twice. The SDO CLI is then built from source;
 its normal Java/Python generation runs on the read-only interfaces, and only
 after the complete successful build does
-`devops/bootstrap/promote-naming-extgen.py --refresh` replace **both**
-`extgen` snapshots from the genuine `*.gen` outputs. The second Gradle
-invocation selects `java.gen` rather than the interim `java.extgen` seed;
+`devops/bootstrap/promote-naming-gen-boot.py --refresh` replace **both**
+`gen.boot` snapshots from the genuine `*.gen` outputs. The second Gradle
+invocation selects `java.gen` rather than the interim `java.gen.boot` seed;
 refresh happens after verification but before Maven Local promotion. The guard `--check` validates the complete Java/Python ABI source
 snapshots directly, checking required read-only and writable roles and
 rejecting historical technology-specific projections. No hash manifest,

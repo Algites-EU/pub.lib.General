@@ -2,7 +2,7 @@
 import gc
 import weakref
 import pytest
-from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from sdo_complex_change_graph_fixture import GraphNodeSDO, make_complex_graph, make_dual_indexed_list
 

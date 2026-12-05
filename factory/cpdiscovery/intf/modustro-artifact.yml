@@ -4,7 +4,10 @@ $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs
 Artifact:
   Name: Category Provider Discovery contracts
   Description: Technology-neutral provider-category factory discovery and selection contracts.
-  TechnologyKinds: [java, python]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
+      - TechnologyKind: python
 Dependencies:
   - DependencyKind: java
     Items:

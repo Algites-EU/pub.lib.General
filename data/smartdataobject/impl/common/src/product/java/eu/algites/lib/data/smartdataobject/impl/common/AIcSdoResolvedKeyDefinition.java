@@ -25,6 +25,8 @@ public final class AIcSdoResolvedKeyDefinition implements AIiKeyDefinition<Objec
         }
         Object read(Object aValue) {
             if (aValue == null) return null;
+            Object planned = AIcSdoChangePlanContext.prospective(aValue, name);
+            if (AIcSdoChangePlanContext.hasPlannedValue(planned)) return planned;
             try {
                 Method accessor = accessors.computeIfAbsent(aValue.getClass(), type -> {
                     try { return type.getMethod("get" + name); }

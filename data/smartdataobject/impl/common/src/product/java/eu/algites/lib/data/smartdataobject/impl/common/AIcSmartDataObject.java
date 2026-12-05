@@ -1,6 +1,7 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
 import eu.algites.lib.common.object.change.AIiChangeListener;
+import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.list.AIcBoundedList;
 import eu.algites.lib.common.list.AIcMultiMappedList;
 import eu.algites.lib.common.list.AIcdListChangeEvent;
@@ -48,8 +49,16 @@ import java.util.regex.Pattern;
  *
  * @author linhart1
  */
-public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
-        implements AIiSmartDataObject, AIiDeeplyCloneable<AIcSmartDataObject<ROP>> {
+public abstract class AIcSmartDataObject<
+        SELF extends AIcSmartDataObject<SELF, ROP>,
+        ROP extends AIcSmartDataObjectProxy<SELF>>
+        implements AIiSmartDataObject, AIiDeeplyCloneable<SELF>,
+        eu.algites.lib.common.object.assignment.AIiAssignable<eu.algites.lib.data.smartdataobject.AIiSdoValueSource>,
+        eu.algites.lib.common.object.assignment.AIiDeeplyAssignable<eu.algites.lib.data.smartdataobject.AIiSdoValueSource>,
+        eu.algites.lib.common.object.merging.AIiMergeable<eu.algites.lib.data.smartdataobject.AIiSdoValueSource,
+                eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy>,
+        eu.algites.lib.common.object.merging.AIiDeeplyMergeable<eu.algites.lib.data.smartdataobject.AIiSdoValueSource,
+                eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy> {
     private static final Object EMPTY = new Object();
     private final Map<String, Object> values = new LinkedHashMap<>();
     private final Map<String, Object> collectionViews = new LinkedHashMap<>();
@@ -71,9 +80,9 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
 
     private final class ChildSubscription implements AIiChangeListener<AIiSdoChangeEvent> {
         private final String fieldName;
-        private final AIcSmartDataObject<?> child;
+        private final AIcSmartDataObject<?, ?> child;
 
-        ChildSubscription(String aFieldName, AIcSmartDataObject<?> aChild) {
+        ChildSubscription(String aFieldName, AIcSmartDataObject<?, ?> aChild) {
             fieldName = aFieldName;
             child = aChild;
             child.addChangeListener(this);
@@ -102,7 +111,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
             implements AIiChangeListener<AIcdListChangeEvent<Object>> {
         private final String fieldName;
         private final Object storage;
-        private final IdentityHashMap<AIcSmartDataObject<?>, ItemSubscription> items =
+        private final IdentityHashMap<AIcSmartDataObject<?, ?>, ItemSubscription> items =
                 new IdentityHashMap<>();
 
         @SuppressWarnings("unchecked")
@@ -121,9 +130,9 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         private List<Object> elements() { return (List<Object>) storage; }
 
         private void synchronizeItems() {
-            var present = new IdentityHashMap<AIcSmartDataObject<?>, Boolean>();
+            var present = new IdentityHashMap<AIcSmartDataObject<?, ?>, Boolean>();
             for (Object element : elements()) {
-                if (element instanceof AIcSmartDataObject<?> child) {
+                if (element instanceof AIcSmartDataObject<?, ?> child) {
                     present.put(child, true);
                     if (!items.containsKey(child)) items.put(child, new ItemSubscription(child));
                 }
@@ -161,8 +170,8 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         }
 
         private final class ItemSubscription implements AIiChangeListener<AIiSdoChangeEvent> {
-            private final AIcSmartDataObject<?> child;
-            ItemSubscription(AIcSmartDataObject<?> aChild) {
+            private final AIcSmartDataObject<?, ?> child;
+            ItemSubscription(AIcSmartDataObject<?, ?> aChild) {
                 child = aChild;
                 child.addChangeListener(this);
             }
@@ -223,7 +232,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         if (previous != null) previous.detach();
         ListSubscription oldList = listSubscriptions.remove(aName);
         if (oldList != null) oldList.detach();
-        if (aValue instanceof AIcSmartDataObject<?> child)
+        if (aValue instanceof AIcSmartDataObject<?, ?> child)
             childSubscriptions.put(aName, new ChildSubscription(aName, child));
         if (aValue instanceof AIcBoundedList<?> || aValue instanceof AIcMultiMappedList<?>)
             listSubscriptions.put(aName, new ListSubscription(aName, aValue));
@@ -233,21 +242,62 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         values.forEach(this::updateChildSubscription);
     }
 
-    /** Begins one non-reentrant, validated notification before a raw field write. */
+    /** Prepare a raw write, checking all field constraints before any caller-visible commit.
+     * Used by the operation-wide assignment / merge change plan. */
+    final AIiPreparedChange prepareRawAssignment(String aName, Object aValue) {
+        if (isRawEmptySentinel(aValue)) {
+            var field = requireField(aName);
+            if (!field.getDefinition().isEmptyAllowed())
+                throw new IllegalArgumentException("EMPTY forbidden: " + aName);
+            if (field.getDefault() != null &&
+                    field.getDefault().kind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
+                throw new IllegalArgumentException("FIXED constraint violated: " + aName);
+        } else {
+            validateRawAssignment(aName, aValue);
+        }
+        return prepareFieldChange(aName, true, aValue);
+    }
+
+    private void validateRawAssignment(String aName, Object aValue) {
+        AIiSmartDataObjectFieldMetadata field = requireField(aName);
+        if (field.getDefinition().presence() == AInFieldPresenceKind.FORBIDDEN)
+            throw new IllegalArgumentException("Forbidden field: " + aName);
+        if (aValue == null && !field.getDefinition().allowsNull())
+            throw new IllegalArgumentException("Null is not allowed: " + aName);
+        if (aValue != null && !boxed(field.getEffectiveGetter().getReturnType()).isInstance(aValue))
+            throw new IllegalArgumentException("Wrong field type for " + aName + ": " + aValue.getClass());
+        validateValue(field, aValue);
+    }
+
+    private AIiPreparedChange prepareFieldChange(String aName, boolean aPresent, Object aValue) {
+        AIcChangeListenersManager.requireMutationAllowed();
+        boolean wasPresent = values.containsKey(aName);
+        Object oldValue = values.get(aName);
+        var event = new AIcSdoChangeEvent(this, aName, wasPresent,
+                oldValue == EMPTY ? "" : oldValue, aPresent, aValue == EMPTY ? "" : aValue);
+        return AIiPreparedChange.guarded(new AIiPreparedChange() {
+            @Override public void beforeChange() { changeListenersManager.beforeChange(event); }
+            @Override public void commitWithoutValidation() {
+                if (aPresent) values.put(aName, aValue);
+                else values.remove(aName);
+            }
+            @Override public void afterChange() {
+                try { changeListenersManager.afterChange(event); }
+                finally { updateChildSubscription(aName, aPresent ? aValue : null); }
+            }
+        });
+    }
+
+    /** Ordinary field setters also use the prepared write primitive. */
     private void applyFieldChange(String aName, boolean aPresent, Object aValue) {
         AIcChangeListenersManager.requireMutationAllowed();
         if (changingField) throw new IllegalStateException("Reentrant SDO field mutation");
         changingField = true;
         try {
-        boolean wasPresent = values.containsKey(aName);
-        Object oldValue = values.get(aName);
-        var event = new AIcSdoChangeEvent(this, aName, wasPresent,
-                oldValue == EMPTY ? "" : oldValue, aPresent, aValue == EMPTY ? "" : aValue);
-        changeListenersManager.beforeChange(event);
-        if (aPresent) values.put(aName, aValue);
-        else values.remove(aName);
-        updateChildSubscription(aName, aPresent ? aValue : null);
-        changeListenersManager.afterChange(event);
+            AIiPreparedChange change = prepareFieldChange(aName, aPresent, aValue);
+            change.beforeChange();
+            change.commitWithoutValidation();
+            change.afterChange();
         } finally { changingField = false; }
     }
 
@@ -318,10 +368,10 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * @return empty clone of exactly the same runtime class
      */
     @SuppressWarnings("unchecked")
-    protected AIcSmartDataObject<ROP> createEmptyClone() {
+    protected SELF createEmptyClone() {
         try {
             var constructor = getClass().getDeclaredConstructor();
-            return (AIcSmartDataObject<ROP>) constructor.newInstance();
+            return (SELF) constructor.newInstance();
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot construct SDO clone of "
                     + getClass().getName() + "; a no-argument constructor is required", error);
@@ -353,7 +403,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * @param aClone target clone of the exact same runtime class
      * @param aContext current deep cloning context or null for shallow cloning
      */
-    protected void copyAdditionalCloneStateTo(AIcSmartDataObject<ROP> aClone,
+    protected void copyAdditionalCloneStateTo(AIcSmartDataObject<?, ?> aClone,
             AIiDeepCloneContext aContext) { }
 
     /**
@@ -361,10 +411,11 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * storage. Referenced raw values remain shared by identity.
      * @return shallow clone with fresh read-only proxy
      */
-    @Override public AIcSmartDataObject<ROP> clone() {
-        AIcSmartDataObject<ROP> clone = AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
-        clone.values.putAll(values);
-        clone.restoreChildSubscriptions();
+    @Override public SELF clone() {
+        @SuppressWarnings("unchecked") SELF clone = (SELF) AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
+        AIcSmartDataObject<?, ?> cloneBase = clone;
+        cloneBase.values.putAll(values);
+        cloneBase.restoreChildSubscriptions();
         copyAdditionalCloneStateTo(clone, null);
         return clone;
     }
@@ -377,16 +428,17 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * @return cloned SDO of exactly the same runtime class
      */
     @SuppressWarnings("unchecked")
-    @Override public AIcSmartDataObject<ROP> deepCloneWithContext(AIiDeepCloneContext aContext) {
+    @Override public SELF deepCloneWithContext(AIiDeepCloneContext aContext) {
         Object existing = AIsDeepCloneUtils.findClone(this, aContext);
-        if (existing != null) return (AIcSmartDataObject<ROP>) existing;
-        AIcSmartDataObject<ROP> clone = AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
+        if (existing != null) return (SELF) existing;
+        @SuppressWarnings("unchecked") SELF clone = (SELF) AIsDeepCloneUtils.checkedClone(this, createEmptyClone());
         AIsDeepCloneUtils.registerClone(this, clone, aContext);
+        AIcSmartDataObject<?, ?> cloneBase = clone;
         for (Map.Entry<String, Object> field : values.entrySet()) {
             Object value = field.getValue();
-            clone.values.put(field.getKey(), value == EMPTY ? EMPTY : deepCloneValue(value, aContext));
+            cloneBase.values.put(field.getKey(), value == EMPTY ? EMPTY : deepCloneValue(value, aContext));
         }
-        clone.restoreChildSubscriptions();
+        cloneBase.restoreChildSubscriptions();
         copyAdditionalCloneStateTo(clone, aContext);
         return clone;
     }
@@ -396,8 +448,39 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * The context is uninstalled by the common utility even after exceptions.
      * @return complete graph clone preserving the concrete runtime class
      */
-    @Override public final AIcSmartDataObject<ROP> deepClone() {
-        return AIsDeepCloneUtils.executeDeepCloningWithContext(this::createDeepCloneContext, this);
+    @Override public final SELF deepClone() {
+        return (SELF) AIsDeepCloneUtils.executeDeepCloningWithContext(this::createDeepCloneContext, this);
+    }
+
+    /** Assign explicitly present fields, preserving absent target fields and raw EMPTY. */
+    @Override public final void assignReferencesFrom(
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source) {
+        AIcSdoAssignmentAndMerge.assign(this, source);
+    }
+
+    /** Deeply clone the source once and assign its raw references. */
+    @Override public final void assignFromDeepCloneOf(
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source) {
+        assignReferencesFrom(AIcSdoAssignmentAndMerge.cloneSource(source));
+    }
+
+    /** Recursively merge explicitly present fields using the supplied SDO policy. */
+    @Override public final void mergeReferencesFrom(
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source,
+            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy policy) {
+        AIcSdoAssignmentAndMerge.merge(this, source, java.util.Objects.requireNonNull(policy, "policy"));
+    }
+
+    /** Merge from a full deep clone of the source. */
+    @Override public final void mergeFromDeepCloneOf(
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source,
+            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy policy) {
+        mergeReferencesFrom(AIcSdoAssignmentAndMerge.cloneSource(source), policy);
+    }
+
+    /** Convenience overload using the standard schema-oriented merge policy. */
+    public final void mergeReferencesFrom(eu.algites.lib.data.smartdataobject.AIiSdoValueSource source) {
+        mergeReferencesFrom(source, eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy.standard());
     }
 
     /**
@@ -439,14 +522,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
      * @throws IllegalArgumentException when the field or value is invalid
      */
     protected final void set_RawField(String aSemanticFieldName, Object aValue) {
-        AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
-        if (field.getDefinition().presence() == AInFieldPresenceKind.FORBIDDEN)
-            throw new IllegalArgumentException("Forbidden field: " + aSemanticFieldName);
-        if (aValue == null && !field.getDefinition().allowsNull())
-            throw new IllegalArgumentException("Null is not allowed: " + aSemanticFieldName);
-        if (aValue != null && !boxed(field.getEffectiveGetter().getReturnType()).isInstance(aValue))
-            throw new IllegalArgumentException("Wrong field type for " + aSemanticFieldName + ": " + aValue.getClass());
-        validateValue(field, aValue);
+        validateRawAssignment(aSemanticFieldName, aValue);
         applyFieldChange(aSemanticFieldName, true, aValue);
     }
 
@@ -838,7 +914,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
     private static void collectIssues(Object node, boolean effective, String path,
             IdentityHashMap<Object, Boolean> seen, List<AIcdSmartDataValidationIssue> result) {
         if (node == null || seen.put(node, Boolean.TRUE) != null) return;
-        if (node instanceof AIcSmartDataObject<?> sdo) {
+        if (node instanceof AIcSmartDataObject<?, ?> sdo) {
             for (AIcdSmartDataValidationIssue issue : sdo._getValidationIssues(effective
                     ? AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES : AInSdoFieldValueLoadingMode.RAW_VALUES))
                 result.add(new AIcdSmartDataValidationIssue(path + issue.path(), issue.code(), issue.message()));
@@ -907,7 +983,7 @@ public abstract class AIcSmartDataObject<ROP extends AIcSmartDataObjectProxy<?>>
         if (value == null) return null;
         Object existing = visited.get(value);
         if (existing != null) return existing;
-        if (value instanceof AIcSmartDataObject<?> sdo) return sdo.getReadOnlyProxy();
+        if (value instanceof AIcSmartDataObject<?, ?> sdo) return sdo.getReadOnlyProxy();
         if (value instanceof eu.algites.lib.common.list.AIiMultiMappedList<?> indexed)
             return new AIcSdoReadOnlyMultiMappedList((eu.algites.lib.common.list.AIiMultiMappedList) indexed);
         if (value instanceof eu.algites.lib.common.list.AIiBoundedList<?> bounded)

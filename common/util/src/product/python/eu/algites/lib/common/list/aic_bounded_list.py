@@ -1,6 +1,7 @@
 from __future__ import annotations
 from collections.abc import Iterable, MutableSequence, Callable
-from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
+from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from .aicd_list_change_event import AIcdListChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
@@ -35,13 +36,13 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
         if self._min_size is not None and self._max_size is not None and self._min_size > self._max_size:
             raise ValueError('Minimum size exceeds maximum size')
         self._values: list[T] = []
-        self._change_listeners = AIcWeakChangeListeners()
+        self._change_listeners_manager = AIcChangeListenersManager()
 
     def addChangeListener(self, listener) -> None:
-        self._change_listeners.addChangeListener(listener)
+        self._change_listeners_manager.addChangeListener(listener)
 
     def removeChangeListener(self, listener) -> None:
-        self._change_listeners.removeChangeListener(listener)
+        self._change_listeners_manager.removeChangeListener(listener)
 
     def clone(self):
         """Create independent list storage with the original element references."""
@@ -77,20 +78,29 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
     def _below(self, n): return max(0, self._min_size-n) if self._min_size is not None else 0
     def _above(self, n): return max(0, n-self._max_size) if self._max_size is not None else 0
 
-    def modifyAtomically(self, aChange: Callable[[list[T]], object]) -> None:
-        AIcWeakChangeListeners.requireMutationAllowed()
-        if aChange is None: raise ValueError('Change callback is required')
-        candidate = list(self._values)
-        aChange(candidate)
-        if len(candidate) > 2_147_483_647: raise ValueError('List exceeds Java-compatible size')
+    def prepareAtomicReplacement(self, aValues: list[T]) -> AIcPreparedChange:
+        AIcChangeListenersManager.requireMutationAllowed()
+        candidate = list(aValues)
+        if len(candidate) > 2_147_483_647:
+            raise ValueError('List exceeds Java-compatible size')
         if self._policy is AInBoundsMutationPolicy.PREVENT_WORSENING:
             if self._below(len(candidate)) > self._below(len(self)) or self._above(len(candidate)) > self._above(len(self)):
                 raise ValueError('List mutation increases a cardinality constraint violation')
+        event = AIcdListChangeEvent(self, self._values, candidate)
+        return AIcPreparedChange(lambda: self._change_listeners_manager.beforeChange(event),
+                                 lambda: self._values.__setitem__(slice(None), candidate),
+                                 lambda: self._change_listeners_manager.afterChange(event))
+
+    def modifyAtomically(self, aChange: Callable[[list[T]], object]) -> None:
+        AIcChangeListenersManager.requireMutationAllowed()
+        if aChange is None: raise ValueError('Change callback is required')
+        candidate = list(self._values)
+        aChange(candidate)
         if any(before is not after for before, after in zip(self._values, candidate)) or len(self._values) != len(candidate):
-            event = AIcdListChangeEvent(self, self._values, candidate)
-            self._change_listeners.beforeChange(event)
-            self._values[:] = candidate
-            self._change_listeners.afterChange(event)
+            mutation = self.prepareAtomicReplacement(candidate)
+            mutation.beforeChange()
+            mutation.commitWithoutValidation()
+            mutation.afterChange()
 
     def get(self, aIndex: int) -> T: return self[aIndex]
     def set(self, aIndex: int, aElement: T) -> T:

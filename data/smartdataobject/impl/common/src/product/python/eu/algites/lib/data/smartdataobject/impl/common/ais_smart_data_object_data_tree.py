@@ -5,6 +5,9 @@ from enum import Enum
 from decimal import Decimal
 from typing import Any
 from .aic_smart_data_object import AIcSmartDataObject
+from .ais_smart_data_object_choice import choice_contract, variant_fields, select_variant
+from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
+from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 
 class AIsSmartDataObjectDataTree:
     """Convert SDO values into plain maps/sequences/scalars."""
@@ -13,12 +16,12 @@ class AIsSmartDataObjectDataTree:
     def toData(aObject: AIcSmartDataObject, aRegistry: object) -> dict[str, Any]:
         """Serialize one root to data-field-name tree with cycle detection."""
         def convert(node: Any, active: set[int]) -> Any:
-            if node is None or isinstance(node, (str, int, float, bool, Decimal)):
-                return node
             if isinstance(node, Enum):
                 if not callable(getattr(node, 'code', None)):
                     raise ValueError('Externally serialized enum must implement code(): ' + repr(type(node)))
                 return node.code()
+            if node is None or isinstance(node, (str, int, float, bool, Decimal)):
+                return node
             if id(node) in active: raise ValueError('Cyclic SDO graph requires reference-aware profile')
             active.add(id(node))
             try:
@@ -26,14 +29,41 @@ class AIsSmartDataObjectDataTree:
                     binding = aRegistry.getBinding(type(node))
                     if binding is None: raise ValueError('Unregistered SDO implementation')
                     raw = node.getRawValues()
-                    return {field.getDataFieldName(): convert(raw[field.getSemanticFieldName()], active)
-                            for field in binding.getMetadata().getFields()
-                            if field.getSemanticFieldName() in raw}
+                    result = {}
+                    for field in binding.getMetadata().getFields():
+                        semantic = field.getSemanticFieldName()
+                        if semantic not in raw:
+                            continue
+                        locRaw = raw[semantic]
+                        value = convert(locRaw, active)
+                        if field.getDefinition().embedded and choice_contract(locRaw) is not None:
+                            if not isinstance(value, dict) or not value:
+                                raise ValueError('Embedded CHOICE must serialize as a nonempty object: ' + semantic)
+                            members = value
+                        else:
+                            members = {field.getDataFieldName(): value}
+                        if result.keys() & members.keys():
+                            raise ValueError('Colliding embedded data fields')
+                        result.update(members)
+                    return result
+                locContract = choice_contract(node)
+                if locContract is not None:
+                    result = {}
+                    for definition, getter in variant_fields(type(node)):
+                        locValue = getter(node)
+                        if locValue is None:
+                            if definition.presence is AInFieldPresenceKind.REQUIRED:
+                                raise ValueError('Required CHOICE component is null: ' + definition.dataFieldName)
+                        else:
+                            result[definition.dataFieldName] = convert(locValue, active)
+                    if select_variant(locContract, result) is not type(node):
+                        raise ValueError('Serialized CHOICE does not identify its actual variant')
+                    return result
                 if isinstance(node, Mapping):
                     if any(not isinstance(key, str) for key in node):
                         raise ValueError('Data object map keys must be strings')
                     return {key: convert(item, active) for key, item in node.items()}
-                if isinstance(node, (list, tuple)):
+                if isinstance(node, (list, tuple, AIiBoundedList)):
                     return [convert(item, active) for item in node]
                 raise TypeError('Unsupported data tree value: ' + repr(type(node)))
             finally:

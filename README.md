@@ -329,5 +329,5 @@ renderers. See the [SDO binding and renderer reference](data/smartdataobject/imp
 [XML_XSD guide](data/smartdataobject/impl/format/xml/README.md),
 [text profiles](text/format/README.md) and [CPDiscovery reference](factory/cpdiscovery/README.md).
 Java development tests use TestNG rather than standalone `main()` methods;
-`devops/bootstrap-tests/test_lib_java_testng_policy.py` guards this convention.
+The shared Gradle `validateModustroJavaTestSources` verification task guards this convention as part of the ordinary artifact `test` and `check` lifecycle.
 

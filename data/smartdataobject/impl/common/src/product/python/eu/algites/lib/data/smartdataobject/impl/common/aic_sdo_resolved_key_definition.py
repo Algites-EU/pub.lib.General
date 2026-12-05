@@ -19,6 +19,7 @@ class AIcSdoResolvedKeyDefinition:
         return self._evaluate(value, event)
 
     def _evaluate(self, value, event):
+        from .aic_sdo_change_plan_context import prospective, has_planned_value
         result = []
         event_path = event.path.getSegments() if event is not None else ()
         for path in self.paths:
@@ -30,8 +31,12 @@ class AIcSdoResolvedKeyDefinition:
                 if prefix_match and event is not None and depth == len(event_path)-1:
                     obj = event.new_value if event.new_present else None
                 else:
-                    getter = getattr(obj, 'get'+name, None) if obj is not None else None
-                    obj = getter() if callable(getter) else None
+                    planned = prospective(obj, name) if obj is not None else None
+                    if has_planned_value(planned):
+                        obj = planned
+                    else:
+                        getter = getattr(obj, 'get'+name, None) if obj is not None else None
+                        obj = getter() if callable(getter) else None
                 if obj is None:
                     return None
             result.append(obj)

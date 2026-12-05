@@ -3,13 +3,20 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import lru_cache
 from decimal import Decimal
-from typing import Any
+from typing import Any, Self
 import re
 
-from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
+from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from eu.algites.lib.common.object.change.aii_change_listener import AIiChangeListener
 from .aic_sdo_change_event import AIcSdoChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
+from eu.algites.lib.common.object.assignment.aii_assignable import AIiAssignable
+from eu.algites.lib.common.object.assignment.aii_deeply_assignable import AIiDeeplyAssignable
+from eu.algites.lib.common.object.merging.aii_mergeable import AIiMergeable
+from eu.algites.lib.common.object.merging.aii_deeply_mergeable import AIiDeeplyMergeable
+from eu.algites.lib.data.smartdataobject.aii_sdo_value_source import AIiSdoValueSource
+from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIiSdoMergePolicy
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from eu.algites.lib.common.object.cloning.aic_deep_clone_context import AIcDeepCloneContext
 from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
@@ -22,7 +29,10 @@ from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import A
 
 _EMPTY = object()
 
-class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObject"]):
+class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObject"],
+                           AIiAssignable[AIiSdoValueSource], AIiDeeplyAssignable[AIiSdoValueSource],
+                           AIiMergeable[AIiSdoValueSource, AIiSdoMergePolicy],
+                           AIiDeeplyMergeable[AIiSdoValueSource, AIiSdoMergePolicy]):
     """Common SDO with semantic storage, presence and schema-neutral validation.
 
     Neither this implementation nor the metadata registry consults legacy SDO
@@ -32,7 +42,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
     def __init__(self, aMapping: Mapping[str, Any] | None = None) -> None:
         self._sdo_values: dict[str, Any] = {}
         self._sdo_collection_views: dict[str, Any] = {}
-        self._sdo_change_listeners = AIcWeakChangeListeners()
+        self._sdo_change_listeners_manager = AIcChangeListenersManager()
         self._sdo_child_subscriptions: dict[str, _SdoChildSubscription] = {}
         self._sdo_list_subscriptions: dict[str, _SdoListSubscription] = {}
         self._sdo_writing = False
@@ -42,10 +52,10 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                                   if hasattr(value, 'getValueRepresentation') else value)
 
     def addChangeListener(self, listener: AIiChangeListener) -> None:
-        self._sdo_change_listeners.addChangeListener(listener)
+        self._sdo_change_listeners_manager.addChangeListener(listener)
 
     def removeChangeListener(self, listener: AIiChangeListener) -> None:
-        self._sdo_change_listeners.removeChangeListener(listener)
+        self._sdo_change_listeners_manager.removeChangeListener(listener)
 
     def _updateChildSubscription(self, name: str, value: Any) -> None:
         previous = self._sdo_child_subscriptions.pop(name, None)
@@ -65,24 +75,49 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         for name, value in self._sdo_values.items():
             self._updateChildSubscription(name, value)
 
-    def _applyFieldChange(self, name: str, present: bool, value: Any) -> None:
-        AIcWeakChangeListeners.requireMutationAllowed()
-        if self._sdo_writing:
-            raise RuntimeError('Reentrant SDO field mutation during change notification')
+    def _prepareFieldChange(self, name: str, present: bool, value: Any) -> AIcPreparedChange:
+        AIcChangeListenersManager.requireMutationAllowed()
         old_present = name in self._sdo_values
         old_value = self._sdo_values.get(name)
         event = AIcSdoChangeEvent.forField(
             self, name, old_present, '' if old_value is _EMPTY else old_value,
             present, '' if value is _EMPTY else value)
-        self._sdo_writing = True
-        try:
-            self._sdo_change_listeners.beforeChange(event)
+        def commit() -> None:
             if present:
                 self._sdo_values[name] = value
             else:
                 self._sdo_values.pop(name, None)
-            self._updateChildSubscription(name, value if present else None)
-            self._sdo_change_listeners.afterChange(event)
+        def after() -> None:
+            try:
+                self._sdo_change_listeners_manager.afterChange(event)
+            finally:
+                self._updateChildSubscription(name, value if present else None)
+        return AIcPreparedChange(lambda: self._sdo_change_listeners_manager.beforeChange(event),
+                                 commit, after)
+
+    def _prepareRawAssignment(self, name: str, value: Any) -> AIcPreparedChange:
+        if value is _EMPTY:
+            field = self._field(name)
+            definition = field.getDefinition()
+            if not definition.is_empty_allowed:
+                raise ValueError('EMPTY forbidden: ' + name)
+            default = field.getDefault()
+            if default is not None and default.kind is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
+                raise ValueError('FIXED constraint violated: ' + name)
+        else:
+            self._validateRawAssignment(name, value)
+        return self._prepareFieldChange(name, True, value)
+
+    def _applyFieldChange(self, name: str, present: bool, value: Any) -> None:
+        AIcChangeListenersManager.requireMutationAllowed()
+        if self._sdo_writing:
+            raise RuntimeError('Reentrant SDO field mutation during change notification')
+        self._sdo_writing = True
+        try:
+            change = self._prepareFieldChange(name, present, value)
+            change.beforeChange()
+            change.commitWithoutValidation()
+            change.afterChange()
         finally:
             self._sdo_writing = False
 
@@ -94,7 +129,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         """Override to clone additional application-defined field value types."""
         return AIsDeepCloneUtils.deepCloneValue(aValue, aContext, self.deepCloneValue)
 
-    def createEmptyClone(self):
+    def createEmptyClone(self) -> Self:
         """Allocate the same concrete type with new fields and read-only proxy."""
         try:
             clone = type(self)()
@@ -105,13 +140,13 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
     def copyAdditionalCloneStateTo(self, aClone, aContext):
         """Copy non-field instance state, excluding SDO caches and owned proxy."""
         excluded = {'_sdo_values', '_sdo_collection_views', '_sdo_read_only_proxy',
-                    '_sdo_change_listeners', '_sdo_child_subscriptions',
+                    '_sdo_change_listeners_manager', '_sdo_child_subscriptions',
                     '_sdo_list_subscriptions', '_sdo_writing'}
         for name, value in vars(self).items():
             if name not in excluded:
                 setattr(aClone, name, value if aContext is None else self.deepCloneValue(value, aContext))
 
-    def clone(self):
+    def clone(self) -> Self:
         """Copy raw storage and a new read-only proxy, sharing contained values."""
         clone = self.createEmptyClone()
         clone._sdo_values.update(self._sdo_values)
@@ -119,7 +154,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         self.copyAdditionalCloneStateTo(clone, None)
         return clone
 
-    def deepCloneWithContext(self, aContext):
+    def deepCloneWithContext(self, aContext) -> Self:
         """Clone raw field graphs, registering the new SDO before recursion."""
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None:
@@ -133,7 +168,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         self.copyAdditionalCloneStateTo(clone, aContext)
         return clone
 
-    def deepClone(self):
+    def deepClone(self) -> Self:
         """Start or join a deep clone with a customizable context factory."""
         return AIsDeepCloneUtils.executeDeepCloningWithContext(self, self.createDeepCloneContext)
 
@@ -167,6 +202,24 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         except AttributeError as exc:
             raise NotImplementedError('SDO implementation has no generated read-only proxy') from exc
 
+    def assignReferencesFrom(self, source: AIiSdoValueSource) -> None:
+        from .aic_sdo_assignment_and_merge import assign
+        assign(self, source)
+
+    def assignFromDeepCloneOf(self, source: AIiSdoValueSource) -> None:
+        from .aic_sdo_assignment_and_merge import clone_source
+        self.assignReferencesFrom(clone_source(source))
+
+    def mergeReferencesFrom(self, source: AIiSdoValueSource,
+                            policy: AIiSdoMergePolicy | None = None) -> None:
+        from .aic_sdo_assignment_and_merge import merge
+        merge(self, source, policy or AIiSdoMergePolicy.standard())
+
+    def mergeFromDeepCloneOf(self, source: AIiSdoValueSource,
+                             policy: AIiSdoMergePolicy | None = None) -> None:
+        from .aic_sdo_assignment_and_merge import clone_source
+        self.mergeReferencesFrom(clone_source(source), policy)
+
     def getRawValues(self) -> dict[str, Any]:
         """Copy raw, explicitly present semantic field values."""
         return {name: '' if value is _EMPTY else value
@@ -191,7 +244,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             raise ValueError('Unknown semantic SDO field: ' + str(name))
         return result
 
-    def set_RawField(self, name: str, value: Any) -> None:
+    def _validateRawAssignment(self, name: str, value: Any) -> None:
         """Set one validated field without changing other raw presence bits."""
         field = self._field(name)
         definition = field.getDefinition()
@@ -212,6 +265,9 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                  (expected_class is int and isinstance(value, bool)))):
             raise TypeError(f'Incompatible field value for {name}: {type(value)}; expected {expected_class}')
         self._validate(field, value)
+
+    def set_RawField(self, name: str, value: Any) -> None:
+        self._validateRawAssignment(name, value)
         self._applyFieldChange(name, True, value)
 
     def get_RawField(self, name: str) -> Any:
@@ -608,12 +664,12 @@ class _SdoChildSubscription(AIiChangeListener):
     def beforeChange(self, event):
         propagated = event.prepend(self.parent, self.field_name)
         if propagated is not None:
-            self.parent._sdo_change_listeners.beforeChange(propagated)
+            self.parent._sdo_change_listeners_manager.beforeChange(propagated)
 
     def afterChange(self, event):
         propagated = event.prepend(self.parent, self.field_name)
         if propagated is not None:
-            self.parent._sdo_change_listeners.afterChange(propagated)
+            self.parent._sdo_change_listeners_manager.afterChange(propagated)
 
 
 class _SdoListSubscription(AIiChangeListener):
@@ -644,11 +700,11 @@ class _SdoListSubscription(AIiChangeListener):
             True, event.getNewValues())
 
     def beforeChange(self, event):
-        self.parent._sdo_change_listeners.beforeChange(self._event(event))
+        self.parent._sdo_change_listeners_manager.beforeChange(self._event(event))
 
     def afterChange(self, event):
         self._synchronize()
-        self.parent._sdo_change_listeners.afterChange(self._event(event))
+        self.parent._sdo_change_listeners_manager.afterChange(self._event(event))
 
 
 class _SdoItemSubscription(AIiChangeListener):
@@ -694,9 +750,9 @@ class _SdoItemSubscription(AIiChangeListener):
             via_parent = via_list.prepend(sub.parent, sub.field_name)
             if via_parent is not None:
                 if before:
-                    sub.parent._sdo_change_listeners.beforeChange(via_parent)
+                    sub.parent._sdo_change_listeners_manager.beforeChange(via_parent)
                 else:
-                    sub.parent._sdo_change_listeners.afterChange(via_parent)
+                    sub.parent._sdo_change_listeners_manager.afterChange(via_parent)
 
     def beforeChange(self, event):
         self._validate_indexes(event)

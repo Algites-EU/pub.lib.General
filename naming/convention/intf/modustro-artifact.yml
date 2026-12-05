@@ -3,7 +3,10 @@
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
 
 Artifact:
-  TechnologyKinds: [java, python]
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
+      - TechnologyKind: python
   Name: Naming convention Public interfaces
   Description: Technology-neutral naming and version-policy contracts exposed in Java and Python.
 
@@ -40,3 +43,8 @@ Dependencies:
           Minimum: ">=7.0.0"
           Maximum: "<8.0.0"
           MaximumStrict: true
+  - DependencyKind: python
+    Items:
+      - ArtifactId: pytest
+        Usages: [develop_implementation]
+        VersionRequirement: { Minimum: ">=8.0", Maximum: "<10.0", MaximumStrict: true }

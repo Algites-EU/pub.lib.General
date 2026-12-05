@@ -48,7 +48,21 @@ public final class AIsSmartDataObjectDataTree {
             for (var field : binding.getMetadata().getFields()) {
                 String name = field.getSemanticFieldName();
                 if (!raw.containsKey(name)) continue;
-                result.put(field.getDataFieldName(), scalarOrComposite(raw.get(name), registry, visiting));
+                Object locRaw = raw.get(name);
+                Object locValue = scalarOrComposite(locRaw, registry, visiting);
+                if (field.getDefinition().embedded() && locRaw != null && AIsSmartDataObjectChoice.choiceContract(locRaw) != null) {
+                    if (!(locValue instanceof Map<?, ?> locMap) || locMap.isEmpty())
+                        throw new IllegalArgumentException("Embedded CHOICE must serialize as a nonempty object: " + name);
+                    for (var locMember : locMap.entrySet()) {
+                        if (!(locMember.getKey() instanceof String locKey) || result.containsKey(locKey))
+                            throw new IllegalArgumentException("Colliding or invalid embedded data field: " + locMember.getKey());
+                        result.put(locKey, locMember.getValue());
+                    }
+                } else {
+                    if (result.containsKey(field.getDataFieldName()))
+                        throw new IllegalArgumentException("Colliding embedded data field: " + field.getDataFieldName());
+                    result.put(field.getDataFieldName(), locValue);
+                }
             }
             return result;
         } finally {
@@ -68,6 +82,20 @@ public final class AIsSmartDataObjectDataTree {
         if (visiting.put(input, Boolean.TRUE) != null)
             throw new IllegalArgumentException("Cyclic collections require reference-aware format profile");
         try {
+            Class<?> locContract = AIsSmartDataObjectChoice.choiceContract(input);
+            if (locContract != null) {
+                Map<String, Object> locResult = new LinkedHashMap<>();
+                for (var locField : AIsSmartDataObjectChoice.fields(input.getClass())) {
+                    Object locValue = AIsSmartDataObjectChoice.read(locField, input);
+                    if (locValue == null) {
+                        if (locField.definition().presence() == eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
+                            throw new IllegalArgumentException("Required CHOICE component is null: " + locField.definition().dataFieldName());
+                    } else locResult.put(locField.definition().dataFieldName(), scalarOrComposite(locValue, registry, visiting));
+                }
+                if (AIsSmartDataObjectChoice.selectVariant(locContract, locResult) != input.getClass())
+                    throw new IllegalArgumentException("Serialized CHOICE does not identify its actual variant");
+                return locResult;
+            }
             if (input instanceof Map<?, ?> map) {
                 Map<String, Object> result = new LinkedHashMap<>();
                 for (var entry : map.entrySet()) {

@@ -1,0 +1,202 @@
+"""Graph-aware merge of explicit SDO state, with indexed list candidate transactions."""
+from __future__ import annotations
+from typing import Any
+from eu.algites.lib.common.object.change.aix_change_notification_exception import AIxChangeNotificationException
+from eu.algites.lib.common.object.change.aix_change_rejected_exception import AIxChangeRejectedException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
+from eu.algites.lib.data.smartdataobject.aix_sdo_incompatible_source_exception import AIxSdoIncompatibleSourceException
+from .aic_smart_data_object import AIcSmartDataObject, _EMPTY
+from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
+from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
+    AIiSdoMergePolicy, AInSdoMergeListStrategy, AInSdoMergeObjectStrategy,
+    AInSdoMergeMatchedItemStrategy)
+
+
+def backing(source: Any) -> AIcSmartDataObject:
+    if isinstance(source, AIcSmartDataObject):
+        return source
+    if isinstance(source, AIcSmartDataObjectProxy):
+        original = source.getProxiedObject()
+        if isinstance(original, AIcSmartDataObject):
+            return original
+    raise AIxSdoIncompatibleSourceException('Source must be a supported SDO or generated read-only proxy')
+
+
+def clone_source(source: Any) -> AIcSmartDataObject:
+    return backing(source).deepClone()
+
+
+def compatible(target: AIcSmartDataObject, source: AIcSmartDataObject, fields: dict[str, Any]) -> None:
+    source_binding = getattr(type(source), '__sdo_implementation_binding__', None)
+    target_binding = getattr(type(target), '__sdo_implementation_binding__', None)
+    if source_binding is not None and target_binding is not None:
+        common = any(issubclass(left, right) or issubclass(right, left)
+                     for left in target_binding.readContracts for right in source_binding.readContracts)
+        if not common:
+            raise AIxSdoIncompatibleSourceException('Incompatible SDO read contracts')
+    elif type(source) is not type(target):
+        raise AIxSdoIncompatibleSourceException('Different SDO types without common read-contract bindings')
+    smeta = source._metadata()
+    tmeta = target._metadata()
+    for name in fields:
+        src = smeta.getField(name)
+        dst = tmeta.getField(name)
+        if src is None or dst is None or src.getDataFieldName() != dst.getDataFieldName():
+            raise AIxSdoIncompatibleSourceException(f'Incompatible SDO field: {name}')
+
+
+def _execute(changes, projected=None) -> None:
+    # Full preflight against the staged field projection: no live mutation yet.
+    from .aic_sdo_change_plan_context import activate
+    with activate(projected or {}):
+        for change in changes:
+            change.beforeChange()
+    committed = []
+    commit_error = None
+    try:
+        for change in changes:
+            committed.append(change)  # notify even if commit partially fails
+            change.commitWithoutValidation()
+    except BaseException as error:
+        commit_error = error
+    failures = []
+    for change in committed:
+        try:
+            change.afterChange()
+        except Exception as error:
+            failures.append(error)
+    if commit_error is not None:
+        if failures:
+            commit_error.add_note(f'{len(failures)} afterChange notification(s) also failed')
+        raise commit_error
+    if failures:
+        raise AIxChangeNotificationException(
+            'AfterChange failure; all planned data mutations have already been committed', failures)
+
+
+def assign(target: AIcSmartDataObject, source: Any) -> None:
+    src = backing(source)
+    fields = dict(src._sdo_values)
+    compatible(target, src, fields)
+    if target is src:
+        return
+    changes = []
+    for name, value in fields.items():
+        try:
+            changes.append(target._prepareRawAssignment(name, value))
+        except AIxChangeRejectedException:
+            raise
+        except (ValueError, RuntimeError, TypeError) as error:
+            raise AIxChangeRejectedException(f'SDO assignment rejected at {name}: {error}') from error
+    _execute(changes, {id(target): fields})
+
+
+def merge(target: AIcSmartDataObject, source: Any, policy: AIiSdoMergePolicy) -> None:
+    src = backing(source)
+    operation = _Operation(policy)
+    operation.merge_node(target, src, '')
+    _execute(operation.changes, operation.projected)
+
+
+class _Operation:
+    def __init__(self, policy: AIiSdoMergePolicy):
+        self.policy = policy
+        self.changes = []
+        self.projected: dict[int, dict[str, Any]] = {}
+        self.visited: set[tuple[int, int]] = set()
+
+    def _mark(self, target: Any, source: Any) -> bool:
+        pair = id(target), id(source)
+        if pair in self.visited:
+            return False
+        self.visited.add(pair)
+        return True
+
+    def _stage_field(self, target: AIcSmartDataObject, name: str, incoming: Any, path: str) -> None:
+        try:
+            self.changes.append(target._prepareRawAssignment(name, incoming))
+            self.projected.setdefault(id(target), {})[name] = incoming
+        except AIxChangeRejectedException:
+            raise
+        except (ValueError, RuntimeError, TypeError) as error:
+            raise AIxSdoMergeConflictException(path, str(error)) from error
+
+    def merge_node(self, target: AIcSmartDataObject, source: AIcSmartDataObject, prefix: str) -> None:
+        if target is source or not self._mark(target, source):
+            return
+        raw = dict(source._sdo_values)
+        compatible(target, source, raw)
+        for name, incoming in raw.items():
+            path = prefix + '.' + name if prefix else name
+            old = target._sdo_values.get(name)
+            if name not in target._sdo_values or incoming is None or incoming is _EMPTY:
+                self._stage_field(target, name, incoming, path)
+            elif (isinstance(old, AIcSmartDataObject) and isinstance(incoming, AIcSmartDataObject)
+                  and self.policy.objectStrategy(path) is AInSdoMergeObjectStrategy.RECURSIVE):
+                self.merge_node(old, incoming, path)
+            elif isinstance(old, (AIcBoundedList, AIcMultiMappedList)) and isinstance(incoming, (list, AIcBoundedList, AIcMultiMappedList)):
+                mapped = isinstance(old, AIcMultiMappedList)
+                mode = self.policy.listStrategy(path, mapped)
+                if mode is AInSdoMergeListStrategy.REPLACE:
+                    self._stage_field(target, name, incoming, path)
+                else:
+                    self.merge_list(old, incoming, path, mode)
+            else:
+                self._stage_field(target, name, incoming, path)
+
+    def merge_list(self, target, source, path: str, mode: AInSdoMergeListStrategy):
+        if target is source or not self._mark(target, source):
+            return
+        mapped = isinstance(target, AIcMultiMappedList)
+        definition = None
+        if mode is AInSdoMergeListStrategy.MERGE_BY_KEY:
+            if not mapped:
+                raise AIxSdoMergeConflictException(path, 'MERGE_BY_KEY requires a MultiMappedList')
+            requested = self.policy.mergeKeyId(path)
+            definitions = [d for d in target._definitions if d.unique and d.required and (requested is None or d.id == requested)]
+            if len(definitions) != 1:
+                raise AIxSdoMergeConflictException(path, 'Ambiguous or missing unique merge key')
+            definition = definitions[0]
+
+        def apply(work):
+            for incoming in list(source):
+                if mode is AInSdoMergeListStrategy.APPEND:
+                    work.append(incoming)
+                elif mode is AInSdoMergeListStrategy.APPEND_DISTINCT:
+                    if incoming not in work:
+                        work.append(incoming)
+                elif mode is AInSdoMergeListStrategy.MERGE_BY_KEY:
+                    key = definition.extract_key(incoming)
+                    if key is None:
+                        raise ValueError('Required merge key missing for ' + path)
+                    matches = [i for i, current in enumerate(work)
+                               if definition.extract_key(current) == key]
+                    if len(matches) > 1:
+                        raise ValueError('Ambiguous merge key: ' + str(key))
+                    if not matches:
+                        work.append(incoming)
+                    else:
+                        i = matches[0]
+                        current = work[i]
+                        if current is incoming:
+                            continue
+                        if (self.policy.matchedItemStrategy(path) is AInSdoMergeMatchedItemStrategy.RECURSIVE
+                                and isinstance(current, AIcSmartDataObject)
+                                and isinstance(incoming, AIcSmartDataObject)):
+                            staged = current.deepClone()
+                            detached = _Operation(self.policy)
+                            detached.merge_node(staged, incoming, path + '[]')
+                            _execute(detached.changes, detached.projected)
+                            work[i] = staged
+                        else:
+                            work[i] = incoming
+        try:
+            work = list(target)
+            apply(work)
+            self.changes.append(target.prepareAtomicReplacement(work))
+        except AIxChangeRejectedException:
+            raise
+        except (ValueError, RuntimeError, TypeError) as error:
+            raise AIxSdoMergeConflictException(path, str(error)) from error

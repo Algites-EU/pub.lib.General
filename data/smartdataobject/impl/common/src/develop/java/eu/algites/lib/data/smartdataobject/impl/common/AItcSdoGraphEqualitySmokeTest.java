@@ -23,7 +23,7 @@ public final class AItcSdoGraphEqualitySmokeTest {
 
     /** Writable, metadata-registered SDO test node. */
     @AIaSmartDataObjectImplementationBinding(readContracts={Node.class})
-    public static final class NodeSDO extends AIcSmartDataObject<NodeSDO.ReadOnlyNode>
+    public static final class NodeSDO extends AIcSmartDataObject<NodeSDO, NodeSDO.ReadOnlyNode>
             implements Node {
         private final ReadOnlyNode proxy = new ReadOnlyNode(this);
         /** @return cached live read-only view */

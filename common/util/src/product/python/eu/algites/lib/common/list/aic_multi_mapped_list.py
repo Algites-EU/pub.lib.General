@@ -14,7 +14,8 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping, MutableSequence
 from typing import Generic, TypeVar, cast, overload
 
-from eu.algites.lib.common.object.change.aic_weak_change_listeners import AIcWeakChangeListeners
+from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
+from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from .aicd_list_change_event import AIcdListChangeEvent
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
@@ -211,17 +212,17 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
         }
         self._maps: dict[int, _KeyMap[V, object]] = {}
         self._views: weakref.WeakSet[_SubList[V]] = weakref.WeakSet()
-        self._change_listeners = AIcWeakChangeListeners()
+        self._change_listeners_manager = AIcChangeListenersManager()
         self._indexes_dirty = False
         initial = [_Entry(value) for value in values]
         if initial:
             self._publish(initial)
 
     def addChangeListener(self, listener) -> None:
-        self._change_listeners.addChangeListener(listener)
+        self._change_listeners_manager.addChangeListener(listener)
 
     def removeChangeListener(self, listener) -> None:
-        self._change_listeners.removeChangeListener(listener)
+        self._change_listeners_manager.removeChangeListener(listener)
 
     def invalidateIndexes(self) -> None:
         """Mark all cached key maps stale after a tracked item's key mutation."""
@@ -397,9 +398,20 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
             result[id(definition)] = dict(groups)
         return result
 
-    def _publish(self, candidate: list[_Entry[V]],
-                 replacements: Mapping[_Entry[V], _Entry[V]] | None = None) -> None:
-        AIcWeakChangeListeners.requireMutationAllowed()
+    def prepareAtomicReplacement(self, aValues: list[V]) -> AIcPreparedChange:
+        AIcChangeListenersManager.requireMutationAllowed()
+        unused = self._items.copy()
+        candidate = []
+        for value in aValues:
+            old = next((entry for entry in unused if entry.value is value), None)
+            if old is not None:
+                unused.remove(old)
+            candidate.append(old if old is not None else _Entry(value))
+        return self._preparePublication(candidate, {})
+
+    def _preparePublication(self, candidate: list[_Entry[V]],
+                            replacements: Mapping[_Entry[V], _Entry[V]] | None = None) -> AIcPreparedChange:
+        AIcChangeListenersManager.requireMutationAllowed()
         if self._policy is AInBoundsMutationPolicy.PREVENT_WORSENING:
             if self._below(len(candidate)) > self._below(len(self)) or self._above(len(candidate)) > self._above(len(self)):
                 raise ValueError('List mutation increases a cardinality constraint violation')
@@ -407,14 +419,22 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
         event = AIcdListChangeEvent(self,
                                     (entry.value for entry in self._items),
                                     (entry.value for entry in candidate))
-        self._change_listeners.beforeChange(event)
-        self._items = candidate
-        self._groups = indexed
-        self._indexes_dirty = False
         surviving = set(candidate)
-        for view in tuple(self._views):
-            view._synchronize(surviving, replacements or {})
-        self._change_listeners.afterChange(event)
+        def commit() -> None:
+            self._items = candidate
+            self._groups = indexed
+            self._indexes_dirty = False
+            for view in tuple(self._views):
+                view._synchronize(surviving, replacements or {})
+        return AIcPreparedChange(lambda: self._change_listeners_manager.beforeChange(event),
+                                 commit, lambda: self._change_listeners_manager.afterChange(event))
+
+    def _publish(self, candidate: list[_Entry[V]],
+                 replacements: Mapping[_Entry[V], _Entry[V]] | None = None) -> None:
+        mutation = self._preparePublication(candidate, replacements)
+        mutation.beforeChange()
+        mutation.commitWithoutValidation()
+        mutation.afterChange()
 
     def _position(self, target: _Entry[V]) -> int:
         for index, entry in enumerate(self._items):

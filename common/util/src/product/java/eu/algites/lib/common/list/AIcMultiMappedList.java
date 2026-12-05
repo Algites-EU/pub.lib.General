@@ -3,6 +3,7 @@ package eu.algites.lib.common.list;
 import eu.algites.lib.common.object.change.AIiChangeListener;
 import eu.algites.lib.common.object.change.AIiChangeObservable;
 import eu.algites.lib.common.object.change.AIcChangeListenersManager;
+import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.object.cloning.AIiDeeplyCloneable;
 import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
@@ -517,7 +518,23 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         return result;
     }
 
-    private void publish(List<Entry<V>> candidate, Map<Entry<V>, Entry<V>> replacements, boolean structural) {
+    /** Prepares a full list replacement including every required/unique index. */
+    public AIiPreparedChange prepareAtomicReplacement(List<? extends V> aValues) {
+        Objects.requireNonNull(aValues, "values");
+        List<Entry<V>> candidate = new ArrayList<>();
+        Set<Entry<V>> used = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (V value : aValues) {
+            Entry<V> matched = null;
+            for (Entry<V> old : entries) {
+                if (old.value == value && used.add(old)) { matched = old; break; }
+            }
+            candidate.add(matched == null ? new Entry<>(value) : matched);
+        }
+        return preparePublication(candidate, Map.of(), true);
+    }
+
+    private AIiPreparedChange preparePublication(List<Entry<V>> candidate,
+            Map<Entry<V>, Entry<V>> replacements, boolean structural) {
         AIcChangeListenersManager.requireMutationAllowed();
         if (mutationPolicy == AInBoundsMutationPolicy.PREVENT_WORSENING &&
                 (below(candidate.size()) > below(entries.size()) ||
@@ -529,21 +546,32 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         for (Entry<V> entry : entries) before.add(entry.value);
         for (Entry<V> entry : candidate) after.add(entry.value);
         var event = new AIcdListChangeEvent<>(this, before, after);
-        changeListenersManager.beforeChange(event);
         Set<Entry<V>> surviving = Collections.newSetFromMap(new IdentityHashMap<>());
         surviving.addAll(candidate);
-        entries.clear();
-        entries.addAll(candidate);
-        for (Index<V> index : indexes) index.groups = next.get(index);
-        mutationVersion++;
-        indexesDirty = false;
-        if (structural) modCount++;
-        cleanSubLists();
-        for (WeakReference<TrackedSubList> weak : subLists) {
-            TrackedSubList view = weak.get();
-            if (view != null) view.synchronizeMembers(surviving, replacements);
-        }
-        changeListenersManager.afterChange(event);
+        return AIiPreparedChange.guarded(new AIiPreparedChange() {
+            @Override public void beforeChange() { changeListenersManager.beforeChange(event); }
+            @Override public void commitWithoutValidation() {
+                entries.clear();
+                entries.addAll(candidate);
+                for (Index<V> index : indexes) index.groups = next.get(index);
+                mutationVersion++;
+                indexesDirty = false;
+                if (structural) modCount++;
+                cleanSubLists();
+                for (WeakReference<TrackedSubList> weak : subLists) {
+                    TrackedSubList view = weak.get();
+                    if (view != null) view.synchronizeMembers(surviving, replacements);
+                }
+            }
+            @Override public void afterChange() { changeListenersManager.afterChange(event); }
+        });
+    }
+
+    private void publish(List<Entry<V>> candidate, Map<Entry<V>, Entry<V>> replacements, boolean structural) {
+        AIiPreparedChange change = preparePublication(candidate, replacements, structural);
+        change.beforeChange();
+        change.commitWithoutValidation();
+        change.afterChange();
     }
 
     private long below(long aSize) { return minSize == null ? 0 : Math.max(0L, (long) minSize - aSize); }
