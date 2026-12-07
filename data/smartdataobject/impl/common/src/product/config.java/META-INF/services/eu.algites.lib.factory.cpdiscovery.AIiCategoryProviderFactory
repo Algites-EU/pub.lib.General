@@ -1,2 +1,3 @@
 eu.algites.lib.data.smartdataobject.impl.common.AIcFieldDefaultScalarValueFactory
 eu.algites.lib.data.smartdataobject.impl.common.AIcDefaultSdoStringRendererFactory
+eu.algites.lib.data.smartdataobject.impl.common.AIcFieldDefaultCollectionValueFactory

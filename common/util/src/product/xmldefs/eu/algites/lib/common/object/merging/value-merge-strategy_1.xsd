@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:algdoc="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/common/documentation/algites-documentation_1.xsd" targetNamespace="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/common/object/merging/value-merge-strategy_1.xsd" version="1">
+  <xs:annotation>
+    <xs:appinfo>
+      <algdoc:title>Value merge strategy</algdoc:title>
+    </xs:appinfo>
+    <xs:documentation>Controls how an existing object and an incoming object are combined.</xs:documentation>
+  </xs:annotation>
+  <xs:simpleType name="ValueMergeStrategy">
+    <xs:annotation>
+      <xs:appinfo>
+        <algdoc:title>Value merge strategy</algdoc:title>
+      </xs:appinfo>
+      <xs:documentation>Controls how an existing object and an incoming object are combined.</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace_value">
+        <xs:annotation>
+          <xs:appinfo>
+            <algdoc:title>Replace value</algdoc:title>
+          </xs:appinfo>
+          <xs:documentation>Replace the value in its owning slot with the incoming value. For reference types, assign the incoming reference without modifying either referenced object.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_value">
+        <xs:annotation>
+          <xs:appinfo>
+            <algdoc:title>Merge value</algdoc:title>
+          </xs:appinfo>
+          <xs:documentation>Preserve the existing object and merge incoming content according to the applicable type-specific policy.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

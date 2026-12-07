@@ -2,3 +2,4 @@
 [project.entry-points."eu.algites.lib.factory.cpdiscovery.factories"]
 algites_json_sdo_renderer = "eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_sdo_string_renderer_factory:AIcJsonSdoStringRendererFactory"
 algites_json_format_binding_provider = "eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider_factory:AIcJsonFormatBindingProviderFactory"
+algites_json_field_default = "eu.algites.lib.data.smartdataobject.impl.format.json.aic_field_default_json_value_factory:AIcFieldDefaultJsonValueFactory"

@@ -11,7 +11,7 @@ package eu.algites.lib.naming.convention;
 @eu.algites.lib.data.dataobject.AIaDataObject(description = "NameCompositions")
 public interface AIigNameCompositions_1 extends eu.algites.lib.data.dataobject.AIiDataObject {
     /** Canonical key IDs and field names for this DataObject. */
-    interface CONSTNameCompositions {
+    interface CONST {
         /** Source identifier NameComposition. */
         String FIELD_NAME__NAME_COMPOSITION = "NameComposition";
     }

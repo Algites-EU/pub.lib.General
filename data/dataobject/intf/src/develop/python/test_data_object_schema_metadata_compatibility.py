@@ -57,7 +57,7 @@ def test_schema_projections_do_not_define_new_data_objects():
     assert '__data_object__' not in CombinedContract.__dict__
     assert hasattr(CommonContract.getCode, '__data_object_field__')
     assert 'getCode' not in CombinedContract.__dict__
-    assert set(CombinedContract.__dict__).isdisjoint({
+    assert set(CommonContract.__dict__).isdisjoint({
         '__json_schema__', '__yaml_schema__', '__xml_schema__',
         '__xml_schema_fields__',
     })

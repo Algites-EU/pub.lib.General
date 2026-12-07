@@ -22,3 +22,11 @@ Dependencies:
       - GroupId: eu.algites.lib.naming
         ArtifactId: pub.lib.General_naming.convention.intf
         Usages: [product_api]
+  - DependencyKind: python
+    Items:
+      - ArtifactId: jsonschema
+        Usages: [develop_implementation]
+        VersionRequirement: { Minimum: {"Version": "4.20", "Inclusive": true}, Maximum: {"Version": "5.0", "Inclusive": false}, MaximumStrict: true }
+      - ArtifactId: referencing
+        Usages: [develop_implementation]
+        VersionRequirement: { Minimum: {"Version": "0.30", "Inclusive": true} }

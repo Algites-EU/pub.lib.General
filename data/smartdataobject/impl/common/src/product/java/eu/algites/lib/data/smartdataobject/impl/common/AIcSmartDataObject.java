@@ -13,10 +13,6 @@ import eu.algites.lib.common.object.cloning.AIiDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIcDeepCloneContext;
 import eu.algites.lib.common.object.cloning.AIsDeepCloneUtils;
 import eu.algites.lib.data.dataobject.AIaDataObjectField;
-import eu.algites.lib.data.dataobject.AIaDataObjectFieldDefault;
-import eu.algites.lib.data.dataobject.AIiFieldDefaultValueFactory;
-import eu.algites.lib.factory.cpdiscovery.AIaCategoryProviderFactoryDefinition;
-import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
 import eu.algites.lib.data.dataobject.AInDataObjectFieldDefaultKind;
 import eu.algites.lib.data.dataobject.AInFieldPresenceKind;
 import eu.algites.lib.data.smartdataobject.AIcdSmartDataValidationIssue;
@@ -250,7 +246,7 @@ public abstract class AIcSmartDataObject<
             if (!field.getDefinition().isEmptyAllowed())
                 throw new IllegalArgumentException("EMPTY forbidden: " + aName);
             if (field.getDefault() != null &&
-                    field.getDefault().kind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
+                    field.getDefault().getKind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
                 throw new IllegalArgumentException("FIXED constraint violated: " + aName);
         } else {
             validateRawAssignment(aName, aValue);
@@ -551,12 +547,12 @@ public abstract class AIcSmartDataObject<
         boolean present = values.containsKey(aSemanticFieldName);
         Object raw = values.get(aSemanticFieldName);
         if (present && raw != EMPTY) return raw;
-        AIaDataObjectFieldDefault declared = field.getDefault();
-        AInDataObjectFieldDefaultKind kind = declared == null ? null : declared.kind();
+        AIiSmartDataObjectFieldDefaultMetadata declared = field.getDefault();
+        AInDataObjectFieldDefaultKind kind = declared == null ? null : declared.getKind();
         if (declared != null &&
                 ((!present && kind == AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT) ||
                  (present && raw == EMPTY && kind == AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_EMPTY)))
-            return parseDefault(field);
+            return field.getDefault().getValue();
         return present && raw == EMPTY ? "" : null;
     }
 
@@ -567,7 +563,7 @@ public abstract class AIcSmartDataObject<
     protected final void set_EmptyField(String aSemanticFieldName) {
         AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
         if (!field.getDefinition().isEmptyAllowed()) throw new IllegalArgumentException("EMPTY forbidden: " + aSemanticFieldName);
-        if (field.getDefault() != null && field.getDefault().kind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
+        if (field.getDefault() != null && field.getDefault().getKind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT)
             throw new IllegalArgumentException("FIXED constraint violated: " + aSemanticFieldName);
         applyFieldChange(aSemanticFieldName, true, EMPTY);
     }
@@ -764,7 +760,7 @@ public abstract class AIcSmartDataObject<
         return field;
     }
 
-    private static Class<?> boxed(Class<?> type) {
+    static Class<?> boxed(Class<?> type) {
         if (!type.isPrimitive()) return type;
         if (type == int.class) return Integer.class;
         if (type == long.class) return Long.class;
@@ -777,39 +773,34 @@ public abstract class AIcSmartDataObject<
         return type;
     }
 
-    private static Object parseDefault(AIiSmartDataObjectFieldMetadata field) {
-        AIaDataObjectFieldDefault declared = field.getDefault();
-        if (declared == null) throw new IllegalArgumentException("No default for " + field.getSemanticFieldName());
-        AIaCategoryProviderFactoryDefinition selection = declared.defaultValueFactory();
-        if (!AIiFieldDefaultValueFactory.class.isAssignableFrom(selection.factoryInterface()))
-            throw new IllegalArgumentException("Invalid field default factory SPI: " + selection.factoryInterface());
-        @SuppressWarnings("unchecked")
-        Class<? extends AIiFieldDefaultValueFactory> factoryType =
-                (Class<? extends AIiFieldDefaultValueFactory>) selection.factoryInterface();
-        var context = new AIcFieldDefaultValueFactoryContext(
-                field.getEffectiveReturnType(), declared.defaultArguments());
-        // CPDiscovery caches provider registrations; each evaluation invokes createInstance.
-        java.util.Optional<?> result = AIsCategoryProviderDiscovery.getRegistry().getInstance(
-                factoryType, selection.factoryCategory().isBlank() ? "default" : selection.factoryCategory(),
-                selection.factoryProviderId().isBlank() ? null : selection.factoryProviderId(), context);
-        Object value = result.orElse(null);
-        if (value == null && !field.getDefinition().allowsNull())
-            throw new IllegalArgumentException("Null default is not allowed: " + field.getSemanticFieldName());
-        if (value != null && !boxed(field.getEffectiveGetter().getReturnType()).isInstance(value))
-            throw new IllegalArgumentException("Incorrect default type for " + field.getSemanticFieldName());
-        return value;
-    }
-
     private static void validateValue(AIiSmartDataObjectFieldMetadata field, Object value) {
         AIaDataObjectField definition = field.getDefinition();
         if (field.getDefault() != null &&
-                field.getDefault().kind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT) {
-            Object fixed = parseDefault(field);
+                field.getDefault().getKind() == AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT) {
+            Object fixed = field.getDefault().getValue();
             boolean matches = value instanceof BigDecimal number && fixed instanceof BigDecimal expected
                     ? number.compareTo(expected) == 0 : Objects.equals(value, fixed);
             if (!matches)
                 throw new IllegalArgumentException("FIXED constraint violated: " + field.getSemanticFieldName());
         }
+        validateConstraints(field, value);
+    }
+
+    static void validateDefaultConstraints(AIiSmartDataObjectFieldMetadata aField, Object aValue) {
+        if (aValue instanceof java.util.Collection<?> locCollection) {
+            int locMin = aField.getDefinition().minItemCount();
+            int locMax = aField.getDefinition().maxItemCount();
+            if (locMin >= 0 && locCollection.size() < locMin || locMax >= 0 && locCollection.size() > locMax)
+                throw new IllegalArgumentException("Default cardinality violated: " + aField.getSemanticFieldName());
+            var locList = aField.getListConstraints();
+            if (locList != null && (locList.minItems() >= 0 && locCollection.size() < locList.minItems()
+                    || locList.maxItems() >= 0 && locCollection.size() > locList.maxItems()))
+                throw new IllegalArgumentException("Default list constraint violated: " + aField.getSemanticFieldName());
+        }
+        validateConstraints(aField, aValue);
+    }
+
+    private static void validateConstraints(AIiSmartDataObjectFieldMetadata field, Object value) {
         if (value == null) return;
         var string = field.getStringConstraints();
         if (value instanceof String text && string != null) {
@@ -864,7 +855,7 @@ public abstract class AIcSmartDataObject<
 
     private boolean hasEffectiveDefault(AIiSmartDataObjectFieldMetadata field) {
         return field.getDefault() != null &&
-                field.getDefault().kind() == AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT;
+                field.getDefault().getKind() == AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT;
     }
 
     /** {@inheritDoc} */
@@ -984,6 +975,8 @@ public abstract class AIcSmartDataObject<
         Object existing = visited.get(value);
         if (existing != null) return existing;
         if (value instanceof AIcSmartDataObject<?, ?> sdo) return sdo.getReadOnlyProxy();
+        if (value instanceof AIcSdoReadOnlyMultiMappedList<?> || value instanceof AIcSdoReadOnlyBoundedList<?>)
+            return value;
         if (value instanceof eu.algites.lib.common.list.AIiMultiMappedList<?> indexed)
             return new AIcSdoReadOnlyMultiMappedList((eu.algites.lib.common.list.AIiMultiMappedList) indexed);
         if (value instanceof eu.algites.lib.common.list.AIiBoundedList<?> bounded)

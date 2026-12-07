@@ -23,7 +23,9 @@ import shutil
 import tempfile
 import xml.etree.ElementTree as ET
 
-from clean_generated import generated_directories
+import yaml
+
+from clean_generated import generated_directories, session_paths
 from codegen_settings import defs_settings, setting, filename_composition
 
 SOURCE_KINDS = ('jsondefs', 'yamldefs', 'xmldefs')
@@ -161,6 +163,19 @@ def _applicable_artifacts(repository: Path, root: Path) -> dict[tuple[Path, str]
             if directory.is_dir() and _schema_files(directory, kind):
                 kinds.append(kind)
         if kinds:
+            # Existing generation roots opt the branch into Defs generation.
+            # A second declared native technology must not be silently omitted
+            # merely because its output directory has not yet been created.
+            descriptor = yaml.safe_load((artifact / 'modustro-artifact.yml').read_text(encoding='utf-8')) or {}
+            technology = (descriptor.get('Artifact') or {}).get('TechnologyKinds') or {}
+            for item in technology.get('Items') or ():
+                language = item.get('TechnologyKind')
+                if language in ('java', 'python'):
+                    destination = source / (language + '.gen')
+                    if destination.is_symlink():
+                        raise ValueError(f'Refusing symlinked generated root: {destination}')
+                    destination.mkdir(exist_ok=True)
+                    languages.add(language)
             result[(artifact, branch)] = sorted(languages), kinds
     return result
 
@@ -373,10 +388,13 @@ def _python_contract_source(path: Path) -> bool:
 def _sdo_python_artifacts(repository: Path, root: Path) -> list[tuple[Path, str]]:
     """Find DataObject sources even if their .gen output directory is absent."""
     found = []
+    chosen = session_paths(repository, root)
     for declaration in sorted(root.rglob('modustro-artifact.yml')):
         if any(part in _SKIPPED for part in declaration.relative_to(root).parts):
             continue
         artifact = declaration.parent
+        if chosen is not None and artifact not in chosen:
+            continue
         for branch in ('product', 'develop'):
             source = artifact / 'src' / branch
             generated = source / 'python.gen'

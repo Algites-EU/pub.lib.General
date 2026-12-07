@@ -34,11 +34,8 @@ public final class AIcFieldDefaultScalarValueFactory implements AIiFieldDefaultS
         String value = arguments[0];
         try {
             if (type == String.class) return Optional.of(value);
-            if (type == Boolean.class || type == boolean.class) {
-                if (!"true".equals(value) && !"false".equals(value))
-                    throw new IllegalArgumentException("Invalid Boolean default: " + value);
-                return Optional.of(Boolean.valueOf(value));
-            }
+            if (type == Boolean.class || type == boolean.class)
+                return Optional.of(parseBoolean(value));
             if (type == Byte.class || type == byte.class) return Optional.of(Byte.valueOf(value));
             if (type == Short.class || type == short.class) return Optional.of(Short.valueOf(value));
             if (type == Integer.class || type == int.class) return Optional.of(Integer.valueOf(value));
@@ -53,8 +50,13 @@ public final class AIcFieldDefaultScalarValueFactory implements AIiFieldDefaultS
             if (type == BigDecimal.class) return Optional.of(new BigDecimal(value));
             if (type instanceof Class<?> enumType && enumType.isEnum()) {
                 for (Object constant : enumType.getEnumConstants()) {
-                    if (constant instanceof AIiEnumItem<?> item && value.equals(String.valueOf(item.code())))
-                        return Optional.of(constant);
+                    if (constant instanceof AIiEnumItem<?> item) {
+                        Object locCode = item.code();
+                        if (locCode instanceof Boolean locBoolean
+                                ? locBoolean == parseBoolean(value)
+                                : value.equals(String.valueOf(locCode)))
+                            return Optional.of(constant);
+                    }
                 }
                 throw new IllegalArgumentException("No matching enum code for default '" + value + "' in " + type);
             }
@@ -62,5 +64,19 @@ public final class AIcFieldDefaultScalarValueFactory implements AIiFieldDefaultS
             throw new IllegalArgumentException("Invalid scalar default '" + value + "' for " + type, error);
         }
         throw new IllegalArgumentException("Unsupported scalar default type: " + type);
+    }
+
+    private static boolean parseBoolean(String aValue) {
+        String locValue = aValue.strip();
+        if ("1".equals(locValue) || "on".equalsIgnoreCase(locValue)) return true;
+        if ("0".equals(locValue) || "off".equalsIgnoreCase(locValue)) return false;
+        if (!locValue.isEmpty()) {
+            switch (Character.toUpperCase(locValue.charAt(0))) {
+                case 'T', 'Y', 'I', 'J', 'A', 'S', 'O', 'D': return true;
+                case 'F', 'N': return false;
+                default: break;
+            }
+        }
+        throw new IllegalArgumentException("Invalid Boolean default: " + aValue);
     }
 }

@@ -11,7 +11,7 @@ package eu.algites.lib.naming.convention;
 @eu.algites.lib.data.dataobject.AIaDataObject(description = "CommonNamingConventions")
 public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.dataobject.AIiDataObject {
     /** Canonical key IDs and field names for this DataObject. */
-    interface CONSTCommonNamingConventions {
+    interface CONST {
         /** Source identifier StandardConventionsFile. */
         String FIELD_NAME__STANDARD_CONVENTIONS_FILE = "StandardConventionsFile";
         /** Source identifier IdentifierConventions. */
@@ -42,7 +42,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     String getStandardConventionsFile();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "IdentifierConventions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONSTCommonNamingConventions.KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES, selector = "IdentifierConvention", fields = {CONSTCommonNamingConventions.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES, selector = "IdentifierConvention", fields = {CONST.FIELD_NAME__NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "IdentifierConventions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 1, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Named identifier conventions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -50,7 +50,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigIdentifierConventions_1 getIdentifierConventions();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "VersionConventions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONSTCommonNamingConventions.KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES, selector = "VersionConvention", fields = {CONSTCommonNamingConventions.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES, selector = "VersionConvention", fields = {CONST.FIELD_NAME__NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "VersionConventions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 2, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Named version conventions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -58,7 +58,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigVersionConventions_1 getVersionConventions();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameFragments", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONSTCommonNamingConventions.KEY_ID__UNIQUE_NAME_FRAGMENT_NAMES, selector = "NameFragment", fields = {CONSTCommonNamingConventions.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_NAME_FRAGMENT_NAMES, selector = "NameFragment", fields = {CONST.FIELD_NAME__NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameFragments", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 3, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Reusable fragment definitions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -66,7 +66,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigNameFragments_1 getNameFragments();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameCompositions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONSTCommonNamingConventions.KEY_ID__UNIQUE_NAME_COMPOSITION_NAMES, selector = "NameComposition", fields = {CONSTCommonNamingConventions.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_NAME_COMPOSITION_NAMES, selector = "NameComposition", fields = {CONST.FIELD_NAME__NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameCompositions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Reusable name composition definitions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation

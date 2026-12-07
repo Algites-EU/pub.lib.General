@@ -2,6 +2,9 @@ package eu.algites.lib.data.smartdataobject.impl.common;
 
 import eu.algites.lib.data.dataobject.AIaDataObjectField;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldDefault;
+import eu.algites.lib.data.dataobject.AIiFieldDefaultValueFactory;
+import eu.algites.lib.data.dataobject.AInDataObjectFieldDefaultKind;
+import eu.algites.lib.factory.cpdiscovery.AIaCategoryProviderFactoryDefinition;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldListConstraints;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldNumericConstraints;
 import eu.algites.lib.data.dataobject.AIaDataObjectFieldObjectConstraints;
@@ -39,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author linhart1
  */
 public final class AIsSmartDataObjectMetadataRegistry {
+    private static final ThreadLocal<Set<Class<?>>> LOADING = ThreadLocal.withInitial(LinkedHashSet::new);
     private static final ClassValue<ResolvedMetadata> METADATA = new ClassValue<>() {
         @Override
         protected ResolvedMetadata computeValue(Class<?> aType) {
@@ -48,7 +52,15 @@ public final class AIsSmartDataObjectMetadataRegistry {
             @SuppressWarnings("unchecked")
             Class<? extends AIcSmartDataObject> locType =
                     (Class<? extends AIcSmartDataObject>) aType;
-            return scan(locType);
+            var locLoading = LOADING.get();
+            if (!locLoading.add(aType))
+                throw new IllegalArgumentException("Cyclic SDO metadata initialization: " + aType.getName());
+            try {
+                return scan(locType);
+            } finally {
+                locLoading.remove(aType);
+                if (locLoading.isEmpty()) LOADING.remove();
+            }
         }
     };
 
@@ -129,7 +141,13 @@ public final class AIsSmartDataObjectMetadataRegistry {
         Map<String, ResolvedField> locBySemantic = new LinkedHashMap<>();
         Set<String> locByData = new LinkedHashSet<>();
         for (FieldBuilder locBuilder : locFields.values()) {
-            ResolvedField locField = locBuilder.build();
+            ResolvedField locField;
+            try {
+                locField = locBuilder.build();
+            } catch (RuntimeException aError) {
+                throw new IllegalArgumentException("Invalid metadata for " + aType.getName()
+                        + "." + locBuilder.semanticFieldName, aError);
+            }
             if (!locField.getDefinition().embedded() && !locByData.add(locField.getDataFieldName())) {
                 throw new IllegalArgumentException("Duplicate dataFieldName: " + locField.getDataFieldName());
             }
@@ -189,13 +207,15 @@ public final class AIsSmartDataObjectMetadataRegistry {
             keys = aOriginal.keys;
         }
         ResolvedField build() {
-            return new ResolvedField(semanticFieldName, dataFieldName, getter,
-                    definition, defaultValue, string, numeric, list, object, List.copyOf(keys));
+            ResolvedField locField = new ResolvedField(semanticFieldName, dataFieldName, getter,
+                    definition, null, string, numeric, list, object, List.copyOf(keys));
+            return new ResolvedField(semanticFieldName, dataFieldName, getter, definition,
+                    resolveDefault(locField, defaultValue), string, numeric, list, object, List.copyOf(keys));
         }
     }
 
     private record ResolvedField(String semanticFieldName, String dataFieldName,
-            Method getter, AIaDataObjectField definition, AIaDataObjectFieldDefault defaultValue,
+            Method getter, AIaDataObjectField definition, AIiSmartDataObjectFieldDefaultMetadata defaultValue,
             AIaDataObjectFieldStringConstraints string,
             AIaDataObjectFieldNumericConstraints numeric,
             AIaDataObjectFieldListConstraints list,
@@ -206,12 +226,46 @@ public final class AIsSmartDataObjectMetadataRegistry {
         @Override public Method getEffectiveGetter() { return getter; }
         @Override public Type getEffectiveReturnType() { return getter.getGenericReturnType(); }
         @Override public AIaDataObjectField getDefinition() { return definition; }
-        @Override public AIaDataObjectFieldDefault getDefault() { return defaultValue; }
+        @Override public AIiSmartDataObjectFieldDefaultMetadata getDefault() { return defaultValue; }
         @Override public AIaDataObjectFieldStringConstraints getStringConstraints() { return string; }
         @Override public AIaDataObjectFieldNumericConstraints getNumericConstraints() { return numeric; }
         @Override public AIaDataObjectFieldListConstraints getListConstraints() { return list; }
         @Override public AIaDataObjectFieldObjectConstraints getObjectConstraints() { return object; }
         @Override public List<AIaDataObjectListKeyDefinition> getKeyDefinitions() { return keys; }
+    }
+
+    private static AIiSmartDataObjectFieldDefaultMetadata resolveDefault(AIiSmartDataObjectFieldMetadata field, AIaDataObjectFieldDefault declared) {
+        if (declared == null) return null;
+        AIaCategoryProviderFactoryDefinition selection = declared.defaultValueFactory();
+        if (!AIiFieldDefaultValueFactory.class.isAssignableFrom(selection.factoryInterface()))
+            throw new IllegalArgumentException("Invalid field default factory SPI: " + selection.factoryInterface());
+        @SuppressWarnings("unchecked")
+        Class<? extends AIiFieldDefaultValueFactory> factoryType =
+                (Class<? extends AIiFieldDefaultValueFactory>) selection.factoryInterface();
+        var context = new AIcFieldDefaultValueFactoryContext(
+                field.getEffectiveReturnType(), declared.defaultArguments());
+        // Resolve once during metadata initialization.
+        java.util.Optional<?> result = AIsCategoryProviderDiscovery.getRegistry().getInstance(
+                factoryType, selection.factoryCategory().isBlank() ? "default" : selection.factoryCategory(),
+                selection.factoryProviderId().isBlank() ? null : selection.factoryProviderId(), context);
+        Object value = result.orElse(null);
+        if (value == null && !field.getDefinition().allowsNull())
+            throw new IllegalArgumentException("Null default is not allowed: " + field.getSemanticFieldName());
+        if (value != null && !AIcSmartDataObject.boxed(field.getEffectiveGetter().getReturnType()).isInstance(value))
+            throw new IllegalArgumentException("Incorrect default type for " + field.getSemanticFieldName());
+        AIcSmartDataObject.validateDefaultConstraints(field, value);
+        // The factory transfers ownership of the value to metadata. Publish only
+        // its read-only projection, never the mutable backing SDO or list.
+        Object locReadOnly = AIcSmartDataObject.readOnlyValue(value);
+        if (locReadOnly != null && !AIcSmartDataObject.boxed(field.getEffectiveGetter().getReturnType()).isInstance(locReadOnly))
+            throw new IllegalArgumentException("Default read-only view is incompatible with " + field.getSemanticFieldName());
+        return new ResolvedDefault(declared.kind(), locReadOnly);
+    }
+
+    private record ResolvedDefault(AInDataObjectFieldDefaultKind kind, Object value)
+            implements AIiSmartDataObjectFieldDefaultMetadata {
+        @Override public AInDataObjectFieldDefaultKind getKind() { return kind; }
+        @Override public Object getValue() { return value; }
     }
 
     private static final class ResolvedMetadata implements AIiSmartDataObjectMetadata {

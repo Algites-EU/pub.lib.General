@@ -11,7 +11,7 @@ package eu.algites.lib.naming.convention;
 @eu.algites.lib.data.dataobject.AIaDataObject(description = "IdentifierConvention")
 public interface AIigIdentifierConvention_1 extends eu.algites.lib.data.dataobject.AIiDataObject {
     /** Canonical key IDs and field names for this DataObject. */
-    interface CONSTIdentifierConvention {
+    interface CONST {
         /** Source identifier Regexp. */
         String FIELD_NAME__REGEXP = "Regexp";
         /** Source identifier ConversionStyle. */

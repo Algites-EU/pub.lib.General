@@ -151,17 +151,27 @@ if [[ "$locRefreshDependencies" == 1 ]]; then
 fi
 # The standalone build publishes only to local staging; never to Maven Local or
 # Cloudsmith as a Gradle side effect.
-MODUSTRO_BOOTSTRAP_NATIVE_OUTPUT="$locBuildRoot" MODUSTRO_BOOTSTRAP_NATIVE_VERSION="$locVersion" \
-    MODUSTRO_BOOTSTRAP_SOURCE_PHASE=seed "${locGradle[@]}" "${locGradleArgs[@]}" bootstrapSdoJava
-
-if [[ "${MODUSTRO_BOOTSTRAP_SDO_ABI_SEED:-0}" == 1 ]]; then
-    export MODUSTRO_BOOTSTRAP_SOURCE_PHASE=seed
+if [[ "$(cat "$locBuildRoot/gradle/modules.json")" == "[]" ]]; then
+    echo "No Java modules selected; skipping Java generation and publication."
+elif [[ -n "${MODUSTRO_BOOTSTRAP_SESSION_ARTIFACT_PATHS:-}" && "$(cat "$locBuildRoot/gradle/sdo-legacy.txt")" == false ]]; then
+    # Artifact-local generation already has the correct Gradle dependency edges.
+    # One task graph prevents a second compile of the prerequisites.
+    MODUSTRO_BOOTSTRAP_NATIVE_OUTPUT="$locBuildRoot" MODUSTRO_BOOTSTRAP_NATIVE_VERSION="$locVersion" \
+        MODUSTRO_BOOTSTRAP_SOURCE_PHASE=generated "${locGradle[@]}" "${locGradleArgs[@]}" \
+        bootstrapSdoJava publishAllPublicationsToBootstrapRepository
 else
-    export MODUSTRO_BOOTSTRAP_SOURCE_PHASE=generated
-fi
+    MODUSTRO_BOOTSTRAP_NATIVE_OUTPUT="$locBuildRoot" MODUSTRO_BOOTSTRAP_NATIVE_VERSION="$locVersion" \
+        MODUSTRO_BOOTSTRAP_SOURCE_PHASE=seed "${locGradle[@]}" "${locGradleArgs[@]}" bootstrapSdoJava
 
-MODUSTRO_BOOTSTRAP_NATIVE_OUTPUT="$locBuildRoot" MODUSTRO_BOOTSTRAP_NATIVE_VERSION="$locVersion" \
-    "${locGradle[@]}" "${locGradleArgs[@]}" publishAllPublicationsToBootstrapRepository
+    if [[ "${MODUSTRO_BOOTSTRAP_SDO_ABI_SEED:-0}" == 1 ]]; then
+        export MODUSTRO_BOOTSTRAP_SOURCE_PHASE=seed
+    else
+        export MODUSTRO_BOOTSTRAP_SOURCE_PHASE=generated
+    fi
+
+    MODUSTRO_BOOTSTRAP_NATIVE_OUTPUT="$locBuildRoot" MODUSTRO_BOOTSTRAP_NATIVE_VERSION="$locVersion" \
+        "${locGradle[@]}" "${locGradleArgs[@]}" publishAllPublicationsToBootstrapRepository
+fi
 
 "$locPython" "$locHelper" verify-maven "${locArgs[@]}"
 "$locPython" "$locHelper" package-python "${locArgs[@]}" --python-executable "$locPython"
@@ -175,10 +185,16 @@ locPythonCount="$(wc -l < "$locBuildRoot/python-packages.tsv")"
 # Python distributions are also ready. The upload reads Maven Local bytes.
 locStagedManifest="$locBuildRoot/packages.tsv"
 locStagedJson="$locBuildRoot/staged-publications.json"
-"$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" collect-tsv --tsv "$locStagedManifest" --output "$locStagedJson"
-"$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" promote --manifest "$locStagedJson" --output "$locBuildRoot/local-packages.tsv"
-locVerifyGradle="${MODUSTRO_GRADLE_EXECUTABLE:-$locRepo/gradlew}"
-"$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" verify-gradle --manifest "$locBuildRoot/local-packages.tsv" --gradle "$locVerifyGradle" --work "$locBuildRoot/local-gradle-verification"
+if [[ "$locJavaCount" != 0 ]]; then
+    "$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" collect-tsv --tsv "$locStagedManifest" --output "$locStagedJson"
+    "$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" promote --manifest "$locStagedJson" --output "$locBuildRoot/local-packages.tsv"
+    locVerifyGradle="${MODUSTRO_GRADLE_EXECUTABLE:-$locRepo/gradlew}"
+    "$locPython" "$locRepo/devops/bootstrap/bootstrap-maven-stage.py" verify-gradle --manifest "$locBuildRoot/local-packages.tsv" --gradle "$locVerifyGradle" --work "$locBuildRoot/local-gradle-verification"
+else
+    # Empty manifests are valid for a Python-only artifact batch; the Maven
+    # staging helper correctly rejects them when called as a Java publisher.
+    : > "$locBuildRoot/local-packages.tsv"
+fi
 # Publish verified Python distributions to the shared Modustro local Simple index.
 "${ALGITES_PYTHON_EXECUTABLE:-python3}" "$locRepo/devops/bootstrap/modustro-local-python-repo.py" publish --manifest "$locBuildRoot/python-packages.tsv"
 # Refresh configured compiler ABI snapshots only after the source artifact's
@@ -193,6 +209,7 @@ locCloudsmithManifest="$locBuildRoot/local-packages.tsv"
 # the real staging area or rebuild for a later --upload invocation.
 locManifestOutput="${MODUSTRO_BOOTSTRAP_OUTPUT_DIR:-$locBuildRoot}"
 mkdir -p "$locManifestOutput"
+printf '%s\n' "$locBuildRoot" > "$locManifestOutput/native-build-root.txt"
 if [[ "$locManifestOutput/packages.tsv" != "$locCloudsmithManifest" ]]; then
     cp "$locCloudsmithManifest" "$locManifestOutput/packages.tsv"
 fi

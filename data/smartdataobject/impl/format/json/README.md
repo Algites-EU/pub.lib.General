@@ -15,10 +15,14 @@ RAW or EFFECTIVE values is independent of reference encoding.
 
 Java factories are registered under
 `src/product/config.java/META-INF/services/eu.algites.lib.factory.cpdiscovery.AIiCategoryProviderFactory`.
-The independent legacy-format binding SPI also uses Java `ServiceLoader` and
-**remains required** for marshalling/unmarshalling discovery. Python factory
+The format binding provider is discovered through CPDiscovery and supplies
+both the ordinary JSON unmarshaller and the JSON default-value factory's
+unmarshaller. Python factory
 entry-point declarations are read from
 `src/develop/config.python/pyproject-entry-points.toml` by the native bootstrap;
 installed wheel metadata, not that source TOML, provides runtime discovery.
 
+The artifact also registers `AIcFieldDefaultJsonValueFactory`, category
+`json`, provider `algites-standard`. Its application-supplied binding
+registry is selected through `AIiFieldDefaultDeserializationBindingRegistryFactory`.
 See the [common SDO reference](../../common/SDO-BINDING-REFERENCE.md).

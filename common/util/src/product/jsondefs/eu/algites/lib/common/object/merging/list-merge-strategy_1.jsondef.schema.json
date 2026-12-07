@@ -1,0 +1,109 @@
+{
+  "$schema": "https://defs.dev.algites.eu/api/jsonmetadefs/eu/algites/lib/common/defs/2020-12/dialect_1.jsonmetadef.schema.json",
+  "$id": "https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/common/object/merging/list-merge-strategy_1.jsondef.schema.json",
+  "title": "List merge strategy",
+  "description": "Controls membership of a list when merging incoming items.",
+  "x-algites-schema-id": "eu.algites.lib.common.object.merging.list-merge-strategy",
+  "x-algites-schema-version": 1,
+  "type": "string",
+  "enum": [
+    "replace_reference",
+    "assign_items",
+    "append_all_items",
+    "append_distinct_items",
+    "prepend_all_items",
+    "prepend_distinct_items",
+    "merge_items_matching_key_preserve_missing",
+    "merge_items_matching_key_remove_missing",
+    "merge_items_matching_key_only_without_append",
+    "merge_matching_items_only",
+    "preserve_existing_items",
+    "remove_matching_items",
+    "remove_matching_items_by_key",
+    "retain_matching_items",
+    "retain_matching_items_by_key",
+    "merge_by_index"
+  ],
+  "oneOf": [
+    {
+      "const": "replace_reference",
+      "title": "Replace reference",
+      "description": "Replace the entire list reference with the source reference; the old list is not modified. Current [A,B,C]; source [B,D,D]; result [B,D,D] (source reference)."
+    },
+    {
+      "const": "assign_items",
+      "title": "Assign items",
+      "description": "Replace all current items with the source items in their original order, preserving the current list reference. Current [A,B,C]; source [B,D,D]; result [B,D,D]."
+    },
+    {
+      "const": "append_all_items",
+      "title": "Append all items",
+      "description": "Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D]."
+    },
+    {
+      "const": "append_distinct_items",
+      "title": "Append distinct items",
+      "description": "Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D]."
+    },
+    {
+      "const": "prepend_all_items",
+      "title": "Prepend all items",
+      "description": "Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C]."
+    },
+    {
+      "const": "prepend_distinct_items",
+      "title": "Prepend distinct items",
+      "description": "Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C]."
+    },
+    {
+      "const": "merge_items_matching_key_preserve_missing",
+      "title": "Merge items matching key preserve missing",
+      "description": "Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new]."
+    },
+    {
+      "const": "merge_items_matching_key_remove_missing",
+      "title": "Merge items matching key remove missing",
+      "description": "Match using the selected required unique key; merge matched items, remove unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [b:merged,c:new]."
+    },
+    {
+      "const": "merge_items_matching_key_only_without_append",
+      "title": "Merge items matching key only without append",
+      "description": "Merge only items matching the selected required unique key; retain unmatched current items and ignore unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged]."
+    },
+    {
+      "const": "merge_matching_items_only",
+      "title": "Merge matching items only",
+      "description": "Match by item equality, consuming each current position at most once; apply the matched object policy, retaining unmatched current items and ignoring unmatched source items. Current [A,B,C]; source [B,D,D]; result [A,B,C] (B merged)."
+    },
+    {
+      "const": "preserve_existing_items",
+      "title": "Preserve existing items",
+      "description": "Ignore all source items and do not change the current list. Current [A,B,C]; source [B,D,D]; result [A,B,C]."
+    },
+    {
+      "const": "remove_matching_items",
+      "title": "Remove matching items",
+      "description": "Remove every current item equal to any source item; retain the order of the remaining items. Current [A,B,C]; source [B,D,D]; result [A,C]."
+    },
+    {
+      "const": "remove_matching_items_by_key",
+      "title": "Remove matching items by key",
+      "description": "Remove current items whose selected required unique key occurs in the source. Current [a:old,b:old]; source [b:new,c:new]; result [a:old]."
+    },
+    {
+      "const": "retain_matching_items",
+      "title": "Retain matching items",
+      "description": "Retain only current items equal to a source item, without merging or adding any items. Current [A,B,C]; source [B,D,D]; result [B]."
+    },
+    {
+      "const": "retain_matching_items_by_key",
+      "title": "Retain matching items by key",
+      "description": "Retain only current items whose selected required unique key occurs in the source, without merging or adding. Current [a:old,b:old]; source [b:new,c:new]; result [b:old]."
+    },
+    {
+      "const": "merge_by_index",
+      "title": "Merge by index",
+      "description": "Merge items at corresponding zero-based positions using the matched object policy; retain the current tail and append any extra source items. Current [A,B,C]; source [D,E]; result [D,E,C] for scalar items."
+    }
+  ]
+}

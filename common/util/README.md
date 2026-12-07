@@ -149,3 +149,42 @@ include later parent insertions. See **[MULTI-MAPPED-LIST.md](MULTI-MAPPED-LIST.
 for comprehensive contracts, operations, arguments, return values, exception
 behavior, Java/Python examples, weak-reference tracking, and planned generator
 integration.
+
+
+## Merge strategies
+
+The public enums `AIngValueMergeStrategy_1` and `AIngListMergeStrategy_1`
+are generated from the equivalent JSONDEFS, YAMLDEFS and XMLDEFS schemas in
+`eu.algites.lib.common.object.merging`. The enum wire codes are lower snake case.
+The object strategy is independent from collection membership and is also used
+for matched keyed-list items.
+
+| Object strategy | Semantics |
+| --- | --- |
+| `REPLACE_VALUE` | Assign the incoming value to the owning slot; for reference types, assign the incoming reference. |
+| `MERGE_VALUE` | Merge explicit incoming fields into the existing object; nested fields evaluate their own policy. |
+
+Keyed SDO merging requires a required unique index, uses the original retained
+target order followed by new items, and validates the complete candidate before
+committing it. An absent incoming field is not a request to remove items.
+
+### List merge strategy semantics
+
+All item operations preserve the existing managed list reference; only REPLACE_REFERENCE assigns a new reference. Matched structured items obey the configured object strategy. Unique-key strategies require a selected required unique index.
+
+- **`REPLACE_REFERENCE`**: Replace the entire list reference with the source reference; the old list is not modified. Current [A,B,C]; source [B,D,D]; result [B,D,D] (source reference).
+- **`ASSIGN_ITEMS`**: Replace all current items with the source items in their original order, preserving the current list reference. Current [A,B,C]; source [B,D,D]; result [B,D,D].
+- **`APPEND_ALL_ITEMS`**: Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D].
+- **`APPEND_DISTINCT_ITEMS`**: Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D].
+- **`PREPEND_ALL_ITEMS`**: Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C].
+- **`PREPEND_DISTINCT_ITEMS`**: Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C].
+- **`MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING`**: Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new].
+- **`MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING`**: Match using the selected required unique key; merge matched items, remove unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [b:merged,c:new].
+- **`MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND`**: Merge only items matching the selected required unique key; retain unmatched current items and ignore unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged].
+- **`MERGE_MATCHING_ITEMS_ONLY`**: Match by item equality, consuming each current position at most once; apply the matched object policy, retaining unmatched current items and ignoring unmatched source items. Current [A,B,C]; source [B,D,D]; result [A,B,C] (B merged).
+- **`PRESERVE_EXISTING_ITEMS`**: Ignore all source items and do not change the current list. Current [A,B,C]; source [B,D,D]; result [A,B,C].
+- **`REMOVE_MATCHING_ITEMS`**: Remove every current item equal to any source item; retain the order of the remaining items. Current [A,B,C]; source [B,D,D]; result [A,C].
+- **`REMOVE_MATCHING_ITEMS_BY_KEY`**: Remove current items whose selected required unique key occurs in the source. Current [a:old,b:old]; source [b:new,c:new]; result [a:old].
+- **`RETAIN_MATCHING_ITEMS`**: Retain only current items equal to a source item, without merging or adding any items. Current [A,B,C]; source [B,D,D]; result [B].
+- **`RETAIN_MATCHING_ITEMS_BY_KEY`**: Retain only current items whose selected required unique key occurs in the source, without merging or adding. Current [a:old,b:old]; source [b:new,c:new]; result [b:old].
+- **`MERGE_BY_INDEX`**: Merge items at corresponding zero-based positions using the matched object policy; retain the current tail and append any extra source items. Current [A,B,C]; source [D,E]; result [D,E,C] for scalar items.

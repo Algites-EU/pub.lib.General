@@ -1,0 +1,25 @@
+{
+  "$schema": "https://defs.dev.algites.eu/api/jsonmetadefs/eu/algites/lib/common/defs/2020-12/dialect_1.jsonmetadef.schema.json",
+  "$id": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/common/object/merging/value-merge-strategy_1.yamldef.schema.json",
+  "title": "Value merge strategy",
+  "description": "Controls how an existing object and an incoming object are combined.",
+  "x-algites-schema-id": "eu.algites.lib.common.object.merging.value-merge-strategy",
+  "x-algites-schema-version": 1,
+  "type": "string",
+  "enum": [
+    "replace_value",
+    "merge_value"
+  ],
+  "oneOf": [
+    {
+      "const": "replace_value",
+      "title": "Replace value",
+      "description": "Replace the value in its owning slot with the incoming value. For reference types, assign the incoming reference without modifying either referenced object."
+    },
+    {
+      "const": "merge_value",
+      "title": "Merge value",
+      "description": "Preserve the existing object and merge incoming content according to the applicable type-specific policy."
+    }
+  ]
+}

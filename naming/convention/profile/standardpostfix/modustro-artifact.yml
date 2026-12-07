@@ -25,24 +25,24 @@ Dependencies:
     Usages:
     - product_implementation
     VersionRequirement:
-      Minimum: '>=2.0.0'
-      Maximum: <3.0.0
+      Minimum: {"Version": "2.0.0", "Inclusive": true}
+      Maximum: {"Version": "3.0.0", "Inclusive": false}
       MaximumStrict: true
   - GroupId: com.fasterxml.jackson.dataformat
     ArtifactId: jackson-dataformat-yaml
     Usages:
     - product_implementation
     VersionRequirement:
-      Minimum: '>=2.0.0'
-      Maximum: <3.0.0
+      Minimum: {"Version": "2.0.0", "Inclusive": true}
+      Maximum: {"Version": "3.0.0", "Inclusive": false}
       MaximumStrict: true
   - GroupId: org.testng
     ArtifactId: testng
     Usages:
     - develop_implementation
     VersionRequirement:
-      Minimum: '>=7.0.0'
-      Maximum: <8.0.0
+      Minimum: {"Version": "7.0.0", "Inclusive": true}
+      Maximum: {"Version": "8.0.0", "Inclusive": false}
       MaximumStrict: true
 - DependencyKind: python
   Items:
@@ -50,11 +50,11 @@ Dependencies:
     Usages:
     - product_implementation
     VersionRequirement:
-      Minimum: '>=6.0'
+      Minimum: {"Version": "6.0", "Inclusive": true}
   - ArtifactId: pytest
     Usages:
     - develop_implementation
     VersionRequirement:
-      Minimum: '>=8.0'
-      Maximum: <10.0
+      Minimum: {"Version": "8.0", "Inclusive": true}
+      Maximum: {"Version": "10.0", "Inclusive": false}
       MaximumStrict: true

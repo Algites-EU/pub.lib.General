@@ -24,8 +24,6 @@ from eu.algites.lib.data.smartdataobject.aicd_smart_data_validation_issue import
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
-from eu.algites.lib.data.dataobject.aii_field_default_value_factory import AIiFieldDefaultValueFactory
-from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 
 _EMPTY = object()
 
@@ -102,7 +100,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             if not definition.is_empty_allowed:
                 raise ValueError('EMPTY forbidden: ' + name)
             default = field.getDefault()
-            if default is not None and default.kind is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
+            if default is not None and default.getKind() is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
                 raise ValueError('FIXED constraint violated: ' + name)
         else:
             self._validateRawAssignment(name, value)
@@ -285,43 +283,26 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         if present and raw is not _EMPTY:
             return raw
         default = field.getDefault()
-        if default is not None and (not present and default.kind is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT or
-                                present and raw is _EMPTY and default.kind is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_EMPTY):
-            return self._parse_default(field)
+        if default is not None and (not present and default.getKind() is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT or
+                                present and raw is _EMPTY and default.getKind() is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_EMPTY):
+            return field.getDefault().getValue()
         return '' if present and raw is _EMPTY else None
-
-    @staticmethod
-    def _parse_default(field):
-        default = field.getDefault()
-        if default is None:
-            raise ValueError('No default on ' + field.getSemanticFieldName())
-        from eu.algites.lib.data.dataobject.aii_field_default_value_factory_context import AIiFieldDefaultValueFactoryContext
-        from eu.algites.lib.data.dataobject.aicd_field_default_value import AIcdFieldDefaultValue
-        from typing import get_origin
-        selection = default.default_value_factory
-        typ = getattr(field.getDefinition(), 'expected_type', None) or field.getEffectiveReturnType()
-        raw_type = get_origin(typ) or typ
-        context = AIiFieldDefaultValueFactoryContext(raw_type, tuple(default.default_arguments))
-        resolved = AIsCategoryProviderDiscovery.get_instance(selection, AIiFieldDefaultValueFactory, 'default', context)
-        if not isinstance(resolved, AIcdFieldDefaultValue):
-            raise TypeError('Field default factory returned an incompatible result')
-        value = resolved.value
-        if value is None and not field.getDefinition().allows_null:
-            raise ValueError('Null default is not allowed: ' + field.getSemanticFieldName())
-        if value is not None and isinstance(raw_type, type) and not isinstance(value, raw_type):
-            raise TypeError('Incorrect default type for ' + field.getSemanticFieldName())
-        return value
 
     @staticmethod
     def _validate(field, value):
         definition = field.getDefinition()
         default = field.getDefault()
-        if default is not None and default.kind is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
-            if value != AIcSmartDataObject._parse_default(field):
+        if default is not None and default.getKind() is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
+            if value != field.getDefault().getValue():
                 raise ValueError('FIXED constraint violated: ' + field.getSemanticFieldName())
+        AIcSmartDataObject._validate_constraints(field, value)
+
+    @staticmethod
+    def _validate_constraints(field, value, default_validation=False):
+        definition = field.getDefinition()
         if value is None: return
         from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
-        if isinstance(value, (list, tuple)) and not isinstance(value, AIiBoundedList):
+        if isinstance(value, (list, tuple, AIiBoundedList)) and (default_validation or not isinstance(value, AIiBoundedList)):
             if definition.min_item_count >= 0 and len(value) < definition.min_item_count or (
                     definition.max_item_count >= 0 and len(value) > definition.max_item_count):
                 raise ValueError('Collection cardinality constraint violated: ' + field.getSemanticFieldName())
@@ -346,7 +327,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             if numeric.multiple_of and number % Decimal(numeric.multiple_of) != 0:
                 raise ValueError('Numeric multipleOf constraint violated: ' + field.getSemanticFieldName())
         lst = field.getListConstraints()
-        if isinstance(value, (list, tuple)) and lst is not None:
+        if isinstance(value, (list, tuple, AIiBoundedList)) and lst is not None:
             if (lst.min_items >= 0 and len(value) < lst.min_items or
                     lst.max_items >= 0 and len(value) > lst.max_items):
                 raise ValueError('List cardinality constraint violated: ' + field.getSemanticFieldName())
@@ -365,7 +346,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         if not field.getDefinition().is_empty_allowed:
             raise ValueError('EMPTY not permitted: ' + name)
         default = field.getDefault()
-        if default is not None and default.kind is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
+        if default is not None and default.getKind() is AInDataObjectFieldDefaultKind.CONSTRAINT_DEFAULT:
             raise ValueError('FIXED constraint violated: ' + name)
         self._applyFieldChange(name, True, _EMPTY)
 
@@ -485,6 +466,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             return None
         if isinstance(value, AIcSmartDataObject):
             return value.getReadOnlyProxy()
+        if isinstance(value, (AIcSdoReadOnlyMultiMappedList, AIcSdoReadOnlyBoundedList)):
+            return value
         if isinstance(value, AIiMultiMappedList):
             return AIcSdoReadOnlyMultiMappedList(value)
         if isinstance(value, AIiBoundedList):
@@ -506,17 +489,17 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                 """Live read-only iterable over a regular Python sequence."""
                 def __init__(self, source, existing_memo):
                     """Capture a source and its identity-preserving conversion context."""
-                    self.source = source
-                    self.memo = existing_memo
+                    self._source = source
+                    self._memo = existing_memo
                 def __len__(self):
                     """Read the original sequence length."""
-                    return len(self.source)
+                    return len(self._source)
                 def __getitem__(self, index):
                     """Project an indexed element or range without mutating source."""
                     if isinstance(index, slice):
-                        return tuple(AIcSmartDataObject._read_only_value(v, self.memo)
-                                     for v in self.source[index])
-                    return AIcSmartDataObject._read_only_value(self.source[index], self.memo)
+                        return tuple(AIcSmartDataObject._read_only_value(v, self._memo)
+                                     for v in self._source[index])
+                    return AIcSmartDataObject._read_only_value(self._source[index], self._memo)
                 def __iter__(self):
                     """Yield read-only projections of all sequence elements."""
                     for index in range(len(self)):
@@ -532,7 +515,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             name = field.getSemanticFieldName()
             default = field.getDefault()
             if name in self._sdo_values or (effective and default is not None and
-                    default.kind is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT):
+                    default.getKind() is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT):
                 result[name] = self.get_EffectiveField(name) if effective else self.get_RawField(name)
         return result
 
@@ -544,7 +527,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             default = field.getDefault()
             if (definition.presence is AInFieldPresenceKind.REQUIRED and name not in self._sdo_values and
                     not (effective and default is not None and
-                         default.kind is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT)):
+                         default.getKind() is AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT)):
                 result.add(name)
         return result
 

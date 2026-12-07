@@ -18,8 +18,8 @@ Dependencies:
     Usages:
     - develop_implementation
     VersionRequirement:
-      Minimum: '>=7.0.0'
-      Maximum: <8.0.0
+      Minimum: {"Version": "7.0.0", "Inclusive": true}
+      Maximum: {"Version": "8.0.0", "Inclusive": false}
       MaximumStrict: true
   - GroupId: jakarta.annotation
     ArtifactId: jakarta.annotation-api

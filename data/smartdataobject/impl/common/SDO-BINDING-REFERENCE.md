@@ -208,3 +208,90 @@ baseline Java Defs model has reported pre-existing generated-type conflicts
 Do not modify `src/product/java.gen` or `python.gen` manually to hide those
 failures. The reference specifies current behavior; planning documents and transient
 work logs are separate from the API contract.
+
+
+### Resolved field defaults
+
+The metadata registry resolves the default factory using CPDiscovery during
+initial metadata loading, after effective field type and annotation override
+resolution. This applies even to declaration-only defaults. The factory
+receives the expected type (including generic type arguments where known).
+Conversion and supported field constraints are checked before metadata is
+cached. Invalid defaults fail metadata loading with the implementation and
+field identity in the diagnostic.
+
+A field without a default has no `AIiSmartDataObjectFieldDefaultMetadata`.
+A present descriptor provides `getKind()` and `getValue()`, where the value
+can itself be null/None. The descriptor holds the resolved value rather than
+the original annotation. Supported structured values are exposed through
+the supplied read-only SDO/list/map projections, shared across instances.
+A factory must transfer ownership of mutable values and must not expose or
+modify their backing objects afterwards. Reading a default does not
+materialize a raw value; applications requiring a mutable copy must create
+one explicitly. The application policy remains independent of the factory
+conversion.
+
+For scalar Boolean defaults and enum items with Boolean semantic codes, the
+standard scalar factory uses the same ordered lexical conversion in Java and
+Python. Leading and trailing whitespace is removed. Exact, case-insensitive
+`on` and `off` correspond to true and false respectively; exact `1` and
+`0` have the same meaning. Otherwise the uppercase first character determines
+the result: `T Y I J A S O D` means true, `F N` means false. An empty
+argument or any other initial character is invalid. The exact `off` check
+takes precedence over the initial `O` rule. String-valued enum codes are
+still matched exactly; Boolean conversion does not apply to them.
+
+
+#### JSON-deserialized defaults
+
+The format-neutral `AIiFieldDefaultValueDeserializationFactory` extends
+`AIiFieldDefaultValueFactory`. The JSON specialization is
+`AIiFieldDefaultJsonValueFactory`. Both declarations select the same default
+JSON implementation in the independent `impl/format/json` artifact with
+category `json` (provider `algites-standard`). No YAML or XML default factory
+is registered. A declaration supplies exactly one JSON document in
+`defaultArguments` / `default_arguments`, e.g.:
+
+```java
+@AIaDataObjectFieldDefault(
+    kind = AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
+    defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
+        factoryInterface = AIiFieldDefaultJsonValueFactory.class,
+        factoryCategory = "json"),
+    defaultArguments = {"{\"Name\":\"Standard\",\"Enabled\":true}"})
+```
+
+The field type must be an SDO read contract. The standard JSON default
+factory resolves `AIiSmartDataObjectFormatBindingProviderFactory` in the
+ordinary `JSON` format category through CPDiscovery, honoring the configured
+or unique format provider; it calls that provider's normal unmarshaller.
+The JSON default therefore has the same parsing and SDO materialization
+semantics as ordinary JSON input. There is no duplicate parser. The normal
+SDO JSON unmarshaller takes a root JSON object (not a scalar, array or
+JSON null). Scalar and collection defaults remain separate factory concerns.
+
+The normal unmarshaller requires an explicit, purpose-scoped
+`AIiSmartDataObjectBindingRegistry` (Python:
+`AIcSmartDataObjectBindingRegistry`). To retain the one-JSON-argument
+declaration, applications supply this registry via CPDiscovery's
+`AIiFieldDefaultDeserializationBindingRegistryFactory`, category `default`.
+That SPI receives the same expected-type/default-arguments context and may
+reuse an existing registry or construct a registry for the expected read
+contract. For example, the application's factory can return
+`AIcSmartDataObjectBindingRegistry.builder().register(SettingsSdo.class)
+.register(NestedSettingsSdo.class).build()` in Java, with equivalent class
+objects in Python. Register the application factory by the standard Java
+service resource or Python factory entry point. There is intentionally no
+global SDO catalogue or generated-class-name guessing. Missing or
+ambiguous binding registry providers, unresolved SDO bindings, and
+recursive metadata initialization fail explicitly. The binding registry
+must not eagerly register the owner whose metadata is currently loading;
+it should contain the SDO implementation types needed for the default
+graph.
+
+After deserialization, the metadata registry performs normal default type
+and field constraint validation and publishes the shared read-only SDO
+proxy; no per-instance re-deserialization occurs. This does not add full
+JSON Schema validation or require a complete document beyond what the
+ordinary SDO binding/runtime validates. The same API applies in Java and
+Python.

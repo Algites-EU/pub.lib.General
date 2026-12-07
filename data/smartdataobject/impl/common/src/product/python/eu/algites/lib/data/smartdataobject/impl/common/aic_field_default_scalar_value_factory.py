@@ -6,6 +6,21 @@ from eu.algites.lib.data.dataobject.aii_field_default_value_factory_context impo
 from eu.algites.lib.data.dataobject.aicd_field_default_value import AIcdFieldDefaultValue
 from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
 
+def _parse_boolean(aValue: str) -> bool:
+    locValue = aValue.strip().upper()
+    if locValue in ('1', 'ON'):
+        return True
+    if locValue in ('0', 'OFF'):
+        return False
+    if locValue:
+        locInitial = aValue.strip()[0].upper()
+        if locInitial in ('T', 'Y', 'I', 'J', 'A', 'S', 'O', 'D'):
+            return True
+        if locInitial in ('F', 'N'):
+            return False
+    raise ValueError(f'Invalid Boolean default: {aValue!r}')
+
+
 @category_provider_factory(provider_id='algites-standard', categories=('default',))
 class AIcFieldDefaultScalarValueFactory(AIiFieldDefaultScalarValueFactory):
     def get_implementation_interface_type(self): return AIcdFieldDefaultValue
@@ -19,9 +34,7 @@ class AIcFieldDefaultScalarValueFactory(AIiFieldDefaultScalarValueFactory):
         text = context.default_arguments[0]
         typ = context.expected_type
         if typ is str: result = text
-        elif typ is bool:
-            if text not in ('true', 'false'): raise ValueError('Invalid Boolean default: ' + text)
-            result = text == 'true'
+        elif typ is bool: result = _parse_boolean(text)
         elif typ is int: result = int(text)
         elif typ is float: result = float(text)
         elif typ is Decimal:
@@ -32,7 +45,9 @@ class AIcFieldDefaultScalarValueFactory(AIiFieldDefaultScalarValueFactory):
             for item in typ:
                 code = getattr(item, 'code', None)
                 code = code() if callable(code) else code
-                if str(code) == text: matches.append(item)
+                if isinstance(code, bool):
+                    if code is _parse_boolean(text): matches.append(item)
+                elif str(code) == text: matches.append(item)
             if len(matches) != 1: raise ValueError(f'Unknown enum code {text!r} for {typ}')
             result = matches[0]
         else: raise ValueError(f'Unsupported scalar default type: {typ}')

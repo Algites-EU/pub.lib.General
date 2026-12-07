@@ -15,9 +15,9 @@ import org.testng.annotations.Test;
 
 /** Regression tests for raw assignment, proxy sources and cyclic merge. */
 public final class AItcSdoAssignmentMergeTest {
-    private static AIcSdoComplexChangeGraphFixture.Node newNode(String id) {
+    private static AIcSdoComplexChangeGraphFixture.Node newNode(String aId) {
         var result = new AIcSdoComplexChangeGraphFixture.Node();
-        result.setId(id);
+        result.setId(aId);
         return result;
     }
 
@@ -248,4 +248,59 @@ public final class AItcSdoAssignmentMergeTest {
         Assert.assertEquals(byId.get("B"), List.of(first));
     }
 
+
+    @Test public void keyedMergeRemovesMissingItems() {
+        var locNodes = AIcSdoComplexChangeGraphFixture.makeGraph();
+        var locTargetList = AIcSdoComplexChangeGraphFixture.makeDualIndexedList(locNodes);
+        var locTarget = newNode("holder");
+        var locSource = newNode("holder");
+        locTarget.setPayload(locTargetList);
+        var locIncoming = new AIcMultiMappedList<Object>(false,
+                List.of(new AIcSdoResolvedKeyDefinition("ById", new String[]{"Id"}, true),
+                        new AIcSdoResolvedKeyDefinition("ByAliasId", new String[]{"Alias.Id"}, true)));
+        locIncoming.add(locNodes.get(0).deepClone());
+        locSource.setPayload(locIncoming);
+        var locPolicy = new AIiSdoMergePolicy() {
+            @Override public String mergeKeyId(String aPath) { return "ById"; }
+            @Override public eu.algites.lib.common.object.merging.AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) {
+                return eu.algites.lib.common.object.merging.AIngListMergeStrategy_1.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING;
+            }
+        };
+        locTarget.mergeReferencesFrom(locSource, locPolicy);
+        Assert.assertSame(locTarget.getPayload(), locTargetList);
+        Assert.assertEquals(locTargetList.size(), 1);
+        Assert.assertFalse(locTargetList.<String>mapByKeyId("ById").containsKey("node-1"));
+    }
+
+    @Test public void allNonKeyedStrategiesPreserveOrReplaceListReference() {
+        for (var locStrategy : eu.algites.lib.common.object.merging.AIngListMergeStrategy_1.values()) {
+            List<String> locExpected = switch (locStrategy) {
+                case REPLACE_REFERENCE, ASSIGN_ITEMS, MERGE_BY_INDEX -> List.of("B", "D", "D");
+                case APPEND_ALL_ITEMS -> List.of("A", "B", "C", "B", "D", "D");
+                case APPEND_DISTINCT_ITEMS -> List.of("A", "B", "C", "D");
+                case PREPEND_ALL_ITEMS -> List.of("B", "D", "D", "A", "B", "C");
+                case PREPEND_DISTINCT_ITEMS -> List.of("D", "A", "B", "C");
+                case PRESERVE_EXISTING_ITEMS, MERGE_MATCHING_ITEMS_ONLY -> List.of("A", "B", "C");
+                case REMOVE_MATCHING_ITEMS -> List.of("A", "C");
+                case RETAIN_MATCHING_ITEMS -> List.of("B");
+                default -> null;
+            };
+            if (locExpected == null) continue;
+            var locCurrent = new AIcBoundedList<Object>();
+            locCurrent.addAll(List.of("A", "B", "C"));
+            var locIncoming = new AIcBoundedList<Object>();
+            locIncoming.addAll(List.of("B", "D", "D"));
+            var locTarget = newNode("target");
+            var locSource = newNode("source");
+            locTarget.setPayload(locCurrent);
+            locSource.setPayload(locIncoming);
+            locTarget.mergeReferencesFrom(locSource, new AIiSdoMergePolicy() {
+                @Override public eu.algites.lib.common.object.merging.AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) {
+                    return locStrategy;
+                }
+            });
+            Assert.assertEquals(locTarget.getPayload(), locExpected);
+            Assert.assertSame(locTarget.getPayload(), locStrategy.name().equals("REPLACE_REFERENCE") ? locIncoming : locCurrent);
+        }
+    }
 }

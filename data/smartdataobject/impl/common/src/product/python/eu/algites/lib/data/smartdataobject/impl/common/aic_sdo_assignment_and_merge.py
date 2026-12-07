@@ -10,8 +10,7 @@ from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
 from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
-    AIiSdoMergePolicy, AInSdoMergeListStrategy, AInSdoMergeObjectStrategy,
-    AInSdoMergeMatchedItemStrategy)
+    AIiSdoMergePolicy, AIngListMergeStrategy_1, AIngValueMergeStrategy_1)
 
 
 def backing(source: Any) -> AIcSmartDataObject:
@@ -134,69 +133,104 @@ class _Operation:
             if name not in target._sdo_values or incoming is None or incoming is _EMPTY:
                 self._stage_field(target, name, incoming, path)
             elif (isinstance(old, AIcSmartDataObject) and isinstance(incoming, AIcSmartDataObject)
-                  and self.policy.objectStrategy(path) is AInSdoMergeObjectStrategy.RECURSIVE):
+                  and self.policy.valueStrategy(path) is AIngValueMergeStrategy_1.MERGE_VALUE):
                 self.merge_node(old, incoming, path)
             elif isinstance(old, (AIcBoundedList, AIcMultiMappedList)) and isinstance(incoming, (list, AIcBoundedList, AIcMultiMappedList)):
                 mapped = isinstance(old, AIcMultiMappedList)
                 mode = self.policy.listStrategy(path, mapped)
-                if mode is AInSdoMergeListStrategy.REPLACE:
+                if mode is AIngListMergeStrategy_1.REPLACE_REFERENCE:
                     self._stage_field(target, name, incoming, path)
                 else:
                     self.merge_list(old, incoming, path, mode)
             else:
                 self._stage_field(target, name, incoming, path)
 
-    def merge_list(self, target, source, path: str, mode: AInSdoMergeListStrategy):
-        if target is source or not self._mark(target, source):
-            return
-        mapped = isinstance(target, AIcMultiMappedList)
-        definition = None
-        if mode is AInSdoMergeListStrategy.MERGE_BY_KEY:
-            if not mapped:
-                raise AIxSdoMergeConflictException(path, 'MERGE_BY_KEY requires a MultiMappedList')
-            requested = self.policy.mergeKeyId(path)
-            definitions = [d for d in target._definitions if d.unique and d.required and (requested is None or d.id == requested)]
-            if len(definitions) != 1:
-                raise AIxSdoMergeConflictException(path, 'Ambiguous or missing unique merge key')
-            definition = definitions[0]
+    def _merge_item(self, aCurrent, aIncoming, aPath):
+        if aCurrent is aIncoming:
+            return aCurrent
+        if (self.policy.matchedItemValueStrategy(aPath) is AIngValueMergeStrategy_1.MERGE_VALUE
+                and isinstance(aCurrent, AIcSmartDataObject) and isinstance(aIncoming, AIcSmartDataObject)):
+            staged = aCurrent.deepClone()
+            detached = _Operation(self.policy)
+            detached.merge_node(staged, aIncoming, aPath + '[]')
+            _execute(detached.changes, detached.projected)
+            return staged
+        return aIncoming
 
-        def apply(work):
-            for incoming in list(source):
-                if mode is AInSdoMergeListStrategy.APPEND:
-                    work.append(incoming)
-                elif mode is AInSdoMergeListStrategy.APPEND_DISTINCT:
-                    if incoming not in work:
-                        work.append(incoming)
-                elif mode is AInSdoMergeListStrategy.MERGE_BY_KEY:
-                    key = definition.extract_key(incoming)
-                    if key is None:
-                        raise ValueError('Required merge key missing for ' + path)
-                    matches = [i for i, current in enumerate(work)
-                               if definition.extract_key(current) == key]
-                    if len(matches) > 1:
-                        raise ValueError('Ambiguous merge key: ' + str(key))
-                    if not matches:
-                        work.append(incoming)
-                    else:
-                        i = matches[0]
-                        current = work[i]
-                        if current is incoming:
-                            continue
-                        if (self.policy.matchedItemStrategy(path) is AInSdoMergeMatchedItemStrategy.RECURSIVE
-                                and isinstance(current, AIcSmartDataObject)
-                                and isinstance(incoming, AIcSmartDataObject)):
-                            staged = current.deepClone()
-                            detached = _Operation(self.policy)
-                            detached.merge_node(staged, incoming, path + '[]')
-                            _execute(detached.changes, detached.projected)
-                            work[i] = staged
-                        else:
-                            work[i] = incoming
+    def merge_list(self, aTarget, aSource, aPath: str, aMode: AIngListMergeStrategy_1):
+        if aTarget is aSource or not self._mark(aTarget, aSource):
+            return
+        S = AIngListMergeStrategy_1
+        if aMode is S.PRESERVE_EXISTING_ITEMS:
+            return
+        definition = None
+        if aMode in (S.MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
+                     S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, S.REMOVE_MATCHING_ITEMS_BY_KEY,
+                     S.RETAIN_MATCHING_ITEMS_BY_KEY):
+            if not isinstance(aTarget, AIcMultiMappedList):
+                raise AIxSdoMergeConflictException(aPath, 'Key strategy requires a MultiMappedList')
+            requested = self.policy.mergeKeyId(aPath)
+            definitions = [d for d in aTarget._definitions if d.unique and d.required and (requested is None or d.id == requested)]
+            if len(definitions) != 1:
+                raise AIxSdoMergeConflictException(aPath, 'Ambiguous or missing unique merge key')
+            definition = definitions[0]
         try:
-            work = list(target)
-            apply(work)
-            self.changes.append(target.prepareAtomicReplacement(work))
+            work = list(aTarget)
+            source = list(aSource)
+            if aMode is S.ASSIGN_ITEMS:
+                work = source
+            elif aMode is S.APPEND_ALL_ITEMS:
+                work.extend(source)
+            elif aMode is S.PREPEND_ALL_ITEMS:
+                work = source + work
+            elif aMode in (S.APPEND_DISTINCT_ITEMS, S.PREPEND_DISTINCT_ITEMS):
+                accepted = []
+                for item in source:
+                    if item not in work and item not in accepted:
+                        accepted.append(item)
+                work = accepted + work if aMode is S.PREPEND_DISTINCT_ITEMS else work + accepted
+            elif aMode is S.REMOVE_MATCHING_ITEMS:
+                work = [item for item in work if item not in source]
+            elif aMode is S.RETAIN_MATCHING_ITEMS:
+                work = [item for item in work if item in source]
+            elif aMode is S.MERGE_BY_INDEX:
+                for i, item in enumerate(source):
+                    if i < len(work):
+                        work[i] = self._merge_item(work[i], item, aPath)
+                    else:
+                        work.append(item)
+            elif aMode is S.MERGE_MATCHING_ITEMS_ONLY:
+                original = list(work)
+                used = set()
+                for item in source:
+                    for i, current in enumerate(original):
+                        if i not in used and item == current:
+                            used.add(i)
+                            work[i] = self._merge_item(work[i], item, aPath)
+                            break
+            elif definition is not None:
+                keys = [definition.extract_key(item) for item in source]
+                if None in keys:
+                    raise ValueError('Required merge key missing for ' + aPath)
+                if aMode is S.REMOVE_MATCHING_ITEMS_BY_KEY:
+                    work = [item for item in work if definition.extract_key(item) not in keys]
+                else:
+                    if aMode in (S.RETAIN_MATCHING_ITEMS_BY_KEY, S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING):
+                        work = [item for item in work if definition.extract_key(item) in keys]
+                    if aMode is not S.RETAIN_MATCHING_ITEMS_BY_KEY:
+                        for item, key in zip(source, keys):
+                            matches = [i for i, current in enumerate(work) if definition.extract_key(current) == key]
+                            if len(matches) > 1:
+                                raise ValueError('Ambiguous merge key: ' + str(key))
+                            if matches:
+                                i = matches[0]
+                                work[i] = self._merge_item(work[i], item, aPath)
+                            elif aMode is not S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND:
+                                work.append(item)
+            else:
+                raise ValueError('Unsupported list strategy: ' + str(aMode))
+            self.changes.append(aTarget.prepareAtomicReplacement(work))
         except AIxChangeRejectedException:
             raise
         except (ValueError, RuntimeError, TypeError) as error:
-            raise AIxSdoMergeConflictException(path, str(error)) from error
+            raise AIxSdoMergeConflictException(aPath, str(error)) from error

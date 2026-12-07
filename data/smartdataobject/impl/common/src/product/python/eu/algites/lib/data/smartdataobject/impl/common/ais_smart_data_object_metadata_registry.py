@@ -1,11 +1,21 @@
 """Independent lazy metadata registry based on actual Python type identity."""
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from threading import RLock
 from typing import Any, get_type_hints
 from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 from .aii_smart_data_object_format_binding_provider_factory import AIiSmartDataObjectFormatBindingProviderFactory
 from .aic_smart_data_object import AIcSmartDataObject
+from eu.algites.lib.data.dataobject.aii_field_default_value_factory import AIiFieldDefaultValueFactory
+from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
+
+@dataclass(frozen=True)
+class _ResolvedDefault:
+    kind: AInDataObjectFieldDefaultKind
+    value: Any
+    def getKind(self): return self.kind
+    def getValue(self): return self.value
+
 
 @dataclass(frozen=True)
 class _Field:
@@ -84,6 +94,7 @@ class _Metadata:
 class AIsSmartDataObjectMetadataRegistry:
     """One lazy metadata object per type, independent of legacy SDO metadata."""
     _lock = RLock()
+    _loading: set[type] = set()
 
     @classmethod
     def forType(cls, aImplementationClass: type) -> _Metadata:
@@ -93,13 +104,41 @@ class AIsSmartDataObjectMetadataRegistry:
         with cls._lock:
             result = aImplementationClass.__dict__.get('__sdo_new_runtime_metadata_cache__')
             if result is None:
-                result = _Metadata(aImplementationClass, cls._scan(aImplementationClass))
-                # Class-owned cache does not pin dynamic classes in a global mapping.
-                setattr(aImplementationClass, '__sdo_new_runtime_metadata_cache__', result)
+                if aImplementationClass in cls._loading:
+                    raise ValueError(f'Cyclic SDO metadata initialization: {aImplementationClass.__qualname__}')
+                cls._loading.add(aImplementationClass)
+                try:
+                    result = _Metadata(aImplementationClass, cls._scan(aImplementationClass))
+                    # Class-owned cache does not pin dynamic classes in a global mapping.
+                    setattr(aImplementationClass, '__sdo_new_runtime_metadata_cache__', result)
+                finally:
+                    cls._loading.remove(aImplementationClass)
         # Format metadata are populated immediately for a new implementation.
         # On subsequent field accesses this is just a boolean check, not discovery.
         result.ensureInitialized()
         return result
+
+    @staticmethod
+    def _resolve_default(field, default):
+        if default is None:
+            return None
+        from eu.algites.lib.data.dataobject.aii_field_default_value_factory_context import AIiFieldDefaultValueFactoryContext
+        from eu.algites.lib.data.dataobject.aicd_field_default_value import AIcdFieldDefaultValue
+        from typing import get_origin
+        selection = default.default_value_factory
+        typ = getattr(field.getDefinition(), 'expected_type', None) or field.getEffectiveReturnType()
+        raw_type = get_origin(typ) or typ
+        context = AIiFieldDefaultValueFactoryContext(typ, tuple(default.default_arguments))
+        resolved = AIsCategoryProviderDiscovery.get_instance(selection, AIiFieldDefaultValueFactory, 'default', context)
+        if not isinstance(resolved, AIcdFieldDefaultValue):
+            raise TypeError('Field default factory returned an incompatible result')
+        value = resolved.value
+        if value is None and not field.getDefinition().allows_null:
+            raise ValueError('Null default is not allowed: ' + field.getSemanticFieldName())
+        if value is not None and isinstance(raw_type, type) and not isinstance(value, raw_type):
+            raise TypeError('Incorrect default type for ' + field.getSemanticFieldName())
+        AIcSmartDataObject._validate_constraints(field, value, default_validation=True)
+        return _ResolvedDefault(default.kind, AIcSmartDataObject._read_only_value(value))
 
     @staticmethod
     def _scan(implementation: type) -> dict[str, _Field]:
@@ -146,4 +185,9 @@ class AIsSmartDataObjectMetadataRegistry:
         names = [fld.data for fld in found.values() if not getattr(fld.definition, 'embedded', False)]
         if len(names) != len(set(names)):
             raise ValueError('Duplicate dataFieldName on ' + implementation.__qualname__)
+        for semantic, fld in found.items():
+            try:
+                found[semantic] = replace(fld, default=AIsSmartDataObjectMetadataRegistry._resolve_default(fld, fld.default))
+            except Exception as error:
+                raise ValueError(f'Invalid metadata for {implementation.__qualname__}.{semantic}') from error
         return found

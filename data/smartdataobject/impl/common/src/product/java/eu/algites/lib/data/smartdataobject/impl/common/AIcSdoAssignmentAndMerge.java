@@ -12,9 +12,8 @@ import eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy;
 import eu.algites.lib.data.smartdataobject.AIiSdoValueSource;
 import eu.algites.lib.data.smartdataobject.AIiSmartDataObject;
 import eu.algites.lib.data.smartdataobject.AInSdoFieldValueLoadingMode;
-import eu.algites.lib.data.smartdataobject.AInSdoMergeListStrategy;
-import eu.algites.lib.data.smartdataobject.AInSdoMergeMatchedItemStrategy;
-import eu.algites.lib.data.smartdataobject.AInSdoMergeObjectStrategy;
+import eu.algites.lib.common.object.merging.AIngListMergeStrategy_1;
+import eu.algites.lib.common.object.merging.AIngValueMergeStrategy_1;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -146,134 +145,192 @@ final class AIcSdoAssignmentAndMerge {
                 new IdentityHashMap<>();
         Operation(AIiSdoMergePolicy aPolicy) { policy = aPolicy; }
 
-        private void stageField(AIcSmartDataObject<?, ?> target, String name, Object incoming, String path) {
+        private void stageField(AIcSmartDataObject<?, ?> aTarget, String aName, Object aIncoming, String aPath) {
             try {
-                changes.add(target.prepareRawAssignment(name, incoming));
-                projected.computeIfAbsent(target, ignored -> new LinkedHashMap<>()).put(name, incoming);
+                changes.add(aTarget.prepareRawAssignment(aName, aIncoming));
+                projected.computeIfAbsent(aTarget, ignored -> new LinkedHashMap<>()).put(aName, aIncoming);
             }
             catch (AIxChangeRejectedException error) { throw error; }
-            catch (RuntimeException error) { throw new AIxSdoMergeConflictException(path, error.getMessage(), error); }
+            catch (RuntimeException error) { throw new AIxSdoMergeConflictException(aPath, error.getMessage(), error); }
         }
 
-        private boolean mark(Object target, Object source) {
-            IdentityHashMap<Object, Boolean> sources = visited.computeIfAbsent(target, key -> new IdentityHashMap<>());
-            return sources.put(source, true) == null;
+        private boolean mark(Object aTarget, Object aSource) {
+            IdentityHashMap<Object, Boolean> sources = visited.computeIfAbsent(aTarget, key -> new IdentityHashMap<>());
+            return sources.put(aSource, true) == null;
         }
 
-        void mergeNode(AIcSmartDataObject<?, ?> target, AIcSmartDataObject<?, ?> source,
-                       String prefix) {
-            if (target == source || !mark(target, source)) return;
-            Map<String, Object> raw = sourceFields(source);
-            compatible(target, source, raw);
-            Map<String, Object> targetRaw = target.rawGraphFields();
+        void mergeNode(AIcSmartDataObject<?, ?> aTarget, AIcSmartDataObject<?, ?> aSource,
+                       String aPrefix) {
+            if (aTarget == aSource || !mark(aTarget, aSource)) return;
+            Map<String, Object> raw = sourceFields(aSource);
+            compatible(aTarget, aSource, raw);
+            Map<String, Object> targetRaw = aTarget.rawGraphFields();
             for (var entry : raw.entrySet()) {
                 String name = entry.getKey();
-                String path = prefix.isEmpty() ? name : prefix + "." + name;
+                String path = aPrefix.isEmpty() ? name : aPrefix + "." + name;
                 Object incoming = entry.getValue();
                 Object existing = targetRaw.get(name);
                 if (!targetRaw.containsKey(name) || incoming == null ||
                         AIcSmartDataObject.isRawEmptySentinel(incoming)) {
-                    stageField(target, name, incoming, path);
+                    stageField(aTarget, name, incoming, path);
                 } else if (existing instanceof AIcSmartDataObject<?, ?> previous &&
                         incoming instanceof AIcSmartDataObject<?, ?> next &&
-                        policy.objectStrategy(path) == AInSdoMergeObjectStrategy.RECURSIVE) {
+                        policy.valueStrategy(path) == AIngValueMergeStrategy_1.MERGE_VALUE) {
                     mergeNode(previous, next, path);
                 } else if (existing instanceof AIcMultiMappedList<?> mapped && incoming instanceof List<?> sourceList) {
-                    if (policy.listStrategy(path, true) == AInSdoMergeListStrategy.REPLACE)
-                        stageField(target, name, incoming, path);
-                    else mergeList(mapped, sourceList, path, true);
+                    var locStrategy = Objects.requireNonNull(policy.listStrategy(path, true));
+                    if (locStrategy == AIngListMergeStrategy_1.REPLACE_REFERENCE)
+                        stageField(aTarget, name, incoming, path);
+                    else mergeList(mapped, sourceList, path, true, locStrategy);
                 } else if (existing instanceof AIcBoundedList<?> bounded && incoming instanceof List<?> sourceList) {
-                    if (policy.listStrategy(path, false) == AInSdoMergeListStrategy.REPLACE)
-                        stageField(target, name, incoming, path);
-                    else mergeList(bounded, sourceList, path, false);
+                    var locStrategy = Objects.requireNonNull(policy.listStrategy(path, false));
+                    if (locStrategy == AIngListMergeStrategy_1.REPLACE_REFERENCE)
+                        stageField(aTarget, name, incoming, path);
+                    else mergeList(bounded, sourceList, path, false, locStrategy);
                 } else {
-                    stageField(target, name, incoming, path);
+                    stageField(aTarget, name, incoming, path);
                 }
             }
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        private void mergeList(List<?> target, List<?> source, String path, boolean mapped) {
-            if (target == source || !mark(target, source)) return;
-            AInSdoMergeListStrategy mode = Objects.requireNonNull(policy.listStrategy(path, mapped));
-            if (mode == AInSdoMergeListStrategy.REPLACE)
-                throw new IllegalArgumentException("REPLACE must be handled at the SDO field level: " + path);
-            if (mapped) {
-                AIcMultiMappedList list = (AIcMultiMappedList) target;
-                AIiKeyDefinition key = mode == AInSdoMergeListStrategy.MERGE_BY_KEY
-                        ? chooseKey(list, path) : null;
+        private void mergeList(List<?> aTarget, List<?> aSource, String aPath, boolean aMapped, AIngListMergeStrategy_1 aMode) {
+            if (aTarget == aSource || !mark(aTarget, aSource)) return;
+            AIngListMergeStrategy_1 mode = aMode;
+            if (mode == AIngListMergeStrategy_1.PRESERVE_EXISTING_ITEMS) return;
+            if (mode == AIngListMergeStrategy_1.REPLACE_REFERENCE)
+                throw new IllegalArgumentException("REPLACE must be handled at the SDO field level: " + aPath);
+            if (aMapped) {
+                AIcMultiMappedList list = (AIcMultiMappedList) aTarget;
+                AIiKeyDefinition key = requiresKey(mode)
+                        ? chooseKey(list, aPath) : null;
                 try {
                     List work = new ArrayList(list);
-                    update(work, source, mode, key, path);
+                    update(work, aSource, mode, key, aPath);
                     changes.add(list.prepareAtomicReplacement(work));
                 } catch (AIxChangeRejectedException rejected) { throw rejected; }
                   catch (RuntimeException failure) {
-                    throw new AIxSdoMergeConflictException(path, failure.getMessage(), failure);
+                    throw new AIxSdoMergeConflictException(aPath, failure.getMessage(), failure);
                 }
             } else {
-                if (mode == AInSdoMergeListStrategy.MERGE_BY_KEY)
-                    throw new AIxSdoMergeConflictException(path,
+                if (requiresKey(mode))
+                    throw new AIxSdoMergeConflictException(aPath,
                             "MERGE_BY_KEY requires a MultiMappedList", null);
                 try {
-                    AIcBoundedList list = (AIcBoundedList) target;
+                    AIcBoundedList list = (AIcBoundedList) aTarget;
                     List work = new ArrayList(list);
-                    update(work, source, mode, null, path);
+                    update(work, aSource, mode, null, aPath);
                     changes.add(list.prepareAtomicReplacement(work));
                 } catch (AIxChangeRejectedException rejected) { throw rejected; }
                   catch (RuntimeException failure) {
-                    throw new AIxSdoMergeConflictException(path, failure.getMessage(), failure);
+                    throw new AIxSdoMergeConflictException(aPath, failure.getMessage(), failure);
                 }
             }
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        private AIiKeyDefinition chooseKey(AIcMultiMappedList<?> list, String path) {
-            String requested = policy.mergeKeyId(path);
+        private AIiKeyDefinition chooseKey(AIcMultiMappedList<?> aList, String aPath) {
+            String requested = policy.mergeKeyId(aPath);
             List<AIiKeyDefinition> candidates = new ArrayList<>();
-            for (Object value : list.getKeyDefinitions()) {
+            for (Object value : aList.getKeyDefinitions()) {
                 AIiKeyDefinition definition = (AIiKeyDefinition) value;
                 if (definition.isUnique() && definition.isRequired()) {
                     if (requested == null || requested.equals(definition.getId())) candidates.add(definition);
                 }
             }
             if (candidates.size() != 1)
-                throw new AIxSdoMergeConflictException(path,
+                throw new AIxSdoMergeConflictException(aPath,
                         "Ambiguous or missing required unique merge key; select mergeKeyId or another list strategy", null);
             return candidates.get(0);
         }
 
+        private static boolean requiresKey(AIngListMergeStrategy_1 aMode) {
+            return switch (aMode) {
+                case MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
+                     MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, REMOVE_MATCHING_ITEMS_BY_KEY,
+                     RETAIN_MATCHING_ITEMS_BY_KEY -> true;
+                default -> false;
+            };
+        }
+
+        private Object mergeItem(Object aCurrent, Object aIncoming, String aPath) {
+            if (aCurrent == aIncoming) return aCurrent;
+            if (policy.matchedItemValueStrategy(aPath) == AIngValueMergeStrategy_1.MERGE_VALUE &&
+                    aCurrent instanceof AIcSmartDataObject<?, ?> oldSdo &&
+                    aIncoming instanceof AIcSmartDataObject<?, ?> newSdo) {
+                AIcSmartDataObject<?, ?> staged = oldSdo.deepClone();
+                Operation detached = new Operation(policy);
+                detached.mergeNode(staged, newSdo, aPath + "[]");
+                execute(detached.changes, detached.projected);
+                return staged;
+            }
+            return aIncoming;
+        }
+
         @SuppressWarnings({"unchecked", "rawtypes"})
-        private void update(List work, List<?> source, AInSdoMergeListStrategy mode,
-                            AIiKeyDefinition key, String path) {
-            for (Object incoming : new ArrayList<>(source)) {
-                if (mode == AInSdoMergeListStrategy.APPEND) { work.add(incoming); continue; }
-                if (mode == AInSdoMergeListStrategy.APPEND_DISTINCT) {
-                    if (!work.contains(incoming)) work.add(incoming);
-                    continue;
+        private void update(List aWork, List<?> aSource, AIngListMergeStrategy_1 aMode,
+                            AIiKeyDefinition aKey, String aPath) {
+            List<?> source = new ArrayList<>(aSource);
+            switch (aMode) {
+                case ASSIGN_ITEMS -> { aWork.clear(); aWork.addAll(source); return; }
+                case APPEND_ALL_ITEMS -> { aWork.addAll(source); return; }
+                case PREPEND_ALL_ITEMS -> { aWork.addAll(0, source); return; }
+                case APPEND_DISTINCT_ITEMS, PREPEND_DISTINCT_ITEMS -> {
+                    List accepted = new ArrayList();
+                    for (Object item : source)
+                        if (!aWork.contains(item) && !accepted.contains(item)) accepted.add(item);
+                    aWork.addAll(aMode == AIngListMergeStrategy_1.PREPEND_DISTINCT_ITEMS ? 0 : aWork.size(), accepted);
+                    return;
                 }
-                Object incomingKey = key.extractKey(incoming);
-                if (incomingKey == null)
-                    throw new IllegalArgumentException("Required merge key missing for " + path);
+                case REMOVE_MATCHING_ITEMS -> { aWork.removeIf(source::contains); return; }
+                case RETAIN_MATCHING_ITEMS -> { aWork.retainAll(source); return; }
+                case MERGE_BY_INDEX -> {
+                    for (int i = 0; i < source.size(); i++)
+                        if (i < aWork.size()) aWork.set(i, mergeItem(aWork.get(i), source.get(i), aPath));
+                        else aWork.add(source.get(i));
+                    return;
+                }
+                case MERGE_MATCHING_ITEMS_ONLY -> {
+                    List original = new ArrayList(aWork);
+                    boolean[] used = new boolean[original.size()];
+                    for (Object item : source)
+                        for (int i = 0; i < original.size(); i++)
+                            if (!used[i] && Objects.equals(item, original.get(i))) {
+                                used[i] = true;
+                                aWork.set(i, mergeItem(aWork.get(i), item, aPath));
+                                break;
+                            }
+                    return;
+                }
+                case PRESERVE_EXISTING_ITEMS -> { return; }
+                case REPLACE_REFERENCE -> throw new IllegalArgumentException("Reference replacement requires a field");
+                default -> { }
+            }
+            List<Object> incomingKeys = new ArrayList<>();
+            for (Object item : source) {
+                Object key = aKey.extractKey(item);
+                if (key == null) throw new IllegalArgumentException("Required merge key missing for " + aPath);
+                incomingKeys.add(key);
+            }
+            if (aMode == AIngListMergeStrategy_1.REMOVE_MATCHING_ITEMS_BY_KEY) {
+                aWork.removeIf(item -> incomingKeys.contains(aKey.extractKey(item))); return;
+            }
+            if (aMode == AIngListMergeStrategy_1.RETAIN_MATCHING_ITEMS_BY_KEY ||
+                    aMode == AIngListMergeStrategy_1.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING)
+                aWork.removeIf(item -> !incomingKeys.contains(aKey.extractKey(item)));
+            if (aMode == AIngListMergeStrategy_1.RETAIN_MATCHING_ITEMS_BY_KEY) return;
+            for (int j = 0; j < source.size(); j++) {
+                Object incoming = source.get(j), incomingKey = incomingKeys.get(j);
                 int matched = -1;
-                for (int i = 0; i < work.size(); i++) {
-                    if (Objects.equals(incomingKey, key.extractKey(work.get(i)))) {
+                for (int i = 0; i < aWork.size(); i++) {
+                    if (Objects.equals(incomingKey, aKey.extractKey(aWork.get(i)))) {
                         if (matched >= 0) throw new IllegalArgumentException("Ambiguous merge key: " + incomingKey);
                         matched = i;
                     }
                 }
-                if (matched < 0) { work.add(incoming); continue; }
-                Object current = work.get(matched);
-                if (current == incoming) continue;
-                if (policy.matchedItemStrategy(path) == AInSdoMergeMatchedItemStrategy.RECURSIVE &&
-                        current instanceof AIcSmartDataObject<?, ?> oldSdo &&
-                        incoming instanceof AIcSmartDataObject<?, ?> newSdo) {
-                    // Detached clone protects all live index states until the complete list validates.
-                    AIcSmartDataObject<?, ?> staged = oldSdo.deepClone();
-                    Operation detached = new Operation(policy);
-                    detached.mergeNode(staged, newSdo, path + "[]");
-                    execute(detached.changes, detached.projected);
-                    work.set(matched, staged);
-                } else work.set(matched, incoming);
+                if (matched < 0) {
+                    if (aMode != AIngListMergeStrategy_1.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND) aWork.add(incoming);
+                } else aWork.set(matched, mergeItem(aWork.get(matched), incoming, aPath));
             }
         }
     }

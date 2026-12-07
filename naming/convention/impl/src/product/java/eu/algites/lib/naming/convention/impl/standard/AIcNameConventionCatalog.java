@@ -476,7 +476,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                     + " does not reference selected Common profile " + aCommonId);
         Set<String> locSharedRoles = Set.of("standard_getter", "standard_setter", "list_getter",
                 "multi_mapped_list_key_synthetic_getter", "multi_mapped_list_value_synthetic_getter",
-                "positional_item_synthetic_getter", "const_container_interface");
+                "positional_item_synthetic_getter", "const_container_interface", "field_name_constant", "key_id_constant", "enum_item_code_constant");
         Set<String> locDomainRoles = aDomain.equals("defs")
                 ? Set.of("synthetic_property_type", "synthetic_list_item_type", "synthetic_map_value_type",
                         "synthetic_positional_item_type", "synthetic_choice_variant_type",

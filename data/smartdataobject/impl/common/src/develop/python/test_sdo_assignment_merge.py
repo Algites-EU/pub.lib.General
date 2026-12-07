@@ -72,7 +72,7 @@ def test_multi_index_conflict_preserves_candidate_and_live_views():
     source.setPayload(incoming)
 
     class ById(AIiSdoMergePolicy):
-        def mergeKeyId(self, path): return 'ById'
+        def mergeKeyId(self, aPath): return 'ById'
 
     with pytest.raises(ValueError, match='Duplicate unique'):
         target.mergeReferencesFrom(AIcSmartDataObjectProxy(source), ById())
@@ -113,7 +113,7 @@ def test_merge_failure_in_last_field_does_not_commit_earlier_field():
     source.setPayload(source_list)
 
     class ById(AIiSdoMergePolicy):
-        def mergeKeyId(self, path): return 'ById'
+        def mergeKeyId(self, aPath): return 'ById'
 
     with pytest.raises(AIxSdoMergeConflictException, match='Duplicate unique'):
         target.mergeReferencesFrom(source, ById())
@@ -228,3 +228,80 @@ def test_two_indexed_items_can_swap_unique_keys_in_one_merge():
     assert a.getId() == 'B' and b.getId() == 'A'
     assert by_id['A'] == (b,)
     assert by_id['B'] == (a,)
+
+
+def test_keyed_merge_remove_missing():
+    from eu.algites.lib.common.object.merging.aing_list_merge_strategy_1 import AIngListMergeStrategy_1
+    original = make_complex_graph()
+    target_list = make_dual_indexed_list(original)
+    target, source = node('holder'), node('holder')
+    target.setPayload(target_list)
+    incoming = AIcMultiMappedList((AIcSdoResolvedKeyDefinition('ById', ('Id',), True),
+                                  AIcSdoResolvedKeyDefinition('ByAliasId', ('Alias.Id',), True)),
+                                 dynamic_key_defs=False)
+    incoming.append(original[0].deepClone())
+    source.setPayload(incoming)
+
+    class RemoveMissing(AIiSdoMergePolicy):
+        def mergeKeyId(self, aPath): return 'ById'
+        def listStrategy(self, aPath, aMapped):
+            return AIngListMergeStrategy_1.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING
+
+    target.mergeReferencesFrom(source, RemoveMissing())
+    assert target.getPayload() is target_list
+    assert [item.getId() for item in target_list] == ['node-0']
+    assert 'node-1' not in target_list.map_by_key_id('ById')
+
+def test_all_equality_and_position_merge_strategies():
+    from eu.algites.lib.common.object.merging.aing_list_merge_strategy_1 import AIngListMergeStrategy_1 as S
+    cases = {
+        S.REPLACE_REFERENCE: ['B','D','D'],
+        S.ASSIGN_ITEMS: ['B','D','D'],
+        S.APPEND_ALL_ITEMS: ['A','B','C','B','D','D'],
+        S.APPEND_DISTINCT_ITEMS: ['A','B','C','D'],
+        S.PREPEND_ALL_ITEMS: ['B','D','D','A','B','C'],
+        S.PREPEND_DISTINCT_ITEMS: ['D','A','B','C'],
+        S.PRESERVE_EXISTING_ITEMS: ['A','B','C'],
+        S.REMOVE_MATCHING_ITEMS: ['A','C'],
+        S.RETAIN_MATCHING_ITEMS: ['B'],
+        S.MERGE_MATCHING_ITEMS_ONLY: ['A','B','C'],
+        S.MERGE_BY_INDEX: ['B','D','D'],
+    }
+    for strategy, expected in cases.items():
+        class Policy(AIiSdoMergePolicy):
+            def listStrategy(self, aPath, aMapped): return strategy
+        target, source = node('target'), node('source')
+        current, incoming = AIcBoundedList(), AIcBoundedList()
+        current.extend(['A','B','C'])
+        incoming.extend(['B','D','D'])
+        target.setPayload(current)
+        source.setPayload(incoming)
+        target.mergeReferencesFrom(source, Policy())
+        assert list(target.getPayload()) == expected, strategy
+        assert target.getPayload() is (incoming if strategy is S.REPLACE_REFERENCE else current), strategy
+        assert list(incoming) == ['B','D','D']
+
+def test_keyed_selection_merge_strategies():
+    from eu.algites.lib.common.object.merging.aing_list_merge_strategy_1 import AIngListMergeStrategy_1 as S
+    cases = {
+        S.MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING: ['a','b','c'],
+        S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING: ['b','c'],
+        S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND: ['a','b'],
+        S.REMOVE_MATCHING_ITEMS_BY_KEY: ['a'],
+        S.RETAIN_MATCHING_ITEMS_BY_KEY: ['b'],
+    }
+    for strategy, expected in cases.items():
+        class Policy(AIiSdoMergePolicy):
+            def listStrategy(self, aPath, aMapped): return strategy
+        definition = (AIcSdoResolvedKeyDefinition('ById', ('Id',), True),)
+        current = AIcMultiMappedList(definition, dynamic_key_defs=False)
+        incoming = AIcMultiMappedList(definition, dynamic_key_defs=False)
+        current.extend([node('a'), node('b')])
+        incoming.extend([node('b'), node('c')])
+        target, source = node('target'), node('source')
+        target.setPayload(current)
+        source.setPayload(incoming)
+        target.mergeReferencesFrom(source, Policy())
+        assert target.getPayload() is current
+        assert [item.getId() for item in current] == expected, strategy
+        assert [item.getId() for item in incoming] == ['b','c']

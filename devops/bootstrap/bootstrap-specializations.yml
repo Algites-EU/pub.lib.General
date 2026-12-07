@@ -2,6 +2,13 @@
 CleanGeneratedDefault: false
 RequireFreshGenerated: false
 GeneratedSourceSelection:
+  - ArtifactId: pub.lib.General_common.util
+    JavaCompletionPatterns:
+      - '**/AIngValueMergeStrategy_1.java'
+      - '**/AIngListMergeStrategy_1.java'
+    PythonCompletionPatterns:
+      - '**/aing_value_merge_strategy_1.py'
+      - '**/aing_list_merge_strategy_1.py'
   - ArtifactId: pub.lib.General_naming.convention.intf
     JavaCompletionPatterns:
       - '**/impl/intf/AIigd*.java'
@@ -10,6 +17,10 @@ GeneratedSourceSelection:
       - '**/impl/intf/aiigd*.py'
       - '**/impl/aicgd*.py'
 Snapshots:
+  - ArtifactPath: common/util
+    Program: promote-merge-gen-boot.py
+    CheckSeed: --check
+    AfterBuild: --refresh
   - ArtifactPath: naming/convention/intf
     Program: promote-naming-gen-boot.py
     CheckSeed: --check

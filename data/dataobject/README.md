@@ -44,16 +44,24 @@ The presence of the annotation indicates that a default is declared; there is
 no `defined` member. `defaultValueFactory` identifies the CPDiscovery factory
 through `factoryInterface`, optional `factoryCategory`, and optional
 `factoryProviderId`. `defaultArguments` supplies lexical factory arguments.
-During effective-value evaluation the SDO metadata layer supplies the getter's
+During initial metadata loading the SDO metadata layer supplies the getter's
 `expectedType` and the arguments to the selected factory. CPDiscovery caches
-its discovered providers, avoiding repeated `ServiceLoader` scans; the SDO
-does not keep a shared default-value instance. `Optional.empty()` denotes an
+its discovered providers, avoiding repeated `ServiceLoader` scans. Resolved
+default values are cached in metadata; mutable supported values are exposed
+only through shared read-only views. `Optional.empty()` denotes an
 explicit `null` default, not an absent annotation.
 
 The standard `AIiFieldDefaultScalarValueFactory` accepts a single lexical
 string for `String`, booleans, integer and decimal numbers, `BigInteger`,
 `BigDecimal`, and enums implementing `AIiEnumItem.code()`. Its default
 CPDiscovery category is `"default"`; an explicit category is not required.
+
+The standard `AIiFieldDefaultCollectionValueFactory` accepts one lexical
+argument per item of a typed `AIiBoundedList<T>` (Java also accepts
+`? extends T`). It uses the scalar conversion rules for each item and
+preserves item order. Zero arguments describe an empty list. The standard
+provider is discovered under category `"default"`; metadata validates
+collection constraints and publishes a read-only list.
 
 `AInDataObjectFieldDefaultKind` defines four policies:
 

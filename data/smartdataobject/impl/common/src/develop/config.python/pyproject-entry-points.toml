@@ -1,3 +1,5 @@
 # Native bootstrap metadata, not product package content.
 [project.entry-points."eu.algites.lib.factory.cpdiscovery.factories"]
 algites_sdo_default_renderer = "eu.algites.lib.data.smartdataobject.impl.common.aic_default_sdo_string_renderer_factory:AIcDefaultSdoStringRendererFactory"
+algites_sdo_scalar_default = "eu.algites.lib.data.smartdataobject.impl.common.aic_field_default_scalar_value_factory:AIcFieldDefaultScalarValueFactory"
+algites_sdo_collection_default = "eu.algites.lib.data.smartdataobject.impl.common.aic_field_default_collection_value_factory:AIcFieldDefaultCollectionValueFactory"

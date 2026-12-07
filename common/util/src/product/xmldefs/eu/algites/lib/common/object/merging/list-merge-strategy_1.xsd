@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:algdoc="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/common/documentation/algites-documentation_1.xsd" targetNamespace="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/common/object/merging/list-merge-strategy_1.xsd" version="1">
+  <xs:annotation>
+    <xs:appinfo>
+      <algdoc:title>List merge strategy</algdoc:title>
+    </xs:appinfo>
+    <xs:documentation>Controls membership of a list when merging incoming items.</xs:documentation>
+  </xs:annotation>
+  <xs:simpleType name="ListMergeStrategy">
+    <xs:annotation>
+      <xs:appinfo>
+        <algdoc:title>List merge strategy</algdoc:title>
+      </xs:appinfo>
+      <xs:documentation>Controls membership of a list when merging incoming items.</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace_reference">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Replace reference</algdoc:title></xs:appinfo>
+          <xs:documentation>Replace the entire list reference with the source reference; the old list is not modified. Current [A,B,C]; source [B,D,D]; result [B,D,D] (source reference).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="assign_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Assign items</algdoc:title></xs:appinfo>
+          <xs:documentation>Replace all current items with the source items in their original order, preserving the current list reference. Current [A,B,C]; source [B,D,D]; result [B,D,D].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="append_all_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Append all items</algdoc:title></xs:appinfo>
+          <xs:documentation>Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="append_distinct_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Append distinct items</algdoc:title></xs:appinfo>
+          <xs:documentation>Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="prepend_all_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Prepend all items</algdoc:title></xs:appinfo>
+          <xs:documentation>Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="prepend_distinct_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Prepend distinct items</algdoc:title></xs:appinfo>
+          <xs:documentation>Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_items_matching_key_preserve_missing">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Merge items matching key preserve missing</algdoc:title></xs:appinfo>
+          <xs:documentation>Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_items_matching_key_remove_missing">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Merge items matching key remove missing</algdoc:title></xs:appinfo>
+          <xs:documentation>Match using the selected required unique key; merge matched items, remove unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [b:merged,c:new].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_items_matching_key_only_without_append">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Merge items matching key only without append</algdoc:title></xs:appinfo>
+          <xs:documentation>Merge only items matching the selected required unique key; retain unmatched current items and ignore unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_matching_items_only">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Merge matching items only</algdoc:title></xs:appinfo>
+          <xs:documentation>Match by item equality, consuming each current position at most once; apply the matched object policy, retaining unmatched current items and ignoring unmatched source items. Current [A,B,C]; source [B,D,D]; result [A,B,C] (B merged).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="preserve_existing_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Preserve existing items</algdoc:title></xs:appinfo>
+          <xs:documentation>Ignore all source items and do not change the current list. Current [A,B,C]; source [B,D,D]; result [A,B,C].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="remove_matching_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Remove matching items</algdoc:title></xs:appinfo>
+          <xs:documentation>Remove every current item equal to any source item; retain the order of the remaining items. Current [A,B,C]; source [B,D,D]; result [A,C].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="remove_matching_items_by_key">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Remove matching items by key</algdoc:title></xs:appinfo>
+          <xs:documentation>Remove current items whose selected required unique key occurs in the source. Current [a:old,b:old]; source [b:new,c:new]; result [a:old].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="retain_matching_items">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Retain matching items</algdoc:title></xs:appinfo>
+          <xs:documentation>Retain only current items equal to a source item, without merging or adding any items. Current [A,B,C]; source [B,D,D]; result [B].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="retain_matching_items_by_key">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Retain matching items by key</algdoc:title></xs:appinfo>
+          <xs:documentation>Retain only current items whose selected required unique key occurs in the source, without merging or adding. Current [a:old,b:old]; source [b:new,c:new]; result [b:old].</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge_by_index">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Merge by index</algdoc:title></xs:appinfo>
+          <xs:documentation>Merge items at corresponding zero-based positions using the matched object policy; retain the current tail and append any extra source items. Current [A,B,C]; source [D,E]; result [D,E,C] for scalar items.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

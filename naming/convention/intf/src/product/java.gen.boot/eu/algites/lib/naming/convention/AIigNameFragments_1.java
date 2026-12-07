@@ -11,7 +11,7 @@ package eu.algites.lib.naming.convention;
 @eu.algites.lib.data.dataobject.AIaDataObject(description = "NameFragments")
 public interface AIigNameFragments_1 extends eu.algites.lib.data.dataobject.AIiDataObject {
     /** Canonical key IDs and field names for this DataObject. */
-    interface CONSTNameFragments {
+    interface CONST {
         /** Source identifier NameFragment. */
         String FIELD_NAME__NAME_FRAGMENT = "NameFragment";
     }

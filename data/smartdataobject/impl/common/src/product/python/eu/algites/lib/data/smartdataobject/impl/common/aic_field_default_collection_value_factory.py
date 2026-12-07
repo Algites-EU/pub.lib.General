@@ -1,0 +1,33 @@
+"""Standard lexical default for a typed bounded list."""
+from typing import get_args, get_origin
+from decimal import Decimal
+from enum import Enum
+from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
+from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+from eu.algites.lib.data.dataobject.aii_field_default_collection_value_factory import AIiFieldDefaultCollectionValueFactory
+from eu.algites.lib.data.dataobject.aii_field_default_value_factory_context import AIiFieldDefaultValueFactoryContext
+from eu.algites.lib.data.dataobject.aicd_field_default_value import AIcdFieldDefaultValue
+from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
+from .aic_field_default_scalar_value_factory import AIcFieldDefaultScalarValueFactory
+
+
+@category_provider_factory(provider_id='algites-standard', categories=('default',))
+class AIcFieldDefaultCollectionValueFactory(AIiFieldDefaultCollectionValueFactory):
+    def get_implementation_interface_type(self): return AIcdFieldDefaultValue
+    def get_context_interface_type(self): return AIiFieldDefaultValueFactoryContext
+
+    def create_instance(self, category, context):
+        if category != 'default':
+            raise ValueError('Unsupported collection default category: ' + category)
+        typ = context.expected_type
+        if get_origin(typ) is not AIiBoundedList or len(get_args(typ)) != 1:
+            raise ValueError(f'Expected a typed bounded list: {typ}')
+        item_type = get_args(typ)[0]
+        if not isinstance(item_type, type) or not (item_type in (str, bool, int, float, Decimal) or issubclass(item_type, Enum)):
+            raise ValueError(f'Expected scalar or enum list item: {item_type}')
+        scalar = AIcFieldDefaultScalarValueFactory()
+        result = AIcBoundedList()
+        for argument in context.default_arguments:
+            result.append(scalar.create_instance(category,
+                AIiFieldDefaultValueFactoryContext(item_type, (argument,))).value)
+        return AIcdFieldDefaultValue(result)
