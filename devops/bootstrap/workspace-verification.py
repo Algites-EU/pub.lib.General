@@ -29,6 +29,16 @@ boundary_expression = _bounds.boundary_expression
 HERE = Path(__file__).resolve().parent
 
 
+def gradle_flags(env) -> list[str]:
+    """Select daemon and refresh policy without disabling ordinary resolution."""
+    daemon = env.get('MODUSTRO_BOOTSTRAP_GRADLE_DAEMON') or '1'
+    refresh = env.get('MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES') or '0'
+    if daemon not in ('0', '1') or refresh not in ('0', '1'):
+        raise ValueError('Gradle daemon and refresh settings must be 0 or 1')
+    return (['--daemon' if daemon == '1' else '--no-daemon'] +
+            (['--refresh-dependencies'] if refresh == '1' else []))
+
+
 def normalized(value):
     return re.sub(r'[-_.]+', '-', value).lower()
 
@@ -311,7 +321,7 @@ def verify(final_manifests, available, work, env):
             'bash', str(repo / 'gradlew')]
         print(f'=== Verify {repo.name}: {sum(c["java"] for c in configs)} TestNG and '
               f'{sum(c["pytest"] for c in configs)} pytest artifacts ===', flush=True)
-        result = subprocess.run([*gradle, '--no-daemon', '--refresh-dependencies', '--continue',
+        result = subprocess.run([*gradle, *gradle_flags(env), '--continue',
                                  '--project-dir', str(stage), 'check'], cwd=repo, env=env)
         if result.returncode:
             failures.append(repo.name)

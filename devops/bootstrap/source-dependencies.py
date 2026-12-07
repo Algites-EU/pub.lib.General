@@ -359,7 +359,7 @@ def build_prerequisite(artifact: Artifact, *, seed: bool = False,
 
 
 def prepare_compiler(program: SourceCompilerBootstrap,
-                     available: dict[str, Artifact]) -> None:
+                     available: dict[str, Artifact]) -> tuple[set[str], set[str]]:
     """Build one self-hosted CLI from seed contracts and regenerate its own API.
 
     Bootstrap seed selection comes exclusively from the owning repository's
@@ -368,15 +368,23 @@ def prepare_compiler(program: SourceCompilerBootstrap,
     """
     cli = program.cli
     prerequisites, _ = resolve(cli.repository, cli.repository / cli.relative, available)
+    final: set[str] = set()
+    seeds: set[str] = set()
     for artifact in prerequisites:
-        build_prerequisite(artifact, seed=artifact.identifier in program.seed_ids)
+        is_seed = artifact.identifier in program.seed_ids
+        build_prerequisite(artifact, seed=is_seed)
+        (seeds if is_seed else final).add(artifact.identifier)
     build_prerequisite(cli)
+    final.add(cli.identifier)
     # Once the new generator CLI exists, replace explicitly declared ABI-only
     # publications with their complete freshly generated interface artifacts.
     required = {artifact.identifier for artifact in prerequisites}
     for identifier in program.rebuild_ids:
         if identifier in required:
             build_prerequisite(available[identifier], finalize_seed=True)
+            seeds.discard(identifier)
+            final.add(identifier)
+    return final, seeds
 
 
 def main() -> None:
@@ -414,11 +422,16 @@ def main() -> None:
                      (item.repository / item.relative).is_relative_to(root))}
         programs = compiler_bootstraps(available)
         seeded_for_this_root: set[str] = set()
+        prepared_final: set[str] = set()
+        prepared_seeds: set[str] = set()
         for program in programs:
             generator_root = owns_compiler_root(program, roots, available)
             if not generator_root and program.trigger_ids.intersection(identifiers | roots):
                 # Build the source compiler before generating its consumers.
-                prepare_compiler(program, available)
+                final, seeds = prepare_compiler(program, available)
+                prepared_final.update(final)
+                prepared_seeds.update(seeds)
+                prepared_seeds.difference_update(prepared_final)
                 # A selected API interface already received its complete
                 # publication after the compiler came online.
                 if any(identifier in roots for identifier in program.rebuild_ids):
@@ -426,7 +439,13 @@ def main() -> None:
             if generator_root:
                 seeded_for_this_root.update(program.seed_ids)
         for artifact in todo:
-            build_prerequisite(artifact, seed=artifact.identifier in seeded_for_this_root)
+            if artifact.identifier in prepared_final:
+                print(f"Reusing prepared source prerequisite {artifact.identifier}", flush=True)
+                continue
+            if artifact.identifier in prepared_seeds:
+                build_prerequisite(artifact, finalize_seed=True)
+            else:
+                build_prerequisite(artifact, seed=artifact.identifier in seeded_for_this_root)
 
 
 

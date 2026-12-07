@@ -41,10 +41,12 @@ Modustro groups found in the source graph, including transitive groups.
 External, non-Modustro dependencies continue to follow the normal Gradle
 repository policy.
 
-Source-mode Gradle dependency refresh is enabled by default because source
-snapshots reuse their `1.1-SNAPSHOT` coordinates. You may explicitly set
-`MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES=0` when working offline with known
-fresh external caches, but doing so reduces protection against stale metadata.
+Gradle reuses a persistent daemon by default and uses its normal dependency
+resolution policy (no forced refresh). Set
+`MODUSTRO_BOOTSTRAP_GRADLE_DAEMON=0` to disable daemon reuse, or
+`MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES=1` to force refresh on each invocation.
+The local Maven publication checksum verification remains mandatory. Disabling
+forced refresh does not imply offline mode.
 
 The standalone command has the following limitations. For all repositories, use
 the workspace session documented in README.md; it selects each final artifact

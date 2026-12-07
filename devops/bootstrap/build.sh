@@ -79,20 +79,19 @@ case "$locDependencyMode" in
     *) echo "Invalid MODUSTRO_BOOTSTRAP_DEPENDENCY_MODE='$locDependencyMode' (remote|local|source)" >&2; exit 2 ;;
 esac
 export MODUSTRO_BOOTSTRAP_DEPENDENCY_MODE="$locDependencyMode"
-locRefreshDependencies="${MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES:-}"
-if [[ -z "$locRefreshDependencies" ]]; then
-    if [[ "$locDependencyMode" == remote || "$locDependencyMode" == source ]]; then
-        locRefreshDependencies=1
-    else
-        locRefreshDependencies=0
-    fi
-fi
+locRefreshDependencies="${MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES:-0}"
+locGradleDaemon="${MODUSTRO_BOOTSTRAP_GRADLE_DAEMON:-1}"
+case "$locGradleDaemon" in
+    0|1) ;;
+    *) echo "Invalid MODUSTRO_BOOTSTRAP_GRADLE_DAEMON='$locGradleDaemon' (0|1)" >&2; exit 2 ;;
+esac
+export MODUSTRO_BOOTSTRAP_GRADLE_DAEMON="$locGradleDaemon"
 case "$locRefreshDependencies" in
     0|1) ;;
     *) echo "Invalid MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES='$locRefreshDependencies' (0|1)" >&2; exit 2 ;;
 esac
 export MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES="$locRefreshDependencies"
-echo "Bootstrap dependency mode: $locDependencyMode; refresh published dependencies: $locRefreshDependencies"
+echo "Bootstrap dependency mode: $locDependencyMode; refresh published dependencies: $locRefreshDependencies; Gradle daemon: $locGradleDaemon"
 if [[ "$locMode" == --plan-only ]]; then
     echo 'Bootstrap action: plan only (no build, no upload)'
 elif [[ "$locPrepareOnly" == 1 ]]; then
@@ -145,7 +144,12 @@ locGradle=(bash "$locRepo/gradlew")
 if [[ -n "${MODUSTRO_GRADLE_EXECUTABLE:-}" ]]; then
     locGradle=("${MODUSTRO_GRADLE_EXECUTABLE}")
 fi
-locGradleArgs=(--no-daemon --project-dir "$locBuildRoot/gradle")
+locGradleArgs=(--project-dir "$locBuildRoot/gradle")
+if [[ "$locGradleDaemon" == 1 ]]; then
+    locGradleArgs+=(--daemon)
+else
+    locGradleArgs+=(--no-daemon)
+fi
 if [[ "$locRefreshDependencies" == 1 ]]; then
     locGradleArgs+=(--refresh-dependencies)
 fi

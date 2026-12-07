@@ -315,3 +315,21 @@ runtime inputs. Running tests does not depend on generating a POM or publishing.
 ### Source root isolation
 
 `*.extgen` remains an additive, externally generated source root. `*.gen.boot` is a tracked, exclusive alternative to `*.gen` for the explicit bootstrap compiler ABI phase only. Standard builds and source-root discovery never include `*.gen.boot`. A final build uses fresh `*.gen`; promotion occurs only after successful artifact and local repository verification.
+
+
+### Gradle execution policy
+
+`MODUSTRO_BOOTSTRAP_GRADLE_DAEMON` defaults to `1` (persistent daemon;
+`0` selects a disposable execution). The bootstrap never stops a shared daemon.
+`MODUSTRO_BOOTSTRAP_REFRESH_DEPENDENCIES` defaults to `0` (ordinary Gradle
+resolution); `1` forces refresh. These options are inherited by prerequisite
+builds and workspace verification. Publication checksum checks remain enabled.
+
+### Explicit Defs generation inputs
+
+An optional `DefsInputPaths` mapping in `bootstrap-specializations.yml` selects
+schema files or subdirectories for a repository-relative artifact source branch
+(e.g. `some/artifact/src/product`). Entries are paths relative to that branch
+and start with a schema technology directory. Absent a mapping, all applicable
+schema roots are selected. Validation-only compatibility schemas can remain in
+the published resources and reference catalog without generating obsolete APIs.
