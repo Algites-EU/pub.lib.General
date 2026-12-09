@@ -862,7 +862,11 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     /** Performs conversion based on documented lexical style tokens, not convention identifiers. */
     private static String convertIdentifierStyle(String aValue, String aSourceStyle, String aTargetStyle) {
         String[] locWords;
-        if (aSourceStyle.endsWith("_snake")) locWords = aValue.split("_");
+        if (aSourceStyle.equals("optionally_qualified_lower_snake")) {
+            if (aTargetStyle.equals(aSourceStyle)) return aValue;
+            if (aTargetStyle.equals("upper_snake")) return aValue.replace(":", "__").toUpperCase(Locale.ROOT);
+            locWords = aValue.split("[_:]");
+        } else if (aSourceStyle.endsWith("_snake")) locWords = aValue.split("_+");
         else if (aSourceStyle.endsWith("_kebab")) locWords = aValue.split("-");
         else if (aSourceStyle.endsWith("_camel")) locWords = CAMEL_BOUNDARY.split(aValue);
         else if (aSourceStyle.endsWith("_flat")) locWords = new String[]{aValue};
@@ -870,7 +874,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         List<String> locLower = new ArrayList<>();
         for (String locWord : locWords) locLower.add(locWord.toLowerCase(Locale.ROOT));
         return switch (aTargetStyle) {
-            case "lower_snake" -> String.join("_", locLower);
+            case "lower_snake", "optionally_qualified_lower_snake" -> String.join("_", locLower);
             case "upper_snake" -> String.join("_", locLower).toUpperCase(Locale.ROOT);
             case "lower_kebab" -> String.join("-", locLower);
             case "upper_kebab" -> String.join("-", locLower).toUpperCase(Locale.ROOT);
@@ -919,6 +923,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         return switch (aIdentifier) {
             case "all_lower_1" -> "lower_flat";
             case "all_upper_1" -> "upper_flat";
+            case "optionally_qualified_lower_snake_case_1" -> "optionally_qualified_lower_snake";
             case "lower_snake_case_1" -> "lower_snake";
             case "upper_snake_case_1" -> "upper_snake";
             case "lower_kebab_case_1" -> "lower_kebab";

@@ -617,8 +617,14 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
 
     @staticmethod
     def _convert_style(value: str, source_style: str, target_style: str) -> str:
-        if source_style.endswith('_snake'):
-            words = value.split('_')
+        if source_style == 'optionally_qualified_lower_snake':
+            if target_style == source_style:
+                return value
+            if target_style == 'upper_snake':
+                return value.replace(':', '__').upper()
+            words = re.split('[_:]', value)
+        elif source_style.endswith('_snake'):
+            words = re.split('_+', value)
         elif source_style.endswith('_kebab'):
             words = value.split('-')
         elif source_style.endswith('_camel'):
@@ -632,7 +638,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
             return ''.join(words)
         if target_style == 'upper_flat':
             return ''.join(words).upper()
-        if target_style == 'lower_snake':
+        if target_style in ('lower_snake', 'optionally_qualified_lower_snake'):
             return '_'.join(words)
         if target_style == 'upper_snake':
             return '_'.join(words).upper()
@@ -648,6 +654,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
     def convert_identifier(value: str, source: str, target: str) -> str:
         """Legacy conversion using historical built-in IDs; retained for current tool clients."""
         legacy = {'all_lower_1': 'lower_flat', 'all_upper_1': 'upper_flat',
+                  'optionally_qualified_lower_snake_case_1': 'optionally_qualified_lower_snake',
                   'lower_snake_case_1': 'lower_snake', 'upper_snake_case_1': 'upper_snake',
                   'lower_camel_case_1': 'lower_camel', 'upper_camel_case_1': 'upper_camel',
                   'lower_kebab_case_1': 'lower_kebab', 'upper_kebab_case_1': 'upper_kebab'}

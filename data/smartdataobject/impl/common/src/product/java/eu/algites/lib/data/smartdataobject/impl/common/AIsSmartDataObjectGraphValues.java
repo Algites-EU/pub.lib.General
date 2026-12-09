@@ -38,6 +38,12 @@ final class AIsSmartDataObjectGraphValues {
         return new GraphEquality().equal(aLeft, aRight);
     }
 
+    /** Compare raw graphs with the same pending field change applied to both sides. */
+    static boolean equivalentAfterChange(Object aLeft, Object aRight,
+            eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent aEvent) {
+        return new GraphEquality(aEvent).equal(aLeft, aRight);
+    }
+
     /**
      * Calculates a cycle-safe hash compatible with graph equality.
      * @param aRoot SDO, read-only proxy, scalar or supported container
@@ -74,9 +80,38 @@ final class AIsSmartDataObjectGraphValues {
     private static final class GraphEquality {
         private final IdentityHashMap<Object, Object> leftToRight;
         private final IdentityHashMap<Object, Object> rightToLeft;
+        private final eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent pending;
+        private final IdentityHashMap<Object, Map<String,Object>> snapshots;
+
+        private Map<String,Object> fields(AIcSmartDataObject<?,?> aObject) {
+            return snapshots.computeIfAbsent(aObject, aKey -> {
+                Map<String,Object> locFields = new java.util.LinkedHashMap<>(aObject.rawGraphFields());
+                if (pending != null && pending.getOrigin() == aObject) {
+                    if (!pending.willBePresent()) locFields.remove(pending.getFieldName());
+                    else {
+                        Object locValue = pending.getNewValue();
+                        if (locFields.get(pending.getFieldName()) instanceof Set<?> && locValue instanceof List<?> locItems) {
+                            locValue = new java.util.AbstractSet<Object>() {
+                                public int size() { return locItems.size(); }
+                                public java.util.Iterator<Object> iterator() {
+                                    return new ArrayList<Object>(locItems).iterator();
+                                }
+                            };
+                        }
+                        locFields.put(pending.getFieldName(), locValue);
+                    }
+                }
+                return locFields;
+            });
+        }
 
         /** Starts a fresh comparison with no assigned graph-node identities. */
         private GraphEquality() {
+            this((eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent) null);
+        }
+        private GraphEquality(eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent aPending) {
+            pending = aPending;
+            snapshots = new IdentityHashMap<>();
             leftToRight = new IdentityHashMap<>();
             rightToLeft = new IdentityHashMap<>();
         }
@@ -86,6 +121,8 @@ final class AIsSmartDataObjectGraphValues {
          * @param aOriginal state to copy
          */
         private GraphEquality(GraphEquality aOriginal) {
+            pending = aOriginal.pending;
+            snapshots = aOriginal.snapshots;
             leftToRight = new IdentityHashMap<>(aOriginal.leftToRight);
             rightToLeft = new IdentityHashMap<>(aOriginal.rightToLeft);
         }
@@ -132,7 +169,7 @@ final class AIsSmartDataObjectGraphValues {
             leftToRight.put(left, right);
             rightToLeft.put(right, left);
             if (left instanceof AIcSmartDataObject<?, ?> ls)
-                return equal(ls.rawGraphFields(), ((AIcSmartDataObject<?, ?>) right).rawGraphFields());
+                return equal(fields(ls), fields((AIcSmartDataObject<?, ?>) right));
             if (left instanceof List<?> ll) {
                 List<?> rl = (List<?>) right;
                 if (ll.size() != rl.size()) return false;

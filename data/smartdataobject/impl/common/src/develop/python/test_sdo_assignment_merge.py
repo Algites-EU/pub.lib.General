@@ -305,3 +305,24 @@ def test_keyed_selection_merge_strategies():
         assert target.getPayload() is current
         assert [item.getId() for item in current] == expected, strategy
         assert [item.getId() for item in incoming] == ['b','c']
+
+
+def test_set_merge_and_prospective_member_collision():
+    from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+    from eu.algites.lib.common.object.change.aix_change_rejected_exception import AIxChangeRejectedException
+    owner, source = node('owner'), node('source')
+    target_set, source_set = AIcBoundedSet(), AIcBoundedSet()
+    target_set.addAll(['one', 'two'])
+    source_set.addAll(['two', 'three'])
+    owner.setPayload(target_set)
+    source.setPayload(source_set)
+    owner.mergeReferencesFrom(source)
+    assert owner.getPayload() is target_set
+    assert list(target_set) == ['one', 'two', 'three']
+    first, second = node('first'), node('second')
+    members = AIcBoundedSet()
+    members.addAll([first, second])
+    owner.setPayload(members)
+    with pytest.raises(AIxChangeRejectedException):
+        second.setId('first')
+    assert second.getId() == 'second'

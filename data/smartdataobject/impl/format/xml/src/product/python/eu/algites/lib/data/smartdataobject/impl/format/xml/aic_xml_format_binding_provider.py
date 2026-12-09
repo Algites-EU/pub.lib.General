@@ -15,6 +15,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_value_kind import AInXmlValueKind
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
@@ -37,6 +38,8 @@ class _XmlField:
     namespace: str
     local_name: str
     is_attribute: bool
+    collection_item_element_name: str = ""
+    collection_item_element_namespace: str = ""
 
 
 @dataclass(frozen=True)
@@ -101,8 +104,14 @@ def _encode(node: AIcSmartDataObject, element: ET.Element, registry: Any,
                 if value is not None:
                     element.set(qualified, _scalar(value))
                 continue
-            for item in value if isinstance(value, (list, tuple, AIiBoundedList)) else (value,):
-                child = ET.SubElement(element, qualified)
+            parent = element
+            if location and location.collection_item_element_name and value is not None:
+                if not isinstance(value, (list, tuple, AIiBoundedList, AIiBoundedSet)):
+                    raise ValueError("Wrapped XML field must be a collection")
+                parent = ET.SubElement(element, qualified)
+                qualified = _qualified(location.collection_item_element_namespace, location.collection_item_element_name)
+            for item in value if isinstance(value, (list, tuple, AIiBoundedList, AIiBoundedSet)) else (value,):
+                child = ET.SubElement(parent, qualified)
                 if item is None:
                     child.set(_qualified(_XSI, 'nil'), 'true')
                 elif isinstance(item, AIcSmartDataObject):
@@ -125,8 +134,8 @@ def _repeated(value_type: Any) -> bool:
     """Determine whether the effective getter declares a collection."""
     origin = get_origin(value_type)
     return origin in (list, tuple, set, frozenset) or (
-        isinstance(origin, type) and issubclass(origin, AIiBoundedList)) or (
-        isinstance(value_type, type) and issubclass(value_type, AIiBoundedList))
+        isinstance(origin, type) and issubclass(origin, (AIiBoundedList, AIiBoundedSet))) or (
+        isinstance(value_type, type) and issubclass(value_type, (AIiBoundedList, AIiBoundedSet)))
 
 
 def _decode(element: ET.Element, binding: Any, registry: Any, depth: int) -> dict[str, Any]:
@@ -148,6 +157,17 @@ def _decode(element: ET.Element, binding: Any, registry: Any, depth: int) -> dic
         if not children:
             continue
         requested_type = resolve_effective_return_type(field, registry)
+        if location and location.collection_item_element_name:
+            if len(children) != 1 or not _repeated(requested_type):
+                raise ValueError("Invalid XML collection wrapper: " + local)
+            wrapper = children[0]
+            if wrapper.attrib.get(_qualified(_XSI, "nil")) in ("true", "1"):
+                result[field.getDataFieldName()] = None
+                continue
+            item_tag = _qualified(location.collection_item_element_namespace, location.collection_item_element_name)
+            children = list(wrapper)
+            if any(child.tag != item_tag for child in children):
+                raise ValueError("Unexpected XML collection item: " + local)
         contract = _read_contract(requested_type)
         values: list[Any] = []
         for child in children:
@@ -229,7 +249,8 @@ class AIcXmlFormatBindingProvider:
             for semantic, definition in declared_fields.items():
                 fields[semantic] = _XmlField(
                     definition.namespace, definition.namespace_local_name,
-                    definition.value_kind is AInXmlValueKind.ATTRIBUTE)
+                    definition.value_kind is AInXmlValueKind.ATTRIBUTE,
+                    definition.collection_item_element_name, definition.collection_item_element_namespace)
         if schema is None and not fields:
             return None
         return _XmlMetadata(

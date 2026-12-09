@@ -46,16 +46,16 @@ class AIigCommonNamingConventions_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__STANDARD_CONVENTIONS_FILE = 'StandardConventionsFile'
-        FIELD_NAME__IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
-        FIELD_NAME__VERSION_CONVENTIONS = 'VersionConventions'
-        FIELD_NAME__NAME_FRAGMENTS = 'NameFragments'
-        FIELD_NAME__NAME_COMPOSITIONS = 'NameCompositions'
-        KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
-        FIELD_NAME__NAME = 'name'
-        KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
-        KEY_ID__UNIQUE_NAME_FRAGMENT_NAMES = 'UniqueNameFragmentNames'
-        KEY_ID__UNIQUE_NAME_COMPOSITION_NAMES = 'UniqueNameCompositionNames'
+        FIELD_NAME___STANDARD_CONVENTIONS_FILE = 'StandardConventionsFile'
+        FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        FIELD_NAME___NAME_FRAGMENTS = 'NameFragments'
+        FIELD_NAME___NAME_COMPOSITIONS = 'NameCompositions'
+        KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
+        FIELD_NAME___NAME = 'name'
+        KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
+        KEY_ID___UNIQUE_NAME_FRAGMENT_NAMES = 'UniqueNameFragmentNames'
+        KEY_ID___UNIQUE_NAME_COMPOSITION_NAMES = 'UniqueNameCompositionNames'
 
     __scoped_key_definitions__ = {
         'IdentifierConventions': (

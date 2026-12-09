@@ -69,6 +69,9 @@ def test_generic_constant_naming_has_no_schema_field_specific_prefix(language):
     profile = f'algites-{language}-gen-intf-versioned_1'
     assert names.format(profile, 'constant_name',
                         {'identifier': 'customer_id'}, 'lower_snake_case_1') == 'CUSTOMER_ID'
+    for value in ('JAVA__KOTLIN_COMPILATION', 'ENUM_ITEM_CODE___JAVA__KOTLIN_COMPILATION'):
+        assert names.format(profile, 'constant_name', {'identifier': value}) == value
+        assert names.parse(profile, 'constant_name', value)['identifier'] == value
 
 
 def test_conversion():
@@ -322,3 +325,20 @@ def test_all_profiles_have_independently_composed_getters_and_setters(language, 
                              {'identifier': source_identifier}, source_style) == 'readCustomerAddress'
         assert custom.format(profile, 'setter_method_name',
                              {'identifier': source_identifier}, source_style) == 'writeCustomerAddress'
+
+
+@pytest.mark.parametrize('language', ['jsondef', 'yamldef', 'xmldef'])
+@pytest.mark.parametrize('value', ['ready', 'java:kotlin_compilation', 'java:gradle:plugin_development'])
+def test_optionally_qualified_enum_codes(language, value):
+    cat = catalog(language)
+    profile = f'algites-{language}-schema-versioned_1'
+    assert cat.parse(profile, 'enum_item_name', value)['identifier'] == value
+    assert cat.format(profile, 'enum_item_name', {'identifier': value}) == value
+    assert cat.convert_identifier_by_declared_style(value,
+        'optionally_qualified_lower_snake_case_1', 'upper_snake_case_1') == value.replace(':', '__').upper()
+
+
+@pytest.mark.parametrize('value', ['java:', ':java', 'java::compilation', 'java:Upper', 'java:_compile'])
+def test_invalid_qualified_enum_codes(value):
+    with pytest.raises(ValueError):
+        catalog('jsondef').format('algites-jsondef-schema-versioned_1', 'enum_item_name', {'identifier': value})

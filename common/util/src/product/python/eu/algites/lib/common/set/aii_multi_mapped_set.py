@@ -1,0 +1,26 @@
+from abc import abstractmethod
+from .aii_bounded_set import AIiBoundedSet, T
+
+class AIiMultiMappedSet(AIiBoundedSet[T]):
+    """Ordered set with live deletion-only key maps."""
+    @abstractmethod
+    def map_by_key_type(self, definition): ...
+    @abstractmethod
+    def key_definition(self, identifier): ...
+    @abstractmethod
+    def get_key_count(self): ...
+    def is_one_key_set(self): return self.get_key_count() == 1
+    @abstractmethod
+    def is_dynamic_key_defs_set(self): ...
+    @abstractmethod
+    def get_one_key_map(self): ...
+    @abstractmethod
+    def add_key_definition(self, definition): ...
+    @abstractmethod
+    def remove_key_definition(self, identifier): ...
+    @abstractmethod
+    def clear_key_definitions(self): ...
+    def map_by_key_id(self, identifier):
+        definition = self.key_definition(identifier)
+        if definition is None: raise ValueError("Unknown key definition: " + identifier)
+        return self.map_by_key_type(definition)

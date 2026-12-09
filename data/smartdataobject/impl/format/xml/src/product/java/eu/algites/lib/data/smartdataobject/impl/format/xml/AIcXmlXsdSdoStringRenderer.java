@@ -259,7 +259,14 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
                         throw new IllegalArgumentException("XML attribute must be scalar: " + local);
                     target.setAttributeNS(ns.isEmpty() ? null : ns, local, scalar(value));
                 } else if (value instanceof Iterable<?> items) {
-                    for (Object item : items) append(target, ns, local, item,
+                    Element locParent = target;
+                    if (descriptor != null && !descriptor.collectionItemElementName().isEmpty()) {
+                        locParent = element(target.getOwnerDocument(), ns, local);
+                        target.appendChild(locParent);
+                        ns = descriptor.collectionItemElementNamespace();
+                        local = descriptor.collectionItemElementName();
+                    }
+                    for (Object item : items) append(locParent, ns, local, item,
                             nestedContract(field.getEffectiveReturnType()), mode, active, snapshots, depth + 1);
                 } else if (value != null && value.getClass().isArray()) {
                     for (int i = 0; i < Array.getLength(value); i++)

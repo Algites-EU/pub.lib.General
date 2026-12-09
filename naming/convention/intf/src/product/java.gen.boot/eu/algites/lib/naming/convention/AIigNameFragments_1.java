@@ -13,7 +13,7 @@ public interface AIigNameFragments_1 extends eu.algites.lib.data.dataobject.AIiD
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier NameFragment. */
-        String FIELD_NAME__NAME_FRAGMENT = "NameFragment";
+        String FIELD_NAME___NAME_FRAGMENT = "NameFragment";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameFragment", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

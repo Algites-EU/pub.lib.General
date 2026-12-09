@@ -27,9 +27,9 @@ def _node_kind(source):
         return value, 'sdo'
     if isinstance(value, Mapping):
         return value, 'map'
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
         return value, 'list'
-    if isinstance(value, (set, frozenset)):
+    if isinstance(value, Set):
         return value, 'set'
     return value, None
 

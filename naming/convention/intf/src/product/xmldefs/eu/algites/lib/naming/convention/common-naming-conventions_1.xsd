@@ -164,6 +164,7 @@
       <xs:enumeration value="lower_flat"/>
       <xs:enumeration value="upper_flat"/>
       <xs:enumeration value="lower_snake"/>
+      <xs:enumeration value="optionally_qualified_lower_snake"/>
       <xs:enumeration value="upper_snake"/>
       <xs:enumeration value="lower_camel"/>
       <xs:enumeration value="upper_camel"/>

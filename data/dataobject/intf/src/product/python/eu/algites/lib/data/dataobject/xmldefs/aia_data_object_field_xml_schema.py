@@ -9,3 +9,5 @@ class AIaDataObjectFieldXmlSchema:
     namespace: str = ''
     namespace_local_name: str = ''
     value_kind: AInXmlValueKind = AInXmlValueKind.ELEMENT
+    collection_item_element_name: str = ""
+    collection_item_element_namespace: str = ""

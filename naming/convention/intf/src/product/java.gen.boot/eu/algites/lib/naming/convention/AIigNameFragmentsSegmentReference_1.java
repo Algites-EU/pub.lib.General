@@ -13,7 +13,7 @@ public interface AIigNameFragmentsSegmentReference_1 extends eu.algites.lib.data
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Ref. */
-        String FIELD_NAME__REF = "Ref";
+        String FIELD_NAME___REF = "Ref";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Ref", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

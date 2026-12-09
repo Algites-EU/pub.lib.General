@@ -113,7 +113,14 @@ public final class AIsSmartDataObjectFactory {
             // AIiMultiMappedList), not an ordinary ArrayList. Always attach the
             // metadata-driven collection: it carries cardinality and key indexes.
             // This also preserves the same typed list contract when decoding XML.
-            if (decoded instanceof List<?> items &&
+            if (decoded instanceof List<?> locItems &&
+                    eu.algites.lib.common.set.AIiBoundedSet.class.isAssignableFrom(field.getEffectiveGetter().getReturnType())) {
+                boolean locIndexed = eu.algites.lib.common.set.AIiMultiMappedSet.class.isAssignableFrom(field.getEffectiveGetter().getReturnType());
+                if (java.util.stream.IntStream.range(0, locItems.size())
+                        .anyMatch(aIndex -> locItems.subList(0, aIndex).contains(locItems.get(aIndex))))
+                    throw new IllegalArgumentException("Duplicate set items: " + field.getSemanticFieldName());
+                result.populateSetField(field.getSemanticFieldName(), locIndexed, locItems);
+            } else if (decoded instanceof List<?> items &&
                     eu.algites.lib.common.list.AIiBoundedList.class.isAssignableFrom(
                             field.getEffectiveGetter().getReturnType())) {
                 boolean indexed = eu.algites.lib.common.list.AIiMultiMappedList.class
@@ -264,6 +271,16 @@ public final class AIsSmartDataObjectFactory {
     /** Constructs an independent bounded collection for an immutable variant. */
     private static Object convertChoiceComponent(Object aValue, Type aType, AIiSmartDataObjectBinding aOwner,
             String aField, AIiSmartDataObjectBindingRegistry aRegistry, IdentityHashMap<Object, Object> aVisited) {
+        if (aValue != null && aType instanceof ParameterizedType locSetType &&
+                locSetType.getRawType() == eu.algites.lib.common.set.AIiBoundedSet.class) {
+            if (!(aValue instanceof List<?> locItems))
+                throw new IllegalArgumentException("Expected CHOICE set array: " + aField);
+            var locSet = new eu.algites.lib.common.set.AIcBoundedSet<Object>();
+            for (Object locItem : locItems)
+                if (!locSet.add(convert(locItem, locSetType.getActualTypeArguments()[0], aOwner, aField, aRegistry, aVisited)))
+                    throw new IllegalArgumentException("Duplicate CHOICE set item: " + aField);
+            return new eu.algites.lib.common.set.AIcReadOnlyBoundedSet<>(locSet);
+        }
         if (aValue != null && aType instanceof ParameterizedType locParameterized &&
                 locParameterized.getRawType() instanceof Class<?> locRaw && AIiBoundedList.class.isAssignableFrom(locRaw)) {
             if (AIiMultiMappedList.class.isAssignableFrom(locRaw) || !(aValue instanceof List<?> locItems))

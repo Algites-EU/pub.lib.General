@@ -7,9 +7,9 @@ from enum import Enum
 class CONST:
     """Exact schema wire codes."""
     # Replace the value in its owning slot with the incoming value. For reference types, assign the incoming reference without modifying either referenced object.
-    ENUM_ITEM_CODE__REPLACE_VALUE = 'replace_value'
+    ENUM_ITEM_CODE___REPLACE_VALUE = 'replace_value'
     # Preserve the existing object and merge incoming content according to the applicable type-specific policy.
-    ENUM_ITEM_CODE__MERGE_VALUE = 'merge_value'
+    ENUM_ITEM_CODE___MERGE_VALUE = 'merge_value'
 
 
 class AIngValueMergeStrategy_1(str, Enum):
@@ -21,9 +21,9 @@ class AIngValueMergeStrategy_1(str, Enum):
     Equivalent schema identity: {https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/common/object/merging/value-merge-strategy_1.xsd}ValueMergeStrategy; version: 1."""
 
     # Replace the value in its owning slot with the incoming value. For reference types, assign the incoming reference without modifying either referenced object.
-    REPLACE_VALUE = CONST.ENUM_ITEM_CODE__REPLACE_VALUE
+    REPLACE_VALUE = CONST.ENUM_ITEM_CODE___REPLACE_VALUE
     # Preserve the existing object and merge incoming content according to the applicable type-specific policy.
-    MERGE_VALUE = CONST.ENUM_ITEM_CODE__MERGE_VALUE
+    MERGE_VALUE = CONST.ENUM_ITEM_CODE___MERGE_VALUE
 
     def code(self) -> str:
         """Return the exact typed wire code."""

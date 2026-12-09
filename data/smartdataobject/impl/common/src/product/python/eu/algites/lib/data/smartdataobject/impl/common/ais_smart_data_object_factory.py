@@ -1,5 +1,7 @@
 """Format-neutral SDO factory, selecting implementations only from binding registry."""
 from __future__ import annotations
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
+from eu.algites.lib.common.set.aii_multi_mapped_set import AIiMultiMappedSet
 from collections.abc import Mapping
 from decimal import Decimal
 from enum import Enum
@@ -28,6 +30,8 @@ def resolve_effective_return_type(field: Any, registry: AIcSmartDataObjectBindin
     from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
     known: dict[str, type] = {
         'AIiBoundedList': AIiBoundedList,
+        'AIiBoundedSet': AIiBoundedSet,
+        'AIiMultiMappedSet': AIiMultiMappedSet,
         'AIiMultiMappedList': AIiMultiMappedList,
     }
     ambiguous: set[str] = set()
@@ -158,16 +162,27 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
         # list or look for a non-existent collection setter.
         from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
         from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+        if get_origin(requested) in (Union, UnionType):
+            alternatives = [part for part in get_args(requested) if part is not type(None)]
+            if len(alternatives) == 1 and raw_value is not None:
+                requested = alternatives[0]
         collection_type = get_origin(requested) or requested
         if (isinstance(raw_value, (list, tuple)) and
                 isinstance(collection_type, type) and
-                issubclass(collection_type, AIiBoundedList)):
-            mapped = issubclass(collection_type, AIiMultiMappedList)
+                issubclass(collection_type, (AIiBoundedList, AIiBoundedSet))):
+            mapped = issubclass(collection_type, (AIiMultiMappedList, AIiMultiMappedSet))
             items = instance.get_OrCreateCollectionField(semantic, mapped)
             item_types = get_args(requested)
-            for item in raw_value:
-                items.append(_convert(item, item_types[0] if item_types else Any,
-                                      binding, semantic, registry, visited))
+            converted = [_convert(item, item_types[0] if item_types else Any,
+                                  binding, semantic, registry, visited) for item in raw_value]
+            if isinstance(items, AIiBoundedSet):
+                if any(value in converted[:i] for i, value in enumerate(converted)):
+                    raise ValueError('Duplicate set items: ' + semantic)
+                items = instance._newCollectionField(semantic, mapped)
+                items.addAll(converted)
+                instance.set_RawField(semantic, items)
+            else:
+                for item in converted: items.append(item)
         else:
             converted = _convert(raw_value, requested, binding, semantic,
                                  registry, visited)
@@ -271,6 +286,16 @@ def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited
         locTypes = [aPart for aPart in get_args(aType) if aPart is not type(None)]
         if len(locTypes) == 1:
             return _convert_choice_component(aValue, locTypes[0], aOwner, aField, aRegistry, aVisited)
+    if aValue is not None and locOrigin is AIiBoundedSet:
+        from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+        from eu.algites.lib.common.set.aic_read_only_bounded_set import AIcReadOnlyBoundedSet
+        if not isinstance(aValue, list) or len(get_args(aType)) != 1:
+            raise ValueError("Expected typed CHOICE set array: " + aField)
+        result = AIcBoundedSet()
+        for item in aValue:
+            if not result.add(_convert(item, get_args(aType)[0], aOwner, aField, aRegistry, aVisited)):
+                raise ValueError("Duplicate CHOICE set item: " + aField)
+        return AIcReadOnlyBoundedSet(result)
     if aValue is not None and isinstance(locOrigin, type) and issubclass(locOrigin, AIiBoundedList):
         if issubclass(locOrigin, AIiMultiMappedList) or not isinstance(aValue, list):
             raise ValueError('Unsupported CHOICE collection: ' + aField)

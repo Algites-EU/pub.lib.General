@@ -1,6 +1,8 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
 import eu.algites.lib.common.list.AIcBoundedList;
+import eu.algites.lib.common.set.AIcBoundedSet;
+import eu.algites.lib.common.set.AIcMultiMappedSet;
 import eu.algites.lib.common.list.AIcMultiMappedList;
 import eu.algites.lib.common.list.AIiKeyDefinition;
 import eu.algites.lib.common.object.change.AIiPreparedChange;
@@ -177,6 +179,10 @@ final class AIcSdoAssignmentAndMerge {
                         incoming instanceof AIcSmartDataObject<?, ?> next &&
                         policy.valueStrategy(path) == AIngValueMergeStrategy_1.MERGE_VALUE) {
                     mergeNode(previous, next, path);
+                } else if (existing instanceof AIcBoundedSet<?> locSet && incoming instanceof java.util.Set<?> locIncoming) {
+                    var locMode = Objects.requireNonNull(policy.listStrategy(path, locSet instanceof AIcMultiMappedSet<?>));
+                    if (locMode == AIngListMergeStrategy_1.REPLACE_REFERENCE) stageField(aTarget, name, incoming, path);
+                    else mergeSet(locSet, locIncoming, path, locMode);
                 } else if (existing instanceof AIcMultiMappedList<?> mapped && incoming instanceof List<?> sourceList) {
                     var locStrategy = Objects.requireNonNull(policy.listStrategy(path, true));
                     if (locStrategy == AIngListMergeStrategy_1.REPLACE_REFERENCE)
@@ -230,9 +236,38 @@ final class AIcSdoAssignmentAndMerge {
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         private AIiKeyDefinition chooseKey(AIcMultiMappedList<?> aList, String aPath) {
+            return chooseKey(aList.getKeyDefinitions(), aPath);
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private void mergeSet(AIcBoundedSet aTarget, java.util.Set<?> aSource, String aPath, AIngListMergeStrategy_1 aMode) {
+            if (aTarget == aSource || !mark(aTarget, aSource) || aMode == AIngListMergeStrategy_1.PRESERVE_EXISTING_ITEMS) return;
+            try {
+                AIiKeyDefinition locKey = null;
+                if (requiresKey(aMode)) {
+                    if (!(aTarget instanceof AIcMultiMappedSet locMapped))
+                        throw new IllegalArgumentException("Key strategy requires a MultiMappedSet");
+                    locKey = chooseKey(locMapped.getKeyDefinitions(), aPath);
+                }
+                List locWork = new ArrayList(aTarget);
+                update(locWork, new ArrayList<>(aSource), aMode, locKey, aPath);
+                if (aMode == AIngListMergeStrategy_1.APPEND_ALL_ITEMS || aMode == AIngListMergeStrategy_1.PREPEND_ALL_ITEMS) {
+                    List locDistinct = new ArrayList();
+                    for (Object locItem : locWork) if (!locDistinct.contains(locItem)) locDistinct.add(locItem);
+                    locWork = locDistinct;
+                }
+                changes.add(aTarget.prepareAtomicReplacement(locWork));
+            } catch (AIxChangeRejectedException aRejected) { throw aRejected; }
+            catch (RuntimeException aFailure) {
+                throw new AIxSdoMergeConflictException(aPath, aFailure.getMessage(), aFailure);
+            }
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private AIiKeyDefinition chooseKey(List<?> aDefinitions, String aPath) {
             String requested = policy.mergeKeyId(aPath);
             List<AIiKeyDefinition> candidates = new ArrayList<>();
-            for (Object value : aList.getKeyDefinitions()) {
+            for (Object value : aDefinitions) {
                 AIiKeyDefinition definition = (AIiKeyDefinition) value;
                 if (definition.isUnique() && definition.isRequired()) {
                     if (requested == null || requested.equals(definition.getId())) candidates.add(definition);

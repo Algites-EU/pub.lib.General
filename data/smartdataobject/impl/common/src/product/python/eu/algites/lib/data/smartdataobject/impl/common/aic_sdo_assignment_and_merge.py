@@ -7,6 +7,8 @@ from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import
 from eu.algites.lib.data.smartdataobject.aix_sdo_incompatible_source_exception import AIxSdoIncompatibleSourceException
 from .aic_smart_data_object import AIcSmartDataObject, _EMPTY
 from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
+from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
 from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
@@ -135,8 +137,8 @@ class _Operation:
             elif (isinstance(old, AIcSmartDataObject) and isinstance(incoming, AIcSmartDataObject)
                   and self.policy.valueStrategy(path) is AIngValueMergeStrategy_1.MERGE_VALUE):
                 self.merge_node(old, incoming, path)
-            elif isinstance(old, (AIcBoundedList, AIcMultiMappedList)) and isinstance(incoming, (list, AIcBoundedList, AIcMultiMappedList)):
-                mapped = isinstance(old, AIcMultiMappedList)
+            elif isinstance(old, (AIcBoundedList, AIcMultiMappedList, AIcBoundedSet)) and isinstance(incoming, (list, AIcBoundedList, AIcMultiMappedList, AIcBoundedSet)):
+                mapped = isinstance(old, (AIcMultiMappedList, AIcMultiMappedSet))
                 mode = self.policy.listStrategy(path, mapped)
                 if mode is AIngListMergeStrategy_1.REPLACE_REFERENCE:
                     self._stage_field(target, name, incoming, path)
@@ -167,10 +169,10 @@ class _Operation:
         if aMode in (S.MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
                      S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, S.REMOVE_MATCHING_ITEMS_BY_KEY,
                      S.RETAIN_MATCHING_ITEMS_BY_KEY):
-            if not isinstance(aTarget, AIcMultiMappedList):
+            if not isinstance(aTarget, (AIcMultiMappedList, AIcMultiMappedSet)):
                 raise AIxSdoMergeConflictException(aPath, 'Key strategy requires a MultiMappedList')
             requested = self.policy.mergeKeyId(aPath)
-            definitions = [d for d in aTarget._definitions if d.unique and d.required and (requested is None or d.id == requested)]
+            definitions = [d for d in (aTarget.getKeyDefinitions() if isinstance(aTarget, AIcMultiMappedSet) else aTarget._definitions) if d.unique and d.required and (requested is None or d.id == requested)]
             if len(definitions) != 1:
                 raise AIxSdoMergeConflictException(aPath, 'Ambiguous or missing unique merge key')
             definition = definitions[0]
@@ -229,6 +231,8 @@ class _Operation:
                                 work.append(item)
             else:
                 raise ValueError('Unsupported list strategy: ' + str(aMode))
+            if isinstance(aTarget, AIcBoundedSet) and aMode in (S.APPEND_ALL_ITEMS, S.PREPEND_ALL_ITEMS):
+                work = [value for i, value in enumerate(work) if value not in work[:i]]
             self.changes.append(aTarget.prepareAtomicReplacement(work))
         except AIxChangeRejectedException:
             raise

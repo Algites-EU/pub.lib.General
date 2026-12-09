@@ -10,20 +10,20 @@ package eu.algites.lib.naming.convention;
  */
 public enum AIngNameFragmentsSegmentValueKind_1 implements eu.algites.lib.common.enums.AIiEnumItem<String> {
     /** Exact wire value constant_string. */
-    CONSTANT_STRING(CONST.ENUM_ITEM_CODE__CONSTANT_STRING),
+    CONSTANT_STRING(CONST.ENUM_ITEM_CODE___CONSTANT_STRING),
     /** Exact wire value identifier. */
-    IDENTIFIER(CONST.ENUM_ITEM_CODE__IDENTIFIER),
+    IDENTIFIER(CONST.ENUM_ITEM_CODE___IDENTIFIER),
     /** Exact wire value version. */
-    VERSION(CONST.ENUM_ITEM_CODE__VERSION),
+    VERSION(CONST.ENUM_ITEM_CODE___VERSION),
     /** Exact wire value variable. */
-    VARIABLE(CONST.ENUM_ITEM_CODE__VARIABLE);
+    VARIABLE(CONST.ENUM_ITEM_CODE___VARIABLE);
 
     /** Compile-time constants for exact schema wire codes. */
     public interface CONST {
-        String ENUM_ITEM_CODE__CONSTANT_STRING = "constant_string";
-        String ENUM_ITEM_CODE__IDENTIFIER = "identifier";
-        String ENUM_ITEM_CODE__VERSION = "version";
-        String ENUM_ITEM_CODE__VARIABLE = "variable";
+        String ENUM_ITEM_CODE___CONSTANT_STRING = "constant_string";
+        String ENUM_ITEM_CODE___IDENTIFIER = "identifier";
+        String ENUM_ITEM_CODE___VERSION = "version";
+        String ENUM_ITEM_CODE___VARIABLE = "variable";
     }
 
     private final String wireCode;

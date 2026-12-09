@@ -43,8 +43,8 @@ class AIigNameComposition_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__SEGMENTS = 'Segments'
-        FIELD_NAME__NAME = 'name'
+        FIELD_NAME___SEGMENTS = 'Segments'
+        FIELD_NAME___NAME = 'name'
 
     @AIaDataObjectFieldListConstraints(min_items=1)
     @AIaDataObjectField(dataFieldName='Segments', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, expected_type=AIiBoundedList, order=0, min_item_count=1, max_item_count=-1, is_empty_allowed=False)

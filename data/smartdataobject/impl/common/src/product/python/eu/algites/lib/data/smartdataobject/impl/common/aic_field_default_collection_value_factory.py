@@ -1,4 +1,6 @@
 """Standard lexical default for a typed bounded list."""
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
+from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
 from typing import get_args, get_origin
 from decimal import Decimal
 from enum import Enum
@@ -20,14 +22,19 @@ class AIcFieldDefaultCollectionValueFactory(AIiFieldDefaultCollectionValueFactor
         if category != 'default':
             raise ValueError('Unsupported collection default category: ' + category)
         typ = context.expected_type
-        if get_origin(typ) is not AIiBoundedList or len(get_args(typ)) != 1:
+        if get_origin(typ) not in (AIiBoundedList, AIiBoundedSet) or len(get_args(typ)) != 1:
             raise ValueError(f'Expected a typed bounded list: {typ}')
         item_type = get_args(typ)[0]
         if not isinstance(item_type, type) or not (item_type in (str, bool, int, float, Decimal) or issubclass(item_type, Enum)):
             raise ValueError(f'Expected scalar or enum list item: {item_type}')
         scalar = AIcFieldDefaultScalarValueFactory()
-        result = AIcBoundedList()
+        result = AIcBoundedSet() if get_origin(typ) is AIiBoundedSet else AIcBoundedList()
         for argument in context.default_arguments:
-            result.append(scalar.create_instance(category,
-                AIiFieldDefaultValueFactoryContext(item_type, (argument,))).value)
+            value = scalar.create_instance(category,
+                AIiFieldDefaultValueFactoryContext(item_type, (argument,))).value
+            if isinstance(result, AIiBoundedSet):
+                if not result.add(value):
+                    raise ValueError("Duplicate set default item: " + argument)
+            else:
+                result.append(value)
         return AIcdFieldDefaultValue(result)

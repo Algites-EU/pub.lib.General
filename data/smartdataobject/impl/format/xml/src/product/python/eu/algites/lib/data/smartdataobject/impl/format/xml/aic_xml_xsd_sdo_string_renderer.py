@@ -202,8 +202,14 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                     else:
                         items = (value if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray))
                                  else (value,))
+                        parent = element
+                        if descriptor and descriptor.collection_item_element_name and value is not None:
+                            if not isinstance(value, Sequence) or isinstance(value, (str, bytes, bytearray)):
+                                raise ValueError("Wrapped XML field must be a collection")
+                            parent = ET.SubElement(element, tag)
+                            tag = _qname(descriptor.collection_item_element_namespace, descriptor.collection_item_element_name)
                         for item in items:
-                            child = ET.SubElement(element, tag)
+                            child = ET.SubElement(parent, tag)
                             if item is None:
                                 child.set(_qname(_XSI, 'nil'), 'true')
                             elif isinstance(item, AIcSmartDataObject):

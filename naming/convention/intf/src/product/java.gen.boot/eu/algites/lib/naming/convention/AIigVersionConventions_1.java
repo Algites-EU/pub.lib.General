@@ -13,7 +13,7 @@ public interface AIigVersionConventions_1 extends eu.algites.lib.data.dataobject
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier VersionConvention. */
-        String FIELD_NAME__VERSION_CONVENTION = "VersionConvention";
+        String FIELD_NAME___VERSION_CONVENTION = "VersionConvention";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "VersionConvention", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

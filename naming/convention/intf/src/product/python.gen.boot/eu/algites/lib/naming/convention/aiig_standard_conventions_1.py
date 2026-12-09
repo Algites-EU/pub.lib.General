@@ -41,11 +41,11 @@ class AIigStandardConventions_1(AIigCommonNamingConventions_1):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
-        FIELD_NAME__VERSION_CONVENTIONS = 'VersionConventions'
-        KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
-        FIELD_NAME__NAME = 'name'
-        KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
+        FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
+        FIELD_NAME___NAME = 'name'
+        KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
 
     __scoped_key_definitions__ = {
         'IdentifierConventions': (

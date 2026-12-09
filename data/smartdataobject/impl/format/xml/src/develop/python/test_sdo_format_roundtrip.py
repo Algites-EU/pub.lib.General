@@ -222,3 +222,38 @@ def test_json_and_yaml_reject_duplicate_keys() -> None:
     with pytest.raises(ValueError, match='Duplicate'):
         AIcYamlFormatBindingProvider().createUnmarshaller().unmarshal(
             '"name": "A"\n"name": "B"\n', Person, registry)
+
+
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
+
+class Tags(AIiDataObject):
+    @AIaDataObjectField(dataFieldName='tags')
+    def getTags(self) -> AIiBoundedSet[str]: ...
+
+
+@AIaSmartDataObjectImplementationBinding(readContracts=(Tags,))
+class TagsSDO(AIcSmartDataObject, Tags):
+    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
+                                           namespace='urn:tags', namespace_local_name='Tags')
+    __xml_schema_fields__ = {'Tags': AIaDataObjectFieldXmlSchema(namespace='urn:tags', namespace_local_name='Tag')}
+    __json_schema__ = object()
+    def getTags(self) -> AIiBoundedSet[str]:
+        return self.get_OrCreateCollectionField('Tags', False)
+
+
+@pytest.mark.parametrize('provider_class,duplicate', [
+    (AIcJsonFormatBindingProvider, '{"tags":["a","a"]}'),
+    (AIcYamlFormatBindingProvider, 'tags: [a, a]'),
+    (AIcXmlFormatBindingProvider, '<Tags xmlns="urn:tags"><Tag>a</Tag><Tag>a</Tag></Tags>'),
+])
+def test_ordered_set_roundtrip_and_duplicate_rejection(provider_class, duplicate):
+    _registry()
+    registry = AIcSmartDataObjectBindingRegistry.builder().register(TagsSDO).build()
+    provider = provider_class()
+    value = TagsSDO()
+    value.getTags().addAll(['b', 'a'])
+    encoded = provider.createMarshaller().marshal(value, registry)
+    restored = provider.createUnmarshaller().unmarshal(encoded, Tags, registry)
+    assert list(restored.getTags()) == ['b', 'a']
+    with pytest.raises(ValueError, match='Duplicate set items'):
+        provider.createUnmarshaller().unmarshal(duplicate, Tags, registry)

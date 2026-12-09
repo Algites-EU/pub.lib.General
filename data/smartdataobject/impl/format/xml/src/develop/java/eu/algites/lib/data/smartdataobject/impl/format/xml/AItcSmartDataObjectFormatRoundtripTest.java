@@ -99,4 +99,40 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
             throw new AssertionError("Missing or unexpected CPDiscovery format bindings: " + formats);
         System.out.println("OK: CPDiscovery format bindings and XML/JSON/YAML SDO roundtrips");
     }
+
+    @AIaDataObjectJsonSchema(schemaId="tags")
+    @AIaDataObjectXmlSchema(namespace="urn:tags", namespaceLocalName="Tags")
+    interface Tags extends AIiDataObject {
+        @AIaDataObjectField(dataFieldName="tags")
+        @AIaDataObjectFieldXmlSchema(namespace="urn:tags", namespaceLocalName="Tag")
+        eu.algites.lib.common.set.AIiBoundedSet<String> getTags();
+    }
+
+    @AIaSmartDataObjectImplementationBinding(readContracts={Tags.class})
+    public static class TagsSDO extends AIcSmartDataObject implements Tags {
+        @Override @SuppressWarnings("unchecked")
+        public eu.algites.lib.common.set.AIiBoundedSet<String> getTags() {
+            return (eu.algites.lib.common.set.AIiBoundedSet<String>) get_OrCreateCollectionField("Tags", false);
+        }
+    }
+
+    @Test public void orderedSetRoundtripAndDuplicateRejection() {
+        var locRegistry = AIcSmartDataObjectBindingRegistry.builder().register(TagsSDO.class).build();
+        var locValue = new TagsSDO();
+        locValue.getTags().addAll(java.util.List.of("b", "a"));
+        var locProviders = java.util.List.of(new AIcJsonFormatBindingProvider(),
+                new AIcYamlFormatBindingProvider(), new AIcXmlFormatBindingProvider());
+        for (var locProvider : locProviders) {
+            String locEncoded = locProvider.createMarshaller().marshal(locValue, locRegistry);
+            Tags locRestored = (Tags) locProvider.createUnmarshaller().unmarshal(locEncoded, Tags.class, locRegistry);
+            org.testng.Assert.assertEquals(new java.util.ArrayList<>(locRestored.getTags()), java.util.List.of("b","a"));
+            String locDuplicate = switch (locProvider.getFormatId()) {
+                case "JSON" -> "{\"tags\":[\"a\",\"a\"]}";
+                case "YAML" -> "tags: [a, a]";
+                default -> "<Tags xmlns=\"urn:tags\"><Tag>a</Tag><Tag>a</Tag></Tags>";
+            };
+            org.testng.Assert.expectThrows(IllegalArgumentException.class,
+                    () -> locProvider.createUnmarshaller().unmarshal(locDuplicate, Tags.class, locRegistry));
+        }
+    }
 }

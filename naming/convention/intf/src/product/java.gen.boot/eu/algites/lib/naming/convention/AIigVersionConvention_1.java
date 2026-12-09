@@ -13,9 +13,9 @@ public interface AIigVersionConvention_1 extends eu.algites.lib.data.dataobject.
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Regexp. */
-        String FIELD_NAME__REGEXP = "Regexp";
+        String FIELD_NAME___REGEXP = "Regexp";
         /** Source identifier name. */
-        String FIELD_NAME__NAME = "name";
+        String FIELD_NAME___NAME = "name";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Regexp", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

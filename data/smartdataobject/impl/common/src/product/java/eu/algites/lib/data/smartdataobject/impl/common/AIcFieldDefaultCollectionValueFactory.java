@@ -24,7 +24,7 @@ public final class AIcFieldDefaultCollectionValueFactory implements AIiFieldDefa
         if (!"default".equals(aCategory))
             throw new IllegalArgumentException("Unsupported collection default category: " + aCategory);
         if (!(aContext.getExpectedType() instanceof ParameterizedType locType)
-                || locType.getRawType() != AIiBoundedList.class)
+                || (locType.getRawType() != AIiBoundedList.class && locType.getRawType() != eu.algites.lib.common.set.AIiBoundedSet.class))
             throw new IllegalArgumentException("Expected a typed bounded list: " + aContext.getExpectedType());
         Type locItemType = locType.getActualTypeArguments()[0];
         if (locItemType instanceof WildcardType locWildcard) {
@@ -39,10 +39,12 @@ public final class AIcFieldDefaultCollectionValueFactory implements AIiFieldDefa
                         Character.class, char.class, java.math.BigInteger.class, java.math.BigDecimal.class).contains(locClass)))
             throw new IllegalArgumentException("Expected a scalar or enum list item: " + locItemType);
         var locScalar = new AIcFieldDefaultScalarValueFactory();
-        var locResult = new AIcBoundedList<Object>();
+        java.util.Collection<Object> locResult = locType.getRawType() == AIiBoundedList.class
+                ? new AIcBoundedList<>() : new eu.algites.lib.common.set.AIcBoundedSet<>();
         for (String locArgument : aContext.getDefaultArguments()) {
-            locResult.add(locScalar.createInstance(aCategory,
-                    new AIcFieldDefaultValueFactoryContext(locItemType, new String[]{locArgument})).orElseThrow());
+            if (!locResult.add(locScalar.createInstance(aCategory,
+                    new AIcFieldDefaultValueFactoryContext(locItemType, new String[]{locArgument})).orElseThrow()))
+                throw new IllegalArgumentException("Duplicate set default item: " + locArgument);
         }
         return Optional.of(locResult);
     }

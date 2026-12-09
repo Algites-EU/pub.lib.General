@@ -13,9 +13,9 @@ public interface AIigNameRegexp_1 extends eu.algites.lib.data.dataobject.AIiData
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Name. */
-        String FIELD_NAME__NAME = "Name";
+        String FIELD_NAME___NAME = "Name";
         /** Source identifier Regexp. */
-        String FIELD_NAME__REGEXP = "Regexp";
+        String FIELD_NAME___REGEXP = "Regexp";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Name", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

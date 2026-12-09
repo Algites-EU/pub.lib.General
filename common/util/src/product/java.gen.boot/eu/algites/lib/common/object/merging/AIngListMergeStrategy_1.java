@@ -10,72 +10,72 @@ package eu.algites.lib.common.object.merging;
  */
 public enum AIngListMergeStrategy_1 implements eu.algites.lib.common.enums.AIiEnumItem<String> {
     /** Replace the entire list reference with the source reference; the old list is not modified. Current [A,B,C]; source [B,D,D]; result [B,D,D] (source reference). Exact wire value replace_reference. */
-    REPLACE_REFERENCE(CONST.ENUM_ITEM_CODE__REPLACE_REFERENCE),
+    REPLACE_REFERENCE(CONST.ENUM_ITEM_CODE___REPLACE_REFERENCE),
     /** Replace all current items with the source items in their original order, preserving the current list reference. Current [A,B,C]; source [B,D,D]; result [B,D,D]. Exact wire value assign_items. */
-    ASSIGN_ITEMS(CONST.ENUM_ITEM_CODE__ASSIGN_ITEMS),
+    ASSIGN_ITEMS(CONST.ENUM_ITEM_CODE___ASSIGN_ITEMS),
     /** Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D]. Exact wire value append_all_items. */
-    APPEND_ALL_ITEMS(CONST.ENUM_ITEM_CODE__APPEND_ALL_ITEMS),
+    APPEND_ALL_ITEMS(CONST.ENUM_ITEM_CODE___APPEND_ALL_ITEMS),
     /** Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D]. Exact wire value append_distinct_items. */
-    APPEND_DISTINCT_ITEMS(CONST.ENUM_ITEM_CODE__APPEND_DISTINCT_ITEMS),
+    APPEND_DISTINCT_ITEMS(CONST.ENUM_ITEM_CODE___APPEND_DISTINCT_ITEMS),
     /** Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C]. Exact wire value prepend_all_items. */
-    PREPEND_ALL_ITEMS(CONST.ENUM_ITEM_CODE__PREPEND_ALL_ITEMS),
+    PREPEND_ALL_ITEMS(CONST.ENUM_ITEM_CODE___PREPEND_ALL_ITEMS),
     /** Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C]. Exact wire value prepend_distinct_items. */
-    PREPEND_DISTINCT_ITEMS(CONST.ENUM_ITEM_CODE__PREPEND_DISTINCT_ITEMS),
+    PREPEND_DISTINCT_ITEMS(CONST.ENUM_ITEM_CODE___PREPEND_DISTINCT_ITEMS),
     /** Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new]. Exact wire value merge_items_matching_key_preserve_missing. */
-    MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING(CONST.ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING),
+    MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING(CONST.ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING),
     /** Match using the selected required unique key; merge matched items, remove unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [b:merged,c:new]. Exact wire value merge_items_matching_key_remove_missing. */
-    MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING(CONST.ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING),
+    MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING(CONST.ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING),
     /** Merge only items matching the selected required unique key; retain unmatched current items and ignore unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged]. Exact wire value merge_items_matching_key_only_without_append. */
-    MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND(CONST.ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND),
+    MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND(CONST.ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND),
     /** Match by item equality, consuming each current position at most once; apply the matched object policy, retaining unmatched current items and ignoring unmatched source items. Current [A,B,C]; source [B,D,D]; result [A,B,C] (B merged). Exact wire value merge_matching_items_only. */
-    MERGE_MATCHING_ITEMS_ONLY(CONST.ENUM_ITEM_CODE__MERGE_MATCHING_ITEMS_ONLY),
+    MERGE_MATCHING_ITEMS_ONLY(CONST.ENUM_ITEM_CODE___MERGE_MATCHING_ITEMS_ONLY),
     /** Ignore all source items and do not change the current list. Current [A,B,C]; source [B,D,D]; result [A,B,C]. Exact wire value preserve_existing_items. */
-    PRESERVE_EXISTING_ITEMS(CONST.ENUM_ITEM_CODE__PRESERVE_EXISTING_ITEMS),
+    PRESERVE_EXISTING_ITEMS(CONST.ENUM_ITEM_CODE___PRESERVE_EXISTING_ITEMS),
     /** Remove every current item equal to any source item; retain the order of the remaining items. Current [A,B,C]; source [B,D,D]; result [A,C]. Exact wire value remove_matching_items. */
-    REMOVE_MATCHING_ITEMS(CONST.ENUM_ITEM_CODE__REMOVE_MATCHING_ITEMS),
+    REMOVE_MATCHING_ITEMS(CONST.ENUM_ITEM_CODE___REMOVE_MATCHING_ITEMS),
     /** Remove current items whose selected required unique key occurs in the source. Current [a:old,b:old]; source [b:new,c:new]; result [a:old]. Exact wire value remove_matching_items_by_key. */
-    REMOVE_MATCHING_ITEMS_BY_KEY(CONST.ENUM_ITEM_CODE__REMOVE_MATCHING_ITEMS_BY_KEY),
+    REMOVE_MATCHING_ITEMS_BY_KEY(CONST.ENUM_ITEM_CODE___REMOVE_MATCHING_ITEMS_BY_KEY),
     /** Retain only current items equal to a source item, without merging or adding any items. Current [A,B,C]; source [B,D,D]; result [B]. Exact wire value retain_matching_items. */
-    RETAIN_MATCHING_ITEMS(CONST.ENUM_ITEM_CODE__RETAIN_MATCHING_ITEMS),
+    RETAIN_MATCHING_ITEMS(CONST.ENUM_ITEM_CODE___RETAIN_MATCHING_ITEMS),
     /** Retain only current items whose selected required unique key occurs in the source, without merging or adding. Current [a:old,b:old]; source [b:new,c:new]; result [b:old]. Exact wire value retain_matching_items_by_key. */
-    RETAIN_MATCHING_ITEMS_BY_KEY(CONST.ENUM_ITEM_CODE__RETAIN_MATCHING_ITEMS_BY_KEY),
+    RETAIN_MATCHING_ITEMS_BY_KEY(CONST.ENUM_ITEM_CODE___RETAIN_MATCHING_ITEMS_BY_KEY),
     /** Merge items at corresponding zero-based positions using the matched object policy; retain the current tail and append any extra source items. Current [A,B,C]; source [D,E]; result [D,E,C] for scalar items. Exact wire value merge_by_index. */
-    MERGE_BY_INDEX(CONST.ENUM_ITEM_CODE__MERGE_BY_INDEX);
+    MERGE_BY_INDEX(CONST.ENUM_ITEM_CODE___MERGE_BY_INDEX);
 
     /** Compile-time constants for exact schema wire codes. */
     public interface CONST {
         /** Replace the entire list reference with the source reference; the old list is not modified. Current [A,B,C]; source [B,D,D]; result [B,D,D] (source reference). */
-        String ENUM_ITEM_CODE__REPLACE_REFERENCE = "replace_reference";
+        String ENUM_ITEM_CODE___REPLACE_REFERENCE = "replace_reference";
         /** Replace all current items with the source items in their original order, preserving the current list reference. Current [A,B,C]; source [B,D,D]; result [B,D,D]. */
-        String ENUM_ITEM_CODE__ASSIGN_ITEMS = "assign_items";
+        String ENUM_ITEM_CODE___ASSIGN_ITEMS = "assign_items";
         /** Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D]. */
-        String ENUM_ITEM_CODE__APPEND_ALL_ITEMS = "append_all_items";
+        String ENUM_ITEM_CODE___APPEND_ALL_ITEMS = "append_all_items";
         /** Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D]. */
-        String ENUM_ITEM_CODE__APPEND_DISTINCT_ITEMS = "append_distinct_items";
+        String ENUM_ITEM_CODE___APPEND_DISTINCT_ITEMS = "append_distinct_items";
         /** Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C]. */
-        String ENUM_ITEM_CODE__PREPEND_ALL_ITEMS = "prepend_all_items";
+        String ENUM_ITEM_CODE___PREPEND_ALL_ITEMS = "prepend_all_items";
         /** Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C]. */
-        String ENUM_ITEM_CODE__PREPEND_DISTINCT_ITEMS = "prepend_distinct_items";
+        String ENUM_ITEM_CODE___PREPEND_DISTINCT_ITEMS = "prepend_distinct_items";
         /** Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new]. */
-        String ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING = "merge_items_matching_key_preserve_missing";
+        String ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING = "merge_items_matching_key_preserve_missing";
         /** Match using the selected required unique key; merge matched items, remove unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [b:merged,c:new]. */
-        String ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING = "merge_items_matching_key_remove_missing";
+        String ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING = "merge_items_matching_key_remove_missing";
         /** Merge only items matching the selected required unique key; retain unmatched current items and ignore unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged]. */
-        String ENUM_ITEM_CODE__MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND = "merge_items_matching_key_only_without_append";
+        String ENUM_ITEM_CODE___MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND = "merge_items_matching_key_only_without_append";
         /** Match by item equality, consuming each current position at most once; apply the matched object policy, retaining unmatched current items and ignoring unmatched source items. Current [A,B,C]; source [B,D,D]; result [A,B,C] (B merged). */
-        String ENUM_ITEM_CODE__MERGE_MATCHING_ITEMS_ONLY = "merge_matching_items_only";
+        String ENUM_ITEM_CODE___MERGE_MATCHING_ITEMS_ONLY = "merge_matching_items_only";
         /** Ignore all source items and do not change the current list. Current [A,B,C]; source [B,D,D]; result [A,B,C]. */
-        String ENUM_ITEM_CODE__PRESERVE_EXISTING_ITEMS = "preserve_existing_items";
+        String ENUM_ITEM_CODE___PRESERVE_EXISTING_ITEMS = "preserve_existing_items";
         /** Remove every current item equal to any source item; retain the order of the remaining items. Current [A,B,C]; source [B,D,D]; result [A,C]. */
-        String ENUM_ITEM_CODE__REMOVE_MATCHING_ITEMS = "remove_matching_items";
+        String ENUM_ITEM_CODE___REMOVE_MATCHING_ITEMS = "remove_matching_items";
         /** Remove current items whose selected required unique key occurs in the source. Current [a:old,b:old]; source [b:new,c:new]; result [a:old]. */
-        String ENUM_ITEM_CODE__REMOVE_MATCHING_ITEMS_BY_KEY = "remove_matching_items_by_key";
+        String ENUM_ITEM_CODE___REMOVE_MATCHING_ITEMS_BY_KEY = "remove_matching_items_by_key";
         /** Retain only current items equal to a source item, without merging or adding any items. Current [A,B,C]; source [B,D,D]; result [B]. */
-        String ENUM_ITEM_CODE__RETAIN_MATCHING_ITEMS = "retain_matching_items";
+        String ENUM_ITEM_CODE___RETAIN_MATCHING_ITEMS = "retain_matching_items";
         /** Retain only current items whose selected required unique key occurs in the source, without merging or adding. Current [a:old,b:old]; source [b:new,c:new]; result [b:old]. */
-        String ENUM_ITEM_CODE__RETAIN_MATCHING_ITEMS_BY_KEY = "retain_matching_items_by_key";
+        String ENUM_ITEM_CODE___RETAIN_MATCHING_ITEMS_BY_KEY = "retain_matching_items_by_key";
         /** Merge items at corresponding zero-based positions using the matched object policy; retain the current tail and append any extra source items. Current [A,B,C]; source [D,E]; result [D,E,C] for scalar items. */
-        String ENUM_ITEM_CODE__MERGE_BY_INDEX = "merge_by_index";
+        String ENUM_ITEM_CODE___MERGE_BY_INDEX = "merge_by_index";
     }
 
     private final String wireCode;

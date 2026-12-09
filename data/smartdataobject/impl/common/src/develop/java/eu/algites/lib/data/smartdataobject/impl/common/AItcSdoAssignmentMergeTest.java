@@ -303,4 +303,25 @@ public final class AItcSdoAssignmentMergeTest {
             Assert.assertSame(locTarget.getPayload(), locStrategy.name().equals("REPLACE_REFERENCE") ? locIncoming : locCurrent);
         }
     }
+
+    @Test public void setMergeAndProspectiveMemberCollision() {
+        var locOwner = newNode("owner");
+        var locSource = newNode("source");
+        var locTarget = new eu.algites.lib.common.set.AIcBoundedSet<Object>();
+        var locIncoming = new eu.algites.lib.common.set.AIcBoundedSet<Object>();
+        locTarget.addAll(List.of("one", "two"));
+        locIncoming.addAll(List.of("two", "three"));
+        locOwner.setPayload(locTarget);
+        locSource.setPayload(locIncoming);
+        locOwner.mergeReferencesFrom(locSource, AIiSdoMergePolicy.standard());
+        Assert.assertSame(locOwner.getPayload(), locTarget);
+        Assert.assertEquals(new ArrayList<>(locTarget), List.of("one", "two", "three"));
+        var locFirst = newNode("first");
+        var locSecond = newNode("second");
+        var locMembers = new eu.algites.lib.common.set.AIcBoundedSet<Object>();
+        locMembers.addAll(List.of(locFirst, locSecond));
+        locOwner.setPayload(locMembers);
+        Assert.expectThrows(AIxChangeRejectedException.class, () -> locSecond.setId("first"));
+        Assert.assertEquals(locSecond.getId(), "second");
+    }
 }

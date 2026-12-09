@@ -35,8 +35,8 @@ class AIigNameRegexp_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__NAME = 'Name'
-        FIELD_NAME__REGEXP = 'Regexp'
+        FIELD_NAME___NAME = 'Name'
+        FIELD_NAME___REGEXP = 'Regexp'
 
     @AIaDataObjectField(dataFieldName='Name', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, expected_type=str, order=0, min_item_count=1, max_item_count=1, is_empty_allowed=True)
     @abstractmethod

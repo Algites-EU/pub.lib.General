@@ -13,25 +13,25 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier StandardConventionsFile. */
-        String FIELD_NAME__STANDARD_CONVENTIONS_FILE = "StandardConventionsFile";
+        String FIELD_NAME___STANDARD_CONVENTIONS_FILE = "StandardConventionsFile";
         /** Source identifier IdentifierConventions. */
-        String FIELD_NAME__IDENTIFIER_CONVENTIONS = "IdentifierConventions";
+        String FIELD_NAME___IDENTIFIER_CONVENTIONS = "IdentifierConventions";
         /** Source identifier VersionConventions. */
-        String FIELD_NAME__VERSION_CONVENTIONS = "VersionConventions";
+        String FIELD_NAME___VERSION_CONVENTIONS = "VersionConventions";
         /** Source identifier NameFragments. */
-        String FIELD_NAME__NAME_FRAGMENTS = "NameFragments";
+        String FIELD_NAME___NAME_FRAGMENTS = "NameFragments";
         /** Source identifier NameCompositions. */
-        String FIELD_NAME__NAME_COMPOSITIONS = "NameCompositions";
+        String FIELD_NAME___NAME_COMPOSITIONS = "NameCompositions";
         /** Source identifier UniqueIdentifierConventionNames. */
-        String KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES = "UniqueIdentifierConventionNames";
+        String KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES = "UniqueIdentifierConventionNames";
         /** Source identifier name. */
-        String FIELD_NAME__NAME = "name";
+        String FIELD_NAME___NAME = "name";
         /** Source identifier UniqueVersionConventionNames. */
-        String KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES = "UniqueVersionConventionNames";
+        String KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES = "UniqueVersionConventionNames";
         /** Source identifier UniqueNameFragmentNames. */
-        String KEY_ID__UNIQUE_NAME_FRAGMENT_NAMES = "UniqueNameFragmentNames";
+        String KEY_ID___UNIQUE_NAME_FRAGMENT_NAMES = "UniqueNameFragmentNames";
         /** Source identifier UniqueNameCompositionNames. */
-        String KEY_ID__UNIQUE_NAME_COMPOSITION_NAMES = "UniqueNameCompositionNames";
+        String KEY_ID___UNIQUE_NAME_COMPOSITION_NAMES = "UniqueNameCompositionNames";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "StandardConventionsFile", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
@@ -42,7 +42,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     String getStandardConventionsFile();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "IdentifierConventions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_IDENTIFIER_CONVENTION_NAMES, selector = "IdentifierConvention", fields = {CONST.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES, selector = "IdentifierConvention", fields = {CONST.FIELD_NAME___NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "IdentifierConventions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 1, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Named identifier conventions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -50,7 +50,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigIdentifierConventions_1 getIdentifierConventions();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "VersionConventions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_VERSION_CONVENTION_NAMES, selector = "VersionConvention", fields = {CONST.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES, selector = "VersionConvention", fields = {CONST.FIELD_NAME___NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "VersionConventions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 2, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Named version conventions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -58,7 +58,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigVersionConventions_1 getVersionConventions();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameFragments", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_NAME_FRAGMENT_NAMES, selector = "NameFragment", fields = {CONST.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID___UNIQUE_NAME_FRAGMENT_NAMES, selector = "NameFragment", fields = {CONST.FIELD_NAME___NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameFragments", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 3, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Reusable fragment definitions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
@@ -66,7 +66,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     AIigNameFragments_1 getNameFragments();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameCompositions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID__UNIQUE_NAME_COMPOSITION_NAMES, selector = "NameComposition", fields = {CONST.FIELD_NAME__NAME}, required = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID___UNIQUE_NAME_COMPOSITION_NAMES, selector = "NameComposition", fields = {CONST.FIELD_NAME___NAME}, required = true)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameCompositions", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Reusable name composition definitions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation

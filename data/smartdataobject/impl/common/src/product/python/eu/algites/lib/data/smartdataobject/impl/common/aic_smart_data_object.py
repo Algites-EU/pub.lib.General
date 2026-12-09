@@ -1,5 +1,6 @@
 """Format-independent mutable SmartDataObject runtime, separate from deprecated runtime."""
 from __future__ import annotations
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from collections.abc import Mapping
 from functools import lru_cache
 from decimal import Decimal
@@ -66,7 +67,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             self._sdo_child_subscriptions[name] = _SdoChildSubscription(self, name, value)
         from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
         from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
-        if isinstance(value, (AIcBoundedList, AIcMultiMappedList)):
+        from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+        if isinstance(value, (AIcBoundedList, AIcMultiMappedList, AIcBoundedSet)):
             self._sdo_list_subscriptions[name] = _SdoListSubscription(self, name, value)
 
     def _restoreChildSubscriptions(self) -> None:
@@ -302,7 +304,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         definition = field.getDefinition()
         if value is None: return
         from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
-        if isinstance(value, (list, tuple, AIiBoundedList)) and (default_validation or not isinstance(value, AIiBoundedList)):
+        if isinstance(value, (list, tuple, AIiBoundedList, AIiBoundedSet)) and (default_validation or not isinstance(value, (AIiBoundedList, AIiBoundedSet))):
             if definition.min_item_count >= 0 and len(value) < definition.min_item_count or (
                     definition.max_item_count >= 0 and len(value) > definition.max_item_count):
                 raise ValueError('Collection cardinality constraint violated: ' + field.getSemanticFieldName())
@@ -327,12 +329,12 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             if numeric.multiple_of and number % Decimal(numeric.multiple_of) != 0:
                 raise ValueError('Numeric multipleOf constraint violated: ' + field.getSemanticFieldName())
         lst = field.getListConstraints()
-        if isinstance(value, (list, tuple, AIiBoundedList)) and lst is not None:
+        if isinstance(value, (list, tuple, AIiBoundedList, AIiBoundedSet)) and lst is not None:
             if (lst.min_items >= 0 and len(value) < lst.min_items or
                     lst.max_items >= 0 and len(value) > lst.max_items):
                 raise ValueError('List cardinality constraint violated: ' + field.getSemanticFieldName())
-            if lst.unique_items and any(value[i] == value[j]
-                    for i in range(len(value)) for j in range(i + 1, len(value))):
+            items = list(value)
+            if lst.unique_items and any(item in items[:i] for i, item in enumerate(items)):
                 raise ValueError('List uniqueness constraint violated: ' + field.getSemanticFieldName())
         obj = field.getObjectConstraints()
         if isinstance(value, Mapping) and obj is not None:
@@ -380,6 +382,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             ValueError: When the field is unknown or forbidden by its definition.
             TypeError: When the new collection violates the declared field type.
         """
+        if self._isSetField(name):
+            return self._setView(name, mapped, False)
         self._field(name)
         if name in self._sdo_values and (
                 self._sdo_values[name] is None or self._sdo_values[name] is _EMPTY):
@@ -401,6 +405,24 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         self._sdo_collection_views[name] = view
         return view
 
+    def _isSetField(self, name):
+        from typing import get_origin, get_args
+        from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
+        typ = self._field(name).getEffectiveReturnType()
+        candidates = (typ,) + get_args(typ)
+        return any(isinstance(get_origin(t) or t, type) and
+                   issubclass(get_origin(t) or t, AIiBoundedSet) for t in candidates)
+
+    def _setView(self, name, mapped, read_only):
+        from .aic_sdo_set_view import AIcSdoSetView, AIcSdoMultiMappedSetView
+        if name in self._sdo_values and (self._sdo_values[name] is None or self._sdo_values[name] is _EMPTY):
+            return self.get_RawField(name)
+        if not read_only and name in self._sdo_collection_views:
+            return self._sdo_collection_views[name]
+        view = (AIcSdoMultiMappedSetView if mapped else AIcSdoSetView)(self, name, mapped, read_only)
+        if not read_only: self._sdo_collection_views[name] = view
+        return view
+
     def _newCollectionField(self, name: str, mapped: bool):
         """Create an unattached empty collection with schema-derived bounds/indexes."""
         field = self._field(name)
@@ -413,6 +435,13 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                    else definition.max_item_count)
         bounds = dict(min_size=minimum if minimum >= 0 else None,
                       max_size=maximum if maximum >= 0 else None)
+        if self._isSetField(name):
+            from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+            from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+            if mapped:
+                definitions = self._compiledKeyDefinitions(type(self), name)
+                return AIcMultiMappedSet(definitions, dynamic_key_defs=not bool(definitions), **bounds)
+            return AIcBoundedSet(bounds['min_size'], bounds['max_size'])
         if mapped:
             from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
             from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
@@ -434,6 +463,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
 
     def get_ReadOnlyCollectionField(self, name: str, mapped: bool):
         """Return a protected list without changing raw presence or null state."""
+        if self._isSetField(name):
+            return self._setView(name, mapped, True)
         self._field(name)
         if name in self._sdo_values and self._sdo_values[name] is None:
             return None
@@ -472,6 +503,13 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             return AIcSdoReadOnlyMultiMappedList(value)
         if isinstance(value, AIiBoundedList):
             return AIcSdoReadOnlyBoundedList(value)
+        from eu.algites.lib.common.set.aii_multi_mapped_set import AIiMultiMappedSet
+        if isinstance(value, AIiMultiMappedSet):
+            from eu.algites.lib.common.set.aic_read_only_multi_mapped_set import AIcReadOnlyMultiMappedSet
+            return AIcReadOnlyMultiMappedSet(value, AIcSmartDataObject._read_only_value)
+        if isinstance(value, AIiBoundedSet):
+            from eu.algites.lib.common.set.aic_read_only_bounded_set import AIcReadOnlyBoundedSet
+            return AIcReadOnlyBoundedSet(value, AIcSmartDataObject._read_only_value)
         if memo is None:
             memo = {}
         oid = id(value)
@@ -548,7 +586,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                     raise ValueError('Null forbidden')
                 self._validate(field, value)
                 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
-                if isinstance(value, AIiBoundedList) and not value.isValid():
+                if isinstance(value, (AIiBoundedList, AIiBoundedSet)) and not value.isValid():
                     raise ValueError(value.getInvalidStateMessage(None))
             except (ValueError, TypeError) as error:
                 issues.append(AIcdSmartDataValidationIssue(name, 'FIELD_CONSTRAINT', str(error)))
@@ -568,7 +606,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                     visit(child, path + field + '.')
             elif isinstance(value, Mapping):
                 for key, child in value.items(): visit(child, path + str(key) + '.')
-            elif isinstance(value, (list, tuple, AIiBoundedList)):
+            elif isinstance(value, (list, tuple, AIiBoundedList, AIiBoundedSet)):
                 for index, child in enumerate(value): visit(child, path + f'[{index}].')
         visit(self, '')
         return issues
@@ -702,9 +740,11 @@ class _SdoItemSubscription(AIiChangeListener):
     def _validate_indexes(self, event):
         from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
         sub = self.list_subscription
-        if not isinstance(sub.storage, AIcMultiMappedList):
+        from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+        if not isinstance(sub.storage, (AIcMultiMappedList, AIcMultiMappedSet)):
             return
-        for definition in sub.storage._definitions:
+        definitions = sub.storage._delegate._definitions if isinstance(sub.storage, AIcMultiMappedSet) else sub.storage._definitions
+        for definition in definitions:
             if not hasattr(definition, 'prospective_key'):
                 # Non-schema index extractors cannot be evaluated against proposed
                 # state without invoking arbitrary user code on mutated values.
@@ -738,12 +778,20 @@ class _SdoItemSubscription(AIiChangeListener):
                     sub.parent._sdo_change_listeners_manager.afterChange(via_parent)
 
     def beforeChange(self, event):
+        from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+        if isinstance(self.list_subscription.storage, AIcBoundedSet):
+            from .ais_smart_data_object_graph_values import equivalent_after_change
+            items = list(self.list_subscription.storage)
+            if any(equivalent_after_change(item, other, event)
+                   for i, item in enumerate(items) for other in items[:i]):
+                raise ValueError("SDO member change would create duplicate set items")
         self._validate_indexes(event)
         self._propagate(event, True)
 
     def afterChange(self, event):
         from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
         storage = self.list_subscription.storage
-        if isinstance(storage, AIcMultiMappedList):
+        from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+        if isinstance(storage, (AIcMultiMappedList, AIcMultiMappedSet)):
             storage.invalidateIndexes()
         self._propagate(event, False)

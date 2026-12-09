@@ -13,9 +13,9 @@ public interface AIigNameComposition_1 extends eu.algites.lib.data.dataobject.AI
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Segments. */
-        String FIELD_NAME__SEGMENTS = "Segments";
+        String FIELD_NAME___SEGMENTS = "Segments";
         /** Source identifier name. */
-        String FIELD_NAME__NAME = "name";
+        String FIELD_NAME___NAME = "name";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Segments", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

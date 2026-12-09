@@ -12,9 +12,12 @@ IdentifierConventions:
     - name: lower_snake_case_1
       ConversionStyle: lower_snake
       Regexp: (?<identifier>[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*)
+    - name: optionally_qualified_lower_snake_case_1
+      ConversionStyle: optionally_qualified_lower_snake
+      Regexp: (?<identifier>[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*(?::[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*)*)
     - name: upper_snake_case_1
       ConversionStyle: upper_snake
-      Regexp: (?<identifier>[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)*)
+      Regexp: (?<identifier>[A-Z][A-Z0-9]*(?:_{1,3}[A-Z][A-Z0-9]*)*)
     - name: lower_camel_case_1
       ConversionStyle: lower_camel
       Regexp: (?<identifier>[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)*)

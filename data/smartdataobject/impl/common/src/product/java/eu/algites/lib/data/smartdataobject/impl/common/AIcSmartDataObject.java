@@ -3,6 +3,7 @@ package eu.algites.lib.data.smartdataobject.impl.common;
 import eu.algites.lib.common.object.change.AIiChangeListener;
 import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.list.AIcBoundedList;
+import eu.algites.lib.common.set.*;
 import eu.algites.lib.common.list.AIcMultiMappedList;
 import eu.algites.lib.common.list.AIcdListChangeEvent;
 import eu.algites.lib.common.list.AIiKeyDefinition;
@@ -116,6 +117,8 @@ public abstract class AIcSmartDataObject<
             storage = aStorage;
             if (storage instanceof AIcMultiMappedList<?> mapped)
                 ((AIcMultiMappedList<Object>) mapped).addChangeListener(this);
+            else if (storage instanceof AIcBoundedSet<?> set)
+                ((AIcBoundedSet<Object>) set).addChangeListener(this);
             else if (storage instanceof AIcBoundedList<?> bounded)
                 ((AIcBoundedList<Object>) bounded).addChangeListener(this);
             else throw new IllegalArgumentException("Unsupported observable SDO list");
@@ -123,7 +126,7 @@ public abstract class AIcSmartDataObject<
         }
 
         @SuppressWarnings("unchecked")
-        private List<Object> elements() { return (List<Object>) storage; }
+        private List<Object> elements() { return new ArrayList<>((java.util.Collection<Object>) storage); }
 
         private void synchronizeItems() {
             var present = new IdentityHashMap<AIcSmartDataObject<?, ?>, Boolean>();
@@ -147,6 +150,7 @@ public abstract class AIcSmartDataObject<
         void detach() {
             if (storage instanceof AIcMultiMappedList<?> mapped)
                 ((AIcMultiMappedList<Object>) mapped).removeChangeListener(this);
+            else if (storage instanceof AIcBoundedSet<?> set) ((AIcBoundedSet<Object>) set).removeChangeListener(this);
             else ((AIcBoundedList<Object>) storage).removeChangeListener(this);
             for (ItemSubscription sub : items.values()) sub.detach();
             items.clear();
@@ -175,10 +179,14 @@ public abstract class AIcSmartDataObject<
 
             @SuppressWarnings("unchecked")
             private void validateIndexes(AIiSdoChangeEvent aEvent) {
-                if (!(storage instanceof AIcMultiMappedList<?>)) return;
-                AIcMultiMappedList<Object> mapped = (AIcMultiMappedList<Object>) storage;
+                List<AIiKeyDefinition<Object, ?>> locDefinitions;
+                if (storage instanceof AIcMultiMappedList<?> locList)
+                    locDefinitions = ((AIcMultiMappedList<Object>) locList).getKeyDefinitions();
+                else if (storage instanceof AIcMultiMappedSet<?> locSet)
+                    locDefinitions = ((AIcMultiMappedSet<Object>) locSet).getKeyDefinitions();
+                else return;
                 // Validate every unique / required index, not merely one merge key.
-                for (AIiKeyDefinition<Object, ?> definition : mapped.getKeyDefinitions()) {
+                for (AIiKeyDefinition<Object, ?> definition : locDefinitions) {
                     if (!(definition instanceof AIcSdoResolvedKeyDefinition key))
                         throw new IllegalStateException("Untrackable indexed SDO key definition: "
                                 + definition.getId());
@@ -212,11 +220,19 @@ public abstract class AIcSmartDataObject<
             }
 
             @Override public void beforeChange(AIiSdoChangeEvent aEvent) {
+                if (storage instanceof AIcBoundedSet<?>) {
+                    List<Object> locItems = elements();
+                    for (int locI = 0; locI < locItems.size(); locI++)
+                        for (int locJ = locI + 1; locJ < locItems.size(); locJ++)
+                            if (AIsSmartDataObjectGraphValues.equivalentAfterChange(locItems.get(locI), locItems.get(locJ), aEvent))
+                                throw new IllegalArgumentException("SDO member change would create duplicate set items");
+                }
                 validateIndexes(aEvent);
                 propagate(aEvent, true);
             }
             @Override public void afterChange(AIiSdoChangeEvent aEvent) {
                 if (storage instanceof AIcMultiMappedList<?> mapped) mapped.invalidateIndexes();
+                if (storage instanceof AIcMultiMappedSet<?> locSet) locSet.invalidateIndexes();
                 propagate(aEvent, false);
             }
         }
@@ -230,7 +246,7 @@ public abstract class AIcSmartDataObject<
         if (oldList != null) oldList.detach();
         if (aValue instanceof AIcSmartDataObject<?, ?> child)
             childSubscriptions.put(aName, new ChildSubscription(aName, child));
-        if (aValue instanceof AIcBoundedList<?> || aValue instanceof AIcMultiMappedList<?>)
+        if (aValue instanceof AIcBoundedList<?> || aValue instanceof AIcMultiMappedList<?> || aValue instanceof AIcBoundedSet<?>)
             listSubscriptions.put(aName, new ListSubscription(aName, aValue));
     }
 
@@ -596,6 +612,8 @@ public abstract class AIcSmartDataObject<
      */
     protected final Object get_OrCreateCollectionField(String aSemanticFieldName, boolean aMapped) {
         AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
+        if (AIiBoundedSet.class.isAssignableFrom(field.getEffectiveGetter().getReturnType()))
+            return setView(aSemanticFieldName, field, aMapped, false);
         if (values.containsKey(aSemanticFieldName)
                 && (values.get(aSemanticFieldName) == null || values.get(aSemanticFieldName) == EMPTY))
             return get_RawField(aSemanticFieldName);
@@ -670,6 +688,8 @@ public abstract class AIcSmartDataObject<
     @SuppressWarnings("unchecked")
     protected final Object get_ReadOnlyCollectionField(String aSemanticFieldName, boolean aMapped) {
         AIiSmartDataObjectFieldMetadata field = requireField(aSemanticFieldName);
+        if (AIiBoundedSet.class.isAssignableFrom(field.getEffectiveGetter().getReturnType()))
+            return setView(aSemanticFieldName, field, aMapped, true);
         if (values.containsKey(aSemanticFieldName) && values.get(aSemanticFieldName) == null)
             return null;
         final Object virtualEmpty = createEmptyCollection(field, aMapped,
@@ -689,6 +709,36 @@ public abstract class AIcSmartDataObject<
                 (eu.algites.lib.common.list.AIiBoundedList<Object>) source.get());
     }
 
+    @SuppressWarnings("unchecked")
+    private Object setView(String aName, AIiSmartDataObjectFieldMetadata aField, boolean aMapped, boolean aReadOnly) {
+        if (values.containsKey(aName) && (values.get(aName) == null || values.get(aName) == EMPTY))
+            return get_RawField(aName);
+        if (!aReadOnly && collectionViews.containsKey(aName)) return collectionViews.get(aName);
+        java.util.function.Supplier<AIiBoundedSet<Object>> locFactory = () -> {
+            if (aMapped) {
+                var locDefinitions = indexDefinitions(aField);
+                return new AIcMultiMappedSet<>(cardinalityMin(aField), cardinalityMax(aField),
+                        eu.algites.lib.common.list.AInBoundsMutationPolicy.PREVENT_WORSENING,
+                        locDefinitions.isEmpty(), locDefinitions);
+            }
+            AIcBoundedSet<Object> locResult = new AIcBoundedSet<>(cardinalityMin(aField), cardinalityMax(aField));
+            if (!values.containsKey(aName) && get_EffectiveField(aName) instanceof AIiBoundedSet<?> locDefault)
+                locResult.addAll(locDefault);
+            return locResult;
+        };
+        var locEmpty = locFactory.get();
+        java.util.function.Supplier<AIiBoundedSet<Object>> locSource = () ->
+                (AIiBoundedSet<Object>) values.getOrDefault(aName, locEmpty);
+        java.util.function.Consumer<AIiBoundedSet<Object>> locAttach = aValue -> set_RawField(aName, aValue);
+        java.util.function.Function<Object,Object> locProject = aReadOnly
+                ? aValue -> readOnlyValue(aValue, new IdentityHashMap<>()) : aValue -> aValue;
+        Object locView = aMapped
+                ? new AIcSdoMultiMappedSetView<>(locSource, locFactory, locAttach, () -> values.containsKey(aName), aReadOnly, locProject)
+                : new AIcSdoSetView<>(locSource, locFactory, locAttach, () -> values.containsKey(aName), aReadOnly, locProject);
+        if (!aReadOnly) collectionViews.put(aName, locView);
+        return locView;
+    }
+
     private Object createEmptyCollection(AIiSmartDataObjectFieldMetadata field,
             boolean mapped, Integer minimum, Integer maximum) {
         if (mapped) {
@@ -705,6 +755,17 @@ public abstract class AIcSmartDataObject<
      * @param aSemanticFieldName existing semantic field
      * @param aValue decoded value
      */
+    final void populateSetField(String aName, boolean aMapped, java.util.Collection<?> aItems) {
+        var locField = requireField(aName);
+        AIiBoundedSet<Object> locValue = aMapped
+            ? new AIcMultiMappedSet<>(cardinalityMin(locField), cardinalityMax(locField),
+                eu.algites.lib.common.list.AInBoundsMutationPolicy.PREVENT_WORSENING,
+                indexDefinitions(locField).isEmpty(), indexDefinitions(locField))
+            : new AIcBoundedSet<>(cardinalityMin(locField), cardinalityMax(locField));
+        locValue.addAll(aItems);
+        set_RawField(aName, locValue);
+    }
+
     final void populateField(String aSemanticFieldName, Object aValue) {
         set_RawField(aSemanticFieldName, aValue);
     }
@@ -828,7 +889,7 @@ public abstract class AIcSmartDataObject<
         }
         var list = field.getListConstraints();
         if (value instanceof java.util.Collection<?> collection && list != null) {
-            if (!(collection instanceof eu.algites.lib.common.list.AIiBoundedList<?>) &&
+            if (!(collection instanceof eu.algites.lib.common.list.AIiBoundedList<?>) && !(collection instanceof AIiBoundedSet<?>) &&
                     (list.minItems() >= 0 && collection.size() < list.minItems() ||
                      list.maxItems() >= 0 && collection.size() > list.maxItems()) ||
                 list.uniqueItems() && new LinkedHashSet<>(collection).size() != collection.size())
@@ -886,6 +947,8 @@ public abstract class AIcSmartDataObject<
                 try { if (value == null && !field.getDefinition().allowsNull())
                     throw new IllegalArgumentException("Null forbidden");
                     validateValue(field, value);
+                    if (value instanceof AIiBoundedSet<?> locSet && !locSet.isValid())
+                        throw new IllegalArgumentException(locSet.getInvalidStateMessage(null));
                     if (value instanceof eu.algites.lib.common.list.AIiBoundedList<?> bounded && !bounded.isValid())
                         throw new IllegalArgumentException(bounded.getInvalidStateMessage(null));
                 }
@@ -981,6 +1044,10 @@ public abstract class AIcSmartDataObject<
             return new AIcSdoReadOnlyMultiMappedList((eu.algites.lib.common.list.AIiMultiMappedList) indexed);
         if (value instanceof eu.algites.lib.common.list.AIiBoundedList<?> bounded)
             return new AIcSdoReadOnlyBoundedList(bounded);
+        if (value instanceof AIiMultiMappedSet<?> locMappedSet)
+            return new AIcReadOnlyMultiMappedSet((AIiMultiMappedSet) locMappedSet, aItem -> readOnlyValue(aItem, visited));
+        if (value instanceof AIiBoundedSet<?> locSet)
+            return new AIcReadOnlyBoundedSet((AIiBoundedSet) locSet, aItem -> readOnlyValue(aItem, visited));
         if (value instanceof Map<?, ?> source) {
             Map<Object, Object> projected = new LinkedHashMap<>();
             Map<Object, Object> view = Collections.unmodifiableMap(projected);

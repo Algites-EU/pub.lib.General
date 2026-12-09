@@ -35,7 +35,7 @@ NameCompositions:
         - NameFragmentsSegmentValue:
             Kind: identifier
             Content:
-              Convention: lower_snake_case_1
+              Convention: optionally_qualified_lower_snake_case_1
     - name: yamldefs-schema-suffix_1
       Segments:
         - NameFragmentsSegmentValue:

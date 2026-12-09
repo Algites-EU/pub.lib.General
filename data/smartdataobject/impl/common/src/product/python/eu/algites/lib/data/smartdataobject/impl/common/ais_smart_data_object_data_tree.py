@@ -7,6 +7,7 @@ from typing import Any
 from .aic_smart_data_object import AIcSmartDataObject
 from .ais_smart_data_object_choice import choice_contract, variant_fields, select_variant
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
+from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 
 class AIsSmartDataObjectDataTree:
@@ -63,7 +64,7 @@ class AIsSmartDataObjectDataTree:
                     if any(not isinstance(key, str) for key in node):
                         raise ValueError('Data object map keys must be strings')
                     return {key: convert(item, active) for key, item in node.items()}
-                if isinstance(node, (list, tuple, AIiBoundedList)):
+                if isinstance(node, (list, tuple, AIiBoundedList, AIiBoundedSet)):
                     return [convert(item, active) for item in node]
                 raise TypeError('Unsupported data tree value: ' + repr(type(node)))
             finally:

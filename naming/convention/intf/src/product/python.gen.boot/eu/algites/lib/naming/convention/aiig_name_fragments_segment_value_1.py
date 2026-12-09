@@ -43,8 +43,8 @@ class AIigNameFragmentsSegmentValue_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__KIND = 'Kind'
-        FIELD_NAME__CONTENT = 'Content'
+        FIELD_NAME___KIND = 'Kind'
+        FIELD_NAME___CONTENT = 'Content'
 
     @AIaDataObjectField(dataFieldName='Kind', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, order=0, min_item_count=1, max_item_count=1, is_empty_allowed=False)
     @abstractmethod

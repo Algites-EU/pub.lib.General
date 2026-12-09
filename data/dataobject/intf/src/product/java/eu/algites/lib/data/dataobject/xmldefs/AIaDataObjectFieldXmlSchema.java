@@ -19,5 +19,9 @@ public @interface AIaDataObjectFieldXmlSchema {
     /** @return XML QName local name */
     String namespaceLocalName() default "";
     /** @return ELEMENT or ATTRIBUTE representation */
+    /** @return local name of wrapped collection items, or empty for unwrapped fields */
+    String collectionItemElementName() default "";
+    /** @return namespace URI of wrapped collection items (empty means unqualified) */
+    String collectionItemElementNamespace() default "";
     AInXmlValueKind valueKind() default AInXmlValueKind.ELEMENT;
 }

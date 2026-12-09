@@ -36,10 +36,12 @@ class _GraphEquality:
     """Bijection between graph-node identities with unordered backtracking."""
 
     def __init__(self, left_to_right: dict[int, int] | None = None,
-                 right_to_left: dict[int, int] | None = None):
+                 right_to_left: dict[int, int] | None = None, pending=None, snapshots=None):
         """Start a new comparison or clone an existing candidate assignment."""
         self.left_to_right = dict(left_to_right or ())
         self.right_to_left = dict(right_to_left or ())
+        self.pending = pending
+        self.snapshots = {} if snapshots is None else snapshots
 
     def _accept(self, candidate: _GraphEquality) -> None:
         """Install the successful unordered-match pairing into this comparison."""
@@ -54,7 +56,7 @@ class _GraphEquality:
         for index, candidate_value in enumerate(right):
             if index in used:
                 continue
-            trial = _GraphEquality(self.left_to_right, self.right_to_left)
+            trial = _GraphEquality(self.left_to_right, self.right_to_left, self.pending, self.snapshots)
             if mapping:
                 key, value = left[position]
                 other_key, other_value = candidate_value
@@ -66,6 +68,22 @@ class _GraphEquality:
                 self._accept(trial)
                 return True
         return False
+
+    def _fields(self, value):
+        if id(value) not in self.snapshots:
+            fields = dict(value._sdo_values)
+            event = self.pending
+            if event is not None and event.getOrigin() is value:
+                name = event.getFieldName()
+                if not event.willBePresent():
+                    fields.pop(name, None)
+                else:
+                    new = event.getNewValue()
+                    if isinstance(fields.get(name), Set) and isinstance(new, (tuple, list)):
+                        new = _SetSnapshot(new)
+                    fields[name] = new
+            self.snapshots[id(value)] = fields
+        return self.snapshots[id(value)]
 
     def equal(self, left: Any, right: Any) -> bool:
         """Compare graph members, enforcing the existing identity bijection."""
@@ -88,7 +106,7 @@ class _GraphEquality:
         self.left_to_right[left_id] = right_id
         self.right_to_left[right_id] = left_id
         if left_kind == 'sdo':
-            return self.equal(left._sdo_values, right._sdo_values)
+            return self.equal(self._fields(left), self._fields(right))
         if len(left) != len(right):
             return False
         if left_kind == 'map':
@@ -96,6 +114,17 @@ class _GraphEquality:
         if left_kind == 'set':
             return self._match_unordered(list(left), list(right), 0, set(), False)
         return all(self.equal(a, b) for a, b in zip(left, right))
+
+
+class _SetSnapshot(Set):
+    def __init__(self, values): self.values = tuple(values)
+    def __iter__(self): return iter(self.values)
+    def __len__(self): return len(self.values)
+    def __contains__(self, value): return value in self.values
+
+
+def equivalent_after_change(left, right, event):
+    return _GraphEquality(pending=event).equal(left, right)
 
 
 def equivalent(left: Any, right: Any) -> bool:

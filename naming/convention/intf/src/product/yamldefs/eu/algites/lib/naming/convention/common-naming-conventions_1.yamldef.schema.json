@@ -436,6 +436,7 @@
         "lower_flat",
         "upper_flat",
         "lower_snake",
+        "optionally_qualified_lower_snake",
         "upper_snake",
         "lower_camel",
         "upper_camel",

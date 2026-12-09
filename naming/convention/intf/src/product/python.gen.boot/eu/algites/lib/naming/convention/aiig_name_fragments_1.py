@@ -42,7 +42,7 @@ class AIigNameFragments_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME__NAME_FRAGMENT = 'NameFragment'
+        FIELD_NAME___NAME_FRAGMENT = 'NameFragment'
 
     @AIaDataObjectField(dataFieldName='NameFragment', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=AIiMultiMappedList, order=0, min_item_count=0, max_item_count=-1, is_empty_allowed=False)
     @abstractmethod

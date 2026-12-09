@@ -56,7 +56,8 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                 AIaDataObjectFieldXmlSchema field = getter.getDeclaredAnnotation(AIaDataObjectFieldXmlSchema.class);
                 if (field != null && getter.getParameterCount() == 0 && getter.getName().startsWith("get") && getter.getName().length() > 3)
                     fields.put(getter.getName().substring(3), new XmlField(field.namespace(),
-                            field.namespaceLocalName(), field.valueKind() == AInXmlValueKind.ATTRIBUTE));
+                            field.namespaceLocalName(), field.valueKind() == AInXmlValueKind.ATTRIBUTE,
+                            field.collectionItemElementName(), field.collectionItemElementNamespace()));
             }
         }
         if (schema == null && fields.isEmpty()) return Optional.empty();
@@ -114,7 +115,14 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                     continue;
                 }
                 if (value instanceof Iterable<?> items) {
-                    for (Object child : items) append(element, namespace, localName, child, registry, active, depth + 1);
+                    Element locParent = element;
+                    if (descriptor != null && !descriptor.collectionItemElementName().isEmpty()) {
+                        locParent = element.getOwnerDocument().createElementNS(emptyAsNull(namespace), localName);
+                        element.appendChild(locParent);
+                        namespace = descriptor.collectionItemElementNamespace();
+                        localName = descriptor.collectionItemElementName();
+                    }
+                    for (Object child : items) append(locParent, namespace, localName, child, registry, active, depth + 1);
                 } else append(element, namespace, localName, value, registry, active, depth + 1);
             }
         } finally { active.remove(sdo); }
@@ -183,10 +191,30 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                 continue;
             }
             List<Object> values = new ArrayList<>();
-            NodeList nodes = element.getChildNodes();
+            Element locWrapper = null;
+            boolean locWrapped = descriptor != null && !descriptor.collectionItemElementName().isEmpty();
+            if (locWrapped) {
+                NodeList locNodes = element.getChildNodes();
+                for (int locIndex = 0; locIndex < locNodes.getLength(); locIndex++) {
+                    if (locNodes.item(locIndex) instanceof Element locChild && sameName(locChild, namespace, name)) {
+                        if (locWrapper != null) throw new IllegalArgumentException("Repeated XML collection wrapper: " + name);
+                        locWrapper = locChild;
+                    }
+                }
+                if (locWrapper == null) continue;
+                String locNil = locWrapper.getAttributeNS(XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI, "nil");
+                if ("true".equals(locNil) || "1".equals(locNil)) { result.put(field.getDataFieldName(), null); continue; }
+                namespace = descriptor.collectionItemElementNamespace();
+                name = descriptor.collectionItemElementName();
+            }
+            NodeList nodes = (locWrapped ? locWrapper : element).getChildNodes();
             for (int i = 0; i < nodes.getLength(); i++) {
                 Node child = nodes.item(i);
-                if (!(child instanceof Element childElement) || !sameName(childElement, namespace, name)) continue;
+                if (!(child instanceof Element childElement)) continue;
+                if (!sameName(childElement, namespace, name)) {
+                    if (locWrapped) throw new IllegalArgumentException("Unexpected XML collection item: " + childElement.getTagName());
+                    continue;
+                }
                 String nil = childElement.getAttributeNS(XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI, "nil");
                 if ("true".equals(nil) || "1".equals(nil)) { values.add(null); continue; }
                 Class<?> childContract = nestedContract(field.getEffectiveReturnType());
@@ -198,7 +226,7 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                     values.add(decode(childElement, nestedBinding, registry, depth + 1));
                 } else values.add(childElement.getTextContent());
             }
-            if (values.isEmpty()) continue;
+            if (values.isEmpty() && !locWrapped) continue;
             if (java.util.Collection.class.isAssignableFrom(field.getEffectiveGetter().getReturnType()))
                 result.put(field.getDataFieldName(), values);
             else if (values.size() == 1) result.put(field.getDataFieldName(), values.get(0));
@@ -252,7 +280,7 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
     }
 
     /** Immutable XML field QName and node-kind metadata. */
-    public record XmlField(String namespace, String localName, boolean attribute) { }
+    public record XmlField(String namespace, String localName, boolean attribute, String collectionItemElementName, String collectionItemElementNamespace) { }
 
     /** Immutable XML class and field binding metadata. */
     public record XmlMetadata(String namespace, String rootName, Map<String, XmlField> fields)
