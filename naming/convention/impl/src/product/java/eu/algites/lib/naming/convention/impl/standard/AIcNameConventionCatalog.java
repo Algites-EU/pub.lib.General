@@ -474,11 +474,11 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         if (!aCommonId.equals(locSpecific.path("CommonNamingConvention").asText()))
             throw new IllegalArgumentException(aDomain + " naming profile " + aSpecificId
                     + " does not reference selected Common profile " + aCommonId);
-        Set<String> locSharedRoles = Set.of("standard_getter", "standard_setter", "list_getter",
+        Set<String> locSharedRoles = Set.of("standard_getter", "standard_setter", "list_getter", "set_getter",
                 "multi_mapped_list_key_synthetic_getter", "multi_mapped_list_value_synthetic_getter",
                 "positional_item_synthetic_getter", "const_container_interface", "field_name_constant", "key_id_constant", "enum_item_code_constant");
         Set<String> locDomainRoles = aDomain.equals("defs")
-                ? Set.of("synthetic_property_type", "synthetic_list_item_type", "synthetic_map_value_type",
+                ? Set.of("synthetic_property_type", "synthetic_collection_item_type", "synthetic_map_value_type",
                         "synthetic_positional_item_type", "synthetic_choice_variant_type",
                         "synthetic_group_type", "synthetic_inline_enum_type", "string_enum_item", "non_string_enum_item")
                 : Set.of("raw_getter", "raw_presence_checker_method", "raw_unsetter", "raw_empty_setter", "raw_empty_checker_method", "read_only_proxy_class",

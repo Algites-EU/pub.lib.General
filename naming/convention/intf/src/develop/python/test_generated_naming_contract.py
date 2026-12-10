@@ -12,3 +12,21 @@ def test_unified_name_compositions():
 def test_choice_markers_are_not_dataobject_definitions():
     for choice in (AIigNameFragmentsSegmentChoice_1, AIigNameFragmentsSegmentValueContent_1):
         assert '__data_object__' not in vars(choice)
+
+
+def test_generated_mutable_contracts():
+    import importlib
+    for name, module in (
+        ('IdentifierConventions', 'identifier_conventions'),
+        ('NameCompositions', 'name_compositions'),
+        ('NameFragments', 'name_fragments'),
+        ('VersionConventions', 'version_conventions'),
+        ('CommonNamingConventions', 'common_naming_conventions'),
+        ('StandardConventions', 'standard_conventions'),
+    ):
+        base = 'eu.algites.lib.naming.convention.'
+        read = getattr(importlib.import_module(base + 'aiig_' + module + '_1'), 'AIig' + name + '_1')
+        mutable = getattr(importlib.import_module(base + 'impl.intf.aiigd_' + module + '_1'), 'AIigd' + name + '_1')
+        impl = getattr(importlib.import_module(base + 'impl.aicgd_' + module + '_1'), 'AIcgd' + name + '_1')
+        assert issubclass(mutable, read)
+        assert issubclass(impl, mutable)

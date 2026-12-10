@@ -1,6 +1,0 @@
-$schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact-set_1.yamldef.schema.json
-
-ArtifactSet:
-  Name: Observation
-
-GroupId: eu.algites.lib.observation

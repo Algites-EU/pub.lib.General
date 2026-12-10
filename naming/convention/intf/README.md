@@ -45,22 +45,7 @@ contract per type, without technology-specific interface projections.
 The current repository snapshot has already been promoted from real generated
 sources, so rechecking it must not depend on a removed historical manifest.
 
-The initial naming compiler phase uses `java.gen.boot` instead of `java.gen`
-so Java classes are not compiled twice. The SDO CLI is then built from source;
-its normal Java/Python generation runs on the read-only interfaces, and only
-after the complete successful build does
-`devops/bootstrap/promote-naming-gen-boot.py --refresh` replace **both**
-`gen.boot` snapshots from the genuine `*.gen` outputs. The second Gradle
-invocation selects `java.gen` rather than the interim `java.gen.boot` seed;
-refresh happens after verification but before Maven Local promotion. The guard `--check` validates the complete Java/Python ABI source
-snapshots directly, checking required read-only and writable roles and
-rejecting historical technology-specific projections. No hash manifest,
-checked-in generated-file list, or other persistent build metadata is used.
-`--refresh` regenerates the snapshots from complete `*.gen` output using
-staged directory replacement and never writes such a manifest. Missing or
-incomplete snapshots remain a fatal error; they are never silently rebuilt
-from stale historical files.
-
-This special handling applies to `naming.convention.intf` only and to the
-interim bootstrap, not to unrelated libraries or a future standard Gradle
-builder. No generated `*.gen` files are edited manually.
+The common bootstrap selects `*.gen.boot` for the seed phase and `*.gen`
+for final builds. After successful final compilation and publication verification,
+it replaces existing snapshots from the complete generated trees, without a
+manifest or artifact-specific promotion script. No generated `*.gen` files are edited manually.

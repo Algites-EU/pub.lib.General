@@ -462,11 +462,11 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         if specific.get('CommonNamingConvention') != common_id:
             raise ValueError(f'{domain} naming profile {specific_id} does not reference '
                              f'selected Common profile {common_id}')
-        common_roles = {'standard_getter', 'standard_setter', 'list_getter',
+        common_roles = {'standard_getter', 'standard_setter', 'list_getter', 'set_getter',
                         'multi_mapped_list_key_synthetic_getter',
                         'multi_mapped_list_value_synthetic_getter',
                         'positional_item_synthetic_getter', 'const_container_interface', 'field_name_constant', 'key_id_constant', 'enum_item_code_constant'}
-        defs_roles = {'synthetic_property_type', 'synthetic_list_item_type',
+        defs_roles = {'synthetic_property_type', 'synthetic_collection_item_type',
                       'synthetic_map_value_type', 'synthetic_positional_item_type',
                       'synthetic_choice_variant_type', 'synthetic_group_type',
                       'synthetic_inline_enum_type',

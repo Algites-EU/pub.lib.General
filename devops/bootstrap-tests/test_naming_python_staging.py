@@ -60,9 +60,11 @@ def test_complete_generated_tree_selected(monkeypatch, naming, tmp_path):
     assert stage(naming, tmp_path / 'generated') == 'GENERATED\n'
 
 
-def test_incomplete_generated_tree_fails_without_explicit_seed_phase(monkeypatch, naming, tmp_path):
+def test_empty_generated_tree_fails_without_explicit_seed_phase(monkeypatch, naming, tmp_path):
     monkeypatch.delenv('MODUSTRO_BOOTSTRAP_SDO_ABI_SEED', raising=False)
-    with pytest.raises(ValueError, match='Incomplete generated sources'):
+    _, artifact, _, path = naming
+    (artifact / 'src/product/python.gen' / path).unlink()
+    with pytest.raises(ValueError, match='Empty source root'):
         stage(naming, tmp_path / 'fallback')
 
 

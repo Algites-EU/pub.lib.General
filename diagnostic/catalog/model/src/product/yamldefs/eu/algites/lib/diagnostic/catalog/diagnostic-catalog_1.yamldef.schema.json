@@ -1,0 +1,87 @@
+{
+  "$schema": "https://defs.dev.algites.eu/api/jsonmetadefs/eu/algites/lib/common/defs/2020-12/dialect_1.jsonmetadef.schema.json",
+  "$id": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.yamldef.schema.json",
+  "title": "Diagnostic catalog",
+  "x-algites-schema-id": "eu.algites.lib.diagnostic.catalog.diagnostic-catalog",
+  "x-algites-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DiagnosticInformationDefinition"
+      }
+    }
+  },
+  "required": [
+    "Id"
+  ],
+  "$defs": {
+    "DiagnosticInformationParameterType": {
+      "type": "string",
+      "enum": [
+        "STRING",
+        "INTEGER",
+        "NUMBER",
+        "BOOLEAN"
+      ]
+    },
+    "DiagnosticInformationParameterDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "Type": {
+          "$ref": "#/$defs/DiagnosticInformationParameterType"
+        },
+        "Description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "Id",
+        "Type"
+      ]
+    },
+    "DiagnosticInformationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DiagnosticInformationParameterDefinition"
+          }
+        },
+        "DocumentationUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "Id",
+        "Message"
+      ]
+    }
+  }
+}

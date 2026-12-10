@@ -1,0 +1,65 @@
+package eu.algites.lib.diagnostic.catalog;
+
+/**
+ * Contract for DiagnosticInformationDefinition.
+ *
+ * <p>Canonical identity: {https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd}DiagnosticInformationDefinition; version: 1.</p>
+ */
+@eu.algites.lib.data.dataobject.jsondefs.AIaDataObjectJsonSchema(schemaId = "eu.algites.lib.diagnostic.catalog.diagnostic-catalog#/$defs/DiagnosticInformationDefinition", schemaVersion = 1)
+@eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.diagnostic.catalog.diagnostic-catalog#/$defs/DiagnosticInformationDefinition", schemaVersion = 1)
+@eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DiagnosticInformationDefinition")
+@eu.algites.lib.data.dataobject.AIaDataObject(description = "DiagnosticInformationDefinition")
+public interface AIigDiagnosticInformationDefinition_1 extends eu.algites.lib.data.dataobject.AIiDataObject {
+    /** Canonical key IDs and field names for this DataObject. */
+    interface CONST {
+        /** Source identifier Id. */
+        String FIELD_NAME___ID = "Id";
+        /** Source identifier Message. */
+        String FIELD_NAME___MESSAGE = "Message";
+        /** Source identifier Hint. */
+        String FIELD_NAME___HINT = "Hint";
+        /** Source identifier Parameters. */
+        String FIELD_NAME___PARAMETERS = "Parameters";
+        /** Source identifier DocumentationUrl. */
+        String FIELD_NAME___DOCUMENTATION_URL = "DocumentationUrl";
+    }
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Id", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Id", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 0, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field Id. Field is required; cardinality 1..1.
+     * @return field value in its canonical representation
+     */
+    String getId();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Message", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Message", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 1, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field Message. Field is required; cardinality 1..1.
+     * @return field value in its canonical representation
+     */
+    String getMessage();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Hint", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Hint", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 2, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field Hint. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getHint();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Parameters", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Parameters", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 3, minItemCount = 0, maxItemCount = -1)
+    /** Value of schema field Parameters. Field is optional; cardinality 0..-1.
+     * @return field value in its canonical representation
+     */
+    eu.algites.lib.common.list.AIiBoundedList<? extends AIigDiagnosticInformationParameterDefinition_1> getParametersList();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DocumentationUrl", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DocumentationUrl", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field DocumentationUrl. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getDocumentationUrl();
+
+}
