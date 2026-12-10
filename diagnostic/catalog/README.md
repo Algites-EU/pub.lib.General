@@ -42,3 +42,9 @@ the artifacts that own the diagnostic definitions.
 This refactoring changes the schema identity, namespace, artifact coordinates,
 and the catalog collection field from `Items` to `Definitions`. Existing catalog
 files and clients must migrate; no legacy alias is provided.
+
+## Packaged catalog loading
+
+`AIsDiagnosticCatalogLoader` loads an explicitly selected YAML resource into the generated catalog model and constructs the validated immutable runtime catalog. Java accepts a resource URL; Python accepts a Traversable or a package and filename. The provider selects the resource, and the loader checks that its ID matches the requested category. Missing resources, malformed YAML, duplicate keys and invalid definitions fail rather than returning an empty fallback catalog.
+
+Code generation providers ship `catalog-error.yml`, `catalog-warning.yml`, `catalog-info.yml`, `catalog-debug.yml` and `catalog-trace.yml` in their own product config roots. These resources are packaged by the standard artifact build. The initial catalogs contain empty definition lists; migration of diagnostic call sites and messages is a separate task.

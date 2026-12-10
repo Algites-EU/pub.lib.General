@@ -22,6 +22,14 @@ Dependencies:
     - develop_implementation
 - DependencyKind: java
   Items:
+  - GroupId: com.fasterxml.jackson.core
+    ArtifactId: jackson-databind
+    Usages: [product_implementation]
+    VersionRequirement: {Exact: "2.18.3"}
+  - GroupId: com.fasterxml.jackson.dataformat
+    ArtifactId: jackson-dataformat-yaml
+    Usages: [product_implementation]
+    VersionRequirement: {Exact: "2.18.3"}
   - GroupId: org.testng
     ArtifactId: testng
     Usages:
@@ -36,6 +44,10 @@ Dependencies:
       MaximumStrict: true
 - DependencyKind: python
   Items:
+  - ArtifactId: pyyaml
+    Usages: [product_implementation]
+    VersionRequirement:
+      Minimum: {Version: "6.0", Inclusive: true}
   - ArtifactId: pytest
     Usages:
     - develop_implementation
