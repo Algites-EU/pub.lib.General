@@ -1,0 +1,45 @@
+$schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
+Artifact:
+  Name: Observation catalog impl
+  TechnologyKinds:
+    Items:
+    - TechnologyKind: java
+    - TechnologyKind: python
+Dependencies:
+- DependencyKind: modustro
+  Items:
+  - GroupId: eu.algites.lib.observation
+    ArtifactId: pub.lib.General_observation.catalog.intf
+    Usages:
+    - product_api
+  - GroupId: eu.algites.lib.observation
+    ArtifactId: pub.lib.General_observation.catalog.model
+    Usages:
+    - product_api
+- DependencyKind: java
+  Items:
+  - GroupId: org.testng
+    ArtifactId: testng
+    Usages:
+    - develop_implementation
+    VersionRequirement:
+      Minimum:
+        Version: 7.0.0
+        Inclusive: true
+      Maximum:
+        Version: 8.0.0
+        Inclusive: false
+      MaximumStrict: true
+- DependencyKind: python
+  Items:
+  - ArtifactId: pytest
+    Usages:
+    - develop_implementation
+    VersionRequirement:
+      Minimum:
+        Version: '8.0'
+        Inclusive: true
+      Maximum:
+        Version: '10.0'
+        Inclusive: false
+      MaximumStrict: true

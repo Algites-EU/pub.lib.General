@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/observation/catalog/observation-catalog_1.xsd" targetNamespace="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/observation/catalog/observation-catalog_1.xsd" version="1" elementFormDefault="qualified">
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ParameterId">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z_][A-Za-z0-9_]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ObservationParameterType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="STRING"/>
+      <xs:enumeration value="INTEGER"/>
+      <xs:enumeration value="NUMBER"/>
+      <xs:enumeration value="BOOLEAN"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="ObservationParameterDefinition">
+    <xs:sequence>
+      <xs:element name="Id" type="tns:ParameterId" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="Type" type="tns:ObservationParameterType" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="Description" type="xs:string" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="ObservationCatalogItem">
+    <xs:sequence>
+      <xs:element name="Id" type="tns:NonEmptyString" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="Message" type="tns:NonEmptyString" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="Hint" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="Parameters" type="tns:ObservationParameterDefinition" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="DocumentationUrl" type="xs:anyURI" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="ObservationCatalog">
+    <xs:sequence>
+      <xs:element name="Id" type="tns:NonEmptyString" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="Items" type="tns:ObservationCatalogItem" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ObservationCatalog" type="tns:ObservationCatalog"/>
+</xs:schema>
