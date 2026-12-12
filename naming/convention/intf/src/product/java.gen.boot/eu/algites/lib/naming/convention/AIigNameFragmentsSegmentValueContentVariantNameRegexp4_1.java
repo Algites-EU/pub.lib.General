@@ -21,7 +21,7 @@ public record AIigNameFragmentsSegmentValueContentVariantNameRegexp4_1(AIigNameR
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameRegexp", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameRegexp", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameRegexp", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false)
     /** @return Value of NameRegexp (required) */
     public AIigNameRegexp_1 getNameRegexp() { return field1; }
 }

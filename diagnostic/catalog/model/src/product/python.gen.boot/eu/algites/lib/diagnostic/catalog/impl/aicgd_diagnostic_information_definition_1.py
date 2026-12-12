@@ -119,6 +119,138 @@ class AIcgdDiagnosticInformationDefinition_1(AIcSmartDataObject, AIigdDiagnostic
     def _isEmpty_DocumentationUrl(self):
         return self.isEmpty_Field('DocumentationUrl')
 
+    def getLifecycleStatus(self):
+        return self.get_EffectiveField('LifecycleStatus')
+
+    def setLifecycleStatus(self, a_value):
+        self.set_RawField('LifecycleStatus', a_value)
+
+    def _getRaw_LifecycleStatus(self):
+        return self.get_RawField('LifecycleStatus')
+
+    def _isPresent_LifecycleStatus(self):
+        return self.isPresent_Field('LifecycleStatus')
+
+    def _unset_LifecycleStatus(self):
+        self.unset_Field('LifecycleStatus')
+
+    def getIntroducedInVersion(self):
+        return self.get_EffectiveField('IntroducedInVersion')
+
+    def setIntroducedInVersion(self, a_value):
+        self.set_RawField('IntroducedInVersion', a_value)
+
+    def _getRaw_IntroducedInVersion(self):
+        return self.get_RawField('IntroducedInVersion')
+
+    def _isPresent_IntroducedInVersion(self):
+        return self.isPresent_Field('IntroducedInVersion')
+
+    def _unset_IntroducedInVersion(self):
+        self.unset_Field('IntroducedInVersion')
+
+    def _setEmpty_IntroducedInVersion(self):
+        self.set_EmptyField('IntroducedInVersion')
+
+    def _isEmpty_IntroducedInVersion(self):
+        return self.isEmpty_Field('IntroducedInVersion')
+
+    def getDeprecatedInVersion(self):
+        return self.get_EffectiveField('DeprecatedInVersion')
+
+    def setDeprecatedInVersion(self, a_value):
+        self.set_RawField('DeprecatedInVersion', a_value)
+
+    def _getRaw_DeprecatedInVersion(self):
+        return self.get_RawField('DeprecatedInVersion')
+
+    def _isPresent_DeprecatedInVersion(self):
+        return self.isPresent_Field('DeprecatedInVersion')
+
+    def _unset_DeprecatedInVersion(self):
+        self.unset_Field('DeprecatedInVersion')
+
+    def _setEmpty_DeprecatedInVersion(self):
+        self.set_EmptyField('DeprecatedInVersion')
+
+    def _isEmpty_DeprecatedInVersion(self):
+        return self.isEmpty_Field('DeprecatedInVersion')
+
+    def getRetiredInVersion(self):
+        return self.get_EffectiveField('RetiredInVersion')
+
+    def setRetiredInVersion(self, a_value):
+        self.set_RawField('RetiredInVersion', a_value)
+
+    def _getRaw_RetiredInVersion(self):
+        return self.get_RawField('RetiredInVersion')
+
+    def _isPresent_RetiredInVersion(self):
+        return self.isPresent_Field('RetiredInVersion')
+
+    def _unset_RetiredInVersion(self):
+        self.unset_Field('RetiredInVersion')
+
+    def _setEmpty_RetiredInVersion(self):
+        self.set_EmptyField('RetiredInVersion')
+
+    def _isEmpty_RetiredInVersion(self):
+        return self.isEmpty_Field('RetiredInVersion')
+
+    def getNotice(self):
+        return self.get_EffectiveField('Notice')
+
+    def setNotice(self, a_value):
+        self.set_RawField('Notice', a_value)
+
+    def _getRaw_Notice(self):
+        return self.get_RawField('Notice')
+
+    def _isPresent_Notice(self):
+        return self.isPresent_Field('Notice')
+
+    def _unset_Notice(self):
+        self.unset_Field('Notice')
+
+    def _setEmpty_Notice(self):
+        self.set_EmptyField('Notice')
+
+    def _isEmpty_Notice(self):
+        return self.isEmpty_Field('Notice')
+
+    def getReplacedByDefinitionIdsList(self):
+        return self.get_OrCreateCollectionField('ReplacedByDefinitionIdsList', False)
+
+    def _getRaw_ReplacedByDefinitionIdsList(self):
+        return self.get_RawField('ReplacedByDefinitionIdsList')
+
+    def _isPresent_ReplacedByDefinitionIdsList(self):
+        return self.isPresent_Field('ReplacedByDefinitionIdsList')
+
+    def _unset_ReplacedByDefinitionIdsList(self):
+        self.unset_Field('ReplacedByDefinitionIdsList')
+
+    def getSymbolicName(self):
+        return self.get_EffectiveField('SymbolicName')
+
+    def setSymbolicName(self, a_value):
+        self.set_RawField('SymbolicName', a_value)
+
+    def _getRaw_SymbolicName(self):
+        return self.get_RawField('SymbolicName')
+
+    def _isPresent_SymbolicName(self):
+        return self.isPresent_Field('SymbolicName')
+
+    def _unset_SymbolicName(self):
+        self.unset_Field('SymbolicName')
+
+    def _setEmpty_SymbolicName(self):
+        self.set_EmptyField('SymbolicName')
+
+    def _isEmpty_SymbolicName(self):
+        return self.isEmpty_Field('SymbolicName')
+
     def __init__(self, aMapping=None):
         """Initialize writable semantic fields and one stable read-only proxy."""
         super().__init__(aMapping)
@@ -153,3 +285,31 @@ class AIcgdDiagnosticInformationDefinition_1(AIcSmartDataObject, AIigdDiagnostic
         def getDocumentationUrl(self):
             """Return a non-mutating read-only view of DocumentationUrl."""
             return self._getReadOnlyEffectiveField('DocumentationUrl')
+
+        def getLifecycleStatus(self):
+            """Return a non-mutating read-only view of LifecycleStatus."""
+            return self._getReadOnlyEffectiveField('LifecycleStatus')
+
+        def getIntroducedInVersion(self):
+            """Return a non-mutating read-only view of IntroducedInVersion."""
+            return self._getReadOnlyEffectiveField('IntroducedInVersion')
+
+        def getDeprecatedInVersion(self):
+            """Return a non-mutating read-only view of DeprecatedInVersion."""
+            return self._getReadOnlyEffectiveField('DeprecatedInVersion')
+
+        def getRetiredInVersion(self):
+            """Return a non-mutating read-only view of RetiredInVersion."""
+            return self._getReadOnlyEffectiveField('RetiredInVersion')
+
+        def getNotice(self):
+            """Return a non-mutating read-only view of Notice."""
+            return self._getReadOnlyEffectiveField('Notice')
+
+        def getReplacedByDefinitionIdsList(self):
+            """Return a non-mutating read-only view of ReplacedByDefinitionIdsList."""
+            return self._getReadOnlyCollectionField('ReplacedByDefinitionIdsList', False)
+
+        def getSymbolicName(self):
+            """Return a non-mutating read-only view of SymbolicName."""
+            return self._getReadOnlyEffectiveField('SymbolicName')

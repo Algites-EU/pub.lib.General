@@ -1,0 +1,3 @@
+eu.algites.lib.common.object.rendering.AIcStandardRenderingOutputPurposeResolverFactory
+eu.algites.lib.common.object.rendering.AIcStandardRenderingOutputFormatResolverFactory
+eu.algites.lib.common.object.rendering.AIcStandardRenderingOutputLocaleResolverFactory

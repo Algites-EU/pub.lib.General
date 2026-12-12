@@ -13,6 +13,12 @@ Artifact:
 Dependencies:
   - DependencyKind: modustro
     Items:
+      - GroupId: eu.algites.lib.object
+        ArtifactId: pub.lib.General_object.fieldlabel
+        Usages: [product_api]
+      - GroupId: eu.algites.lib.collection
+        ArtifactId: pub.lib.General_collection.intf
+        Usages: [product_api]
       # XMLDEFS imports this documentation vocabulary during Defs Codegen.
       # Build-time only: the documentation/intf artifact is Java-only and must
       # not become a Python runtime/package dependency of naming contracts.

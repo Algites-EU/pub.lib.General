@@ -5,9 +5,10 @@ A catalog records known diagnostic definitions, independently of severity, loggi
 ## Example
 
 ```yaml
-Id: eu.algites.tool.codegen.defs
+Id: ALG-CDG-DEFS-WRN
 Definitions:
-  - Id: DEFS-SCHEMA-001
+  - Id: ALG-CDG-DEFS-WRN-00001
+    LifecycleStatus: ACTIVE
     Parameters:
       - Id: SchemaPath
         Type: STRING
@@ -35,7 +36,7 @@ additional provider wrapper is required. The context type is
 `AIiCategoryProviderResolutionContext` (null/None when unused). Register concrete
 factories using the existing CPDiscovery metadata and service registration.
 For example, consumers may select provider `algites-default` and category
-`algites-codegen-defs-warning`. Categories are opaque to the catalog; no severity
+`ALG-CDG-DEFS-WRN`. Categories are opaque to the catalog; no severity
 or logging policy is inferred from their names. Concrete factories belong to
 the artifacts that own the diagnostic definitions.
 
@@ -48,3 +49,36 @@ files and clients must migrate; no legacy alias is provided.
 `AIsDiagnosticCatalogLoader` loads an explicitly selected YAML resource into the generated catalog model and constructs the validated immutable runtime catalog. Java accepts a resource URL; Python accepts a Traversable or a package and filename. The provider selects the resource, and the loader checks that its ID matches the requested category. Missing resources, malformed YAML, duplicate keys and invalid definitions fail rather than returning an empty fallback catalog.
 
 Code generation providers ship `catalog-error.yml`, `catalog-warning.yml`, `catalog-info.yml`, `catalog-debug.yml` and `catalog-trace.yml` in their own product config roots. These resources are packaged by the standard artifact build. The initial catalogs contain empty definition lists; migration of diagnostic call sites and messages is a separate task.
+
+
+## Definition lifecycle and identifiers
+
+Every definition must declare `LifecycleStatus`: `ACTIVE`, `DEPRECATED` or
+`RETIRED`. The optional string fields `IntroducedInVersion`,
+`DeprecatedInVersion` and `RetiredInVersion` record versions without imposing
+a versioning scheme. `ReplacedByDefinitionIds` is an optional list of successor
+definition IDs. `Notice` is optional historical context, distinct from the
+actionable Hint. It is not a message template. Lifecycle metadata does not
+suppress diagnostic creation or alter severity. The runtime catalog snapshots the complete definition metadata as well as
+rendering data.
+
+Use the catalog ID followed by a hyphen and a five-digit sequence for new
+Codegen definitions (for example `ALG-CDG-DEFS-WRN-00001`). The loader warns
+on a prefix mismatch but continues loading; invalid status and other invalid
+definitions still fail. The prefix check does not enforce the numeric suffix.
+
+Codegen category IDs have the form `ALG-CDG-{CMN|DEFS|SDO}-{FTL|ERR|WRN|INF|DBG|TRC}`.
+Provider IDs and resource filenames are unchanged. FATAL categories identify unrecoverable generator operation failures; their
+handling is the responsibility of the consuming generator.
+
+
+## Inspecting definitions
+
+Use `getDefinition(aDefinitionId)` for exact-ID lookup. It returns the generated
+read-only definition contract, or null (Java) / None (Python) when the definition
+does not exist. Use `getDefinitions()` to retrieve all definitions in declaration
+order, including deprecated and retired definitions. Java returns an unmodifiable
+List; Python returns a tuple. Empty catalogs return an empty collection.
+Both access methods expose the same read-only definition snapshots, including
+parameter definitions and lifecycle metadata. Subsequent changes to the input
+model do not affect the snapshots or diagnostic creation.

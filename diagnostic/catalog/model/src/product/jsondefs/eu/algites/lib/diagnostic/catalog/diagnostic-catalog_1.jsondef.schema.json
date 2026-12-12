@@ -76,11 +76,50 @@
         "DocumentationUrl": {
           "type": "string",
           "format": "uri"
+        },
+        "LifecycleStatus": {
+          "$ref": "#/$defs/LifecycleStatus"
+        },
+        "IntroducedInVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "DeprecatedInVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "RetiredInVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Notice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ReplacedByDefinitionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "SymbolicName": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
         }
       },
       "required": [
         "Id",
-        "Message"
+        "Message",
+        "LifecycleStatus"
+      ]
+    },
+    "LifecycleStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "DEPRECATED",
+        "RETIRED"
       ]
     }
   }

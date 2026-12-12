@@ -22,7 +22,7 @@ public class AItcDiagnosticCatalogTest {
     }
     private static AIigDiagnosticInformationDefinition_1 item(String aMessage, String aHint, List<AIigDiagnosticInformationParameterDefinition_1> aParams) {
         var locFields = new HashMap<String, Object>();
-        locFields.put("getId", "item"); locFields.put("getMessage", aMessage); locFields.put("getHint", aHint);
+        locFields.put("getLifecycleStatus", AIngLifecycleStatus_1.ACTIVE); locFields.put("getId", "item"); locFields.put("getMessage", aMessage); locFields.put("getHint", aHint);
         locFields.put("getParametersList", list(aParams));
         return contract(AIigDiagnosticInformationDefinition_1.class, locFields);
     }
@@ -104,5 +104,46 @@ public class AItcDiagnosticCatalogTest {
             java.nio.file.Files.deleteIfExists(locService.getParent().getParent());
             java.nio.file.Files.deleteIfExists(locRoot);
         }
+    }
+    @Test public void definitionLookupSnapshot() {
+        var locCatalog = new eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticCatalog_1();
+        locCatalog.setId("test");
+        var locItem = new eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticInformationDefinition_1();
+        locItem.setId("first");
+        locItem.setMessage("First");
+        locItem.setLifecycleStatus(AIngLifecycleStatus_1.ACTIVE);
+        locItem.setNotice("Original notice");
+        locItem.setIntroducedInVersion("1.0");
+        locItem.getReplacedByDefinitionIdsList().add("successor");
+        var locParam = new eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticInformationParameterDefinition_1();
+        locParam.setId("Name");
+        locParam.setType(AIngDiagnosticInformationParameterType_1.STRING);
+        locParam.setDescription("Original description");
+        locItem.getParametersList().add(locParam);
+        locCatalog.getDefinitionsList().add(locItem);
+        var locSecond = new eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticInformationDefinition_1();
+        locSecond.setId("second");
+        locSecond.setMessage("Second");
+        locSecond.setLifecycleStatus(AIngLifecycleStatus_1.RETIRED);
+        locCatalog.getDefinitionsList().add(locSecond);
+        var locRuntime = new AIcDiagnosticCatalog(locCatalog);
+        var locRead = locRuntime.getDefinition("first");
+        assertSame(locRead, locRuntime.getDefinitions().get(0));
+        assertEquals(locRuntime.getDefinitions().stream().map(AIigDiagnosticInformationDefinition_1::getId).toList(), List.of("first", "second"));
+        assertNull(locRuntime.getDefinition("missing"));
+        assertEquals(locRuntime.getDefinition("second").getLifecycleStatus(), AIngLifecycleStatus_1.RETIRED);
+        locItem.setNotice("Changed");
+        locItem.setMessage("Changed");
+        locParam.setDescription("Changed");
+        locItem.getReplacedByDefinitionIdsList().clear();
+        locCatalog.getDefinitionsList().clear();
+        assertEquals(locRead.getNotice(), "Original notice");
+        assertEquals(locRead.getIntroducedInVersion(), "1.0");
+        assertEquals(locRead.getParametersList().get(0).getDescription(), "Original description");
+        assertEquals(locRead.getReplacedByDefinitionIdsList().get(0), "successor");
+        assertEquals(locRuntime.create("first", Map.of("Name", "a")).message(), "First");
+        expectThrows(UnsupportedOperationException.class, () -> locRuntime.getDefinitions().clear());
+        expectThrows(UnsupportedOperationException.class, () -> locRead.getReplacedByDefinitionIdsList().add("changed"));
+        assertTrue(new AIcDiagnosticCatalog(locCatalog).getDefinitions().isEmpty());
     }
 }

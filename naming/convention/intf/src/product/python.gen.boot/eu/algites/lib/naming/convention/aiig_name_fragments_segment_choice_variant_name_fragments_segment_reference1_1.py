@@ -36,7 +36,7 @@ class AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentReference1_1(AIig
         if self.field1 is None:
             raise ValueError('NameFragmentsSegmentReference' + " is required")
 
-    @AIaDataObjectField(dataFieldName='NameFragmentsSegmentReference', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='NameFragmentsSegmentReference', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getNameFragmentsSegmentReference(self) -> AIigNameFragmentsSegmentReference_1:
         """Return field NameFragmentsSegmentReference."""
         return self.field1

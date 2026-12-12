@@ -21,7 +21,7 @@ public record AIigNameFragmentsSegmentValueContentVariantCustomConventionRegexp3
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "CustomConventionRegexp", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "CustomConventionRegexp", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "CustomConventionRegexp", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false)
     /** @return Value of CustomConventionRegexp (required) */
     public String getCustomConventionRegexp() { return field1; }
 }

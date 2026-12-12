@@ -18,6 +18,13 @@
       <xs:enumeration value="BOOLEAN"/>
     </xs:restriction>
   </xs:simpleType>
+  <xs:simpleType name="LifecycleStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ACTIVE"/>
+      <xs:enumeration value="DEPRECATED"/>
+      <xs:enumeration value="RETIRED"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:complexType name="DiagnosticInformationParameterDefinition">
     <xs:sequence>
       <xs:element name="Id" type="tns:ParameterId" minOccurs="1" maxOccurs="1"/>
@@ -32,6 +39,13 @@
       <xs:element name="Hint" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
       <xs:element name="Parameters" type="tns:DiagnosticInformationParameterDefinition" minOccurs="0" maxOccurs="unbounded"/>
       <xs:element name="DocumentationUrl" type="xs:anyURI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="LifecycleStatus" type="tns:LifecycleStatus" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="IntroducedInVersion" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="DeprecatedInVersion" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="RetiredInVersion" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="Notice" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="ReplacedByDefinitionIds" type="tns:NonEmptyString" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="SymbolicName" type="tns:NonEmptyString" minOccurs="0" maxOccurs="1"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="DiagnosticCatalog">

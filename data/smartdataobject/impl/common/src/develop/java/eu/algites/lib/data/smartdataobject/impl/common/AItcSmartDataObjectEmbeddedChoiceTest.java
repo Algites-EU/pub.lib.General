@@ -27,11 +27,11 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
     }
     sealed interface Choice extends AIiDataObject permits Ids, Complex { }
     record Ids(AIiBoundedList<? extends TechnologyKind> field1) implements Choice {
-        @AIaDataObjectField(dataFieldName="TechnologyKindIds", order=0, presence=AInFieldPresenceKind.REQUIRED)
+        @AIaDataObjectField(dataFieldName="TechnologyKindIds", order=0, presence=AInFieldPresenceKind.REQUIRED, allowsNull=false)
         public AIiBoundedList<? extends TechnologyKind> getTechnologyKindIds() { return field1; }
     }
     record Complex(Full field1) implements Choice {
-        @AIaDataObjectField(dataFieldName="TechnologyKinds", order=0, presence=AInFieldPresenceKind.REQUIRED)
+        @AIaDataObjectField(dataFieldName="TechnologyKinds", order=0, presence=AInFieldPresenceKind.REQUIRED, allowsNull=false)
         public Full getTechnologyKinds() { return field1; }
     }
     interface Artifact extends AIiDataObject {
@@ -103,5 +103,39 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
             } catch (IllegalArgumentException aExpected) { continue; }
             throw new AssertionError("Invalid CHOICE accepted: " + locData);
         }
+    }
+    sealed interface Revision extends AIiDataObject permits IntegerRevision, StringRevision { }
+    record IntegerRevision(Integer value) implements Revision {
+        @AIaDataObjectField(dataFieldName="IntegerValue", order=0, presence=AInFieldPresenceKind.REQUIRED, allowsNull=true)
+        public Integer getIntegerValue() { return value; }
+    }
+    record StringRevision(String value) implements Revision {
+        @AIaDataObjectField(dataFieldName="StringValue", order=0, presence=AInFieldPresenceKind.REQUIRED, allowsNull=false)
+        public String getStringValue() { return value; }
+    }
+    interface Revisions extends AIiDataObject {
+        @AIaDataObjectField(dataFieldName="Choice1", minItemCount=2, maxItemCount=5)
+        AIiBoundedList<? extends Revision> getChoice1List();
+    }
+    @AIaSmartDataObjectImplementationBinding(readContracts={Revisions.class})
+    public static class RevisionsSDO extends AIcSmartDataObject implements Revisions {
+        @SuppressWarnings("unchecked")
+        public AIiBoundedList<? extends Revision> getChoice1List() {
+            return (AIiBoundedList<? extends Revision>) get_RawField("Choice1List");
+        }
+    }
+    @Test public void testNullableAndRepeatedChoices() {
+        var registry = AIcSmartDataObjectBindingRegistry.builder().register(RevisionsSDO.class).build();
+        var nullable = new java.util.LinkedHashMap<String,Object>();
+        nullable.put("IntegerValue", null);
+        Map<String,Object> data = Map.of("Choice1", List.of(nullable, Map.of("StringValue", "abc"),
+                Map.of("IntegerValue", 5)));
+        var result = AIsSmartDataObjectFactory.fromData(Revisions.class, data, registry);
+        org.testng.Assert.assertEquals(AIsSmartDataObjectDataTree.toData((RevisionsSDO) result, registry), data);
+        org.testng.Assert.assertEquals(result.getChoice1List().getMinSize(), Integer.valueOf(2));
+        org.testng.Assert.assertEquals(result.getChoice1List().getMaxSize(), Integer.valueOf(5));
+        org.testng.Assert.expectThrows(IllegalArgumentException.class, () ->
+                AIsSmartDataObjectFactory.fromData(Revisions.class,
+                        Map.of("Choice1", List.of(Map.of("IntegerValue", 1))), registry));
     }
 }

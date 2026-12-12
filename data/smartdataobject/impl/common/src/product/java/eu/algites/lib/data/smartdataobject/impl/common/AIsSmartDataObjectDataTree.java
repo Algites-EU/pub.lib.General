@@ -88,8 +88,11 @@ public final class AIsSmartDataObjectDataTree {
                 for (var locField : AIsSmartDataObjectChoice.fields(input.getClass())) {
                     Object locValue = AIsSmartDataObjectChoice.read(locField, input);
                     if (locValue == null) {
-                        if (locField.definition().presence() == eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
-                            throw new IllegalArgumentException("Required CHOICE component is null: " + locField.definition().dataFieldName());
+                        if (locField.definition().presence() == eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED) {
+                            if (!locField.definition().allowsNull())
+                                throw new IllegalArgumentException("Required CHOICE component is null: " + locField.definition().dataFieldName());
+                            locResult.put(locField.definition().dataFieldName(), null);
+                        }
                     } else locResult.put(locField.definition().dataFieldName(), scalarOrComposite(locValue, registry, visiting));
                 }
                 if (AIsSmartDataObjectChoice.selectVariant(locContract, locResult) != input.getClass())

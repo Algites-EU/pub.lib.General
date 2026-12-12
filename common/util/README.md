@@ -1,5 +1,7 @@
 # Algites Common (Java 21 and Python 3.13)
 
+The APIs documented below are now distributed across `common/base`, `object/cloning`, `object/rendering`, `object/fieldlabel`, `object/merging`, `object/change`, `common/interval`, and `collection/intf` / `collection/impl`. This artifact re-exports these dependencies for compatibility.
+
 This artifact is published for both `java` and `python`. Each of the original Java
 public types has a counterpart under `src/product/python` with the matching
 Algites type name and Python snake-case module name. Python counterparts expose

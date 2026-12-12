@@ -3,6 +3,8 @@ package eu.algites.lib.data.smartdataobject.impl.format.xml;
 import eu.algites.lib.common.enums.AIiEnumItem;
 import eu.algites.lib.data.dataobject.AIiDataObject;
 import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema;
+import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema;
+import eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectChoice;
 import eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind;
 import eu.algites.lib.data.smartdataobject.AIiSdoStringRenderer;
 import eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue;
@@ -249,6 +251,18 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
                     throw new IllegalArgumentException("Missing field representation for " + field.getSemanticFieldName());
                 Object value = rep.getValueRepresentation();
                 var descriptor = metadata.fields().get(field.getSemanticFieldName());
+                if (descriptor == null) {
+                    if (value == null && field.getDefinition().embedded()) continue;
+                    if (AIsSmartDataObjectChoice.choiceContract(value) != null) {
+                        encodeChoice(target, value, mode, active, snapshots, depth + 1);
+                        continue;
+                    }
+                    if (value instanceof java.util.Collection<?> items
+                            && items.stream().allMatch(item -> AIsSmartDataObjectChoice.choiceContract(item) != null)) {
+                        for (Object item : items) encodeChoice(target, item, mode, active, snapshots, depth + 1);
+                        continue;
+                    }
+                }
                 String ns = descriptor == null ? "" : descriptor.namespace();
                 String local = descriptor == null || descriptor.localName().isEmpty()
                         ? field.getDataFieldName() : descriptor.localName();
@@ -280,6 +294,31 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
         }
     }
 
+    /** Serialize the selected record's declared XML fields without a synthetic wrapper. */
+    private static void encodeChoice(Element target, Object value,
+            AInSdoFieldValueLoadingMode mode, IdentityHashMap<Object, Boolean> active,
+            IdentityHashMap<AIiSmartDataObject, Map<String, AIidVirtualFieldValue>> snapshots, int depth) {
+        if (depth > 128 || active.put(value, Boolean.TRUE) != null)
+            throw new IllegalArgumentException("XML_XSD cycle or nesting limit exceeded");
+        try {
+            for (var field : AIsSmartDataObjectChoice.fields(value.getClass())) {
+                Object item = AIsSmartDataObjectChoice.read(field, value);
+                if (item == null && field.definition().presence() != eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
+                    continue;
+                var wire = field.getter().getAnnotation(AIaDataObjectFieldXmlSchema.class);
+                if (wire == null) throw new IllegalArgumentException("Missing XML CHOICE branch binding: "
+                        + field.definition().dataFieldName());
+                if (item instanceof Iterable<?> values) {
+                    for (Object member : values) append(target, wire.namespace(), wire.namespaceLocalName(),
+                            member, nestedContract(field.getter().getGenericReturnType()), mode, active, snapshots, depth + 1);
+                } else append(target, wire.namespace(), wire.namespaceLocalName(),
+                        item, nestedContract(field.getter().getGenericReturnType()), mode, active, snapshots, depth + 1);
+            }
+        } finally {
+            active.remove(value);
+        }
+    }
+
     private static void append(Element parent, String namespace, String local, Object value,
             Class<?> declaredContract, AInSdoFieldValueLoadingMode mode, IdentityHashMap<Object, Boolean> active,
             IdentityHashMap<AIiSmartDataObject, Map<String, AIidVirtualFieldValue>> snapshots,
@@ -287,6 +326,8 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
         Element child = element(parent.getOwnerDocument(), namespace, local);
         parent.appendChild(child);
         if (value == null) child.setAttributeNS(XSI, "xsi:nil", "true");
+        else if (AIsSmartDataObjectChoice.choiceContract(value) != null)
+            encodeChoice(child, value, mode, active, snapshots, depth);
         else if (value instanceof AIiSmartDataObject sdo) {
             child = polymorphicElement(child, sdo, declaredContract);
             encode(sdo, child, mode, active, snapshots, depth);

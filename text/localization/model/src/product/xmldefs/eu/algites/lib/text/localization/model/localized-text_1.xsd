@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:a="https://defs.dev.algites.eu/api/xmlmetadefs/eu/algites/tool/codegen/defs/xmlmetadef/annotations/type-annotations_1.xmlmetadef.xsd"
+ xmlns:tns="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd"
+ targetNamespace="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd"
+ version="1" elementFormDefault="qualified">
+  <xs:complexType name="LocalizedTextVariant">
+    <xs:annotation><xs:appinfo><a:x-algites-defscodegen-inherit-nongenerated-business-parent-interface>true</a:x-algites-defscodegen-inherit-nongenerated-business-parent-interface></xs:appinfo></xs:annotation>
+    <xs:sequence>
+      <xs:element name="Language" type="xs:string" minOccurs="0"/>
+      <xs:element name="Text" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="LocalizedText">
+    <xs:annotation><xs:appinfo><a:x-algites-defscodegen-inherit-nongenerated-business-parent-interface>true</a:x-algites-defscodegen-inherit-nongenerated-business-parent-interface></xs:appinfo></xs:annotation>
+    <xs:sequence>
+      <xs:element name="ResourceKey" type="xs:string" minOccurs="0"/>
+      <xs:element name="Variants" type="tns:LocalizedTextVariant" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

@@ -182,7 +182,15 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
                 items.addAll(converted)
                 instance.set_RawField(semantic, items)
             else:
-                for item in converted: items.append(item)
+                minimum, maximum = items.getMinSize(), items.getMaxSize()
+                if (minimum is not None and len(converted) < minimum or
+                        maximum is not None and len(converted) > maximum):
+                    raise ValueError('List cardinality constraint violated: ' + semantic)
+                if converted:
+                    items.modifyAtomically(lambda values: values.extend(converted))
+                else:
+                    # An explicitly empty array is present even when no mutation occurs.
+                    instance.set_RawField(semantic, instance._newCollectionField(semantic, mapped))
         else:
             converted = _convert(raw_value, requested, binding, semantic,
                                  registry, visited)
@@ -210,9 +218,9 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
             locType = variant_return_type(locVariant, locGetter)
             locRaw = value.get(locName)
             from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
-            if locRaw is None and locDefinition.presence is AInFieldPresenceKind.REQUIRED:
+            if locRaw is None and locName in value and not locDefinition.allows_null:
                 raise ValueError('Required CHOICE component is null: ' + locName)
-            locValues.append(_convert_choice_component(locRaw, locType, owner, field, registry, visited))
+            locValues.append(_convert_choice_component(locRaw, locType, owner, field, registry, visited, locDefinition))
         return locVariant(*locValues)
     if origin in (list, tuple) and isinstance(value, list):
         if id(value) in visited: return visited[id(value)]
@@ -275,7 +283,7 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
     return value
 
 
-def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited):
+def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited, aDefinition):
     """Construct an independent bounded list for an immutable variant."""
     from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
     from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
@@ -285,7 +293,7 @@ def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited
     if locOrigin in (Union, UnionType):
         locTypes = [aPart for aPart in get_args(aType) if aPart is not type(None)]
         if len(locTypes) == 1:
-            return _convert_choice_component(aValue, locTypes[0], aOwner, aField, aRegistry, aVisited)
+            return _convert_choice_component(aValue, locTypes[0], aOwner, aField, aRegistry, aVisited, aDefinition)
     if aValue is not None and locOrigin is AIiBoundedSet:
         from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
         from eu.algites.lib.common.set.aic_read_only_bounded_set import AIcReadOnlyBoundedSet
@@ -302,8 +310,12 @@ def _convert_choice_component(aValue, aType, aOwner, aField, aRegistry, aVisited
         locArgs = get_args(aType)
         if len(locArgs) != 1:
             raise ValueError('CHOICE collection requires a declared element type: ' + aField)
-        locList = AIcBoundedList()
-        for locItem in aValue:
-            locList.append(_convert(locItem, locArgs[0], aOwner, aField, aRegistry, aVisited))
+        minimum = None if aDefinition.min_item_count < 0 else aDefinition.min_item_count
+        maximum = None if aDefinition.max_item_count < 0 else aDefinition.max_item_count
+        if (minimum is not None and len(aValue) < minimum or
+                maximum is not None and len(aValue) > maximum):
+            raise ValueError('CHOICE collection cardinality constraint violated: ' + aField)
+        locList = AIcBoundedList(minimum, maximum)
+        locList.extend(_convert(locItem, locArgs[0], aOwner, aField, aRegistry, aVisited) for locItem in aValue)
         return AIcReadOnlyBoundedList(locList)
     return _convert(aValue, aType, aOwner, aField, aRegistry, aVisited)

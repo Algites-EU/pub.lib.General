@@ -13,11 +13,11 @@ import java.util.Map;
 import java.util.Set;
 
 /** Explicit immutable CHOICE metadata for the common data-tree codecs. */
-final class AIsSmartDataObjectChoice {
+public final class AIsSmartDataObjectChoice {
     private AIsSmartDataObjectChoice() { }
 
     /** One canonical wire member and its constructor position. */
-    record VariantField(AIaDataObjectField definition, Method getter) { }
+    public record VariantField(AIaDataObjectField definition, Method getter) { }
 
     static List<Class<?>> variants(Class<?> aContract) {
         if (!aContract.isInterface() || !aContract.isSealed() || !AIiDataObject.class.isAssignableFrom(aContract))
@@ -28,14 +28,15 @@ final class AIsSmartDataObjectChoice {
         return locVariants;
     }
 
-    static Class<?> choiceContract(Object aValue) {
+    public static Class<?> choiceContract(Object aValue) {
+        if (aValue == null) return null;
         Class<?> locType = aValue.getClass();
         if (!locType.isRecord()) return null;
         return Arrays.stream(locType.getInterfaces()).filter(aInterface -> variants(aInterface).contains(locType))
                 .findFirst().orElse(null);
     }
 
-    static List<VariantField> fields(Class<?> aVariant) {
+    public static List<VariantField> fields(Class<?> aVariant) {
         List<VariantField> locFields = new ArrayList<>();
         for (Method locGetter : aVariant.getDeclaredMethods()) {
             var locDefinition = locGetter.getAnnotation(AIaDataObjectField.class);
@@ -84,7 +85,7 @@ final class AIsSmartDataObjectChoice {
         return locCandidates.get(0);
     }
 
-    static Object read(VariantField aField, Object aValue) {
+    public static Object read(VariantField aField, Object aValue) {
         try {
             Method locGetter = aField.getter();
             if (!locGetter.canAccess(aValue) && !locGetter.trySetAccessible())

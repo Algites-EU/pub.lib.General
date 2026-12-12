@@ -36,7 +36,7 @@ class AIigNameFragmentsSegmentValueContentVariantValue1_1(AIigNameFragmentsSegme
         if self.field1 is None:
             raise ValueError('Value' + " is required")
 
-    @AIaDataObjectField(dataFieldName='Value', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='Value', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getValue(self) -> str:
         """Return field Value."""
         return self.field1

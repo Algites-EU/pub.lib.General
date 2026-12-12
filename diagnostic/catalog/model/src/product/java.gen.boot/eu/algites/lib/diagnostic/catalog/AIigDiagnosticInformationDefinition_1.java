@@ -22,6 +22,20 @@ public interface AIigDiagnosticInformationDefinition_1 extends eu.algites.lib.da
         String FIELD_NAME___PARAMETERS = "Parameters";
         /** Source identifier DocumentationUrl. */
         String FIELD_NAME___DOCUMENTATION_URL = "DocumentationUrl";
+        /** Source identifier LifecycleStatus. */
+        String FIELD_NAME___LIFECYCLE_STATUS = "LifecycleStatus";
+        /** Source identifier IntroducedInVersion. */
+        String FIELD_NAME___INTRODUCED_IN_VERSION = "IntroducedInVersion";
+        /** Source identifier DeprecatedInVersion. */
+        String FIELD_NAME___DEPRECATED_IN_VERSION = "DeprecatedInVersion";
+        /** Source identifier RetiredInVersion. */
+        String FIELD_NAME___RETIRED_IN_VERSION = "RetiredInVersion";
+        /** Source identifier Notice. */
+        String FIELD_NAME___NOTICE = "Notice";
+        /** Source identifier ReplacedByDefinitionIds. */
+        String FIELD_NAME___REPLACED_BY_DEFINITION_IDS = "ReplacedByDefinitionIds";
+        /** Source identifier SymbolicName. */
+        String FIELD_NAME___SYMBOLIC_NAME = "SymbolicName";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Id", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
@@ -61,5 +75,58 @@ public interface AIigDiagnosticInformationDefinition_1 extends eu.algites.lib.da
      * @return field value in its canonical representation
      */
     String getDocumentationUrl();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "LifecycleStatus", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "LifecycleStatus", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 5, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = false)
+    /** Value of schema field LifecycleStatus. Field is required; cardinality 1..1.
+     * @return field value in its canonical representation
+     */
+    AIngLifecycleStatus_1 getLifecycleStatus();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "IntroducedInVersion", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "IntroducedInVersion", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 6, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field IntroducedInVersion. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getIntroducedInVersion();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DeprecatedInVersion", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DeprecatedInVersion", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 7, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field DeprecatedInVersion. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getDeprecatedInVersion();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "RetiredInVersion", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "RetiredInVersion", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 8, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field RetiredInVersion. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getRetiredInVersion();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Notice", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Notice", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 9, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field Notice. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getNotice();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "ReplacedByDefinitionIds", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "ReplacedByDefinitionIds", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 10, minItemCount = 0, maxItemCount = -1)
+    /** Value of schema field ReplacedByDefinitionIds. Field is optional; cardinality 0..-1.
+     * @return field value in its canonical representation
+     */
+    eu.algites.lib.common.list.AIiBoundedList<? extends String> getReplacedByDefinitionIdsList();
+
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "SymbolicName", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "SymbolicName", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 11, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    /** Value of schema field SymbolicName. Field is optional; cardinality 0..1.
+     * @return field value in its canonical representation
+     */
+    String getSymbolicName();
 
 }

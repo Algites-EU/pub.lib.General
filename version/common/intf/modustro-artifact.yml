@@ -43,6 +43,9 @@ Dependencies:
       Exact: 2.18.3
 - DependencyKind: modustro
   Items:
+  - GroupId: eu.algites.lib.object
+    ArtifactId: pub.lib.General_object.fieldlabel
+    Usages: [product_api]
   - GroupId: eu.algites.lib.common
     ArtifactId: pub.lib.General_common.util
     Usages:

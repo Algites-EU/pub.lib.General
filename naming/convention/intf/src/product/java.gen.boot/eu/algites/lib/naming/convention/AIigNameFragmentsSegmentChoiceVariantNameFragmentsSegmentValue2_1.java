@@ -21,7 +21,7 @@ public record AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentValue2_1(
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameFragmentsSegmentValue", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameFragmentsSegmentValue", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameFragmentsSegmentValue", order = 0, presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false)
     /** @return Value of NameFragmentsSegmentValue (required) */
     public AIigNameFragmentsSegmentValue_1 getNameFragmentsSegmentValue() { return field1; }
 }

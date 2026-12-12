@@ -766,6 +766,19 @@ public abstract class AIcSmartDataObject<
         set_RawField(aName, locValue);
     }
 
+    /** Attach a fully decoded list, including an explicitly present empty list. */
+    final void populateListField(String aName, boolean aMapped, java.util.Collection<?> aItems) {
+        var field = requireField(aName);
+        Integer minimum = cardinalityMin(field), maximum = cardinalityMax(field);
+        if ((minimum != null && aItems.size() < minimum) || (maximum != null && aItems.size() > maximum))
+            throw new IllegalArgumentException("List cardinality constraint violated: " + aName);
+        @SuppressWarnings("unchecked")
+        var value = (eu.algites.lib.common.list.AIiBoundedList<Object>)
+                createEmptyCollection(field, aMapped, minimum, maximum);
+        value.modifyAtomically(items -> items.addAll(aItems));
+        set_RawField(aName, value);
+    }
+
     final void populateField(String aSemanticFieldName, Object aValue) {
         set_RawField(aSemanticFieldName, aValue);
     }

@@ -4,7 +4,7 @@ package eu.algites.lib.diagnostic.catalog.impl;
 @eu.algites.lib.data.dataobject.AIaDataObject(title = "", description = "DiagnosticCatalogElement", setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.ELEMENT, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DiagnosticCatalog")
 @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {eu.algites.lib.diagnostic.catalog.AIigDiagnosticCatalogElement_1.class})
-public class AIcgdDiagnosticCatalogElement_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdDiagnosticCatalogElement_1, AIcgdDiagnosticCatalogElement_1.ROP> implements eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticCatalogElement_1<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?>> {
+public class AIcgdDiagnosticCatalogElement_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdDiagnosticCatalogElement_1, AIcgdDiagnosticCatalogElement_1.ROP> implements eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticCatalogElement_1<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>> {
     /** One stable read-only proxy belonging to this mutable SDO. */
     private final ROP readOnlyProxy = new ROP(this);
     /** Return this instance's live read-only projection, preserving identity across cycles.
@@ -15,8 +15,8 @@ public class AIcgdDiagnosticCatalogElement_1 extends eu.algites.lib.data.smartda
     public AIcgdDiagnosticCatalogElement_1() { super(); }
     /** Reconstruct an identity-preserving typed SmartDataObject graph. */
     public AIcgdDiagnosticCatalogElement_1(java.util.Map<String, eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue> aMapping) { super(aMapping); }
-    @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?>> getDefinitionsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?>>) get_OrCreateCollectionField("DefinitionsList", false); }
-    @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?>> _getRaw_DefinitionsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?>>) get_RawField("DefinitionsList"); }
+    @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>> getDefinitionsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>>) get_OrCreateCollectionField("DefinitionsList", false); }
+    @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>> _getRaw_DefinitionsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>>) get_RawField("DefinitionsList"); }
     @Override public boolean _isPresent_DefinitionsList() { return isPresent_Field("DefinitionsList"); }
     @Override public void _unset_DefinitionsList() { unset_Field("DefinitionsList"); }
     @Override public java.lang.String getId() { return (java.lang.String) get_EffectiveField("Id"); }

@@ -37,14 +37,14 @@ class Choice:
 @dataclass(frozen=True)
 class Ids(Choice):
     field1: AIiBoundedList[TechnologyKind]
-    @AIaDataObjectField(dataFieldName='TechnologyKindIds', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='TechnologyKindIds', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getTechnologyKindIds(self) -> AIiBoundedList[TechnologyKind]: return self.field1
 
 
 @dataclass(frozen=True)
 class Complex(Choice):
     field1: Full
-    @AIaDataObjectField(dataFieldName='TechnologyKinds', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='TechnologyKinds', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getTechnologyKinds(self) -> Full: return self.field1
 
 
@@ -111,3 +111,45 @@ def test_wrapped_choice_roundtrip(registry):
     result=AIsSmartDataObjectFactory.fromData(Wrapped,data,registry)
     assert type(result.getSelection()) is Ids
     assert AIsSmartDataObjectDataTree.toData(result,registry)==data
+
+class Revision:
+    __data_object_choice_variant_imports__ = (f'{__name__}:IntegerRevision', f'{__name__}:StringRevision')
+
+
+@dataclass(frozen=True)
+class IntegerRevision(Revision):
+    value: int | None
+    @AIaDataObjectField(dataFieldName='IntegerValue', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=True)
+    def getIntegerValue(self) -> int | None: return self.value
+
+
+@dataclass(frozen=True)
+class StringRevision(Revision):
+    value: str
+    @AIaDataObjectField(dataFieldName='StringValue', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
+    def getStringValue(self) -> str: return self.value
+
+
+class Revisions(AIiDataObject):
+    @AIaDataObjectField(dataFieldName='Choice1', min_item_count=2, max_item_count=5)
+    def getChoice1List(self) -> AIiBoundedList[Revision]: ...
+
+
+@AIaSmartDataObjectImplementationBinding(readContracts=(Revisions,))
+class RevisionsSDO(AIcSmartDataObject, Revisions):
+    def getChoice1List(self): return self.get_RawField('Choice1List')
+
+
+def test_nullable_selection_and_repeated_choices():
+    registry = AIcSmartDataObjectBindingRegistry.builder().register(RevisionsSDO).build()
+    data = {'Choice1': [{'IntegerValue': None}, {'StringValue': 'abc'}, {'IntegerValue': 5}]}
+    result = AIsSmartDataObjectFactory.fromData(Revisions, data, registry)
+    assert AIsSmartDataObjectDataTree.toData(result, registry) == data
+    values = result.getChoice1List()
+    assert (values.getMinSize(), values.getMaxSize()) == (2, 5)
+    with pytest.raises(ValueError):
+        AIsSmartDataObjectFactory.fromData(Revisions, {'Choice1': [{'IntegerValue': 1}]}, registry)
+    with pytest.raises(ValueError):
+        AIsSmartDataObjectFactory.fromData(Revisions, {'Choice1': [{'IntegerValue': 1}] * 6}, registry)
+    with pytest.raises(ValueError):
+        AIsSmartDataObjectFactory.fromData(Revisions, {'Choice1': [{'StringValue': None}] * 2}, registry)

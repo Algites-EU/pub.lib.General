@@ -11,6 +11,9 @@ Artifact:
 Dependencies:
   - DependencyKind: modustro
     Items:
+      - GroupId: eu.algites.lib.collection
+        ArtifactId: pub.lib.General_collection.intf
+        Usages: [product_api]
       - GroupId: eu.algites.lib.data
         ArtifactId: pub.lib.General_data.smartdataobject.impl.common
         Usages: [product_api]
@@ -27,7 +30,7 @@ Dependencies:
         ArtifactId: pub.lib.General_text.format
         Usages: [product_api]
       - GroupId: eu.algites.lib.common
-        ArtifactId: pub.lib.General_common.util
+        ArtifactId: pub.lib.General_common.base
         Usages: [product_implementation]
       - GroupId: eu.algites.lib.data
         ArtifactId: pub.lib.General_data.smartdataobject.impl.format.json

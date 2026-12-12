@@ -36,7 +36,7 @@ class AIigNameFragmentsSegmentValueContentVariantCustomConventionRegexp3_1(AIigN
         if self.field1 is None:
             raise ValueError('CustomConventionRegexp' + " is required")
 
-    @AIaDataObjectField(dataFieldName='CustomConventionRegexp', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='CustomConventionRegexp', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getCustomConventionRegexp(self) -> str:
         """Return field CustomConventionRegexp."""
         return self.field1

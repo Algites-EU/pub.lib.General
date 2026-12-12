@@ -8,6 +8,7 @@ ordering and polymorphic output. Incomplete SDOs may still produce XSD-incomplet
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_choice import choice_contract, variant_fields
 from typing import get_args
 from decimal import Decimal
 from enum import Enum
@@ -167,6 +168,40 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
         active: set[int] = set()
         snapshots: dict[int, tuple[AIcSmartDataObject, Mapping]] = {}
 
+        def encode_choice(node, element, depth):
+            """Write one selected branch directly, preserving its declared QName."""
+            if depth > 128 or id(node) in active:
+                raise ValueError('XML_XSD cycle or nesting limit exceeded')
+            active.add(id(node))
+            try:
+                descriptors = getattr(type(node), '__xml_schema_fields__', {})
+                for definition, getter in variant_fields(type(node)):
+                    name = definition.dataFieldName
+                    item = getter(node)
+                    if item is None and definition.presence.name != 'REQUIRED':
+                        continue
+                    descriptor = descriptors.get(name)
+                    if descriptor is None:
+                        raise ValueError('Missing XML CHOICE branch binding: ' + name)
+                    tag = _qname(descriptor.namespace, descriptor.namespace_local_name)
+                    items = item if isinstance(item, Sequence) and not isinstance(item, (str, bytes, bytearray)) else (item,)
+                    for value in items:
+                        append_value(element, tag, value, None, depth + 1)
+            finally:
+                active.remove(id(node))
+
+        def append_value(parent, tag, item, contract, depth):
+            child = ET.SubElement(parent, tag)
+            if item is None:
+                child.set(_qname(_XSI, 'nil'), 'true')
+            elif choice_contract(item) is not None:
+                encode_choice(item, child, depth)
+            elif isinstance(item, AIcSmartDataObject):
+                _polymorphic_element(child, item, contract)
+                encode(item, child, depth)
+            else:
+                child.text = _scalar(item)
+
         def encode(node, element, depth):
             """Populate a schema-mapped XML element from one virtual SDO view."""
             if depth > 128 or id(node) in active:
@@ -189,6 +224,17 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                         continue
                     value = snapshot[semantic].getValueRepresentation()
                     descriptor = xml.fields.get(semantic)
+                    if descriptor is None:
+                        if value is None and field.getDefinition().embedded:
+                            continue
+                        if choice_contract(value) is not None:
+                            encode_choice(value, element, depth + 1)
+                            continue
+                        if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)) and (
+                                not value or all(choice_contract(item) is not None for item in value)):
+                            for item in value:
+                                encode_choice(item, element, depth + 1)
+                            continue
                     namespace = descriptor.namespace if descriptor else ''
                     local = (descriptor.local_name if descriptor and descriptor.local_name
                              else field.getDataFieldName())
@@ -209,15 +255,8 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                             parent = ET.SubElement(element, tag)
                             tag = _qname(descriptor.collection_item_element_namespace, descriptor.collection_item_element_name)
                         for item in items:
-                            child = ET.SubElement(parent, tag)
-                            if item is None:
-                                child.set(_qname(_XSI, 'nil'), 'true')
-                            elif isinstance(item, AIcSmartDataObject):
-                                _polymorphic_element(child, item,
-                                                     _nested_contract(field.getEffectiveReturnType()))
-                                encode(item, child, depth + 1)
-                            else:
-                                child.text = _scalar(item)
+                            append_value(parent, tag, item,
+                                         _nested_contract(field.getEffectiveReturnType()), depth + 1)
             finally:
                 active.remove(id(node))
 

@@ -54,7 +54,9 @@ class AIsSmartDataObjectDataTree:
                         locValue = getter(node)
                         if locValue is None:
                             if definition.presence is AInFieldPresenceKind.REQUIRED:
-                                raise ValueError('Required CHOICE component is null: ' + definition.dataFieldName)
+                                if not definition.allows_null:
+                                    raise ValueError('Required CHOICE component is null: ' + definition.dataFieldName)
+                                result[definition.dataFieldName] = None
                         else:
                             result[definition.dataFieldName] = convert(locValue, active)
                     if select_variant(locContract, result) is not type(node):

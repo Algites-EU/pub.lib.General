@@ -1,0 +1,39 @@
+{
+  "$schema": "https://defs.dev.algites.eu/api/jsonmetadefs/eu/algites/lib/common/defs/2020-12/dialect_1.jsonmetadef.schema.json",
+  "$id": "https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/text/localization/model/localized-text_1.jsondef.schema.json",
+  "x-algites-schema-id": "eu.algites.lib.text.localization.model.localized-text",
+  "x-algites-schema-version": 1,
+  "$defs": {
+    "LocalizedTextVariant": {
+      "type": "object",
+      "x-algites-defscodegen-inherit-nongenerated-business-parent-interface": true,
+      "additionalProperties": false,
+      "properties": {
+        "Language": {
+          "type": "string"
+        },
+        "Text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "Text"
+      ]
+    }
+  },
+  "type": "object",
+  "x-algites-defscodegen-inherit-nongenerated-business-parent-interface": true,
+  "additionalProperties": false,
+  "properties": {
+    "Variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LocalizedTextVariant"
+      }
+    },
+    "ResourceKey": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

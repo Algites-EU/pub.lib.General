@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
+# $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
+$schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/tool/build/yamldefs/modustro-artifact_1.yamldef.schema.json
+
+Artifact:
+  TechnologyKinds:
+    Items:
+      - TechnologyKind: java
+      - TechnologyKind: python
+  Name: Object rendering
+  Description: Object rendering.
+
+Dependencies:
+- DependencyKind: modustro
+  Items:
+  - GroupId: eu.algites.lib.text
+    ArtifactId: pub.lib.General_text.localization.base
+    Usages: [product_api]
+  - GroupId: eu.algites.lib.common
+    ArtifactId: pub.lib.General_common.base
+    Usages:
+    - product_api
+  - GroupId: eu.algites.lib.common
+    ArtifactId: pub.lib.General_factory.cpdiscovery.intf
+    Usages:
+    - product_api
+- DependencyKind: java
+  Items:
+  - GroupId: org.testng
+    ArtifactId: testng
+    Usages:
+    - develop_implementation
+    VersionRequirement:
+      Minimum:
+        Version: 7.0.0
+        Inclusive: true
+      Maximum:
+        Version: 8.0.0
+        Inclusive: false
+      MaximumStrict: true
+  - GroupId: org.jetbrains
+    ArtifactId: annotations
+    Usages:
+    - product_compile_only_api
+    VersionRequirement:
+      Exact: 26.0.2
+- DependencyKind: python
+  Items:
+  - ArtifactId: pytest
+    Usages:
+    - develop_implementation
+    VersionRequirement:
+      Minimum:
+        Version: '8.0'
+        Inclusive: true
+      Maximum:
+        Version: '10.0'
+        Inclusive: false
+      MaximumStrict: true

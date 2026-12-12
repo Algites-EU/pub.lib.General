@@ -1,4 +1,5 @@
 import pytest
+from eu.algites.lib.diagnostic.catalog.aing_lifecycle_status_1 import AIngLifecycleStatus_1
 from eu.algites.lib.diagnostic.catalog.impl.aicgd_diagnostic_catalog_1 import AIcgdDiagnosticCatalog_1
 from eu.algites.lib.diagnostic.catalog.impl.aicgd_diagnostic_information_definition_1 import AIcgdDiagnosticInformationDefinition_1
 from eu.algites.lib.diagnostic.catalog.impl.aicgd_diagnostic_information_parameter_definition_1 import AIcgdDiagnosticInformationParameterDefinition_1
@@ -11,6 +12,7 @@ def catalog(aMessage='{Name}: {Count}', aHint='Use {Name}', aKind=Kind.INTEGER):
     locCatalog.setId('test')
     locItem = AIcgdDiagnosticInformationDefinition_1()
     locItem.setId('item')
+    locItem.setLifecycleStatus(AIngLifecycleStatus_1.ACTIVE)
     locItem.setMessage(aMessage)
     if aHint is not None:
         locItem.setHint(aHint)
@@ -101,3 +103,37 @@ def test_cpdiscovery_categories():
         assert locResult.definitionId == 'item'
     with pytest.raises(AIxCategoryProviderUnavailableException):
         locRegistry.get_instance(AIiDiagnosticCatalogProviderFactory, 'defs-info', None, 'algites-default')
+
+
+def test_definition_lookup_snapshot():
+    locCatalog, locItem = catalog()
+    locItem.setNotice('Original notice')
+    locItem.setIntroducedInVersion('1.0')
+    locItem.getReplacedByDefinitionIdsList().append('successor')
+    locItem.getParametersList()[0].setDescription('Original description')
+    locSecond = AIcgdDiagnosticInformationDefinition_1()
+    locSecond.setId('second')
+    locSecond.setMessage('Second')
+    locSecond.setLifecycleStatus(AIngLifecycleStatus_1.RETIRED)
+    locCatalog.getDefinitionsList().append(locSecond)
+    locRuntime = AIcDiagnosticCatalog(locCatalog)
+    locRead = locRuntime.getDefinition('item')
+    assert locRead is locRuntime.getDefinitions()[0]
+    assert [locDefinition.getId() for locDefinition in locRuntime.getDefinitions()] == ['item', 'second']
+    assert locRuntime.getDefinition('missing') is None
+    assert locRuntime.getDefinition('second').getLifecycleStatus() is AIngLifecycleStatus_1.RETIRED
+    locItem.setNotice('Changed')
+    locItem.setMessage('Changed')
+    locItem.getParametersList()[0].setDescription('Changed')
+    locItem.getReplacedByDefinitionIdsList().clear()
+    locCatalog.getDefinitionsList().clear()
+    assert locRead.getNotice() == 'Original notice'
+    assert locRead.getIntroducedInVersion() == '1.0'
+    assert locRead.getParametersList()[0].getDescription() == 'Original description'
+    assert list(locRead.getReplacedByDefinitionIdsList()) == ['successor']
+    assert locRuntime.create('item', {'Name': 'a', 'Count': 1}).message == 'a: 1'
+    assert not hasattr(locRead, 'setNotice')
+    assert isinstance(locRuntime.getDefinitions(), tuple)
+    with pytest.raises((TypeError, AttributeError, NotImplementedError)):
+        locRead.getReplacedByDefinitionIdsList().append('changed')
+    assert AIcDiagnosticCatalog(locCatalog).getDefinitions() == ()

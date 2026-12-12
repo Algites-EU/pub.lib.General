@@ -3,6 +3,10 @@ from importlib import resources
 from importlib.metadata import distribution, PackageNotFoundError
 from pathlib import Path
 import sys
+import logging
+from .aing_lifecycle_status_1 import AIngLifecycleStatus_1
+
+_LOGGER = logging.getLogger(__name__)
 import yaml
 from .aic_diagnostic_catalog import AIcDiagnosticCatalog
 from .aing_diagnostic_information_parameter_type_1 import AIngDiagnosticInformationParameterType_1
@@ -54,10 +58,27 @@ class AIsDiagnosticCatalogLoader:
             if locCatalog.getId() != aCategory:
                 raise ValueError(f'Catalog ID does not match category {aCategory}')
             for locNode in _array(locRoot, 'Definitions'):
-                _fields(locNode, ('Id', 'Message', 'Hint', 'DocumentationUrl', 'Parameters'))
+                _fields(locNode, ('Id', 'Message', 'Hint', 'DocumentationUrl', 'Parameters', 'LifecycleStatus', 'IntroducedInVersion', 'DeprecatedInVersion', 'RetiredInVersion', 'Notice', 'ReplacedByDefinitionIds', 'SymbolicName'))
                 locDefinition = AIcgdDiagnosticInformationDefinition_1()
                 locDefinition.setId(_text(locNode, 'Id'))
                 locDefinition.setMessage(_text(locNode, 'Message'))
+                locDefinition.setLifecycleStatus(AIngLifecycleStatus_1(_text(locNode, 'LifecycleStatus')))
+                if not locDefinition.getId().startswith(aCategory + '-'):
+                    _LOGGER.warning('Diagnostic definition ID %s does not match catalog prefix %s-', locDefinition.getId(), aCategory)
+                for locReplacement in _array(locNode, 'ReplacedByDefinitionIds'):
+                    if type(locReplacement) is not str or not locReplacement:
+                        raise ValueError('Expected non-empty replacement definition ID')
+                    locDefinition.getReplacedByDefinitionIdsList().append(locReplacement)
+                if 'IntroducedInVersion' in locNode:
+                    locDefinition.setIntroducedInVersion(_text(locNode, 'IntroducedInVersion'))
+                if 'DeprecatedInVersion' in locNode:
+                    locDefinition.setDeprecatedInVersion(_text(locNode, 'DeprecatedInVersion'))
+                if 'RetiredInVersion' in locNode:
+                    locDefinition.setRetiredInVersion(_text(locNode, 'RetiredInVersion'))
+                if 'SymbolicName' in locNode:
+                    locDefinition.setSymbolicName(_text(locNode, 'SymbolicName'))
+                if 'Notice' in locNode:
+                    locDefinition.setNotice(_text(locNode, 'Notice'))
                 if 'Hint' in locNode:
                     locDefinition.setHint(_text(locNode, 'Hint'))
                 if 'DocumentationUrl' in locNode:

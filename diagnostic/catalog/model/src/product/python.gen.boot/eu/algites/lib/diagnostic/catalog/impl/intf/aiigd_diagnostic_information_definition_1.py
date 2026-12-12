@@ -34,6 +34,13 @@ class AIigdDiagnosticInformationDefinition_1(AIigDiagnosticInformationDefinition
         'Hint': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='Hint', value_kind=AInXmlValueKind.ELEMENT),
         'ParametersList': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='Parameters', value_kind=AInXmlValueKind.ELEMENT),
         'DocumentationUrl': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DocumentationUrl', value_kind=AInXmlValueKind.ELEMENT),
+        'LifecycleStatus': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='LifecycleStatus', value_kind=AInXmlValueKind.ELEMENT),
+        'IntroducedInVersion': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='IntroducedInVersion', value_kind=AInXmlValueKind.ELEMENT),
+        'DeprecatedInVersion': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DeprecatedInVersion', value_kind=AInXmlValueKind.ELEMENT),
+        'RetiredInVersion': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='RetiredInVersion', value_kind=AInXmlValueKind.ELEMENT),
+        'Notice': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='Notice', value_kind=AInXmlValueKind.ELEMENT),
+        'ReplacedByDefinitionIdsList': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='ReplacedByDefinitionIds', value_kind=AInXmlValueKind.ELEMENT),
+        'SymbolicName': AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='SymbolicName', value_kind=AInXmlValueKind.ELEMENT),
     }
     __field_labels__ = {**getattr(AIigDiagnosticInformationDefinition_1, '__field_labels__', {}),
         'Id': AIaFieldLabel(label='Id', roleCode='field.name', labels=()),
@@ -41,6 +48,13 @@ class AIigdDiagnosticInformationDefinition_1(AIigDiagnosticInformationDefinition
         'Hint': AIaFieldLabel(label='Hint', roleCode='field.name', labels=()),
         'ParametersList': AIaFieldLabel(label='Parameters list', roleCode='field.name', labels=()),
         'DocumentationUrl': AIaFieldLabel(label='Documentation url', roleCode='field.name', labels=()),
+        'LifecycleStatus': AIaFieldLabel(label='Lifecycle status', roleCode='field.name', labels=()),
+        'IntroducedInVersion': AIaFieldLabel(label='Introduced in version', roleCode='field.name', labels=()),
+        'DeprecatedInVersion': AIaFieldLabel(label='Deprecated in version', roleCode='field.name', labels=()),
+        'RetiredInVersion': AIaFieldLabel(label='Retired in version', roleCode='field.name', labels=()),
+        'Notice': AIaFieldLabel(label='Notice', roleCode='field.name', labels=()),
+        'ReplacedByDefinitionIdsList': AIaFieldLabel(label='Replaced by definition ids list', roleCode='field.name', labels=()),
+        'SymbolicName': AIaFieldLabel(label='Symbolic name', roleCode='field.name', labels=()),
     }
 
     @abstractmethod
@@ -126,3 +140,114 @@ class AIigdDiagnosticInformationDefinition_1(AIigDiagnosticInformationDefinition
 
     @abstractmethod
     def _isEmpty_DocumentationUrl(self) -> bool: ...
+
+    @abstractmethod
+    def setLifecycleStatus(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_LifecycleStatus(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_LifecycleStatus(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_LifecycleStatus(self) -> None: ...
+
+    @abstractmethod
+    def setIntroducedInVersion(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_IntroducedInVersion(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_IntroducedInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_IntroducedInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _setEmpty_IntroducedInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _isEmpty_IntroducedInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def setDeprecatedInVersion(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_DeprecatedInVersion(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_DeprecatedInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_DeprecatedInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _setEmpty_DeprecatedInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _isEmpty_DeprecatedInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def setRetiredInVersion(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_RetiredInVersion(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_RetiredInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_RetiredInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _setEmpty_RetiredInVersion(self) -> None: ...
+
+    @abstractmethod
+    def _isEmpty_RetiredInVersion(self) -> bool: ...
+
+    @abstractmethod
+    def setNotice(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_Notice(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_Notice(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_Notice(self) -> None: ...
+
+    @abstractmethod
+    def _setEmpty_Notice(self) -> None: ...
+
+    @abstractmethod
+    def _isEmpty_Notice(self) -> bool: ...
+
+    @abstractmethod
+    def _getRaw_ReplacedByDefinitionIdsList(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_ReplacedByDefinitionIdsList(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_ReplacedByDefinitionIdsList(self) -> None: ...
+
+    @abstractmethod
+    def setSymbolicName(self, a_value: object) -> None: ...
+
+    @abstractmethod
+    def _getRaw_SymbolicName(self) -> object: ...
+
+    @abstractmethod
+    def _isPresent_SymbolicName(self) -> bool: ...
+
+    @abstractmethod
+    def _unset_SymbolicName(self) -> None: ...
+
+    @abstractmethod
+    def _setEmpty_SymbolicName(self) -> None: ...
+
+    @abstractmethod
+    def _isEmpty_SymbolicName(self) -> bool: ...

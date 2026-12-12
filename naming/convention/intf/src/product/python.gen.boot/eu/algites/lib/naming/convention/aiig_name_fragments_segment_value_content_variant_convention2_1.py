@@ -36,7 +36,7 @@ class AIigNameFragmentsSegmentValueContentVariantConvention2_1(AIigNameFragments
         if self.field1 is None:
             raise ValueError('Convention' + " is required")
 
-    @AIaDataObjectField(dataFieldName='Convention', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='Convention', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getConvention(self) -> str:
         """Return field Convention."""
         return self.field1

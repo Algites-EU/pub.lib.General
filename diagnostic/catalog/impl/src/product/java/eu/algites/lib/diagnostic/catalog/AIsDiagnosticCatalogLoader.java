@@ -12,6 +12,7 @@ import java.util.Set;
 /** Loads a catalog from an explicitly selected product resource. */
 public final class AIsDiagnosticCatalogLoader {
     private AIsDiagnosticCatalogLoader() {}
+    private static final System.Logger LOGGER = System.getLogger(AIsDiagnosticCatalogLoader.class.getName());
     private static final ObjectMapper MAPPER = new ObjectMapper(new YAMLFactory()
             .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION));
 
@@ -24,10 +25,22 @@ public final class AIsDiagnosticCatalogLoader {
             locCatalog.setId(text(locRoot, "Id", true));
             if (!aCategory.equals(locCatalog.getId())) throw new IllegalArgumentException("Catalog ID does not match category " + aCategory);
             for (var locNode : array(locRoot, "Definitions")) {
-                fields(locNode, Set.of("Id", "Message", "Hint", "DocumentationUrl", "Parameters"));
+                fields(locNode, Set.of("Id", "Message", "Hint", "DocumentationUrl", "Parameters", "LifecycleStatus", "IntroducedInVersion", "DeprecatedInVersion", "RetiredInVersion", "Notice", "ReplacedByDefinitionIds", "SymbolicName"));
                 var locDefinition = new AIcgdDiagnosticInformationDefinition_1();
                 locDefinition.setId(text(locNode, "Id", true));
                 locDefinition.setMessage(text(locNode, "Message", true));
+                locDefinition.setLifecycleStatus(AIngLifecycleStatus_1.valueOf(text(locNode, "LifecycleStatus", true)));
+                if (!locDefinition.getId().startsWith(aCategory + "-"))
+                    LOGGER.log(System.Logger.Level.WARNING, "Diagnostic definition ID {0} does not match catalog prefix {1}-", locDefinition.getId(), aCategory);
+                for (var locReplacement : array(locNode, "ReplacedByDefinitionIds")) {
+                    if (!locReplacement.isTextual() || locReplacement.textValue().isEmpty()) throw new IllegalArgumentException("Expected non-empty replacement definition ID");
+                    locDefinition.getReplacedByDefinitionIdsList().add(locReplacement.textValue());
+                }
+                if (locNode.has("IntroducedInVersion")) locDefinition.setIntroducedInVersion(text(locNode, "IntroducedInVersion", true));
+                if (locNode.has("DeprecatedInVersion")) locDefinition.setDeprecatedInVersion(text(locNode, "DeprecatedInVersion", true));
+                if (locNode.has("RetiredInVersion")) locDefinition.setRetiredInVersion(text(locNode, "RetiredInVersion", true));
+                if (locNode.has("SymbolicName")) locDefinition.setSymbolicName(text(locNode, "SymbolicName", true));
+                if (locNode.has("Notice")) locDefinition.setNotice(text(locNode, "Notice", true));
                 if (locNode.has("Hint")) locDefinition.setHint(text(locNode, "Hint", true));
                 if (locNode.has("DocumentationUrl")) locDefinition.setDocumentationUrl(text(locNode, "DocumentationUrl", true));
                 for (var locParam : array(locNode, "Parameters")) {

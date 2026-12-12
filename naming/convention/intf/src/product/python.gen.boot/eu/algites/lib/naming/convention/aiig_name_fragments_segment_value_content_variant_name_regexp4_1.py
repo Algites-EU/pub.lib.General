@@ -36,7 +36,7 @@ class AIigNameFragmentsSegmentValueContentVariantNameRegexp4_1(AIigNameFragments
         if self.field1 is None:
             raise ValueError('NameRegexp' + " is required")
 
-    @AIaDataObjectField(dataFieldName='NameRegexp', order=0, presence=AInFieldPresenceKind.REQUIRED)
+    @AIaDataObjectField(dataFieldName='NameRegexp', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getNameRegexp(self) -> AIigNameRegexp_1:
         """Return field NameRegexp."""
         return self.field1

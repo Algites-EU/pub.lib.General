@@ -3,6 +3,8 @@ package eu.algites.lib.diagnostic.catalog;
 import java.util.*;
 import java.util.regex.*;
 import java.math.*;
+import eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticInformationDefinition_1;
+import eu.algites.lib.diagnostic.catalog.impl.AIcgdDiagnosticInformationParameterDefinition_1;
 
 /** Validated immutable catalog snapshot; independent of logging and severity. */
 public final class AIcDiagnosticCatalog implements AIiDiagnosticCatalog {
@@ -11,6 +13,8 @@ public final class AIcDiagnosticCatalog implements AIiDiagnosticCatalog {
     private record Item(String message, String hint, String url, Map<String, AIngDiagnosticInformationParameterType_1> types) {}
     private final String id;
     private final Map<String, Item> items;
+    private final Map<String, AIigDiagnosticInformationDefinition_1> definitionsById;
+    private final List<AIigDiagnosticInformationDefinition_1> definitions;
 
     private static IllegalArgumentException fail(String aMessage) {
         return new IllegalArgumentException(aMessage + ". Hint: check the catalog definition and supplied parameter names and types.");
@@ -46,26 +50,55 @@ public final class AIcDiagnosticCatalog implements AIiDiagnosticCatalog {
         id = aCatalog.getId();
         if (empty(id)) throw fail("Missing catalog ID");
         var locItems = new LinkedHashMap<String, Item>();
+        var locDefinitions = new LinkedHashMap<String, AIigDiagnosticInformationDefinition_1>();
         for (var locItem : aCatalog.getDefinitionsList()) {
             var locId = locItem.getId();
             var locMessage = locItem.getMessage();
             var locHint = locItem.getHint();
-            if (empty(locId) || locItems.containsKey(locId) || empty(locMessage) || "".equals(locHint)) throw fail("Invalid or duplicate diagnostic information definition " + locId);
+            if (locItem.getLifecycleStatus() == null || empty(locId) || locItems.containsKey(locId) || empty(locMessage) || "".equals(locHint)) throw fail("Invalid or duplicate diagnostic information definition " + locId);
+            var locCopy = new AIcgdDiagnosticInformationDefinition_1();
+            locCopy.setId(locId);
+            locCopy.setMessage(locMessage);
+            locCopy.setLifecycleStatus(locItem.getLifecycleStatus());
+            if (locItem.getHint() != null) locCopy.setHint(locItem.getHint());
+            if (locItem.getDocumentationUrl() != null) locCopy.setDocumentationUrl(locItem.getDocumentationUrl());
+            if (locItem.getIntroducedInVersion() != null) locCopy.setIntroducedInVersion(locItem.getIntroducedInVersion());
+            if (locItem.getDeprecatedInVersion() != null) locCopy.setDeprecatedInVersion(locItem.getDeprecatedInVersion());
+            if (locItem.getRetiredInVersion() != null) locCopy.setRetiredInVersion(locItem.getRetiredInVersion());
+            if (locItem.getSymbolicName() != null) {
+                if (!locItem.getSymbolicName().matches("[A-Z][A-Z0-9_]*")) throw new IllegalArgumentException("Invalid symbolic name");
+                locCopy.setSymbolicName(locItem.getSymbolicName());
+            }
+            if (locItem.getNotice() != null) locCopy.setNotice(locItem.getNotice());
+            if (locItem.getReplacedByDefinitionIdsList() != null)
+                locCopy.getReplacedByDefinitionIdsList().addAll(locItem.getReplacedByDefinitionIdsList());
             var locTypes = new LinkedHashMap<String, AIngDiagnosticInformationParameterType_1>();
             var locDummy = new HashMap<String, String>();
             for (var locParam : locItem.getParametersList()) {
                 var locName = locParam.getId();
                 var locKind = locParam.getType();
                 if (empty(locName) || !ID.matcher(locName).matches() || locTypes.containsKey(locName) || locKind == null) throw fail("Invalid or duplicate parameter " + locName);
+                var locParamCopy = new AIcgdDiagnosticInformationParameterDefinition_1();
+                locParamCopy.setId(locName);
+                locParamCopy.setType(locKind);
+                if (locParam.getDescription() != null) locParamCopy.setDescription(locParam.getDescription());
+                locCopy.getParametersList().add(locParamCopy);
                 locTypes.put(locName, locKind);
                 locDummy.put(locName, "");
             }
             render(locMessage, locDummy);
             render(locHint, locDummy);
+            locDefinitions.put(locId, locCopy.getReadOnlyProxy());
             locItems.put(locId, new Item(locMessage, locHint, locItem.getDocumentationUrl(), Map.copyOf(locTypes)));
         }
         items = Map.copyOf(locItems);
+        definitionsById = Map.copyOf(locDefinitions);
+        definitions = List.copyOf(locDefinitions.values());
     }
+    @Override public AIigDiagnosticInformationDefinition_1 getDefinition(String aDefinitionId) {
+        return aDefinitionId == null ? null : definitionsById.get(aDefinitionId);
+    }
+    @Override public List<AIigDiagnosticInformationDefinition_1> getDefinitions() { return definitions; }
     @Override public AIcdDiagnosticInformation create(String aDefinitionId, Map<String, ?> aParameters) {
         var locItem = items.get(aDefinitionId);
         if (locItem == null) throw fail("Unknown diagnostic information definition " + aDefinitionId);

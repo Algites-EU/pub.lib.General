@@ -125,10 +125,7 @@ public final class AIsSmartDataObjectFactory {
                             field.getEffectiveGetter().getReturnType())) {
                 boolean indexed = eu.algites.lib.common.list.AIiMultiMappedList.class
                         .isAssignableFrom(field.getEffectiveGetter().getReturnType());
-                @SuppressWarnings("unchecked")
-                var collection = (eu.algites.lib.common.list.AIiBoundedList<Object>)
-                        result.get_OrCreateCollectionField(field.getSemanticFieldName(), indexed);
-                collection.modifyAtomically(values -> values.addAll(items));
+                result.populateListField(field.getSemanticFieldName(), indexed, items);
             } else {
                 result.populateField(field.getSemanticFieldName(), decoded);
             }
@@ -196,9 +193,9 @@ public final class AIsSmartDataObjectFactory {
             for (var locField : AIsSmartDataObjectChoice.fields(locVariant)) {
                 String locName = locField.definition().dataFieldName();
                 Object locRaw = locData.get(locName);
-                if (locRaw == null && locField.definition().presence() == AInFieldPresenceKind.REQUIRED)
+                if (locRaw == null && locData.containsKey(locName) && !locField.definition().allowsNull())
                     throw new IllegalArgumentException("Required CHOICE component is null: " + locName);
-                locValues.add(convertChoiceComponent(locRaw, locField.getter().getGenericReturnType(), owner, field, registry, visited));
+                locValues.add(convertChoiceComponent(locRaw, locField.getter().getGenericReturnType(), owner, field, registry, visited, locField.definition()));
             }
             return AIsSmartDataObjectChoice.instantiate(locVariant, locValues);
         }
@@ -270,7 +267,8 @@ public final class AIsSmartDataObjectFactory {
 
     /** Constructs an independent bounded collection for an immutable variant. */
     private static Object convertChoiceComponent(Object aValue, Type aType, AIiSmartDataObjectBinding aOwner,
-            String aField, AIiSmartDataObjectBindingRegistry aRegistry, IdentityHashMap<Object, Object> aVisited) {
+            String aField, AIiSmartDataObjectBindingRegistry aRegistry, IdentityHashMap<Object, Object> aVisited,
+            eu.algites.lib.data.dataobject.AIaDataObjectField aDefinition) {
         if (aValue != null && aType instanceof ParameterizedType locSetType &&
                 locSetType.getRawType() == eu.algites.lib.common.set.AIiBoundedSet.class) {
             if (!(aValue instanceof List<?> locItems))
@@ -285,7 +283,11 @@ public final class AIsSmartDataObjectFactory {
                 locParameterized.getRawType() instanceof Class<?> locRaw && AIiBoundedList.class.isAssignableFrom(locRaw)) {
             if (AIiMultiMappedList.class.isAssignableFrom(locRaw) || !(aValue instanceof List<?> locItems))
                 throw new IllegalArgumentException("Unsupported CHOICE collection: " + aField);
-            AIcBoundedList<Object> locList = new AIcBoundedList<>();
+            Integer minimum = aDefinition.minItemCount() < 0 ? null : aDefinition.minItemCount();
+            Integer maximum = aDefinition.maxItemCount() < 0 ? null : aDefinition.maxItemCount();
+            if ((minimum != null && locItems.size() < minimum) || (maximum != null && locItems.size() > maximum))
+                throw new IllegalArgumentException("CHOICE collection cardinality constraint violated: " + aField);
+            AIcBoundedList<Object> locList = new AIcBoundedList<>(minimum, maximum);
             for (Object locItem : locItems) locList.add(convert(locItem, locParameterized.getActualTypeArguments()[0],
                     aOwner, aField, aRegistry, aVisited));
             return new AIcReadOnlyBoundedList<>(locList);
