@@ -21,7 +21,7 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
         @AIaDataObjectField(dataFieldName="Items") AIiBoundedList<? extends TechnologyKind> getItems();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Full.class})
-    public static class FullSDO extends AIcSmartDataObject implements Full {
+    public static class FullSDO extends AIcTypedSmartDataObject implements Full {
         @SuppressWarnings("unchecked")
         public AIiBoundedList<? extends TechnologyKind> getItems() { return (AIiBoundedList<? extends TechnologyKind>) get_RawField("Items"); }
     }
@@ -36,10 +36,12 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
     }
     interface Artifact extends AIiDataObject {
         @AIaDataObjectField(dataFieldName="Version") String getVersion();
-        @AIaDataObjectField(embedded=true) Choice getSelection();
+        @eu.algites.lib.data.dataobject.jsondefs.AIaDataObjectFieldJsonSchema(embedded=true)
+        @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(embedded=true)
+        @AIaDataObjectField Choice getSelection();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Artifact.class})
-    public static class ArtifactSDO extends AIcSmartDataObject implements Artifact {
+    public static class ArtifactSDO extends AIcTypedSmartDataObject implements Artifact {
         public String getVersion() { return (String) get_RawField("Version"); }
         public Choice getSelection() { return (Choice) get_RawField("Selection"); }
     }
@@ -47,7 +49,7 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
         @AIaDataObjectField(dataFieldName="Selection") Choice getSelection();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Wrapped.class})
-    public static class WrappedSDO extends AIcSmartDataObject implements Wrapped {
+    public static class WrappedSDO extends AIcTypedSmartDataObject implements Wrapped {
         public Choice getSelection() { return (Choice) get_RawField("Selection"); }
     }
     private static AIiSmartDataObjectBindingRegistry registry() {
@@ -118,7 +120,7 @@ public final class AItcSmartDataObjectEmbeddedChoiceTest {
         AIiBoundedList<? extends Revision> getChoice1List();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Revisions.class})
-    public static class RevisionsSDO extends AIcSmartDataObject implements Revisions {
+    public static class RevisionsSDO extends AIcTypedSmartDataObject implements Revisions {
         @SuppressWarnings("unchecked")
         public AIiBoundedList<? extends Revision> getChoice1List() {
             return (AIiBoundedList<? extends Revision>) get_RawField("Choice1List");

@@ -11,6 +11,7 @@ import eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind;
 import eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind;
 import eu.algites.lib.data.smartdataobject.AIiSdoStringRendererFactory;
 import eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject;
+import eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject;
 import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
 import eu.algites.lib.text.format.AInTextOutputObjectReferenceMode;
 import java.io.StringReader;
@@ -35,7 +36,7 @@ public final class AItcXmlXsdSdoStringRendererTest {
     }
 
     /** Concrete metadata-bearing SDO test fixture for direct XML_XSD rendering. */
-    public static class CaseSDO extends AIcSmartDataObject implements Case {
+    public static class CaseSDO extends AIcTypedSmartDataObject implements Case {
         /** Creates an empty test fixture. */
         public CaseSDO() { }
         /** {@inheritDoc} */

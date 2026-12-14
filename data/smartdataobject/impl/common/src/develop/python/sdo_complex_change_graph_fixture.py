@@ -6,7 +6,8 @@ from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectFi
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import (
     AIaSmartDataObjectImplementationBinding,
 )
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aic_sdo_resolved_key_definition import (
     AIcSdoResolvedKeyDefinition,
 )
@@ -28,7 +29,10 @@ class GraphNode(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(GraphNode,))
-class GraphNodeSDO(AIcSmartDataObject, GraphNode):
+class GraphNodeSDO(AIcTypedSmartDataObject, GraphNode):
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     def getId(self) -> str: return self.get_EffectiveField('Id')
     def setId(self, value: str) -> None: self.set_RawField('Id', value)
     def getNext(self) -> GraphNode: return self.get_EffectiveField('Next')

@@ -80,7 +80,9 @@ def test_new_do_sdo_profiles_are_separate_and_enum_typed(kind, suffix):
         rules.append(dict(rules[0]))  # UniqueStructureKinds must hold.
         # JSON Schema metadata is additionally enforced by the runtime/index checker;
         # the XSD identity key is represented explicitly in the schema annotation.
-        assert by_id[url]['properties'][key]['properties']['NameConventions']['properties']['NameConvention']['items']['properties']['StructureNaming']['properties']['Rule']['x-algites-defscodegen-key']['field-name'] == 'kind'
+        profile_items = by_id[url]['properties'][key]['properties']['NameConventions']['properties']['NameConvention']['items']
+        profile = registry.resolver(url).lookup(profile_items['$ref']).contents
+        assert profile['properties']['StructureNaming']['properties']['Rule']['x-algites-defscodegen-key']['field-name'] == 'kind'
 
 
 

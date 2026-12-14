@@ -17,7 +17,7 @@ from .ais_sdo_string_rendering_defaults import AIsSdoStringRenderingDefaults
 def _normalize(value):
     """Unwrap read-only projections for graph identity tracking."""
     from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
-    return value.getProxiedObject() if isinstance(value, AIcSmartDataObjectProxy) else value
+    return value._proxied_object if isinstance(value, AIcSmartDataObjectProxy) else value
 
 
 def _kind(value):

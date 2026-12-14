@@ -6,6 +6,9 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_value_kind import AInXmlValu
 from dataclasses import dataclass
 from typing import final
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_field_json_schema import AIaDataObjectFieldJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_field_yaml_schema import AIaDataObjectFieldYamlSchema
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
@@ -25,10 +28,6 @@ class AIigNameFragmentsSegmentValueContentVariantConvention2_1(AIigNameFragments
     __xml_choice_component_names__ = ('Convention',)
     __data_object_type_imports__ = {}
     __xml_choice_first_qnames__ = ('Convention',)
-    __xml_schema_fields__ = {
-        'Convention': AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Convention', value_kind=AInXmlValueKind.ELEMENT),
-    }
-
     field1: str
 
     def __post_init__(self) -> None:
@@ -36,6 +35,7 @@ class AIigNameFragmentsSegmentValueContentVariantConvention2_1(AIigNameFragments
         if self.field1 is None:
             raise ValueError('Convention' + " is required")
 
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Convention', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Convention', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getConvention(self) -> str:
         """Return field Convention."""

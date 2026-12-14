@@ -33,7 +33,7 @@ public final class AItcSmartDataObjectGraphIdentityTest {
 
     /** Concrete SDO implementation with its effective contract. */
     @AIaSmartDataObjectImplementationBinding(readContracts={Node.class})
-    public static class NodeSDO extends AIcSmartDataObject implements Node {
+    public static class NodeSDO extends AIcTypedSmartDataObject implements Node {
         /** Initializes a node. */
         public NodeSDO() { }
         /** {@inheritDoc} */

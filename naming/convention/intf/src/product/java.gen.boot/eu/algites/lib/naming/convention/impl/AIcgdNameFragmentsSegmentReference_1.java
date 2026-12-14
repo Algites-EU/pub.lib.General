@@ -6,7 +6,7 @@ package eu.algites.lib.naming.convention.impl;
 @eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentReference", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd", namespaceLocalName = "NameFragmentsSegmentReference")
 @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {eu.algites.lib.naming.convention.AIigNameFragmentsSegmentReference_1.class})
-public class AIcgdNameFragmentsSegmentReference_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdNameFragmentsSegmentReference_1, AIcgdNameFragmentsSegmentReference_1.ROP> implements eu.algites.lib.naming.convention.impl.intf.AIigdNameFragmentsSegmentReference_1 {
+public class AIcgdNameFragmentsSegmentReference_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject<AIcgdNameFragmentsSegmentReference_1, AIcgdNameFragmentsSegmentReference_1.ROP> implements eu.algites.lib.naming.convention.impl.intf.AIigdNameFragmentsSegmentReference_1 {
     /** One stable read-only proxy belonging to this mutable SDO. */
     private final ROP readOnlyProxy = new ROP(this);
     /** Return this instance's live read-only projection, preserving identity across cycles.

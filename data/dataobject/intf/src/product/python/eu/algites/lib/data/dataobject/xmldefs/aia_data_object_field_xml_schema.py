@@ -1,4 +1,8 @@
 """XML Schema wire metadata for a DataObject getter."""
+
+from typing import TypeVar
+
+_T = TypeVar("_T")
 from dataclasses import dataclass
 from .ain_xml_value_kind import AInXmlValueKind
 
@@ -11,3 +15,9 @@ class AIaDataObjectFieldXmlSchema:
     value_kind: AInXmlValueKind = AInXmlValueKind.ELEMENT
     collection_item_element_name: str = ""
     collection_item_element_namespace: str = ""
+    embedded: bool = False
+
+    def __call__(self, target: _T) -> _T:
+        """Attach XML wire metadata to a getter or CHOICE alternative."""
+        setattr(target, '__xml_field_schema__', self)
+        return target

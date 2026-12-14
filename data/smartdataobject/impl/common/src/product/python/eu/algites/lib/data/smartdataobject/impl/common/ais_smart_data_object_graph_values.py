@@ -15,7 +15,18 @@ from typing import Any
 def _normalize(value: Any) -> Any:
     """Unwrap an SDO read-only proxy without invoking field getters."""
     from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
-    return value.getProxiedObject() if isinstance(value, AIcSmartDataObjectProxy) else value
+    from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+    if isinstance(value, AIiVariantValue.ObjectValue): return _normalize(value.value)
+    if isinstance(value, AIiVariantValue.ListValue): return value.value
+    return value._proxied_object if isinstance(value, AIcSmartDataObjectProxy) else value
+
+
+def _sdo_type_key(value):
+    from .aic_variant_smart_data_object import AIcVariantSmartDataObject
+    if not isinstance(value, AIcVariantSmartDataObject): return (type(value),)
+    identity = value.getSchemaIdentity()
+    key = None if identity is None else (identity.schema_id, identity.schema_version)
+    return (type(value), key, type(value.getTypedObject()))
 
 
 def _kind(value: Any) -> str | None:
@@ -97,7 +108,7 @@ class _GraphEquality:
             return left == right if left_kind is None and right_kind is None else False
         if left_kind != right_kind:
             return False
-        if left_kind == 'sdo' and type(left) is not type(right):
+        if left_kind == 'sdo' and _sdo_type_key(left) != _sdo_type_key(right):
             return False
         left_id, right_id = id(left), id(right)
         if left_id in self.left_to_right or right_id in self.right_to_left:
@@ -170,7 +181,7 @@ def graph_hash(root: Any, depth: int = 7) -> int:
         if token in memo[remaining]:
             return memo[remaining][token]
         if kind == 'sdo':
-            result = hash(('SDO', type(value).__module__, type(value).__qualname__))
+            result = hash(('SDO', _sdo_type_key(value)))
             if remaining:
                 result = result * 31 + visit(value._sdo_values, remaining - 1)
         elif kind == 'map':

@@ -9,7 +9,8 @@ from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AI
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_value_kind import AInXmlValueKind
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_field_implementation_binding import AIaSmartDataObjectFieldImplementationBinding
@@ -33,13 +34,16 @@ class Address(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Address,))
-class AddressSDO(AIcSmartDataObject, Address):
+class AddressSDO(AIcTypedSmartDataObject, Address):
     """Generated-style address implementation."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
 
     __xml_schema__ = AIaDataObjectXmlSchema(namespace='urn:addr', namespace_local_name='Address')
-    __xml_schema_fields__ = {'City': AIaDataObjectFieldXmlSchema(namespace='urn:addr', namespace_local_name='City')}
     __json_schema__ = object()
 
+    @AIaDataObjectFieldXmlSchema(namespace='urn:addr', namespace_local_name='City')
     def getCity(self) -> str:
         """Read the current city value."""
         return self.get_EffectiveField('City')
@@ -59,25 +63,26 @@ class Person(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Person,))
-class PersonSDO(AIcSmartDataObject, Person):
+class PersonSDO(AIcTypedSmartDataObject, Person):
     """Generated-style person implementation with explicit address binding."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
 
     __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:people', namespace_local_name='Person')
-    __xml_schema_fields__ = {
-        'Name': AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Name'),
-        'Age': AIaDataObjectFieldXmlSchema(namespace_local_name='age', value_kind=AInXmlValueKind.ATTRIBUTE),
-        'Address': AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Address'),
-    }
     __json_schema__ = object()
 
+    @AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Name')
     def getName(self) -> str:
         """Read the person's name."""
         return self.get_EffectiveField('Name')
 
+    @AIaDataObjectFieldXmlSchema(namespace_local_name='age', value_kind=AInXmlValueKind.ATTRIBUTE)
     def getAge(self) -> int:
         """Read the person's age."""
         return self.get_EffectiveField('Age')
 
+    @AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Address')
     @AIaSmartDataObjectFieldImplementationBinding(implementationClass=AddressSDO)
     def getAddress(self) -> Address:
         """Read the nested address."""
@@ -183,7 +188,10 @@ def test_inherited_python_field_constraints() -> None:
         def getProperties(self) -> dict[str, str]: ...
 
     @AIaSmartDataObjectImplementationBinding(readContracts=(Base,))
-    class Implementation(AIcSmartDataObject, Base):
+    class Implementation(AIcTypedSmartDataObject, Base):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         def getCode(self) -> str: return self.get_EffectiveField('Code')
         def getQuantity(self) -> int: return self.get_EffectiveField('Quantity')
         def getLabels(self) -> list[str]: return self.get_EffectiveField('Labels')
@@ -232,11 +240,14 @@ class Tags(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Tags,))
-class TagsSDO(AIcSmartDataObject, Tags):
+class TagsSDO(AIcTypedSmartDataObject, Tags):
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
                                            namespace='urn:tags', namespace_local_name='Tags')
-    __xml_schema_fields__ = {'Tags': AIaDataObjectFieldXmlSchema(namespace='urn:tags', namespace_local_name='Tag')}
     __json_schema__ = object()
+    @AIaDataObjectFieldXmlSchema(namespace='urn:tags', namespace_local_name='Tag')
     def getTags(self) -> AIiBoundedSet[str]:
         return self.get_OrCreateCollectionField('Tags', False)
 

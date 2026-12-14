@@ -8,14 +8,18 @@ from eu.algites.lib.data.dataobject.aia_data_object_field_default import AIaData
 from eu.algites.lib.data.dataobject.aii_field_default_scalar_value_factory import AIiFieldDefaultScalarValueFactory
 from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
 from eu.algites.lib.data.smartdataobject.impl.common.aic_field_default_scalar_value_factory import AIcFieldDefaultScalarValueFactory
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
 def test_field_defaults():
     registry = AIcCategoryProviderRegistry()
     registry.register_factories('test', (AIcFieldDefaultScalarValueFactory(),))
     AIsCategoryProviderDiscovery.set_registry(registry)
     select = AIaCategoryProviderFactoryDefinition(AIiFieldDefaultScalarValueFactory)
-    class SDO(AIcSmartDataObject):
+    class SDO(AIcTypedSmartDataObject):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         @AIaDataObjectField(presence=__import__('eu.algites.lib.data.dataobject.ain_field_presence_kind', fromlist=['AInFieldPresenceKind']).AInFieldPresenceKind.REQUIRED, allows_null=False)
         @AIaDataObjectFieldDefault(default_value_factory=select, kind=AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT, default_arguments=('12345',))
         def getNumber(self) -> int: return self.get_EffectiveField('Number')
@@ -52,7 +56,10 @@ def test_metadata_validates_declaration_only_and_reuses_typed_value():
     AIsCategoryProviderDiscovery.set_registry(registry)
     select = AIaCategoryProviderFactoryDefinition(AIiFieldDefaultScalarValueFactory)
     try:
-        class Valid(AIcSmartDataObject):
+        class Valid(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(default_value_factory=select, default_arguments=('12345678901234567890',))
             def getNumber(self) -> int:
@@ -64,7 +71,10 @@ def test_metadata_validates_declaration_only_and_reuses_typed_value():
         assert Valid().getNumber() is None
         assert locField.getDefault() is AIsSmartDataObjectMetadataRegistry.forType(Valid).getField('Number').getDefault()
 
-        class Invalid(AIcSmartDataObject):
+        class Invalid(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(default_value_factory=select, default_arguments=('not-a-number',))
             def getNumber(self) -> int:
@@ -112,7 +122,10 @@ def test_structured_factory_metadata_shares_read_only_collection():
     registry.register_factories('test', (locFactory,))
     AIsCategoryProviderDiscovery.set_registry(registry)
     try:
-        class Holder(AIcSmartDataObject):
+        class Holder(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(expected_type=AIiBoundedList[str])
             @AIaDataObjectFieldDefault(
                 default_value_factory=AIaCategoryProviderFactoryDefinition(CollectionFactory),
@@ -194,19 +207,28 @@ def test_collection_default_typed_read_only_metadata():
     AIsCategoryProviderDiscovery.set_registry(registry)
     select = AIaCategoryProviderFactoryDefinition(AIiFieldDefaultCollectionValueFactory)
     try:
-        class Sample(AIcSmartDataObject):
+        class Sample(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(expected_type=AIiBoundedList[Kind], allows_null=False)
             @AIaDataObjectFieldDefault(default_value_factory=select,
                 kind=AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
                 default_arguments=('yamldefs', 'jsondefs'))
             def getKinds(self): return self.get_EffectiveField('Kinds')
 
-        class Invalid(AIcSmartDataObject):
+        class Invalid(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(expected_type=AIiBoundedList[Kind])
             @AIaDataObjectFieldDefault(default_value_factory=select, default_arguments=('unknown',))
             def getKinds(self): return self.get_EffectiveField('Kinds')
 
-        class Empty(AIcSmartDataObject):
+        class Empty(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(expected_type=AIiBoundedList[str])
             @AIaDataObjectFieldDefault(default_value_factory=select, default_arguments=())
             def getKinds(self): return self.get_EffectiveField('Kinds')

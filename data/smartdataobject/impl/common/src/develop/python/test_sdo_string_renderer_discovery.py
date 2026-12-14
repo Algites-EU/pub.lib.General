@@ -13,7 +13,7 @@ from eu.algites.lib.data.smartdataobject.aii_sdo_string_renderer_factory_context
 from eu.algites.lib.data.smartdataobject.impl.common.ais_sdo_string_renderer_discovery import AIsSdoStringRendererDiscovery
 from eu.algites.lib.data.smartdataobject.impl.common.ais_sdo_string_rendering_defaults import AIsSdoStringRenderingDefaults
 from eu.algites.lib.data.smartdataobject.impl.common.aic_default_sdo_string_renderer_factory import AIcDefaultSdoStringRendererFactory
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode
 from eu.algites.lib.text.format.ain_text_reference_encoding import AInTextReferenceEncoding
 from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
@@ -88,12 +88,17 @@ def test_default_renderer_does_not_need_a_format_library():
     try:
         registry.register_factories('default', (AIcDefaultSdoStringRendererFactory(),))
         AIsCategoryProviderDiscovery.set_registry(registry)
-        obj = AIcSmartDataObject()
+        class EmptySDO(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
+            pass
+        obj = EmptySDO()
         output = AIsSdoStringRendererDiscovery.createRenderer(
             AIsSdoStringRenderingDefaults.BUILTIN_DEFAULT_PROFILE).render(
                 obj, AInSdoFieldValueLoadingMode.RAW_VALUES,
                 AInTextOutputObjectReferenceMode.NO_REFERENCES)
-        assert output == 'AIcSmartDataObject{}'
+        assert output == 'EmptySDO{}'
     finally:
         AIsCategoryProviderDiscovery.set_registry(before)
 

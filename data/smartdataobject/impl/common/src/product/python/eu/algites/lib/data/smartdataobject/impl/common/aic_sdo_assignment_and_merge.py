@@ -17,11 +17,11 @@ from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
 
 def backing(source: Any) -> AIcSmartDataObject:
     if isinstance(source, AIcSmartDataObject):
-        return source
+        return getattr(source, "_delegate", None) if getattr(source, "_delegate", None) is not None else source
     if isinstance(source, AIcSmartDataObjectProxy):
-        original = source.getProxiedObject()
+        original = source._proxied_object
         if isinstance(original, AIcSmartDataObject):
-            return original
+            return backing(original)
     raise AIxSdoIncompatibleSourceException('Source must be a supported SDO or generated read-only proxy')
 
 
@@ -37,6 +37,12 @@ def compatible(target: AIcSmartDataObject, source: AIcSmartDataObject, fields: d
                      for left in target_binding.readContracts for right in source_binding.readContracts)
         if not common:
             raise AIxSdoIncompatibleSourceException('Incompatible SDO read contracts')
+    elif hasattr(source, "getSchemaIdentity") and hasattr(target, "getSchemaIdentity"):
+        def key(o):
+            i = o.getSchemaIdentity()
+            return None if i is None else (i.schema_id, i.schema_version)
+        if key(source) != key(target):
+            raise AIxSdoIncompatibleSourceException("Different variant schema identities")
     elif type(source) is not type(target):
         raise AIxSdoIncompatibleSourceException('Different SDO types without common read-contract bindings')
     smeta = source._metadata()
@@ -78,6 +84,7 @@ def _execute(changes, projected=None) -> None:
 
 
 def assign(target: AIcSmartDataObject, source: Any) -> None:
+    target = backing(target)
     src = backing(source)
     fields = dict(src._sdo_values)
     compatible(target, src, fields)
@@ -95,6 +102,7 @@ def assign(target: AIcSmartDataObject, source: Any) -> None:
 
 
 def merge(target: AIcSmartDataObject, source: Any, policy: AIiSdoMergePolicy) -> None:
+    target = backing(target)
     src = backing(source)
     operation = _Operation(policy)
     operation.merge_node(target, src, '')

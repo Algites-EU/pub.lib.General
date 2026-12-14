@@ -1,4 +1,8 @@
 from __future__ import annotations
+
+from typing import TypeVar
+
+_T = TypeVar("_T")
 from dataclasses import dataclass, field
 from typing import Callable
 from eu.algites.lib.factory.cpdiscovery.aia_category_provider_factory_definition import AIaCategoryProviderFactoryDefinition
@@ -29,7 +33,7 @@ class AIaFieldLabel:
     localeCode: str = ''
     localeResolver: AIaCategoryProviderFactoryDefinition | None = None
 
-    def __call__(self, aFunction):
+    def __call__(self, aFunction: _T) -> _T:
         setattr(aFunction,'__field_label__',self)
         return aFunction
 

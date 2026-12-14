@@ -32,7 +32,7 @@ public final class AItcSdoJsonStringRendererTest {
 
     /** Test-only mutable implementation for renderer assertions. */
     @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts={Node.class})
-    public static final class NodeSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject implements Node {
+    public static final class NodeSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject implements Node {
         /** Creates an empty mutable graph node. */
         public NodeSDO() { }
         /** {@inheritDoc} */
@@ -60,7 +60,7 @@ public final class AItcSdoJsonStringRendererTest {
 
     /** Test-only concrete data object with an absent, default-backed field. */
     @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {DefaultNumber.class})
-    public static final class DefaultNumberSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject implements DefaultNumber {
+    public static final class DefaultNumberSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject implements DefaultNumber {
         /** Creates an empty object without materializing its default. */
         public DefaultNumberSDO() { }
         /** {@inheritDoc} */
@@ -81,7 +81,9 @@ public final class AItcSdoJsonStringRendererTest {
                 AInTextOutputObjectReferenceMode.REPEATED_OBJECTS);
         if (!repeated.contains("\"$id\":\"1\"") || !repeated.contains("\"$ref\":\"1\""))
             throw new AssertionError("Self-cycle was not encoded as a reference: " + repeated);
-        if (!node.toString().equals(NodeSDO.class.getName()))
+        if (!node.toString().equals(node.toString_RawValues(
+                eu.algites.lib.data.smartdataobject.impl.common.AIsSdoStringRenderingDefaults.BUILTIN_DEFAULT_PROFILE,
+                AInTextOutputObjectReferenceMode.REPEATED_OBJECTS)))
             throw new AssertionError("Default toString must use the format-independent renderer");
         String dotnet = node.toString_RawValues(AIsJsonTextFormatProfiles.JSON_DOTNET_PRESERVE,
                 AInTextOutputObjectReferenceMode.ALL_OBJECTS);

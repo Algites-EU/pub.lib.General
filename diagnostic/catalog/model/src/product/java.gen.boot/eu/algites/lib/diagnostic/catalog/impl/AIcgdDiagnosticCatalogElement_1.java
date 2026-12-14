@@ -4,7 +4,7 @@ package eu.algites.lib.diagnostic.catalog.impl;
 @eu.algites.lib.data.dataobject.AIaDataObject(title = "", description = "DiagnosticCatalogElement", setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.ELEMENT, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DiagnosticCatalog")
 @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {eu.algites.lib.diagnostic.catalog.AIigDiagnosticCatalogElement_1.class})
-public class AIcgdDiagnosticCatalogElement_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdDiagnosticCatalogElement_1, AIcgdDiagnosticCatalogElement_1.ROP> implements eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticCatalogElement_1<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>> {
+public class AIcgdDiagnosticCatalogElement_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject<AIcgdDiagnosticCatalogElement_1, AIcgdDiagnosticCatalogElement_1.ROP> implements eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticCatalogElement_1<eu.algites.lib.diagnostic.catalog.impl.intf.AIigdDiagnosticInformationDefinition_1<?, ?>> {
     /** One stable read-only proxy belonging to this mutable SDO. */
     private final ROP readOnlyProxy = new ROP(this);
     /** Return this instance's live read-only projection, preserving identity across cycles.

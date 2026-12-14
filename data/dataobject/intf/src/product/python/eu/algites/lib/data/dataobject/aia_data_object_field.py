@@ -1,6 +1,10 @@
 """Method-bound Python counterpart of Java ``@AIaDataObjectField``."""
 from __future__ import annotations
 
+from typing import TypeVar
+
+_T = TypeVar("_T")
+
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -20,7 +24,6 @@ class AIaDataObjectField:
     """
     field_name: str = ''  # Deprecated; kept only for existing runtime.
     dataFieldName: str = ''  # New canonical dataFieldName.
-    embedded: bool = False
     presence: AInFieldPresenceKind = AInFieldPresenceKind.ALLOWED
     allows_null: bool = True
     default_value_resolver: Callable[[], Any] | None = None
@@ -31,7 +34,10 @@ class AIaDataObjectField:
     is_empty_allowed: bool = False
     setter_inheritance_policy: AInFieldSetterInheritancePolicy = AInFieldSetterInheritancePolicy.DEFAULT
 
-    def __call__(self, getter):
+    variant_schema_id_field: str = ''
+    variant_schema_version_field: str = ''
+
+    def __call__(self, getter: _T) -> _T:
         """Attach a runtime descriptor to the getter without wrapping its behavior."""
         if not callable(getter):
             raise TypeError('AIaDataObjectField requires a callable getter')
@@ -39,7 +45,6 @@ class AIaDataObjectField:
         setattr(getter, '__sdo_new_field_definition__', self)
         setattr(getter, '__data_object_field__', AIcdDataObjectField(
             field_name=self.field_name,
-            embedded=self.embedded,
             presence=self.presence,
             allows_null=self.allows_null,
             default_value_resolver=self.default_value_resolver,

@@ -33,15 +33,10 @@ public @interface AIaDataObjectField {
      */
     String dataFieldName() default "";
 
-    /**
-     * A structurally embedded member has a logical getter but no serialized
-     * field/element wrapper. Its children are serialized in the parent context.
-     * It must not declare a {@link #dataFieldName()} and is independent of the
-     * referenced type's declared/synthetic origin.
-     *
-     * @return whether the member has no wire-level wrapper
-     */
-    boolean embedded() default false;
+    /** Canonical sibling field supplying a variant payload's logical schema identity. */
+    String variantSchemaIdField() default "";
+    /** Canonical sibling field supplying the positive logical schema version. */
+    String variantSchemaVersionField() default "";
 
     /**
      * Presence restriction enforced by data-object implementations. REQUIRED requires an

@@ -13,7 +13,6 @@ class AIcdDataObjectField:
     Python contracts; the separate default annotation is resolved on getters.
     """
     field_name: str
-    embedded: bool = False
     presence: AInFieldPresenceKind = AInFieldPresenceKind.ALLOWED
     allows_null: bool = True
     default_value_resolver: Callable[[], Any] | None = None
@@ -32,10 +31,6 @@ class AIcdDataObjectField:
 
     def __post_init__(self) -> None:
         """Reject invalid schema-neutral collection limits."""
-        if type(self.embedded) is not bool:
-            raise TypeError('embedded must be Boolean')
-        if self.embedded and self.field_name:
-            raise ValueError('Embedded field cannot have a serialized field_name')
         if self.min_item_count < -1 or self.max_item_count < -1:
             raise ValueError('Invalid item count bound')
         if self.max_item_count >= 0 and self.min_item_count > self.max_item_count:

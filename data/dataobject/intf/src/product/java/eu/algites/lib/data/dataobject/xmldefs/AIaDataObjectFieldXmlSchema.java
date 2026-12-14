@@ -12,8 +12,10 @@ import eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind;
  * @author linhart1
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.METHOD)
+@Target({ElementType.METHOD, ElementType.TYPE})
 public @interface AIaDataObjectFieldXmlSchema {
+    /** @return whether the XML wrapper is omitted */
+    boolean embedded() default false;
     /** @return XML QName namespace URI */
     String namespace() default "";
     /** @return XML QName local name */

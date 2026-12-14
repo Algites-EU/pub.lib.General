@@ -7,7 +7,8 @@ from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AI
 from eu.algites.lib.data.dataobject.aii_field_default_json_value_factory import AIiFieldDefaultJsonValueFactory
 from eu.algites.lib.data.dataobject.aii_field_default_value_deserialization_factory import AIiFieldDefaultValueDeserializationFactory
 from eu.algites.lib.data.dataobject.aii_field_default_value_factory_context import AIiFieldDefaultValueFactoryContext
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
@@ -47,7 +48,7 @@ class SettingsProxy(AIcSmartDataObjectProxy, Settings):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Nested,))
-class NestedSdo(AIcSmartDataObject, Nested):
+class NestedSdo(AIcTypedSmartDataObject, Nested):
     def __init__(self):
         super().__init__()
         self._sdo_read_only_proxy = NestedProxy(self)
@@ -56,7 +57,7 @@ class NestedSdo(AIcSmartDataObject, Nested):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Settings,))
-class SettingsSdo(AIcSmartDataObject, Settings):
+class SettingsSdo(AIcTypedSmartDataObject, Settings):
     def __init__(self):
         super().__init__()
         self._sdo_read_only_proxy = SettingsProxy(self)
@@ -97,7 +98,10 @@ def test_json_default_through_cpdiscovery():
     try:
         locJson = '{"Name":"Standard","Enabled":true,"Nested":{"Count":3}}'
 
-        class Holder(AIcSmartDataObject):
+        class Holder(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(
                 kind=AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
@@ -105,21 +109,30 @@ def test_json_default_through_cpdiscovery():
                 default_arguments=(locJson,))
             def getSettings(self) -> Settings: return self.get_EffectiveField('Settings')
 
-        class GeneralHolder(AIcSmartDataObject):
+        class GeneralHolder(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(
                 default_value_factory=AIaCategoryProviderFactoryDefinition(AIiFieldDefaultValueDeserializationFactory, 'json'),
                 default_arguments=(locJson,))
             def getSettings(self) -> Settings: return self.get_EffectiveField('Settings')
 
-        class InvalidHolder(AIcSmartDataObject):
+        class InvalidHolder(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(
                 default_value_factory=AIaCategoryProviderFactoryDefinition(AIiFieldDefaultJsonValueFactory, 'json'),
                 default_arguments=('{"Unknown":1}',))
             def getSettings(self) -> Settings: return self.get_EffectiveField('Settings')
 
-        class CyclicHolder(AIcSmartDataObject):
+        class CyclicHolder(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             @AIaDataObjectFieldDefault(
                 default_value_factory=AIaCategoryProviderFactoryDefinition(AIiFieldDefaultJsonValueFactory, 'json'),

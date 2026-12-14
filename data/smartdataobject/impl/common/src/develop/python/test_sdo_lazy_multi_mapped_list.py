@@ -7,7 +7,8 @@ from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
 from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import (
     AIaSmartDataObjectImplementationBinding,
 )
@@ -23,8 +24,11 @@ class IndexedNames(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(IndexedNames,))
-class IndexedNamesSDO(AIcSmartDataObject, IndexedNames):
+class IndexedNamesSDO(AIcTypedSmartDataObject, IndexedNames):
     """Generated-style test fixture with indexed list access."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
 
     def getNamesList(self) -> AIiMultiMappedList[str]:
         """Return an indexed list without materializing an absent field."""

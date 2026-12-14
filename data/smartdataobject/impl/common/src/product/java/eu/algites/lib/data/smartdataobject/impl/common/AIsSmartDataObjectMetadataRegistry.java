@@ -46,8 +46,8 @@ public final class AIsSmartDataObjectMetadataRegistry {
     private static final ClassValue<ResolvedMetadata> METADATA = new ClassValue<>() {
         @Override
         protected ResolvedMetadata computeValue(Class<?> aType) {
-            if (!AIcSmartDataObject.class.isAssignableFrom(aType)) {
-                throw new IllegalArgumentException("Not a SmartDataObject implementation: " + aType);
+            if (!AIcTypedSmartDataObject.class.isAssignableFrom(aType)) {
+                throw new IllegalArgumentException("Not a typed SmartDataObject implementation: " + aType);
             }
             @SuppressWarnings("unchecked")
             Class<? extends AIcSmartDataObject> locType =
@@ -110,9 +110,6 @@ public final class AIsSmartDataObjectMetadataRegistry {
                         ? new FieldBuilder(locSemantic) : new FieldBuilder(locBefore);
                 locBuilder.getter = locMethod;
                 if (locDefinition != null) {
-                    if (locBefore != null && locBefore.definition.embedded() != locDefinition.embedded()) {
-                        throw new IllegalArgumentException("Incompatible embedded field override: " + locSemantic);
-                    }
                     locBuilder.definition = locDefinition;
                     String locDataName = locDefinition.dataFieldName();
                     if (!locDataName.isBlank()) {
@@ -123,9 +120,10 @@ public final class AIsSmartDataObjectMetadataRegistry {
                     }
                     if (locBefore == null) locBuilder.dataFieldName = locDataName.isBlank()
                             ? locSemantic : locDataName;
-                    if (locDefinition.embedded() && !locDataName.isBlank()) {
-                        throw new IllegalArgumentException("Embedded field cannot supply dataFieldName: " + locSemantic);
-                    }
+                }
+                for (var locFormat : AInSmartDataObjectWireFormat.values()) {
+                    Boolean locEmbedded = locFormat.declaredEmbedding(locMethod);
+                    if (locEmbedded != null) locBuilder.embedding.put(locFormat, locEmbedded);
                 }
                 locBuilder.defaultValue = first(locMethod.getDeclaredAnnotation(AIaDataObjectFieldDefault.class), locBuilder.defaultValue);
                 locBuilder.string = first(locMethod.getDeclaredAnnotation(AIaDataObjectFieldStringConstraints.class), locBuilder.string);
@@ -148,7 +146,7 @@ public final class AIsSmartDataObjectMetadataRegistry {
                 throw new IllegalArgumentException("Invalid metadata for " + aType.getName()
                         + "." + locBuilder.semanticFieldName, aError);
             }
-            if (!locField.getDefinition().embedded() && !locByData.add(locField.getDataFieldName())) {
+            if (!locByData.add(locField.getDataFieldName())) {
                 throw new IllegalArgumentException("Duplicate dataFieldName: " + locField.getDataFieldName());
             }
             locBySemantic.put(locField.getSemanticFieldName(), locField);
@@ -188,6 +186,7 @@ public final class AIsSmartDataObjectMetadataRegistry {
         AIaDataObjectField definition;
         AIaDataObjectFieldDefault defaultValue;
         Method getter;
+        final java.util.EnumMap<AInSmartDataObjectWireFormat, Boolean> embedding = new java.util.EnumMap<>(AInSmartDataObjectWireFormat.class);
         AIaDataObjectFieldStringConstraints string;
         AIaDataObjectFieldNumericConstraints numeric;
         AIaDataObjectFieldListConstraints list;
@@ -200,6 +199,7 @@ public final class AIsSmartDataObjectMetadataRegistry {
             definition = aOriginal.definition;
             defaultValue = aOriginal.defaultValue;
             getter = aOriginal.getter;
+            embedding.putAll(aOriginal.embedding);
             string = aOriginal.string;
             numeric = aOriginal.numeric;
             list = aOriginal.list;
@@ -208,9 +208,9 @@ public final class AIsSmartDataObjectMetadataRegistry {
         }
         ResolvedField build() {
             ResolvedField locField = new ResolvedField(semanticFieldName, dataFieldName, getter,
-                    definition, null, string, numeric, list, object, List.copyOf(keys));
+                    definition, null, string, numeric, list, object, List.copyOf(keys), Map.copyOf(embedding));
             return new ResolvedField(semanticFieldName, dataFieldName, getter, definition,
-                    resolveDefault(locField, defaultValue), string, numeric, list, object, List.copyOf(keys));
+                    resolveDefault(locField, defaultValue), string, numeric, list, object, List.copyOf(keys), Map.copyOf(embedding));
         }
     }
 
@@ -220,11 +220,12 @@ public final class AIsSmartDataObjectMetadataRegistry {
             AIaDataObjectFieldNumericConstraints numeric,
             AIaDataObjectFieldListConstraints list,
             AIaDataObjectFieldObjectConstraints object,
-            List<AIaDataObjectListKeyDefinition> keys) implements AIiSmartDataObjectFieldMetadata {
+            List<AIaDataObjectListKeyDefinition> keys, Map<AInSmartDataObjectWireFormat, Boolean> embedding) implements AIiSmartDataObjectFieldMetadata {
         @Override public String getSemanticFieldName() { return semanticFieldName; }
         @Override public String getDataFieldName() { return dataFieldName; }
         @Override public Method getEffectiveGetter() { return getter; }
         @Override public Type getEffectiveReturnType() { return getter.getGenericReturnType(); }
+        @Override public boolean isEmbedded(AInSmartDataObjectWireFormat aFormat) { return embedding.getOrDefault(aFormat, false); }
         @Override public AIaDataObjectField getDefinition() { return definition; }
         @Override public AIiSmartDataObjectFieldDefaultMetadata getDefault() { return defaultValue; }
         @Override public AIaDataObjectFieldStringConstraints getStringConstraints() { return string; }

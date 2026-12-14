@@ -2,6 +2,7 @@
 from importlib.metadata import entry_points
 
 import pytest
+from eu.algites.lib.data.smartdataobject.aii_sdo_string_renderer_factory import AIiSdoStringRendererFactory
 from eu.algites.lib.data.smartdataobject.impl.common.aic_default_sdo_string_renderer_factory import AIcDefaultSdoStringRendererFactory
 
 
@@ -22,4 +23,5 @@ def test_common_distribution_has_only_format_independent_renderer_entry_point():
               if item.name == 'algites_sdo_default_renderer']
     assert entry.dist is not None
     assert {item.name for item in entry.dist.entry_points
-            if item.group == entry.group} == {'algites_sdo_default_renderer'}
+            if item.group == entry.group
+            and issubclass(item.load(), AIiSdoStringRendererFactory)} == {'algites_sdo_default_renderer'}

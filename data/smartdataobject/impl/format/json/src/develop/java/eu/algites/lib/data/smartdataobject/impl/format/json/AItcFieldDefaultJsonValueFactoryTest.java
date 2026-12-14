@@ -21,7 +21,7 @@ public final class AItcFieldDefaultJsonValueFactoryTest {
         @AIaDataObjectField(dataFieldName = "Count") Integer getCount();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts = {Nested.class})
-    public static final class NestedSdo extends AIcSmartDataObject<NestedSdo, NestedSdo.Proxy>
+    public static final class NestedSdo extends AIcTypedSmartDataObject<NestedSdo, NestedSdo.Proxy>
             implements Nested {
         private final Proxy proxy = new Proxy(this);
         @Override public Proxy getReadOnlyProxy() { return proxy; }
@@ -32,7 +32,7 @@ public final class AItcFieldDefaultJsonValueFactoryTest {
         }
     }
     @AIaSmartDataObjectImplementationBinding(readContracts = {Settings.class})
-    public static final class SettingsSdo extends AIcSmartDataObject<SettingsSdo, SettingsSdo.Proxy>
+    public static final class SettingsSdo extends AIcTypedSmartDataObject<SettingsSdo, SettingsSdo.Proxy>
             implements Settings {
         private final Proxy proxy = new Proxy(this);
         @Override public Proxy getReadOnlyProxy() { return proxy; }
@@ -67,7 +67,7 @@ public final class AItcFieldDefaultJsonValueFactoryTest {
     }
 
     private static final String JSON = "{\"Name\":\"Standard\",\"Enabled\":true,\"Nested\":{\"Count\":3}}";
-    public static class Holder extends AIcSmartDataObject {
+    public static class Holder extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(kind = AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
                 defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
@@ -75,14 +75,14 @@ public final class AItcFieldDefaultJsonValueFactoryTest {
                 defaultArguments = {JSON})
         public Settings getSettings() { return (Settings) get_EffectiveField("Settings"); }
     }
-    public static class GeneralHolder extends AIcSmartDataObject {
+    public static class GeneralHolder extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
                 factoryInterface = AIiFieldDefaultValueDeserializationFactory.class, factoryCategory = "json"),
                 defaultArguments = {JSON})
         public Settings getSettings() { return (Settings) get_EffectiveField("Settings"); }
     }
-    public static class InvalidHolder extends AIcSmartDataObject {
+    public static class InvalidHolder extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
                 factoryInterface = AIiFieldDefaultJsonValueFactory.class, factoryCategory = "json"),
@@ -90,7 +90,7 @@ public final class AItcFieldDefaultJsonValueFactoryTest {
         public Settings getSettings() { return (Settings) get_EffectiveField("Settings"); }
     }
 
-    public static class CyclicHolder extends AIcSmartDataObject {
+    public static class CyclicHolder extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
                 factoryInterface = AIiFieldDefaultJsonValueFactory.class, factoryCategory = "json"),

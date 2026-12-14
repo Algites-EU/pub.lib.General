@@ -5,6 +5,9 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 from eu.algites.lib.data.dataobject.aicd_data_object import AIcdDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_field_json_schema import AIaDataObjectFieldJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_field_yaml_schema import AIaDataObjectFieldYamlSchema
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
@@ -23,20 +26,16 @@ from eu.algites.lib.data.dataobject.aia_data_object_field_numeric_constraints im
 from eu.algites.lib.data.dataobject.aia_data_object_field_string_constraints import AIaDataObjectFieldStringConstraints
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
+@AIcdDataObject(description='VersionConventions')
+@AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1)
+@AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1)
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='VersionConventions')
 class AIigVersionConventions_1(AIiDataObject):
     """Contract for VersionConventions."""
 
-    __data_object__ = AIcdDataObject(description='VersionConventions')
-    __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1)
-    __yaml_schema__ = AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1)
 
     __data_object_type_imports__ = {'AIigVersionConvention_1': 'eu.algites.lib.naming.convention.aiig_version_convention_1:AIigVersionConvention_1'}
 
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='VersionConventions')
-
-    __xml_schema_fields__ = {
-        'VersionConventionList': AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='VersionConvention', value_kind=AInXmlValueKind.ELEMENT),
-    }
 
     __xml_repeated_fields__ = ('VersionConventionList',)
 
@@ -44,6 +43,7 @@ class AIigVersionConventions_1(AIiDataObject):
         """Stable key IDs and field names for this DataObject."""
         FIELD_NAME___VERSION_CONVENTION = 'VersionConvention'
 
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='VersionConvention', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='VersionConvention', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=AIiMultiMappedList, order=0, min_item_count=0, max_item_count=-1, is_empty_allowed=False)
     @abstractmethod
     def getVersionConventionList(self) -> AIiMultiMappedList[AIigVersionConvention_1]:

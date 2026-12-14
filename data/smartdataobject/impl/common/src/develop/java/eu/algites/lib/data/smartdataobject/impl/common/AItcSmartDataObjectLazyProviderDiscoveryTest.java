@@ -6,9 +6,9 @@ import org.testng.annotations.Test;
 /** Verifies that the SDO metadata snapshot is stable with CPDiscovery providers. */
 public final class AItcSmartDataObjectLazyProviderDiscoveryTest {
     /** Neutral SDO without format annotations. */
-    private static final class NeutralSDO extends AIcSmartDataObject { }
+    private static final class NeutralSDO extends AIcTypedSmartDataObject { }
     /** Separate SDO to test the shared discovery environment. */
-    private static final class SecondNeutralSDO extends AIcSmartDataObject { }
+    private static final class SecondNeutralSDO extends AIcTypedSmartDataObject { }
 
     /**
      * Metadata are resolved once per class, without a duplicate provider registry.

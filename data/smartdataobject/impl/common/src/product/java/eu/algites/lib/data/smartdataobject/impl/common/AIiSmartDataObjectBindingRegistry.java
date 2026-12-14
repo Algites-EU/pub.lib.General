@@ -8,6 +8,26 @@ import java.util.Collection;
  * @author linhart1
  */
 public interface AIiSmartDataObjectBindingRegistry {
+    /** Capture an immutable view; immutable implementations may return themselves. */
+    default AIiSmartDataObjectBindingRegistry snapshot() { return this; }
+
+    /** All bindings for a logical schema identity, irrespective of its wire URL. */
+    default Collection<? extends AIiSmartDataObjectBinding> getBindingsForSchema(
+            eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity aIdentity) {
+        return getBindings().stream().filter(b -> AIsSmartDataObjectSchemaBindings.identities(
+                b.getImplementationClass()).stream().anyMatch(i -> i.schemaId().equals(aIdentity.schemaId())
+                && i.schemaVersion() == aIdentity.schemaVersion())).toList();
+    }
+
+    /** Null means unknown; ambiguity is an error, not an unknown schema. */
+    default AIiSmartDataObjectBinding resolveSchemaBinding(
+            eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity aIdentity) {
+        var locCandidates = getBindingsForSchema(aIdentity);
+        if (locCandidates.size() > 1)
+            throw new IllegalArgumentException("Ambiguous SDO schema binding: " + aIdentity.versionedSchemaId());
+        return locCandidates.stream().findFirst().orElse(null);
+    }
+
     /** @return all registered implementation bindings */
     Collection<? extends AIiSmartDataObjectBinding> getBindings();
     /** @param aImplementationClass exact registered class

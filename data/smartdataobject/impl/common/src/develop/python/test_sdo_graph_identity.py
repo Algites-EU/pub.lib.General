@@ -6,7 +6,8 @@ import pytest
 
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_factory import AIsSmartDataObjectFactory
@@ -38,8 +39,11 @@ class Node(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Node,))
-class NodeSDO(AIcSmartDataObject, Node):
+class NodeSDO(AIcTypedSmartDataObject, Node):
     """Mutable graph implementation."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     def getNext(self) -> Node: return self.get_EffectiveField('Next')
     def getColor(self) -> Color: return self.get_EffectiveField('Color')
     def setNext(self, other: Node) -> None: self.set_RawField('Next', other)

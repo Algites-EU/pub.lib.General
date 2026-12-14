@@ -19,9 +19,9 @@ public final class AItcSmartDataObjectBindingRegistryTest {
     interface Contact extends AIiDataObject { }
     interface Empty extends AIiDataObject { }
     @AIaSmartDataObjectImplementationBinding(readContracts={Empty.class})
-    static class EmptySDO extends AIcSmartDataObject implements Empty { }
+    static class EmptySDO extends AIcTypedSmartDataObject implements Empty { }
     @AIaSmartDataObjectImplementationBinding(readContracts={Address.class})
-    static class AddressSDO extends AIcSmartDataObject implements Address {
+    static class AddressSDO extends AIcTypedSmartDataObject implements Address {
         public String getPostalCode() { return "100"; }
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Contact.class})
@@ -33,7 +33,7 @@ public final class AItcSmartDataObjectBindingRegistryTest {
         Address getAddress();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Person.class})
-    static class PersonSDO extends AIcSmartDataObject implements Person {
+    static class PersonSDO extends AIcTypedSmartDataObject implements Person {
         @AIaSmartDataObjectFieldImplementationBinding(implementationClass=CustomAddressSDO.class)
         public Address getAddress() { return null; }
     }

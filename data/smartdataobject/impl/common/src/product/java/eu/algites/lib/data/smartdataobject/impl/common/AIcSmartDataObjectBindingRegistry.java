@@ -1,6 +1,7 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
 import eu.algites.lib.data.dataobject.AIiDataObject;
+import eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -18,23 +19,82 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Immutable purpose-specific registry of SDO implementations and contract bindings.
+ * Dynamically extensible purpose-specific registry of SDO implementations and contract bindings.
  * Registration never rejects a second implementation solely because it
  * implements an already registered read-only contract.
  *
  * @author linhart1
  */
 public final class AIcSmartDataObjectBindingRegistry implements AIiSmartDataObjectBindingRegistry {
-    private final Map<Class<? extends AIcSmartDataObject>, AIiSmartDataObjectBinding> bindings;
-    private final Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> byReadContract;
+    private final java.util.concurrent.atomic.AtomicReference<Snapshot> current;
+    private final Object writeLock = new Object();
+    private final Set<Class<? extends AIcSmartDataObject>> permanent = new LinkedHashSet<>();
+    private final Map<String, Set<Class<? extends AIcSmartDataObject>>> owners = new LinkedHashMap<>();
 
-    private AIcSmartDataObjectBindingRegistry(
-            Map<Class<? extends AIcSmartDataObject>, AIiSmartDataObjectBinding> aBindings,
-            Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> aByContract) {
-        bindings = Collections.unmodifiableMap(new LinkedHashMap<>(aBindings));
-        Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> locCopy = new LinkedHashMap<>();
-        aByContract.forEach((aKey, aValue) -> locCopy.put(aKey, List.copyOf(aValue)));
-        byReadContract = Collections.unmodifiableMap(locCopy);
+    private AIcSmartDataObjectBindingRegistry(Map<Class<? extends AIcSmartDataObject>,
+            AIiSmartDataObjectBinding> aBindings) {
+        permanent.addAll(aBindings.keySet());
+        current = new java.util.concurrent.atomic.AtomicReference<>(new Snapshot(aBindings));
+    }
+
+    @Override public AIiSmartDataObjectBindingRegistry snapshot() { return current.get(); }
+    @Override public Collection<? extends AIiSmartDataObjectBinding> getBindings() {
+        return current.get().getBindings();
+    }
+    @Override public AIiSmartDataObjectBinding getBinding(Class<? extends AIcSmartDataObject> aClass) {
+        return current.get().getBinding(aClass);
+    }
+    @Override public Collection<? extends AIiSmartDataObjectBinding> getBindingsForReadContract(
+            Class<? extends AIiDataObject> aContract) {
+        return current.get().getBindingsForReadContract(aContract);
+    }
+    @Override public AIiSmartDataObjectBinding resolveBinding(Class<? extends AIiDataObject> aContract,
+            AIiSmartDataObjectBinding aOwner, String aField) {
+        return current.get().resolveBinding(aContract, aOwner, aField);
+    }
+
+    @Override public Collection<? extends AIiSmartDataObjectBinding> getBindingsForSchema(AIcdDataObjectSchemaIdentity aIdentity) {
+        return current.get().getBindingsForSchema(aIdentity);
+    }
+
+    /** Register a permanent implementation. */
+    public void register(Class<? extends AIcSmartDataObject> aClass) {
+        registerAll(List.of(aClass), null);
+    }
+
+    /** Atomically register permanent implementations. */
+    public void registerAll(Collection<? extends Class<? extends AIcSmartDataObject>> aClasses) {
+        registerAll(aClasses, null);
+    }
+
+    /** Atomically add an owner's contribution; null owner means permanent registration. */
+    public void registerAll(Collection<? extends Class<? extends AIcSmartDataObject>> aClasses, String aOwnerId) {
+        if (aOwnerId != null && aOwnerId.isBlank()) throw new IllegalArgumentException("Blank owner ID");
+        Builder locBatch = builder();
+        for (var locClass : aClasses) locBatch.register(locClass);
+        synchronized (writeLock) {
+            var locMerged = new LinkedHashMap<>(current.get().bindings);
+            locBatch.bindings.forEach(locMerged::putIfAbsent);
+            Snapshot locNext = new Snapshot(locMerged);
+            if (aOwnerId == null) permanent.addAll(locBatch.bindings.keySet());
+            else owners.computeIfAbsent(aOwnerId, aIgnored -> new LinkedHashSet<>()).addAll(locBatch.bindings.keySet());
+            current.set(locNext);
+        }
+    }
+
+    /** Remove an owner's contributions without removing shared or permanent implementations. */
+    public void unregister(String aOwnerId) {
+        Objects.requireNonNull(aOwnerId, "aOwnerId");
+        synchronized (writeLock) {
+            if (!owners.containsKey(aOwnerId)) return;
+            var locRetained = new LinkedHashSet<>(permanent);
+            owners.forEach((aOwner, aClasses) -> { if (!aOwner.equals(aOwnerId)) locRetained.addAll(aClasses); });
+            var locMerged = new LinkedHashMap<>(current.get().bindings);
+            locMerged.keySet().retainAll(locRetained);
+            Snapshot locNext = new Snapshot(locMerged);
+            owners.remove(aOwnerId);
+            current.set(locNext);
+        }
     }
 
     /**
@@ -44,53 +104,83 @@ public final class AIcSmartDataObjectBindingRegistry implements AIiSmartDataObje
      */
     public static Builder builder() { return new Builder(); }
 
-    /** {@inheritDoc} */
-    @Override public Collection<? extends AIiSmartDataObjectBinding> getBindings() {
-        return List.copyOf(bindings.values());
-    }
+    private static final class Snapshot implements AIiSmartDataObjectBindingRegistry {
+        private final Map<Class<? extends AIcSmartDataObject>, AIiSmartDataObjectBinding> bindings;
+        private final Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> byReadContract;
+        private record SchemaKey(String id, int version) { }
+        private final Map<SchemaKey, List<AIiSmartDataObjectBinding>> bySchema;
 
-    /** {@inheritDoc} */
-    @Override public AIiSmartDataObjectBinding getBinding(
-            Class<? extends AIcSmartDataObject> aImplementationClass) {
-        return bindings.get(aImplementationClass);
-    }
-
-    /** {@inheritDoc} */
-    @Override public Collection<? extends AIiSmartDataObjectBinding> getBindingsForReadContract(
-            Class<? extends AIiDataObject> aReadContract) {
-        return byReadContract.getOrDefault(aReadContract, List.of());
-    }
-
-    /** {@inheritDoc} */
-    @Override public AIiSmartDataObjectBinding resolveBinding(
-            Class<? extends AIiDataObject> aReadContract,
-            AIiSmartDataObjectBinding aOwningBinding, String aSemanticFieldName) {
-        Objects.requireNonNull(aReadContract, "aReadContract");
-        if (aOwningBinding != null && aSemanticFieldName != null) {
-            AIiSmartDataObjectFieldBinding locField = aOwningBinding.getFieldBinding(aSemanticFieldName);
-            if (locField != null && locField.getImplementationClassOverride().isPresent()) {
-                Class<? extends AIcSmartDataObject> locType = locField.getImplementationClassOverride().orElseThrow();
-                AIiSmartDataObjectBinding locSelected = bindings.get(locType);
-                if (locSelected == null)
-                    throw new IllegalArgumentException("Explicit field implementation is not registered: " + locType.getName());
-                if (!aReadContract.isAssignableFrom(locType))
-                    throw new IllegalArgumentException("Incompatible explicit field implementation: " + locType.getName());
-                return locSelected;
-            }
+        @Override public Collection<? extends AIiSmartDataObjectBinding> getBindingsForSchema(AIcdDataObjectSchemaIdentity aIdentity) {
+            return bySchema.getOrDefault(new SchemaKey(aIdentity.schemaId(), aIdentity.schemaVersion()), List.of());
         }
-        List<AIiSmartDataObjectBinding> locCandidates = byReadContract.getOrDefault(aReadContract, List.of());
-        if (locCandidates.isEmpty())
-            throw new IllegalArgumentException("No registered implementation for " + aReadContract.getName());
-        List<AIiSmartDataObjectBinding> locPrimary = locCandidates.stream()
-                .filter(binding -> binding.getDeclaredReadContracts().contains(aReadContract)).toList();
-        if (locPrimary.size() == 1) return locPrimary.get(0);
-        if (locPrimary.isEmpty() && locCandidates.size() == 1) return locCandidates.get(0);
-        throw new IllegalArgumentException("Ambiguous SDO implementations for " + aReadContract.getName()
-                + ": " + locCandidates.stream().map(b -> b.getImplementationClass().getName()).toList());
+
+        private Snapshot(Map<Class<? extends AIcSmartDataObject>, AIiSmartDataObjectBinding> aBindings) {
+            bindings = Collections.unmodifiableMap(new LinkedHashMap<>(aBindings));
+            Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> locIndex = new LinkedHashMap<>();
+            for (var locBinding : bindings.values())
+                for (var locContract : locBinding.getEffectiveReadContracts())
+                    locIndex.computeIfAbsent(locContract, aIgnored -> new ArrayList<>()).add(locBinding);
+            locIndex.replaceAll((aKey, aValue) -> List.copyOf(aValue));
+            byReadContract = Collections.unmodifiableMap(locIndex);
+            Map<SchemaKey, List<AIiSmartDataObjectBinding>> locSchemas = new LinkedHashMap<>();
+            for (var locBinding : bindings.values()) {
+                var locKeys = AIsSmartDataObjectSchemaBindings.identities(locBinding.getImplementationClass()).stream()
+                        .map(aIdentity -> new SchemaKey(aIdentity.schemaId(), aIdentity.schemaVersion())).distinct().toList();
+                for (var locKey : locKeys)
+                    locSchemas.computeIfAbsent(locKey, aIgnored -> new ArrayList<>()).add(locBinding);
+            }
+            locSchemas.replaceAll((aKey, aValue) -> List.copyOf(aValue));
+            bySchema = Collections.unmodifiableMap(locSchemas);
+        }
+        /** {@inheritDoc} */
+        @Override public Collection<? extends AIiSmartDataObjectBinding> getBindings() {
+            return List.copyOf(bindings.values());
+        }
+
+        /** {@inheritDoc} */
+        @Override public AIiSmartDataObjectBinding getBinding(
+                Class<? extends AIcSmartDataObject> aImplementationClass) {
+            return bindings.get(aImplementationClass);
+        }
+
+        /** {@inheritDoc} */
+        @Override public Collection<? extends AIiSmartDataObjectBinding> getBindingsForReadContract(
+                Class<? extends AIiDataObject> aReadContract) {
+            return byReadContract.getOrDefault(aReadContract, List.of());
+        }
+
+        /** {@inheritDoc} */
+        @Override public AIiSmartDataObjectBinding resolveBinding(
+                Class<? extends AIiDataObject> aReadContract,
+                AIiSmartDataObjectBinding aOwningBinding, String aSemanticFieldName) {
+            Objects.requireNonNull(aReadContract, "aReadContract");
+            if (aOwningBinding != null && aSemanticFieldName != null) {
+                AIiSmartDataObjectFieldBinding locField = aOwningBinding.getFieldBinding(aSemanticFieldName);
+                if (locField != null && locField.getImplementationClassOverride().isPresent()) {
+                    Class<? extends AIcSmartDataObject> locType = locField.getImplementationClassOverride().orElseThrow();
+                    AIiSmartDataObjectBinding locSelected = bindings.get(locType);
+                    if (locSelected == null)
+                        throw new IllegalArgumentException("Explicit field implementation is not registered: " + locType.getName());
+                    if (!aReadContract.isAssignableFrom(locType))
+                        throw new IllegalArgumentException("Incompatible explicit field implementation: " + locType.getName());
+                    return locSelected;
+                }
+            }
+            List<AIiSmartDataObjectBinding> locCandidates = byReadContract.getOrDefault(aReadContract, List.of());
+            if (locCandidates.isEmpty())
+                throw new IllegalArgumentException("No registered implementation for " + aReadContract.getName());
+            List<AIiSmartDataObjectBinding> locPrimary = locCandidates.stream()
+                    .filter(binding -> binding.getDeclaredReadContracts().contains(aReadContract)).toList();
+            if (locPrimary.size() == 1) return locPrimary.get(0);
+            if (locPrimary.isEmpty() && locCandidates.size() == 1) return locCandidates.get(0);
+            throw new IllegalArgumentException("Ambiguous SDO implementations for " + aReadContract.getName()
+                    + ": " + locCandidates.stream().map(b -> b.getImplementationClass().getName()).toList());
+        }
+
     }
 
     /**
-     * Builder for an isolated and immutable binding registry.
+     * Builder for an isolated binding registry.
      * Only classes supplied to this builder enter the resulting registry.
      *
      * @author linhart1
@@ -122,19 +212,12 @@ public final class AIcSmartDataObjectBindingRegistry implements AIiSmartDataObje
         }
 
         /**
-         * Creates the final immutable registry with indexes in registration order.
+         * Creates the initial registry with indexes in registration order.
          *
          * @return purpose-scoped binding registry
          */
         public AIcSmartDataObjectBindingRegistry build() {
-            Map<Class<? extends AIiDataObject>, List<AIiSmartDataObjectBinding>> locByContract =
-                    new LinkedHashMap<>();
-            for (AIiSmartDataObjectBinding locBinding : bindings.values()) {
-                for (Class<? extends AIiDataObject> locContract : locBinding.getEffectiveReadContracts()) {
-                    locByContract.computeIfAbsent(locContract, aIgnored -> new ArrayList<>()).add(locBinding);
-                }
-            }
-            return new AIcSmartDataObjectBindingRegistry(bindings, locByContract);
+            return new AIcSmartDataObjectBindingRegistry(bindings);
         }
 
         private static AIiSmartDataObjectBinding createBinding(

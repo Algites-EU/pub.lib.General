@@ -22,7 +22,7 @@ from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy
 
 def _node_kind(source):
     """Identify graph nodes without depending on any other format package."""
-    value = source.getProxiedObject() if isinstance(source, AIcSmartDataObjectProxy) else source
+    value = source._proxied_object if isinstance(source, AIcSmartDataObjectProxy) else source
     if isinstance(value, AIcSmartDataObject):
         return value, 'sdo'
     if isinstance(value, Mapping):

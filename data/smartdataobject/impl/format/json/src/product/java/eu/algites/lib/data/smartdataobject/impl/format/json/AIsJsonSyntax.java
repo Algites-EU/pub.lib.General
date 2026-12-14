@@ -37,6 +37,7 @@ public final class AIsJsonSyntax {
                     number instanceof Float f && !Float.isFinite(f))
                 throw new IllegalArgumentException("Non-finite JSON number");
             out.append(number);
+            if (number instanceof BigDecimal locDecimal && locDecimal.scale() == 0) out.append(".0");
             return;
         }
         if (value instanceof Map<?, ?> map) {
@@ -175,7 +176,7 @@ public final class AIsJsonSyntax {
             }
             throw bad("Unterminated string");
         }
-        BigDecimal number() {
+        Number number() {
             int start = pos;
             if (text.charAt(pos) == '-') pos++;
             if (pos >= text.length()) throw bad("Incomplete number");
@@ -197,7 +198,14 @@ public final class AIsJsonSyntax {
                 while (pos < text.length() && Character.isDigit(text.charAt(pos))) pos++;
                 if (pos == startExponent) throw bad("Empty exponent");
             }
-            try { return new BigDecimal(text.substring(start, pos)); }
+            try {
+                String locNumber = text.substring(start, pos);
+                if (locNumber.indexOf('.') >= 0 || locNumber.indexOf('e') >= 0 || locNumber.indexOf('E') >= 0)
+                    return new BigDecimal(locNumber);
+                try { return Integer.valueOf(locNumber); } catch (NumberFormatException ignored) { }
+                try { return Long.valueOf(locNumber); } catch (NumberFormatException ignored) { }
+                return new java.math.BigInteger(locNumber);
+            }
             catch (NumberFormatException error) { throw bad("Invalid decimal number"); }
         }
     }

@@ -9,3 +9,8 @@ class AIaDataObjectXmlSchema:
     definition_kind: AInXmlObjectDefinitionKind = AInXmlObjectDefinitionKind.TYPE
     namespace: str = ''
     namespace_local_name: str = ''
+
+    def __call__(self, target):
+        """Attach this declaration to the decorated contract."""
+        setattr(target, "__xml_schema__", self)
+        return target

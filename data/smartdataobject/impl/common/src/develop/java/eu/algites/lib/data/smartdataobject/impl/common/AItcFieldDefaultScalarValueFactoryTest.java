@@ -10,7 +10,7 @@ import org.testng.annotations.Test;
 
 /** Runtime resolution of independent default declarations through CPDiscovery. */
 public class AItcFieldDefaultScalarValueFactoryTest {
-    public static class Sample extends AIcSmartDataObject {
+    public static class Sample extends AIcTypedSmartDataObject {
         @AIaDataObjectField(dataFieldName = "Number", presence = AInFieldPresenceKind.REQUIRED)
         @AIaDataObjectFieldDefault(kind = AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
                 defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
@@ -39,7 +39,7 @@ public class AItcFieldDefaultScalarValueFactoryTest {
         Assert.expectThrows(IllegalArgumentException.class, () -> value.setFixed(null));
     }
 
-    public static class InvalidDeclaration extends AIcSmartDataObject {
+    public static class InvalidDeclaration extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
                 factoryInterface = AIiFieldDefaultScalarValueFactory.class),
@@ -100,7 +100,7 @@ public class AItcFieldDefaultScalarValueFactoryTest {
         Assert.expectThrows(IllegalArgumentException.class, () -> defaultValue(StringCode.class, "OFF"));
     }
 
-    public static class CollectionSample extends AIcSmartDataObject {
+    public static class CollectionSample extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(kind = AInDataObjectFieldDefaultKind.IF_FIELD_VALUE_NOT_PRESENT,
                 defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
@@ -112,7 +112,7 @@ public class AItcFieldDefaultScalarValueFactoryTest {
         }
     }
 
-    public static class InvalidCollection extends AIcSmartDataObject {
+    public static class InvalidCollection extends AIcTypedSmartDataObject {
         @AIaDataObjectField
         @AIaDataObjectFieldDefault(defaultValueFactory = @AIaCategoryProviderFactoryDefinition(
                 factoryInterface = AIiFieldDefaultCollectionValueFactory.class),

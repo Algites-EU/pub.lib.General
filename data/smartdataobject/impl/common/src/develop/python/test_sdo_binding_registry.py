@@ -6,6 +6,7 @@ from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_field
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
 
@@ -21,8 +22,11 @@ class Contact(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Address,))
-class AddressSDO(AIcSmartDataObject, Address):
+class AddressSDO(AIcTypedSmartDataObject, Address):
     """Generated-style concrete SDO implementation."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     def getPostalCode(self) -> str:
         return '100'
 
@@ -41,8 +45,11 @@ class Person(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Person,))
-class PersonSDO(AIcSmartDataObject, Person):
+class PersonSDO(AIcTypedSmartDataObject, Person):
     """Annotated concrete nested-implementation selection."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     @AIaSmartDataObjectFieldImplementationBinding(implementationClass=CustomAddressSDO)
     def getAddress(self) -> Address:
         return CustomAddressSDO()
@@ -72,6 +79,7 @@ def test_independent_registry_scope() -> None:
 def test_empty_dataobject_implementation_is_valid():
     """Both metadata and bindings support schema types with no declared fields."""
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
     from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
     from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
@@ -81,8 +89,11 @@ def test_empty_dataobject_implementation_is_valid():
         """Schema-valid empty contract."""
 
     @AIaSmartDataObjectImplementationBinding(readContracts=(AIigEmpty,))
-    class AIcEmpty(AIcSmartDataObject, AIigEmpty):
+    class AIcEmpty(AIcTypedSmartDataObject, AIigEmpty):
         """No properties to store."""
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
 
     assert AIsSmartDataObjectMetadataRegistry.forType(AIcEmpty).getFields() == ()
     registry = AIcSmartDataObjectBindingRegistry.builder().register(AIcEmpty).build()
@@ -128,10 +139,16 @@ def test_cpdiscovery_metadata_resolution_uses_one_cached_provider_per_factory():
     previous = AIsCategoryProviderDiscovery._registry
     AIsCategoryProviderDiscovery.set_registry(registry)
     try:
-        class First(AIcSmartDataObject):
+        class First(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(dataFieldName='first')
             def getFirst(self) -> str: return self.get_RawField('First')
-        class Second(AIcSmartDataObject):
+        class Second(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(dataFieldName='second')
             def getSecond(self) -> str: return self.get_RawField('Second')
         first = AIsSmartDataObjectMetadataRegistry.forType(First)
@@ -153,7 +170,10 @@ def test_unconfigured_cpdiscovery_has_no_format_contributions():
     previous = AIsCategoryProviderDiscovery._registry
     AIsCategoryProviderDiscovery.set_registry(None)
     try:
-        class Neutral(AIcSmartDataObject):
+        class Neutral(AIcTypedSmartDataObject):
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField()
             def getValue(self) -> str: return self.get_RawField('Value')
         metadata = AIsSmartDataObjectMetadataRegistry.forType(Neutral)
@@ -172,7 +192,7 @@ def test_concurrent_metadata_requests_use_one_cpdiscovery_snapshot():
     previous = AIsCategoryProviderDiscovery._registry
     AIsCategoryProviderDiscovery.set_registry(registry)
     try:
-        classes = [type('ConcurrentSDO' + str(i), (AIcSmartDataObject,), {}) for i in range(20)]
+        classes = [type('ConcurrentSDO' + str(i), (AIcTypedSmartDataObject,), {"__init__": AIcSmartDataObject.__init__}) for i in range(20)]
         with ThreadPoolExecutor(max_workers=8) as executor:
             results = list(executor.map(AIsSmartDataObjectMetadataRegistry.forType, classes))
         assert len(results) == 20

@@ -10,7 +10,8 @@ from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectFi
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode as Values
 from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode as Refs
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 from eu.algites.lib.data.smartdataobject.impl.common.aic_default_sdo_string_renderer import AIcDefaultSdoStringRenderer
 
 
@@ -49,8 +50,11 @@ class PayloadNode(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(PayloadNode,))
-class PayloadSdo(AIcSmartDataObject, PayloadNode):
+class PayloadSdo(AIcTypedSmartDataObject, PayloadNode):
     """Writable node with existing SDO graph semantics."""
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
 
     def getPayload(self) -> object:
         """Read the effective value of the payload field."""

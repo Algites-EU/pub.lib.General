@@ -1,8 +1,9 @@
 """Format-independent mutable SmartDataObject runtime, separate from deprecated runtime."""
 from __future__ import annotations
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
+from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from collections.abc import Mapping
-from functools import lru_cache
+from abc import abstractmethod
 from decimal import Decimal
 from typing import Any, Self
 import re
@@ -127,15 +128,15 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
 
     def deepCloneValue(self, aValue, aContext):
         """Override to clone additional application-defined field value types."""
+        from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+        if isinstance(aValue, AIiVariantValue.ObjectValue): return AIiVariantValue.ObjectValue(self.deepCloneValue(aValue.value, aContext))
+        if isinstance(aValue, AIiVariantValue.ListValue): return AIiVariantValue.ListValue(tuple(self.deepCloneValue(item, aContext) for item in aValue.value))
         return AIsDeepCloneUtils.deepCloneValue(aValue, aContext, self.deepCloneValue)
 
+    @abstractmethod
     def createEmptyClone(self) -> Self:
-        """Allocate the same concrete type with new fields and read-only proxy."""
-        try:
-            clone = type(self)()
-        except TypeError as exc:
-            raise TypeError(f'Cannot construct SDO clone of {type(self).__module__}.{type(self).__qualname__}; a no-argument constructor is required') from exc
-        return AIsDeepCloneUtils.checkedClone(self, clone)
+        """Allocate an independent empty instance of the concrete representation."""
+        raise NotImplementedError
 
     def copyAdditionalCloneStateTo(self, aClone, aContext):
         """Copy non-field instance state, excluding SDO caches and owned proxy."""
@@ -234,9 +235,10 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         """Read an explicitly assigned raw field or return None."""
         return self.get_RawField(aSemanticFieldName)
 
+    @abstractmethod
     def _metadata(self):
-        from .ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
-        return AIsSmartDataObjectMetadataRegistry.forType(type(self))
+        """Resolve metadata through the concrete object representation."""
+        raise NotImplementedError
 
     def _field(self, name: str):
         result = self._metadata().getField(name)
@@ -267,6 +269,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         self._validate(field, value)
 
     def set_RawField(self, name: str, value: Any) -> None:
+        from eu.algites.lib.common.scalar.aii_variant_scalar import NullValue
+        if isinstance(value, NullValue): value = None
         self._validateRawAssignment(name, value)
         self._applyFieldChange(name, True, value)
 
@@ -439,27 +443,22 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
             from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
             from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
             if mapped:
-                definitions = self._compiledKeyDefinitions(type(self), name)
+                definitions = self._indexDefinitions(name)
                 return AIcMultiMappedSet(definitions, dynamic_key_defs=not bool(definitions), **bounds)
             return AIcBoundedSet(bounds['min_size'], bounds['max_size'])
         if mapped:
             from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
             from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
-            definitions = self._compiledKeyDefinitions(type(self), name)
+            definitions = self._indexDefinitions(name)
             value = AIcMultiMappedList(definitions, dynamic_key_defs=not bool(definitions), **bounds)
         else:
             value = AIcBoundedList(bounds['min_size'], bounds['max_size'])
         return value
 
-    @staticmethod
-    @lru_cache(maxsize=None)
-    def _compiledKeyDefinitions(implementation_type: type, field_name: str):
-        """Immutable schema-derived index definitions shared by SDO instances."""
-        from .ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
-        from .aic_sdo_resolved_key_definition import AIcSdoResolvedKeyDefinition
-        field = AIsSmartDataObjectMetadataRegistry.forType(implementation_type).getField(field_name)
-        return tuple(AIcSdoResolvedKeyDefinition(str(name), tuple(paths), bool(required))
-                     for name, paths, required in field.getKeyDefinitions())
+    @abstractmethod
+    def _indexDefinitions(self, aFieldName: str):
+        """Resolve direct index definitions for the given collection field."""
+        raise NotImplementedError
 
     def get_ReadOnlyCollectionField(self, name: str, mapped: bool):
         """Return a protected list without changing raw presence or null state."""
@@ -495,6 +494,9 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         from .aic_sdo_read_only_multi_mapped_list import AIcSdoReadOnlyMultiMappedList
         if value is None:
             return None
+        from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+        if isinstance(value, AIiVariantValue.ObjectValue): return AIiVariantValue.ObjectValue(AIcSmartDataObject._read_only_value(value.value, memo))
+        if isinstance(value, AIiVariantValue.ListValue): return AIiVariantValue.ListValue(tuple(AIcSmartDataObject._read_only_value(item, memo) for item in value.value))
         if isinstance(value, AIcSmartDataObject):
             return value.getReadOnlyProxy()
         if isinstance(value, (AIcSdoReadOnlyMultiMappedList, AIcSdoReadOnlyBoundedList)):
@@ -574,6 +576,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
 
     def _getValidationIssues(self, aMode: AInSdoFieldValueLoadingMode) -> list[AIcdSmartDataValidationIssue]:
         """Validate local fields using raw or effective semantics."""
+        if aMode is None:
+            raise TypeError("aMode must not be None")
         effective = aMode is AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES
         issues = [AIcdSmartDataValidationIssue(name, 'REQUIRED_ABSENT', 'Required field not present')
                   for name in sorted(self._missing(effective))]
@@ -598,6 +602,8 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         def visit(value: Any, path: str) -> None:
             if value is None or id(value) in seen: return
             seen.add(id(value))
+            from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+            if isinstance(value, AIiVariantValue): visit(value.value, path); return
             if isinstance(value, AIcSmartDataObject):
                 for issue in value._getValidationIssues(AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES if effective
                                                        else AInSdoFieldValueLoadingMode.RAW_VALUES):

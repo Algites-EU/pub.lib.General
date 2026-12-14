@@ -61,6 +61,8 @@ final class AIsSmartDataObjectGraphValues {
      * @return delegate for a proxy, otherwise the unchanged value
      */
     private static Object normalized(Object aValue) {
+        if (aValue instanceof eu.algites.lib.data.dataobject.AIiVariantValue.ObjectValue locValue) return normalized(locValue.value());
+        if (aValue instanceof eu.algites.lib.data.dataobject.AIiVariantValue.ListValue locValue) return locValue.value();
         return aValue instanceof AIcSmartDataObjectProxy<?> proxy
                 ? proxy.getProxiedObject() : aValue;
     }
@@ -154,6 +156,10 @@ final class AIsSmartDataObjectGraphValues {
             if (left instanceof AIcSmartDataObject<?, ?> ls) {
                 if (!(right instanceof AIcSmartDataObject<?, ?> rs) || ls.getClass() != rs.getClass())
                     return false;
+                if (ls instanceof AIcVariantSmartDataObject locLeft && rs instanceof AIcVariantSmartDataObject locRight) {
+                    if (!AIsSmartDataObjectSchemaBindings.sameIdentity(locLeft.getSchemaIdentity(), locRight.getSchemaIdentity())
+                            || locLeft.storageOwner().getClass() != locRight.storageOwner().getClass()) return false;
+                }
             } else if (left instanceof List<?>) {
                 if (!(right instanceof List<?>)) return false;
             } else if (left instanceof Map<?, ?>) {
@@ -270,6 +276,11 @@ final class AIsSmartDataObjectGraphValues {
         int code;
         if (value instanceof AIcSmartDataObject<?, ?> sdo) {
             code = 0x11b17 ^ sdo.getClass().getName().hashCode();
+            if (sdo instanceof AIcVariantSmartDataObject locVariant) {
+                var locIdentity = locVariant.getSchemaIdentity();
+                code = combine(code, locIdentity == null ? 0 : java.util.Objects.hash(locIdentity.schemaId(), locIdentity.schemaVersion()));
+                code = combine(code, locVariant.storageOwner().getClass().getName().hashCode());
+            }
             if (aDepth > 0) code = combine(code, hash(sdo.rawGraphFields(), aDepth - 1, aMemo));
         } else if (value instanceof List<?> list) {
             code = combine(0x6a73, list.size());

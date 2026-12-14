@@ -7,7 +7,10 @@ required for the immutable variant itself.
 from dataclasses import fields, is_dataclass
 from importlib import import_module
 from collections.abc import Mapping
-from typing import get_type_hints
+from typing import get_type_hints, get_args
+from decimal import Decimal
+from enum import Enum
+from .wire_format import current_format
 
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 
@@ -40,7 +43,7 @@ def variant_fields(aVariant):
         locDefinition = getattr(locGetter, '__sdo_new_field_definition__', None)
         if locDefinition is None:
             continue
-        if locDefinition.embedded or not locDefinition.dataFieldName:
+        if not locDefinition.dataFieldName:
             raise ValueError('CHOICE variant requires named wire properties: ' + repr(aVariant))
         locFields.append((locDefinition, locGetter))
     locFields.sort(key=lambda aField: aField[0].order)
@@ -61,12 +64,43 @@ def choice_contract(aValue):
                  if locType in choice_variants(aBase)), None)
 
 
+def is_transparent(aVariant):
+    return bool(getattr(aVariant.__dict__.get('__' + current_format.get() + '_field_schema__'), 'embedded', False))
+
+
+def transparent_field(aVariant):
+    locFields = variant_fields(aVariant)
+    if len(locFields) != 1:
+        raise ValueError('Embedded CHOICE alternative must have one component')
+    return locFields[0]
+
+
+def select_transparent_variant(aContract, aValue):
+    locMatches = []
+    for locVariant in choice_variants(aContract):
+        if not is_transparent(locVariant):
+            continue
+        _, getter = transparent_field(locVariant)
+        typ = variant_return_type(locVariant, getter)
+        types = get_args(typ) or (typ,)
+        if any((type(aValue) is str and (t is str or isinstance(t, type) and issubclass(t, Enum)))
+               or (type(aValue) is bool and t is bool)
+               or (type(aValue) in (int, float, Decimal) and t in (int, float, Decimal))
+               for t in types):
+            locMatches.append(locVariant)
+    if len(locMatches) != 1:
+        raise ValueError('Expected exactly one transparent CHOICE alternative')
+    return locMatches[0]
+
+
 def select_variant(aContract, aData):
     if not isinstance(aData, Mapping):
         raise ValueError('CHOICE requires an object: ' + repr(aContract))
     locKeys = set(aData)
     locCandidates = []
     for locVariant in choice_variants(aContract):
+        if is_transparent(locVariant):
+            continue
         locFields = variant_fields(locVariant)
         locAllowed = {aDef.dataFieldName for aDef, _ in locFields}
         locRequired = {aDef.dataFieldName for aDef, _ in locFields

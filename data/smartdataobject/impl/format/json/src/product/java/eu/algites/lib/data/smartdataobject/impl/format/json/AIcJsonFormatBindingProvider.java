@@ -38,19 +38,25 @@ public final class AIcJsonFormatBindingProvider implements AIiSmartDataObjectFor
 
     /** {@inheritDoc} */
     @Override public AIiSmartDataObjectMarshaller createMarshaller() {
-        return (object, registry) -> AIsJsonSyntax.write(AIsSmartDataObjectDataTree.toData(object, registry));
+        return (object, registry) -> AIsJsonSyntax.write(eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.JSON.withFormat(() -> AIsSmartDataObjectDataTree.toVariantData(object, registry)));
     }
 
     /** {@inheritDoc} */
     @Override public AIiSmartDataObjectUnmarshaller createUnmarshaller() {
-        return (text, contract, registry) -> {
-            Object decoded = AIsJsonSyntax.parse(text);
-            if (!(decoded instanceof Map<?, ?> map))
-                throw new IllegalArgumentException("JSON root SDO must be an object");
-            Map<String, Object> result = new LinkedHashMap<>();
-            for (var entry : map.entrySet()) result.put((String) entry.getKey(), entry.getValue());
-            return (AIiSmartDataObject) AIsSmartDataObjectFactory.fromData(contract, result, registry);
-        };
+        return AIiSmartDataObjectUnmarshaller.withDynamicSchemaHandling(
+                (aText, aContract, aRegistry) -> (AIiSmartDataObject) eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.JSON.withFormat(() -> AIsSmartDataObjectFactory.fromData(
+                        aContract, parseObject(aText), aRegistry)),
+                (aText, aIdentity, aRegistry) -> eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.JSON.withFormat(() -> AIsVariantSmartDataObjects.fromData(
+                        aIdentity, parseObject(aText), aRegistry)));
+    }
+
+    private static Map<String, Object> parseObject(String aText) {
+        Object decoded = AIsJsonSyntax.parse(aText);
+        if (!(decoded instanceof Map<?, ?> map))
+            throw new IllegalArgumentException("JSON root SDO must be an object");
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (var entry : map.entrySet()) result.put((String) entry.getKey(), entry.getValue());
+        return result;
     }
 
     /** Immutable JSON Schema identity contributed to a class's metadata. */

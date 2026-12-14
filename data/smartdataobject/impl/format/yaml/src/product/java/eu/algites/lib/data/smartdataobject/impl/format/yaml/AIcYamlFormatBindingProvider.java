@@ -34,17 +34,26 @@ public final class AIcYamlFormatBindingProvider implements AIiSmartDataObjectFor
     }
     /** {@inheritDoc} */
     @Override public AIiSmartDataObjectMarshaller createMarshaller() {
-        return (object, registry) -> AIsYamlSyntax.write(AIsSmartDataObjectDataTree.toData(object, registry));
+        return (object, registry) -> AIsYamlSyntax.write(eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.YAML.withFormat(() -> AIsSmartDataObjectDataTree.toVariantData(object, registry)));
     }
     /** {@inheritDoc} */
     @Override public AIiSmartDataObjectUnmarshaller createUnmarshaller() {
-        return (text, contract, registry) -> {
-            Object decoded = AIsYamlSyntax.parse(text);
-            if (!(decoded instanceof Map<?, ?> map)) throw new IllegalArgumentException("YAML SDO root must be a mapping");
-            Map<String, Object> result = new LinkedHashMap<>();
-            map.forEach((key, value) -> result.put(String.valueOf(key), value));
-            return (AIiSmartDataObject) AIsSmartDataObjectFactory.fromData(contract, result, registry);
-        };
+        return AIiSmartDataObjectUnmarshaller.withDynamicSchemaHandling(
+                (aText, aContract, aRegistry) -> (AIiSmartDataObject) eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.YAML.withFormat(() -> AIsSmartDataObjectFactory.fromData(
+                        aContract, parseObject(aText), aRegistry)),
+                (aText, aIdentity, aRegistry) -> eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.YAML.withFormat(() -> AIsVariantSmartDataObjects.fromData(
+                        aIdentity, parseObject(aText), aRegistry)));
+    }
+
+    private static Map<String, Object> parseObject(String aText) {
+        Object decoded = AIsYamlSyntax.parse(aText);
+        if (!(decoded instanceof Map<?, ?> map)) throw new IllegalArgumentException("YAML SDO root must be a mapping");
+        Map<String, Object> result = new LinkedHashMap<>();
+        map.forEach((key, value) -> {
+            if (!(key instanceof String locKey)) throw new IllegalArgumentException("YAML object keys must be strings");
+            result.put(locKey, value);
+        });
+        return result;
     }
     /** YAML binding metadata derived from schema annotations shared by JSONDEFS/YAMLDEFS. */
     public record YamlMetadata(AIaDataObjectYamlSchema schema)

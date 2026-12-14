@@ -41,7 +41,8 @@ def test_standard_catalog_only_references_shared_field_definitions(kind: str) ->
         singular = name.removesuffix("s")
         entries = section_schema["properties"][singular]
         assert entries["type"] == "array"
-        assert entries["items"]["required"] == ["name", "Regexp"]
+        assert entries["items"] == {"$ref": "#/$defs/" + singular}
+        assert common["$defs"][singular]["required"] == ["name", "Regexp"]
     assert standard["additionalProperties"] is False
     # Open naming bases are extended by other profiles. Explicit `true`
     # used to generate an untyped `Map<String,Object>` in Defs Codegen.
@@ -61,7 +62,8 @@ def test_standard_catalog_requires_both_sections_but_common_does_not(kind: str) 
     common = definition(kind, "common-naming-conventions")
     standard = definition(kind, "standard-conventions")
     registry = referencing.Registry().with_resource(
-        common["$id"], referencing.Resource.from_contents(common))
+        common["$id"], referencing.Resource.from_contents(common,
+            default_specification=referencing.jsonschema.DRAFT202012))
     standard_validator = jsonschema.Draft202012Validator(standard, registry=registry)
     common_validator = jsonschema.Draft202012Validator(common, registry=registry)
     catalog_path = SCHEMAS / "config/eu/algites/lib/naming/convention/standard-conventions.yml"

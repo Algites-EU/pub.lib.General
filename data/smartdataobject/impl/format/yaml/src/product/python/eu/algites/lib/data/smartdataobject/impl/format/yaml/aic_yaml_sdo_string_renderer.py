@@ -36,7 +36,7 @@ class AIcYamlSdoStringRenderer(AIiSdoStringRenderer):
         from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
         from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
         if isinstance(source, AIcSmartDataObjectProxy):
-            source = source.getProxiedObject()
+            source = source._proxied_object
         if isinstance(source, AIcSmartDataObject):
             return source, 'sdo'
         if isinstance(source, Mapping):

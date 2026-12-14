@@ -30,6 +30,8 @@ class _Field:
     list_constraints: Any = None
     object_constraints: Any = None
     key_definitions: tuple[Any, ...] = ()
+    embedding: frozenset[str] = frozenset()
+    def isEmbedded(self, aFormat): return aFormat in self.embedding
     def getStringConstraints(self): return self.string_constraints
     def getNumericConstraints(self): return self.numeric_constraints
     def getListConstraints(self): return self.list_constraints
@@ -41,6 +43,9 @@ class _Field:
     def getEffectiveReturnType(self): return self.return_type
     def getDefinition(self): return self.definition
     def getDefault(self): return self.default
+    def getSpecificValueMetadata(self, aValue):
+        from .ais_sdo_value_metadata import resolve
+        return resolve(aValue)
 
 @dataclass
 class _Metadata:
@@ -99,8 +104,9 @@ class AIsSmartDataObjectMetadataRegistry:
     @classmethod
     def forType(cls, aImplementationClass: type) -> _Metadata:
         """Return cached common and eagerly resolved format-specific metadata."""
-        if not isinstance(aImplementationClass, type) or not issubclass(aImplementationClass, AIcSmartDataObject):
-            raise TypeError('Expected an AIcSmartDataObject implementation class')
+        from .aic_typed_smart_data_object import AIcTypedSmartDataObject
+        if not isinstance(aImplementationClass, type) or not issubclass(aImplementationClass, AIcTypedSmartDataObject):
+            raise TypeError('Expected an AIcTypedSmartDataObject implementation class')
         with cls._lock:
             result = aImplementationClass.__dict__.get('__sdo_new_runtime_metadata_cache__')
             if result is None:
@@ -173,6 +179,13 @@ class AIsSmartDataObjectMetadataRegistry:
                 keys = getter.__dict__.get('__key_definitions__')
                 if keys is None and isinstance(owner_keys, dict):
                     keys = owner_keys.get(semantic, owner_keys.get(data_name))
+                embedding = set(earlier.embedding if earlier else ())
+                for fmt in ('json', 'yaml', 'xml'):
+                    annotation = getter.__dict__.get('__' + fmt + '_field_schema__')
+                    if annotation is not None:
+                        embedding.discard(fmt)
+                        if annotation.embedded:
+                            embedding.add(fmt)
                 found[semantic] = _Field(
                     semantic, data_name, getter, effective_definition, return_type,
                     getattr(getter, '__sdo_field_default_definition__', None) or (earlier.default if earlier else None),
@@ -180,9 +193,9 @@ class AIsSmartDataObjectMetadataRegistry:
                     inherited_constraint('numeric', earlier.numeric_constraints if earlier else None),
                     inherited_constraint('list', earlier.list_constraints if earlier else None),
                     inherited_constraint('object', earlier.object_constraints if earlier else None),
-                    tuple(keys) if keys is not None else (earlier.key_definitions if earlier else ()))
+                    tuple(keys) if keys is not None else (earlier.key_definitions if earlier else ()), frozenset(embedding))
         # Empty schema types are valid and have a zero-field descriptor.
-        names = [fld.data for fld in found.values() if not getattr(fld.definition, 'embedded', False)]
+        names = [fld.data for fld in found.values()]
         if len(names) != len(set(names)):
             raise ValueError('Duplicate dataFieldName on ' + implementation.__qualname__)
         for semantic, fld in found.items():

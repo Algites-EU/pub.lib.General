@@ -37,7 +37,7 @@ public final class AItcSdoXmlStringRendererTest {
 
     /** Test-only mutable implementation for renderer assertions. */
     @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts={Node.class})
-    public static final class NodeSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject implements Node {
+    public static final class NodeSDO extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject implements Node {
         /** Creates an empty mutable graph node. */
         public NodeSDO() { }
         /** {@inheritDoc} */

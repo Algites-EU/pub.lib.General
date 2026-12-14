@@ -1,5 +1,8 @@
 # SmartDataObject metadata, binding and renderer reference
 
+> **Architecture:** [Typed and variant SmartDataObjects](../../VARIANT-SDO-ARCHITECTURE.md) defines the agreed successor design. The runtime details below describe the current/transitional implementation, with the dynamic binding and variant API documented in the [runtime README](../../README.md#variant-smartdataobjects-and-dynamic-binding). The target uses a common SDO base, a typed branch for generated implementations, and a separate variant branch created through a runtime CPDiscovery factory.
+
+
 ## Implementation identity and discovery
 
 `AIiSmartDataObjectMetadata` describes one concrete SDO implementation class,

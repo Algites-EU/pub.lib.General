@@ -10,6 +10,7 @@ import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema;
 import eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind;
 import eu.algites.lib.data.smartdataobject.AInSdoFieldValueLoadingMode;
 import eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject;
+import eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject;
 import eu.algites.lib.text.format.AInTextOutputObjectReferenceMode;
 import java.io.StringReader;
 import javax.xml.XMLConstants;
@@ -30,7 +31,7 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
     }
 
     /** Independent test SDO for the mixed annotated/unannotated getter order. */
-    public static final class OrderedSdo extends AIcSmartDataObject implements Ordered {
+    public static final class OrderedSdo extends AIcTypedSmartDataObject implements Ordered {
         /** Creates an initially empty SDO. */
         public OrderedSdo() { }
         /** Sets an explicitly present test field without exposing the protected storage API. */
@@ -55,7 +56,7 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
     }
 
     /** Child ELEMENT implementation with inherited Animal read contract. */
-    public static final class DogSdo extends AIcSmartDataObject implements Dog {
+    public static final class DogSdo extends AIcTypedSmartDataObject implements Dog {
         /** Creates a dog with no raw values. */
         public DogSdo() { }
         /** Sets an explicitly present test field without exposing the protected storage API. */
@@ -75,7 +76,7 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
     }
 
     /** Child TYPE implementation with inherited BaseType read contract. */
-    public static final class DerivedSdo extends AIcSmartDataObject implements DerivedType {
+    public static final class DerivedSdo extends AIcTypedSmartDataObject implements DerivedType {
         /** Creates an initially empty derived type. */
         public DerivedSdo() { }
         /** Sets an explicitly present test field without exposing the protected storage API. */
@@ -94,7 +95,7 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
     }
 
     /** Parent ELEMENT with one substitution-group and one polymorphic TYPE field. */
-    public static final class ContainerSdo extends AIcSmartDataObject implements Container {
+    public static final class ContainerSdo extends AIcTypedSmartDataObject implements Container {
         /** Creates an empty container. */
         public ContainerSdo() { }
         /** Sets an explicitly present test field without exposing the protected storage API. */

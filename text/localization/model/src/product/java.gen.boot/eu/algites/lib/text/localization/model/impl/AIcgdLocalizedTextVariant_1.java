@@ -6,7 +6,7 @@ package eu.algites.lib.text.localization.model.impl;
 @eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.text.localization.model.localized-text#/$defs/LocalizedTextVariant", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd", namespaceLocalName = "LocalizedTextVariant")
 @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {eu.algites.lib.text.localization.model.AIigLocalizedTextVariant_1.class})
-public class AIcgdLocalizedTextVariant_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdLocalizedTextVariant_1, AIcgdLocalizedTextVariant_1.ROP> implements eu.algites.lib.text.localization.model.impl.intf.AIigdLocalizedTextVariant_1 {
+public class AIcgdLocalizedTextVariant_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject<AIcgdLocalizedTextVariant_1, AIcgdLocalizedTextVariant_1.ROP> implements eu.algites.lib.text.localization.model.impl.intf.AIigdLocalizedTextVariant_1 {
     /** One stable read-only proxy belonging to this mutable SDO. */
     private final ROP readOnlyProxy = new ROP(this);
     /** Return this instance's live read-only projection, preserving identity across cycles.

@@ -8,7 +8,7 @@ ordering and polymorphic output. Incomplete SDOs may still produce XSD-incomplet
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_choice import choice_contract, variant_fields
+from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_choice import choice_contract, variant_fields, transparent_field
 from typing import get_args
 from decimal import Decimal
 from enum import Enum
@@ -24,7 +24,6 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode as VM
 from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode as Ref
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
-from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
 
 _XSI = 'http://www.w3.org/2001/XMLSchema-instance'
 _NCNAME = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]*\Z')
@@ -50,7 +49,7 @@ def _metadata(node: AIcSmartDataObject):
     """Require the XML format provider's resolved per-class QName contribution."""
     if not any('__xml_schema__' in owner.__dict__ for owner in type(node).__mro__):
         raise ValueError('Missing XML root declaration for ' + type(node).__name__)
-    metadata = AIsSmartDataObjectMetadataRegistry.forType(type(node))
+    metadata = node._metadata()
     contribution = metadata.getFormatBinding('XML', 'algites-xml')
     if contribution is None:
         raise ValueError('Missing XML schema binding metadata for ' + type(node).__name__)
@@ -174,13 +173,21 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                 raise ValueError('XML_XSD cycle or nesting limit exceeded')
             active.add(id(node))
             try:
-                descriptors = getattr(type(node), '__xml_schema_fields__', {})
+                annotation = type(node).__dict__.get('__xml_field_schema__')
+                if annotation is not None and annotation.embedded:
+                    _, getter = transparent_field(type(node))
+                    text = _scalar(getter(node))
+                    if len(element):
+                        element[-1].tail = (element[-1].tail or '') + text
+                    else:
+                        element.text = (element.text or '') + text
+                    return
                 for definition, getter in variant_fields(type(node)):
                     name = definition.dataFieldName
                     item = getter(node)
                     if item is None and definition.presence.name != 'REQUIRED':
                         continue
-                    descriptor = descriptors.get(name)
+                    descriptor = getattr(getter, '__xml_field_schema__', None)
                     if descriptor is None:
                         raise ValueError('Missing XML CHOICE branch binding: ' + name)
                     tag = _qname(descriptor.namespace, descriptor.namespace_local_name)
@@ -224,8 +231,8 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                         continue
                     value = snapshot[semantic].getValueRepresentation()
                     descriptor = xml.fields.get(semantic)
-                    if descriptor is None:
-                        if value is None and field.getDefinition().embedded:
+                    if field.isEmbedded("xml"):
+                        if value is None and field.isEmbedded("xml"):
                             continue
                         if choice_contract(value) is not None:
                             encode_choice(value, element, depth + 1)
@@ -249,7 +256,7 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                         items = (value if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray))
                                  else (value,))
                         parent = element
-                        if descriptor and descriptor.collection_item_element_name and value is not None:
+                        if descriptor and not field.isEmbedded("xml") and descriptor.collection_item_element_name and value is not None:
                             if not isinstance(value, Sequence) or isinstance(value, (str, bytes, bytearray)):
                                 raise ValueError("Wrapped XML field must be a collection")
                             parent = ET.SubElement(element, tag)

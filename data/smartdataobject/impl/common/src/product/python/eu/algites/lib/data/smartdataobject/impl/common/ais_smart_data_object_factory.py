@@ -1,5 +1,6 @@
 """Format-neutral SDO factory, selecting implementations only from binding registry."""
 from __future__ import annotations
+from .wire_format import current_format
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.set.aii_multi_mapped_set import AIiMultiMappedSet
 from collections.abc import Mapping
@@ -10,7 +11,7 @@ import re
 from typing import Any, get_args, get_origin, get_type_hints, Union
 from types import UnionType
 from .ais_smart_data_object_choice import (choice_variants, choice_names, select_variant, variant_fields,
-                                           variant_return_type, declared_type_namespace)
+                                           variant_return_type, declared_type_namespace, transparent_field, select_transparent_variant)
 
 from .aic_smart_data_object import AIcSmartDataObject
 from .aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingRegistry
@@ -102,8 +103,17 @@ class AIsSmartDataObjectFactory:
         """Select a concrete implementation and materialize one SDO graph."""
         if not isinstance(aProperties, Mapping):
             raise ValueError('SDO root must be a mapping')
+        from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+        from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
+        if aReadContract in (AIiVariantDataObject, AIiVariantSmartDataObject):
+            from .ais_variant_smart_data_objects import AIsVariantSmartDataObjects
+            return AIsVariantSmartDataObjects.fromData(None, aProperties, aRegistry)
         binding = aRegistry.resolveBinding(aReadContract)
         return _materialize(binding, aProperties, aRegistry, {})
+
+    @staticmethod
+    def fromBindingData(aBinding, aProperties, aRegistry):
+        return _materialize(aBinding, aProperties, aRegistry, {})
 
     @staticmethod
     def fromImplementationData(aImplementationClass: type, aProperties: Mapping[str, Any],
@@ -121,10 +131,14 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
     except TypeError as exc:
         raise ValueError('A zero-argument SDO constructor is required') from exc
     visited[id(data)] = instance
+    return _populate(binding, data, registry, visited, instance)
+
+
+def _populate(binding, data, registry, visited, instance):
     by_name = {}
     locEmbedded = {}
     for field in binding.getMetadata().getFields():
-        if field.getDefinition().embedded:
+        if field.isEmbedded(current_format.get()):
             requested = resolve_effective_return_type(field, registry, binding.getImplementationClass())
             if not isinstance(requested, type) or not choice_variants(requested):
                 # Preserve the existing logical-field input for other embedded
@@ -192,8 +206,22 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
                     # An explicitly empty array is present even when no mutation occurs.
                     instance.set_RawField(semantic, instance._newCollectionField(semantic, mapped))
         else:
-            converted = _convert(raw_value, requested, binding, semantic,
-                                 registry, visited)
+            definition = field.getDefinition()
+            if raw_value is not None and (definition.variant_schema_id_field or definition.variant_schema_version_field):
+                from .ais_variant_smart_data_objects import AIsVariantSmartDataObjects
+                from eu.algites.lib.data.dataobject.aicd_data_object_schema_identity import AIcdDataObjectSchemaIdentity
+                def sibling(name):
+                    sibling_field = by_name.get(name)
+                    if sibling_field is None: raise ValueError('Unknown variant schema sibling: ' + name)
+                    return data.get(sibling_field.getDataFieldName(), data.get(sibling_field.getSemanticFieldName()))
+                schema_id = sibling(definition.variant_schema_id_field)
+                version = sibling(definition.variant_schema_version_field)
+                if not isinstance(schema_id, str) or type(version) not in (int, str):
+                    raise ValueError('Variant payload requires schema identity and version')
+                converted = AIsVariantSmartDataObjects._decode(AIcdDataObjectSchemaIdentity(schema_id, int(version)), raw_value, registry, None, visited)
+            else:
+                converted = _convert(raw_value, requested, binding, semantic,
+                                     registry, visited)
             instance.set_RawField(semantic, converted)
     for locSemantic, (locField, locData) in locGroups.items():
         locType = resolve_effective_return_type(locField, registry, binding.getImplementationClass())
@@ -202,7 +230,18 @@ def _materialize(binding, data: Mapping[str, Any], registry, visited):
 
 
 def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
+    from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
+    from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+    if requested is AIiVariantValue:
+        if isinstance(value, AIiVariantValue): return value
+        if isinstance(value, Mapping):
+            from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+            return AIiVariantValue.ObjectValue(_convert(value, AIiVariantDataObject, owner, field, registry, visited))
+        if isinstance(value, (list, tuple)):
+            return AIiVariantValue.ListValue(tuple(_convert(item, requested, owner, field, registry, visited) for item in value))
+        return AIiVariantValue.ScalarValue(AIiVariantScalar.fromValue(value))
     if value is None: return None
+    if requested is AIiVariantScalar: return AIiVariantScalar.fromValue(value)
     origin = get_origin(requested)
     args = get_args(requested)
     if origin in (Union, UnionType):
@@ -210,6 +249,10 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
         if len(locTypes) != 1:
             raise ValueError('Untyped union is not a closed CHOICE: ' + field)
         return _convert(value, locTypes[0], owner, field, registry, visited)
+    if isinstance(requested, type) and choice_variants(requested) and not isinstance(value, Mapping):
+        locVariant = select_transparent_variant(requested, value)
+        locDefinition, locGetter = transparent_field(locVariant)
+        return locVariant(_convert_choice_component(value, variant_return_type(locVariant, locGetter), owner, field, registry, visited, locDefinition))
     if isinstance(requested, type) and choice_variants(requested) and isinstance(value, Mapping):
         locVariant = select_variant(requested, value)
         locValues = []
@@ -239,6 +282,11 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
         return result
     if isinstance(requested, type):
         from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
+        from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+        from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
+        if requested in (AIiVariantDataObject, AIiVariantSmartDataObject) and isinstance(value, Mapping):
+            from .ais_variant_smart_data_objects import AIsVariantSmartDataObjects
+            return AIsVariantSmartDataObjects._decode(None, value, registry, None, visited)
         if issubclass(requested, AIiDataObject) and isinstance(value, Mapping):
             return _materialize(registry.resolveBinding(requested, owner, field), value, registry, visited)
         if issubclass(requested, Enum) and isinstance(value, str):

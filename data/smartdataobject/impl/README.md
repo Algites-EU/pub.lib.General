@@ -1,5 +1,8 @@
 # SmartDataObject runtime
 
+> **Target architecture:** [Typed and variant SmartDataObjects](../VARIANT-SDO-ARCHITECTURE.md) defines the agreed successor design. The runtime details below describe the current/transitional implementation, not a requirement to retain class-only metadata or immutable binding registration in the target. The target uses a common SDO base, a typed branch for generated implementations, and a separate variant branch created through a runtime CPDiscovery factory.
+
+
 - `data/smartdataobject/intf` defines the SmartDataObject technical API; it extends the *general* `AIiDataObject` marker from `data/dataobject/intf`.
 - `data/smartdataobject/impl` provides `AIcSmartDataObject`, validation, raw/presence state and diagnostic or transferable serialization.
 - Runtime graph snapshot and renderer classes remain implementation-private.

@@ -2,6 +2,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, get_args, get_origin
+from types import MappingProxyType
+from threading import RLock
+from inspect import isabstract
 from .ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
 from .aic_smart_data_object import AIcSmartDataObject
 
@@ -27,20 +30,32 @@ class _Binding:
     def getFieldBinding(self, aSemanticFieldName: str) -> _FieldBinding | None:
         return self.field_bindings.get(aSemanticFieldName)
 
-class AIcSmartDataObjectBindingRegistry:
+class _Snapshot:
     """Immutable selected implementation bindings; never a global implementation catalogue."""
     def __init__(self, bindings: dict[type, _Binding]):
-        self._bindings = dict(bindings)
+        self._bindings = MappingProxyType(dict(bindings))
         index: dict[type, list[_Binding]] = {}
         for binding in self._bindings.values():
             for contract in binding.effective:
                 index.setdefault(contract, []).append(binding)
-        self._index = {k: tuple(v) for k, v in index.items()}
+        self._index = MappingProxyType({k: tuple(v) for k, v in index.items()})
+        from .ais_smart_data_object_schema_bindings import identities
+        schemas = {}
+        for binding in self._bindings.values():
+            for key in dict.fromkeys((i.schema_id, i.schema_version) for i in identities(binding.implementation)):
+                schemas.setdefault(key, []).append(binding)
+        self._schemas = MappingProxyType({k: tuple(v) for k, v in schemas.items()})
 
-    @classmethod
-    def builder(cls):
-        """Create a builder for a purpose-scoped immutable registry."""
-        return _Builder()
+    def snapshot(self): return self
+
+    def getBindingsForSchema(self, aIdentity):
+        return self._schemas.get((aIdentity.schema_id, aIdentity.schema_version), ())
+
+    def resolveSchemaBinding(self, aIdentity):
+        candidates = self.getBindingsForSchema(aIdentity)
+        if len(candidates) > 1:
+            raise ValueError('Ambiguous SDO schema binding: ' + aIdentity.versioned_schema_id)
+        return candidates[0] if candidates else None
 
     def getBindings(self) -> tuple[_Binding, ...]:
         return tuple(self._bindings.values())
@@ -78,6 +93,53 @@ class AIcSmartDataObjectBindingRegistry:
         raise ValueError('Ambiguous SDO implementations: ' + ', '.join(
             item.implementation.__qualname__ for item in candidates))
 
+class AIcSmartDataObjectBindingRegistry:
+    """Stable scoped registry; readers capture immutable snapshots of atomic batches."""
+    def __init__(self, bindings):
+        self._lock = RLock()
+        self._current = _Snapshot(bindings)
+        self._permanent = set(bindings)
+        self._owners = {}
+
+    @classmethod
+    def builder(cls): return _Builder()
+
+    def snapshot(self):
+        with self._lock: return self._current
+
+    def getBindings(self): return self.snapshot().getBindings()
+    def getBinding(self, aImplementationClass): return self.snapshot().getBinding(aImplementationClass)
+    def getBindingsForReadContract(self, aReadContract): return self.snapshot().getBindingsForReadContract(aReadContract)
+    def resolveBinding(self, aReadContract, aOwningBinding=None, aSemanticFieldName=None):
+        return self.snapshot().resolveBinding(aReadContract, aOwningBinding, aSemanticFieldName)
+    def getBindingsForSchema(self, aIdentity): return self.snapshot().getBindingsForSchema(aIdentity)
+    def resolveSchemaBinding(self, aIdentity): return self.snapshot().resolveSchemaBinding(aIdentity)
+
+    def register(self, aImplementationClass): self.registerAll((aImplementationClass,))
+
+    def registerAll(self, aImplementationClasses, aOwnerId=None):
+        """Validate before locking; merge against the latest state under the write lock."""
+        if aOwnerId is not None and (not isinstance(aOwnerId, str) or not aOwnerId.strip()):
+            raise ValueError('Blank or invalid owner ID')
+        batch = _Builder()
+        for cls in aImplementationClasses: batch.register(cls)
+        with self._lock:
+            merged = dict(self._current._bindings)
+            for cls, binding in batch._bindings.items(): merged.setdefault(cls, binding)
+            next_snapshot = _Snapshot(merged)
+            if aOwnerId is None: self._permanent.update(batch._bindings)
+            else: self._owners.setdefault(aOwnerId, set()).update(batch._bindings)
+            self._current = next_snapshot
+
+    def unregister(self, aOwnerId):
+        """Remove only bindings no longer owned by any contributor."""
+        if aOwnerId is None: raise ValueError('Owner ID required')
+        with self._lock:
+            if aOwnerId not in self._owners: return
+            retained = self._permanent.union(*(v for k, v in self._owners.items() if k != aOwnerId))
+            self._current = _Snapshot({k: v for k, v in self._current._bindings.items() if k in retained})
+            del self._owners[aOwnerId]
+
 class _Builder:
     """Accumulate types, retaining multiple implementations of one contract."""
     def __init__(self): self._bindings: dict[type, _Binding] = {}
@@ -85,6 +147,8 @@ class _Builder:
         """Register exactly one concrete implementation, inspecting all its ancestors."""
         if not isinstance(aImplementationClass, type) or not issubclass(aImplementationClass, AIcSmartDataObject):
             raise TypeError('Implementation must derive from AIcSmartDataObject')
+        if isabstract(aImplementationClass):
+            raise ValueError('Cannot register abstract SDO')
         if aImplementationClass in self._bindings:
             return self
         metadata = AIsSmartDataObjectMetadataRegistry.forType(aImplementationClass)
@@ -116,7 +180,7 @@ class _Builder:
                 raise ValueError('Incompatible field binding for ' + name)
             fields[name] = _FieldBinding(field, selected)
         self._bindings[aImplementationClass] = _Binding(
-            aImplementationClass, metadata, frozenset(declared), frozenset(effective), fields)
+            aImplementationClass, metadata, frozenset(declared), frozenset(effective), MappingProxyType(fields))
         return self
     def build(self) -> AIcSmartDataObjectBindingRegistry:
         """Freeze the bindings and reverse contract lookup."""

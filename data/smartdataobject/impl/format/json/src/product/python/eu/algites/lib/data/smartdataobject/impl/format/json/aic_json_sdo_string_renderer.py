@@ -36,7 +36,7 @@ class AIcJsonSdoStringRenderer(AIiSdoStringRenderer):
         from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
         from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
         if isinstance(value, AIcSmartDataObjectProxy):
-            value = value.getProxiedObject()
+            value = value._proxied_object
         if isinstance(value, AIcSmartDataObject):
             return value, 'sdo'
         if isinstance(value, Mapping):

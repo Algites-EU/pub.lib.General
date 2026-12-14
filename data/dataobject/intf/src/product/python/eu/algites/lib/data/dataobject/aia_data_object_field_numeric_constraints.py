@@ -1,4 +1,8 @@
 """Schema-independent field constraints for numeric data."""
+
+from typing import TypeVar
+
+_T = TypeVar("_T")
 from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
@@ -11,7 +15,7 @@ class AIaDataObjectFieldNumericConstraints:
     multiple_of: str = ''  # positive decimal factor; empty disables
     format: str = ''  # declared schema format identifier; empty when absent
 
-    def __call__(self, getter):
+    def __call__(self, getter: _T) -> _T:
         """Attach constraints to a getter without wrapping the original method."""
         setattr(getter, '__data_object_field_numeric_constraints__', self)
         return getter

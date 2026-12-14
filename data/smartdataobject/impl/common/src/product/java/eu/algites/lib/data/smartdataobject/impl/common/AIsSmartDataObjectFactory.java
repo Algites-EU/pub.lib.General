@@ -48,6 +48,9 @@ public final class AIsSmartDataObjectFactory {
         Objects.requireNonNull(aReadContract, "aReadContract");
         Objects.requireNonNull(aProperties, "aProperties");
         Objects.requireNonNull(aRegistry, "aRegistry");
+        if (aReadContract == eu.algites.lib.data.dataobject.AIiVariantDataObject.class ||
+                aReadContract == eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject.class)
+            return aReadContract.cast(AIsVariantSmartDataObjects.fromData(null, aProperties, aRegistry));
         var binding = aRegistry.resolveBinding(aReadContract, null, null);
         Object result = materialize(binding, aProperties, aRegistry, new IdentityHashMap<>());
         return aReadContract.cast(result);
@@ -70,6 +73,12 @@ public final class AIsSmartDataObjectFactory {
         return aImplementationClass.cast(materialize(binding, aProperties, aRegistry, new IdentityHashMap<>()));
     }
 
+    /** Materialize an already selected binding; do not resolve the root again. */
+    public static AIcSmartDataObject fromBindingData(AIiSmartDataObjectBinding aBinding,
+            Map<String, ?> aProperties, AIiSmartDataObjectBindingRegistry aRegistry) {
+        return materialize(aBinding, aProperties, aRegistry, new IdentityHashMap<>());
+    }
+
     private static AIcSmartDataObject materialize(AIiSmartDataObjectBinding binding,
             Map<String, ?> data, AIiSmartDataObjectBindingRegistry registry,
             IdentityHashMap<Object, Object> visited) {
@@ -77,10 +86,16 @@ public final class AIsSmartDataObjectFactory {
         if (existing != null) return (AIcSmartDataObject) existing;
         AIcSmartDataObject result = create(binding.getImplementationClass());
         visited.put(data, result);
+        return populate(binding, data, registry, visited, result);
+    }
+
+    static AIcSmartDataObject populate(AIiSmartDataObjectBinding binding, Map<String, ?> data,
+            AIiSmartDataObjectBindingRegistry registry, IdentityHashMap<Object, Object> visited,
+            AIcSmartDataObject result) {
         Map<String, AIiSmartDataObjectFieldMetadata> byData = new LinkedHashMap<>();
         Map<String, AIiSmartDataObjectFieldMetadata> locEmbedded = new LinkedHashMap<>();
         for (AIiSmartDataObjectFieldMetadata field : binding.getMetadata().getFields()) {
-            if (field.getDefinition().embedded() && field.getEffectiveReturnType() instanceof Class<?> locType
+            if (field.isEmbedded(AInSmartDataObjectWireFormat.current()) && field.getEffectiveReturnType() instanceof Class<?> locType
                     && !AIsSmartDataObjectChoice.variants(locType).isEmpty()) {
                 for (String locName : AIsSmartDataObjectChoice.names(locType)) {
                     if (locEmbedded.putIfAbsent(locName, field) != null)
@@ -107,7 +122,21 @@ public final class AIsSmartDataObjectFactory {
             if (!assignedSemanticFields.add(field.getSemanticFieldName()))
                 throw new IllegalArgumentException("Duplicate aliases for semantic field "
                         + field.getSemanticFieldName() + " on " + binding.getImplementationClass().getName());
-            Object decoded = convert(entry.getValue(), field.getEffectiveReturnType(),
+            Object decoded;
+            var locDefinition = field.getDefinition();
+            if (entry.getValue() != null && (!locDefinition.variantSchemaIdField().isEmpty() ||
+                    !locDefinition.variantSchemaVersionField().isEmpty())) {
+                if (!(entry.getValue() instanceof Map<?, ?> locPayload))
+                    throw new IllegalArgumentException("Variant payload must be an object");
+                var locId = siblingValue(data, byData, locDefinition.variantSchemaIdField());
+                var locVersion = siblingValue(data, byData, locDefinition.variantSchemaVersionField());
+                if (!(locId instanceof String) || locVersion == null)
+                    throw new IllegalArgumentException("Variant payload requires schema identity and version");
+                var locIdentity = new eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity((String) locId,
+                        new BigDecimal(locVersion.toString()).intValueExact(), "");
+                @SuppressWarnings("unchecked") Map<String, ?> locFields = (Map<String, ?>) locPayload;
+                decoded = AIsVariantSmartDataObjects.decode(locIdentity, locFields, registry, null, visited);
+            } else decoded = convert(entry.getValue(), field.getEffectiveReturnType(),
                     binding, field.getSemanticFieldName(), registry, visited);
             // Generated collection getters require AIiBoundedList (and sometimes
             // AIiMultiMappedList), not an ordinary ArrayList. Always attach the
@@ -138,7 +167,15 @@ public final class AIsSmartDataObjectFactory {
         return result;
     }
 
-    private static AIcSmartDataObject create(Class<? extends AIcSmartDataObject> type) {
+    private static Object siblingValue(Map<String, ?> aData,
+            Map<String, AIiSmartDataObjectFieldMetadata> aFields, String aName) {
+        var locField = aFields.get(aName);
+        if (locField == null) throw new IllegalArgumentException("Unknown variant schema sibling: " + aName);
+        return aData.containsKey(locField.getDataFieldName()) ? aData.get(locField.getDataFieldName())
+                : aData.get(locField.getSemanticFieldName());
+    }
+
+    static AIcSmartDataObject create(Class<? extends AIcSmartDataObject> type) {
         try {
             Constructor<? extends AIcSmartDataObject> constructor = type.getDeclaredConstructor();
             if (!constructor.canAccess(null) && !constructor.trySetAccessible())
@@ -153,6 +190,17 @@ public final class AIsSmartDataObjectFactory {
     private static Object convert(Object value, Type required, AIiSmartDataObjectBinding owner,
             String field, AIiSmartDataObjectBindingRegistry registry,
             IdentityHashMap<Object, Object> visited) {
+        if (required == eu.algites.lib.data.dataobject.AIiVariantValue.class) {
+            if (value instanceof eu.algites.lib.data.dataobject.AIiVariantValue) return value;
+            if (value instanceof Map<?, ?> locMap) return new eu.algites.lib.data.dataobject.AIiVariantValue.ObjectValue(
+                (eu.algites.lib.data.dataobject.AIiVariantDataObject) convert(locMap, eu.algites.lib.data.dataobject.AIiVariantDataObject.class, owner, field, registry, visited));
+            if (value instanceof List<?> locList) {
+                List<eu.algites.lib.data.dataobject.AIiVariantValue> locItems = new ArrayList<>();
+                for (Object locItem : locList) locItems.add((eu.algites.lib.data.dataobject.AIiVariantValue) convert(locItem, required, owner, field, registry, visited));
+                return new eu.algites.lib.data.dataobject.AIiVariantValue.ListValue(locItems);
+            }
+            return new eu.algites.lib.data.dataobject.AIiVariantValue.ScalarValue(eu.algites.lib.common.scalar.AIiVariantScalar.fromValue(value));
+        }
         if (value == null) return null;
         if (required instanceof WildcardType wildcard) {
             Type[] upper = wildcard.getUpperBounds();
@@ -187,6 +235,14 @@ public final class AIsSmartDataObjectFactory {
             return convert(value, raw, owner, field, registry, visited);
         }
         if (!(required instanceof Class<?> cls)) return value;
+        if (cls == eu.algites.lib.common.scalar.AIiVariantScalar.class)
+            return eu.algites.lib.common.scalar.AIiVariantScalar.fromValue(value);
+        if (!AIsSmartDataObjectChoice.variants(cls).isEmpty() && !(value instanceof Map<?, ?>)) {
+            var locVariant = AIsSmartDataObjectChoice.selectTransparentVariant(cls, value);
+            var locField = AIsSmartDataObjectChoice.transparentField(locVariant);
+            return AIsSmartDataObjectChoice.instantiate(locVariant, java.util.Collections.singletonList(
+                    convertChoiceComponent(value, locField.getter().getGenericReturnType(), owner, field, registry, visited, locField.definition())));
+        }
         if (!AIsSmartDataObjectChoice.variants(cls).isEmpty() && value instanceof Map<?, ?> locData) {
             var locVariant = AIsSmartDataObjectChoice.selectVariant(cls, locData);
             List<Object> locValues = new ArrayList<>();
@@ -198,6 +254,11 @@ public final class AIsSmartDataObjectFactory {
                 locValues.add(convertChoiceComponent(locRaw, locField.getter().getGenericReturnType(), owner, field, registry, visited, locField.definition()));
             }
             return AIsSmartDataObjectChoice.instantiate(locVariant, locValues);
+        }
+        if ((cls == eu.algites.lib.data.dataobject.AIiVariantDataObject.class ||
+                cls == eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject.class) && value instanceof Map<?, ?> locMap) {
+            @SuppressWarnings("unchecked") Map<String, ?> locData = (Map<String, ?>) locMap;
+            return AIsVariantSmartDataObjects.decode(null, locData, registry, null, visited);
         }
         if (AIiDataObject.class.isAssignableFrom(cls) && value instanceof Map<?, ?> map) {
             @SuppressWarnings("unchecked") Class<? extends AIiDataObject> contract = (Class<? extends AIiDataObject>) cls;

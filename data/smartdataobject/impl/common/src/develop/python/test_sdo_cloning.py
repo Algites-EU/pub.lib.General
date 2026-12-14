@@ -11,7 +11,8 @@ from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
 from eu.algites.lib.data.smartdataobject.impl.common.aia_smart_data_object_implementation_binding import AIaSmartDataObjectImplementationBinding
-from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
 
 class Payload(AIiDataObject):
@@ -20,7 +21,10 @@ class Payload(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Payload,))
-class Node(AIcSmartDataObject, Payload):
+class Node(AIcTypedSmartDataObject, Payload):
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
     def getPayload(self):
         return self.get_EffectiveField('Payload')
 

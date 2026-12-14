@@ -1,4 +1,8 @@
 """Independent, method-bound default declaration for a DataObject getter."""
+
+from typing import TypeVar
+
+_T = TypeVar("_T")
 from dataclasses import dataclass
 from .ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
 from .aii_field_default_value_factory import AIiFieldDefaultValueFactory
@@ -15,7 +19,7 @@ class AIaDataObjectFieldDefault:
         if not issubclass(self.default_value_factory.factory_class, AIiFieldDefaultValueFactory):
             raise TypeError('Default factory interface must specialize AIiFieldDefaultValueFactory')
 
-    def __call__(self, getter):
+    def __call__(self, getter: _T) -> _T:
         if not callable(getter):
             raise TypeError('Default annotation requires a getter method')
         setattr(getter, '__sdo_field_default_definition__', self)

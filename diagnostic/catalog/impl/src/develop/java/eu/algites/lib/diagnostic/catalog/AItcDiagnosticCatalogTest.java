@@ -143,7 +143,7 @@ public class AItcDiagnosticCatalogTest {
         assertEquals(locRead.getReplacedByDefinitionIdsList().get(0), "successor");
         assertEquals(locRuntime.create("first", Map.of("Name", "a")).message(), "First");
         expectThrows(UnsupportedOperationException.class, () -> locRuntime.getDefinitions().clear());
-        expectThrows(UnsupportedOperationException.class, () -> locRead.getReplacedByDefinitionIdsList().add("changed"));
+        expectThrows(UnsupportedOperationException.class, () -> locRead.getReplacedByDefinitionIdsList().clear());
         assertTrue(new AIcDiagnosticCatalog(locCatalog).getDefinitions().isEmpty());
     }
 }

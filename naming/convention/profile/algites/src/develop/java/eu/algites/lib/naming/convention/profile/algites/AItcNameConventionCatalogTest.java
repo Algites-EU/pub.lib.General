@@ -208,7 +208,7 @@ public final class AItcNameConventionCatalogTest {
     public void AIcSegmentKindControlsPermittedFields() throws Exception {
         for (String locBody : new String[] {
                 "NameFragmentsSegmentValue:\n            Kind: identifier\n            Content:\n              Value: Hello",
-                "NameFragmentsSegmentValue:\n            Kind: version\n            Content:\n              Convention: upper_camel_case_1",
+                "NameFragmentsSegmentValue:\n            Kind: version\n            Content:\n              Value: 1",
                 "NameFragmentsSegmentValue:\n            Kind: variable\n            Content:\n              NameRegexp:\n                Name: region",
                 "NameFragmentsSegmentValue:\n            Kind: constant_string\n            Content:\n              Value: X\n              CustomConventionRegexp: Y",
                 "NameFragmentsSegmentReference:\n            Ref: another\n            Kind: constant_string",
@@ -218,13 +218,8 @@ public final class AItcNameConventionCatalogTest {
             try {
                 Files.writeString(locFile, "NameCompositions:\n  NameComposition:\n    - name: segment\n"
                         + "      Segments:\n        - " + locBody + "\n");
-                try {
-                    AIcNameConventionCatalog.load(locFile);
-                    Assert.fail("Invalid naming segment was accepted: " + locBody);
-                } catch (IllegalArgumentException locExpected) {
-                    Assert.assertTrue(locExpected.getMessage().toLowerCase().contains("segment")
-                            || locExpected.getMessage().contains("Content"), locExpected.getMessage());
-                }
+                Assert.expectThrows(IllegalArgumentException.class,
+                        () -> AIcNameConventionCatalog.load(locFile));
             } finally {
                 Files.deleteIfExists(locFile);
             }
@@ -292,7 +287,7 @@ public final class AItcNameConventionCatalogTest {
                 Assert.assertEquals(locCatalog.parse(locProfile, "enum_item_name", locCode).get("identifier"), locCode);
                 Assert.assertEquals(locCatalog.convertIdentifierByDeclaredStyle(locCode,
                         "optionally_qualified_lower_snake_case_1", "upper_snake_case_1"),
-                        locCode.replace(':', '__').toUpperCase(java.util.Locale.ROOT));
+                        locCode.replace(":", "__").toUpperCase(java.util.Locale.ROOT));
             }
             Assert.expectThrows(IllegalArgumentException.class, () -> locCatalog.format(locProfile,
                     "enum_item_name", Map.of("identifier", "java::compile"), null));

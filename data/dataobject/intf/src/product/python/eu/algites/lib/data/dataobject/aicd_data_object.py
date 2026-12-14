@@ -12,3 +12,8 @@ class AIcdDataObject:
     title: str = ''
     description: str = ''
     setter_inheritance_policy: AInFieldSetterInheritancePolicy = AInFieldSetterInheritancePolicy.DEFAULT
+
+    def __call__(self, target):
+        """Attach this declaration to the decorated contract."""
+        setattr(target, "__data_object__", self)
+        return target

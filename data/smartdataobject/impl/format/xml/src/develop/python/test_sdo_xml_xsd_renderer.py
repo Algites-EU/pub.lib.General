@@ -87,13 +87,18 @@ def test_shared_nested_sdo_uses_one_virtual_snapshot(factories):
 
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
 
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
+
     class Pair(AIiDataObject):
         @AIaDataObjectField(dataFieldName='left')
         def getLeft(self) -> Address: ...
         @AIaDataObjectField(dataFieldName='right')
         def getRight(self) -> Address: ...
 
-    class PairSDO(AIcSmartDataObject, Pair):
+    class PairSDO(AIcTypedSmartDataObject, Pair):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:pair', namespace_local_name='Pair')
         def getLeft(self) -> Address: return self.get_EffectiveField('Left')
         def getRight(self) -> Address: return self.get_EffectiveField('Right')
@@ -122,12 +127,16 @@ def test_xsd_xml_cycle_rejected(factories):
     from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
     from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
     class Node(AIiDataObject):
         @AIaDataObjectField(dataFieldName='next')
         def getNext(self) -> 'Node': ...
 
-    class NodeSDO(AIcSmartDataObject, Node):
+    class NodeSDO(AIcTypedSmartDataObject, Node):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:node', namespace_local_name='Node')
         def getNext(self): return self.get_EffectiveField('Next')
 
@@ -143,13 +152,17 @@ def test_partial_xml_field_metadata_does_not_invent_a_root(factories):
     from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
     from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
     class Bare(AIiDataObject):
         @AIaDataObjectField(dataFieldName='field')
         def getField(self) -> str: ...
 
-    class BareSDO(AIcSmartDataObject, Bare):
-        __xml_schema_fields__ = {'Field': AIaDataObjectFieldXmlSchema(namespace_local_name='Field')}
+    class BareSDO(AIcTypedSmartDataObject, Bare):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
+        @AIaDataObjectFieldXmlSchema(namespace_local_name='Field')
         def getField(self) -> str: return self.get_EffectiveField('Field')
 
     obj = BareSDO()
@@ -165,6 +178,7 @@ def test_explicit_order_then_unordered_interface_declaration_order(factories):
     from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
     from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind as Kind
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
     class Ordered(AIiDataObject):
         @AIaDataObjectField(dataFieldName='zulu')
@@ -178,7 +192,10 @@ def test_explicit_order_then_unordered_interface_declaration_order(factories):
         @AIaDataObjectField(dataFieldName='delta', order=1)
         def getDelta(self) -> str: ...
 
-    class OrderedSDO(AIcSmartDataObject, Ordered):
+    class OrderedSDO(AIcTypedSmartDataObject, Ordered):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=Kind.ELEMENT,
                                                  namespace='urn:order', namespace_local_name='Ordered')
 
@@ -194,11 +211,15 @@ def test_type_only_cannot_be_used_as_global_xml_root(factories):
     from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
     from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
     class TypeOnly(AIiDataObject):
         __xml_schema__ = AIaDataObjectXmlSchema(namespace='urn:types', namespace_local_name='TypeOnly')
 
-    class TypeOnlySDO(AIcSmartDataObject, TypeOnly):
+    class TypeOnlySDO(AIcTypedSmartDataObject, TypeOnly):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         pass
 
     with pytest.raises(ValueError, match='ELEMENT declaration, not TYPE'):
@@ -213,6 +234,7 @@ def test_polymorphic_element_and_type_use_inherited_contracts(factories):
     from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
     from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind as Kind
     from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
 
     class Animal(AIiDataObject):
         __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=Kind.ELEMENT,
@@ -226,7 +248,10 @@ def test_polymorphic_element_and_type_use_inherited_contracts(factories):
         @AIaDataObjectField(dataFieldName='breed')
         def getBreed(self) -> str: ...
 
-    class DogSDO(AIcSmartDataObject, Dog):
+    class DogSDO(AIcTypedSmartDataObject, Dog):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         pass
 
     class BaseType(AIiDataObject):
@@ -239,7 +264,10 @@ def test_polymorphic_element_and_type_use_inherited_contracts(factories):
         @AIaDataObjectField(dataFieldName='extra')
         def getExtra(self) -> str: ...
 
-    class DerivedSDO(AIcSmartDataObject, DerivedType):
+    class DerivedSDO(AIcTypedSmartDataObject, DerivedType):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         pass
 
     class Container(AIiDataObject):
@@ -248,10 +276,15 @@ def test_polymorphic_element_and_type_use_inherited_contracts(factories):
         @AIaDataObjectField(dataFieldName='detail')
         def getDetail(self) -> BaseType: ...
 
-    class ContainerSDO(AIcSmartDataObject, Container):
+    class ContainerSDO(AIcTypedSmartDataObject, Container):
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
+
         __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=Kind.ELEMENT,
                                                  namespace='urn:container', namespace_local_name='Container')
-        __xml_schema_fields__ = {'Detail': AIaDataObjectFieldXmlSchema(namespace='urn:container', namespace_local_name='Detail')}
+        @AIaDataObjectFieldXmlSchema(namespace='urn:container', namespace_local_name='Detail')
+        def getDetail(self):
+            return super().getDetail()
 
     dog = DogSDO()
     dog.set_RawField('Name', 'Karel')

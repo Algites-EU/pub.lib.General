@@ -29,8 +29,8 @@ final class AIcSdoAssignmentAndMerge {
 
     private static AIcSmartDataObject<?, ?> backing(AIiSdoValueSource source) {
         Objects.requireNonNull(source, "source");
-        if (source instanceof AIcSmartDataObject<?, ?> sdo) return sdo;
-        if (source instanceof AIcSmartDataObjectProxy<?> proxy) return proxy.sdoBackingObject();
+        if (source instanceof AIcSmartDataObject<?, ?> sdo) return sdo.storageOwner();
+        if (source instanceof AIcSmartDataObjectProxy<?> proxy) return proxy.sdoBackingObject().storageOwner();
         throw new AIxSdoIncompatibleSourceException("Source does not expose supported SDO raw-state metadata: "
                 + source.getClass().getName());
     }
@@ -59,19 +59,24 @@ final class AIcSdoAssignmentAndMerge {
             if (!commonContract)
                 throw new AIxSdoIncompatibleSourceException("Incompatible SDO read contracts: "
                         + target.getClass().getName() + " / " + source.getClass().getName());
+        } else if (target instanceof AIcVariantSmartDataObject && source instanceof AIcVariantSmartDataObject) {
+            var locTargetIdentity = ((AIcVariantSmartDataObject) target).getSchemaIdentity();
+            var locSourceIdentity = ((AIcVariantSmartDataObject) source).getSchemaIdentity();
+            if (!AIsSmartDataObjectSchemaBindings.sameIdentity(locTargetIdentity, locSourceIdentity))
+                throw new AIxSdoIncompatibleSourceException("Different variant schema identities");
         } else if (target.getClass() != source.getClass()) {
             throw new AIxSdoIncompatibleSourceException("Different SDO types without common read-contract bindings");
         }
-        var targetMetadata = AIsSmartDataObjectMetadataRegistry.forType(target.getClass());
-        var sourceMetadata = AIsSmartDataObjectMetadataRegistry.forType(source.getClass());
+        var targetMetadata = target._getMetadata();
+        var sourceMetadata = source._getMetadata();
         for (String name : values.keySet()) {
             var from = sourceMetadata.getField(name);
             var to = targetMetadata.getField(name);
             if (from == null || to == null ||
                     !to.getDataFieldName().equals(from.getDataFieldName()))
                 throw new AIxSdoIncompatibleSourceException("Incompatible SDO field: " + name);
-            Class<?> sourceType = from.getEffectiveGetter().getReturnType();
-            Class<?> targetType = to.getEffectiveGetter().getReturnType();
+            Class<?> sourceType = from.getValueClass();
+            Class<?> targetType = to.getValueClass();
             if (!targetType.isAssignableFrom(sourceType) && !sourceType.isAssignableFrom(targetType))
                 throw new AIxSdoIncompatibleSourceException("Incompatible SDO field type: " + name);
         }

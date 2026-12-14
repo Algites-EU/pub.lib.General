@@ -5,6 +5,9 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 from eu.algites.lib.data.dataobject.aicd_data_object import AIcdDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_field_json_schema import AIaDataObjectFieldJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_field_yaml_schema import AIaDataObjectFieldYamlSchema
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
@@ -23,35 +26,32 @@ from eu.algites.lib.data.dataobject.aia_data_object_field_numeric_constraints im
 from eu.algites.lib.data.dataobject.aia_data_object_field_string_constraints import AIaDataObjectFieldStringConstraints
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
+@AIcdDataObject(description='NameFragmentsSegmentValue')
+@AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
+@AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameFragmentsSegmentValue')
 class AIigNameFragmentsSegmentValue_1(AIiDataObject):
     """Contract for NameFragmentsSegmentValue."""
 
-    __data_object__ = AIcdDataObject(description='NameFragmentsSegmentValue')
-    __json_schema__ = AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
-    __yaml_schema__ = AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
 
     __data_object_type_imports__ = {'AIngNameFragmentsSegmentValueKind_1': 'eu.algites.lib.naming.convention.aing_name_fragments_segment_value_kind_1:AIngNameFragmentsSegmentValueKind_1', 'AIigNameFragmentsSegmentValueContent_1': 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_1:AIigNameFragmentsSegmentValueContent_1'}
 
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameFragmentsSegmentValue')
 
     __xml_scalar_type_imports__ = {'Kind': 'eu.algites.lib.naming.convention.aing_name_fragments_segment_value_kind_1:AIngNameFragmentsSegmentValueKind_1'}
-
-    __xml_schema_fields__ = {
-        'Kind': AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Kind', value_kind=AInXmlValueKind.ELEMENT),
-        'Content': AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Content', value_kind=AInXmlValueKind.ELEMENT),
-    }
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
         FIELD_NAME___KIND = 'Kind'
         FIELD_NAME___CONTENT = 'Content'
 
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Kind', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Kind', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, order=0, min_item_count=1, max_item_count=1, is_empty_allowed=False)
     @abstractmethod
     def getKind(self) -> AIngNameFragmentsSegmentValueKind_1:
         """Return Canonical field Kind. (required, cardinality 1..1)."""
         raise NotImplementedError
 
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Content', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Content', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, order=1, min_item_count=1, max_item_count=1, is_empty_allowed=False)
     @abstractmethod
     def getContent(self) -> AIigNameFragmentsSegmentValueContent_1:

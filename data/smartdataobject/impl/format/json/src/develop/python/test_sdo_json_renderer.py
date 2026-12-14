@@ -78,7 +78,8 @@ def test_reserved_identity_fields_dont_collide(registry):
 
 def test_effective_default_is_virtual_and_evaluated_once(registry):
     """Raw fields remain absent and the effective factory is called once per render."""
-    from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object import AIcSmartDataObject
+
+    from eu.algites.lib.data.smartdataobject.impl.common.aic_typed_smart_data_object import AIcTypedSmartDataObject
     from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
     from eu.algites.lib.data.dataobject.aia_data_object_field_default import AIaDataObjectFieldDefault
     from eu.algites.lib.data.dataobject.ain_data_object_field_default_kind import AInDataObjectFieldDefaultKind
@@ -88,8 +89,11 @@ def test_effective_default_is_virtual_and_evaluated_once(registry):
     from eu.algites.lib.data.smartdataobject.impl.common.aic_field_default_scalar_value_factory import AIcFieldDefaultScalarValueFactory
     AIsCategoryProviderDiscovery._registry.register_factories('scalar', (AIcFieldDefaultScalarValueFactory(),))
     try:
-        class Defaults(AIcSmartDataObject):
+        class Defaults(AIcTypedSmartDataObject):
             """A virtual required scalar default with no stored value."""
+            def __init__(self, aMapping=None):
+                super().__init__(aMapping)
+
             @AIaDataObjectField(allows_null=False)
             @AIaDataObjectFieldDefault(
                 default_value_factory=AIaCategoryProviderFactoryDefinition(AIiFieldDefaultScalarValueFactory),

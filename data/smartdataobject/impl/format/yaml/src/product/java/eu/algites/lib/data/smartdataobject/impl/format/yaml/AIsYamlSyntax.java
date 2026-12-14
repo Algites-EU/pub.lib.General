@@ -134,7 +134,7 @@ public final class AIsYamlSyntax {
             if (value.equals("true")) return true;
             if (value.equals("false")) return false;
             if (value.matches("-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"))
-                return new BigDecimal(value);
+                return AIsYamlFlowSyntax.parse(value);
             if (value.startsWith("!") || value.startsWith("&") || value.startsWith("*"))
                 throw new IllegalArgumentException("YAML tags and aliases are not supported");
             return value;

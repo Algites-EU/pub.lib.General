@@ -11,7 +11,6 @@ import eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue;
 import eu.algites.lib.data.smartdataobject.AIiSmartDataObject;
 import eu.algites.lib.data.smartdataobject.AInSdoFieldValueLoadingMode;
 import eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject;
-import eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectMetadataRegistry;
 import eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectFormatMetadataUtils;
 import eu.algites.lib.text.format.AIiStandardTextFormatProfile;
 import eu.algites.lib.text.format.AIiTextFormatProfile;
@@ -114,7 +113,7 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
     private static AIcXmlFormatBindingProvider.XmlMetadata metadata(AIiSmartDataObject node) {
         if (!(node instanceof AIcSmartDataObject concrete))
             throw new IllegalArgumentException("XML_XSD requires an independent concrete SmartDataObject");
-        return AIsSmartDataObjectMetadataRegistry.forType(concrete.getClass())
+        return concrete._getMetadata()
                 .getFormatBinding("XML", AIcXmlFormatBindingProvider.PROVIDER_ID)
                 .filter(AIcXmlFormatBindingProvider.XmlMetadata.class::isInstance)
                 .map(AIcXmlFormatBindingProvider.XmlMetadata.class::cast)
@@ -244,15 +243,15 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
             Map<String, AIidVirtualFieldValue> fields = snapshots.computeIfAbsent(node,
                     unused -> node._toMapping(mode, false));
             for (var field : AIsXmlSdoFieldOrder.fields(((AIcSmartDataObject) node).getClass(),
-                    AIsSmartDataObjectMetadataRegistry.forType(((AIcSmartDataObject) node).getClass()).getFields())) {
+                    ((AIcSmartDataObject) node)._getMetadata().getFields())) {
                 Object entry = fields.get(field.getSemanticFieldName());
                 if (entry == null && !fields.containsKey(field.getSemanticFieldName())) continue;
                 if (!(entry instanceof AIidVirtualFieldValue rep))
                     throw new IllegalArgumentException("Missing field representation for " + field.getSemanticFieldName());
                 Object value = rep.getValueRepresentation();
                 var descriptor = metadata.fields().get(field.getSemanticFieldName());
-                if (descriptor == null) {
-                    if (value == null && field.getDefinition().embedded()) continue;
+                if (field.isEmbedded(eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.XML)) {
+                    if (value == null && field.isEmbedded(eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.XML)) continue;
                     if (AIsSmartDataObjectChoice.choiceContract(value) != null) {
                         encodeChoice(target, value, mode, active, snapshots, depth + 1);
                         continue;
@@ -274,7 +273,7 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
                     target.setAttributeNS(ns.isEmpty() ? null : ns, local, scalar(value));
                 } else if (value instanceof Iterable<?> items) {
                     Element locParent = target;
-                    if (descriptor != null && !descriptor.collectionItemElementName().isEmpty()) {
+                    if (descriptor != null && !field.isEmbedded(eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.XML) && !descriptor.collectionItemElementName().isEmpty()) {
                         locParent = element(target.getOwnerDocument(), ns, local);
                         target.appendChild(locParent);
                         ns = descriptor.collectionItemElementNamespace();
@@ -301,6 +300,11 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
         if (depth > 128 || active.put(value, Boolean.TRUE) != null)
             throw new IllegalArgumentException("XML_XSD cycle or nesting limit exceeded");
         try {
+            if (eu.algites.lib.data.smartdataobject.impl.common.AInSmartDataObjectWireFormat.XML.isEmbedded(value.getClass())) {
+                var locField = AIsSmartDataObjectChoice.transparentField(value.getClass());
+                target.appendChild(target.getOwnerDocument().createTextNode(scalar(AIsSmartDataObjectChoice.read(locField, value))));
+                return;
+            }
             for (var field : AIsSmartDataObjectChoice.fields(value.getClass())) {
                 Object item = AIsSmartDataObjectChoice.read(field, value);
                 if (item == null && field.definition().presence() != eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED)

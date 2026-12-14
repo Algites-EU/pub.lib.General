@@ -6,7 +6,7 @@ package eu.algites.lib.naming.convention.impl;
 @eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd", namespaceLocalName = "VersionConventions")
 @eu.algites.lib.data.smartdataobject.impl.common.AIaSmartDataObjectImplementationBinding(readContracts = {eu.algites.lib.naming.convention.AIigVersionConventions_1.class})
-public class AIcgdVersionConventions_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcSmartDataObject<AIcgdVersionConventions_1, AIcgdVersionConventions_1.ROP> implements eu.algites.lib.naming.convention.impl.intf.AIigdVersionConventions_1<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> {
+public class AIcgdVersionConventions_1 extends eu.algites.lib.data.smartdataobject.impl.common.AIcTypedSmartDataObject<AIcgdVersionConventions_1, AIcgdVersionConventions_1.ROP> implements eu.algites.lib.naming.convention.impl.intf.AIigdVersionConventions_1<eu.algites.lib.naming.convention.impl.intf.AIigdVersionConvention_1> {
     /** One stable read-only proxy belonging to this mutable SDO. */
     private final ROP readOnlyProxy = new ROP(this);
     /** Return this instance's live read-only projection, preserving identity across cycles.

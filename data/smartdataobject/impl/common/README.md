@@ -1,6 +1,10 @@
 # Independent SmartDataObject runtime: common implementation
 
-This artifact contains the Java and Python implementations of `AIcSmartDataObject`,
+> **Architecture:** [Typed and variant SmartDataObjects](../../VARIANT-SDO-ARCHITECTURE.md) defines the agreed successor design. The runtime details below describe the current/transitional implementation, with the dynamic binding and variant API documented in the [runtime README](../../README.md#variant-smartdataobjects-and-dynamic-binding). The target uses a common SDO base, a typed branch for generated implementations, and a separate variant branch created through a runtime CPDiscovery factory.
+
+
+This artifact contains the Java and Python implementations of the common `AIcSmartDataObject` and the abstract
+`AIcTypedSmartDataObject`, which resolves class-owned metadata and compiled keys,
 `AIcSmartDataObjectProxy`, raw/effective value handling, common metadata,
 read-only projections, collection handling, graph equality and the format-independent
 text renderer. It does **not** depend on the JSON, YAML or XML implementation artifacts.

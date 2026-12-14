@@ -19,7 +19,7 @@ public final class AIsSmartDataObjectChoice {
     /** One canonical wire member and its constructor position. */
     public record VariantField(AIaDataObjectField definition, Method getter) { }
 
-    static List<Class<?>> variants(Class<?> aContract) {
+    public static List<Class<?>> variants(Class<?> aContract) {
         if (!aContract.isInterface() || !aContract.isSealed() || !AIiDataObject.class.isAssignableFrom(aContract))
             return List.of();
         var locVariants = List.<Class<?>>of(aContract.getPermittedSubclasses());
@@ -41,7 +41,7 @@ public final class AIsSmartDataObjectChoice {
         for (Method locGetter : aVariant.getDeclaredMethods()) {
             var locDefinition = locGetter.getAnnotation(AIaDataObjectField.class);
             if (locDefinition == null) continue;
-            if (locDefinition.embedded() || locDefinition.dataFieldName().isBlank() || locGetter.getParameterCount() != 0)
+            if (locDefinition.dataFieldName().isBlank() || locGetter.getParameterCount() != 0)
                 throw new IllegalArgumentException("CHOICE variant requires named wire properties: " + aVariant);
             locFields.add(new VariantField(locDefinition, locGetter));
         }
@@ -66,9 +66,30 @@ public final class AIsSmartDataObjectChoice {
         return locNames;
     }
 
+    /** A transparent choice branch must have one explicitly declared component. */
+    public static VariantField transparentField(Class<?> aVariant) {
+        var locFields = fields(aVariant);
+        if (locFields.size() != 1) throw new IllegalArgumentException("Embedded CHOICE alternative must have one component: " + aVariant);
+        return locFields.get(0);
+    }
+
+    /** Select an explicitly transparent scalar alternative without guessing a named wrapper. */
+    static Class<?> selectTransparentVariant(Class<?> aContract, Object aValue) {
+        var locMatches = variants(aContract).stream().filter(aVariant -> AInSmartDataObjectWireFormat.current().isEmbedded(aVariant))
+                .filter(aVariant -> {
+                    Class<?> locType = transparentField(aVariant).getter().getReturnType();
+                    return aValue instanceof String && (locType == String.class || locType == Character.class || locType == char.class || locType.isEnum())
+                            || aValue instanceof Boolean && (locType == Boolean.class || locType == boolean.class)
+                            || aValue instanceof Number && (Number.class.isAssignableFrom(locType) || locType.isPrimitive() && locType != boolean.class && locType != char.class);
+                }).toList();
+        if (locMatches.size() != 1) throw new IllegalArgumentException("Expected exactly one transparent CHOICE alternative: " + aContract);
+        return locMatches.get(0);
+    }
+
     static Class<?> selectVariant(Class<?> aContract, Map<?, ?> aData) {
         List<Class<?>> locCandidates = new ArrayList<>();
         for (Class<?> locVariant : variants(aContract)) {
+            if (AInSmartDataObjectWireFormat.current().isEmbedded(locVariant)) continue;
             Set<String> locAllowed = new LinkedHashSet<>(), locRequired = new LinkedHashSet<>();
             for (VariantField locField : fields(locVariant)) {
                 var locDefinition = locField.definition();

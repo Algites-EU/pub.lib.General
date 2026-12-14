@@ -26,10 +26,9 @@ class CombinedContract(CommonContract):
     __json_schema__ = AIaDataObjectJsonSchema(schema_id='json-sample', schema_version=7)
     __yaml_schema__ = AIaDataObjectYamlSchema(schema_id='yaml-sample', schema_version=11)
     __xml_schema__ = AIaDataObjectXmlSchema(namespace='urn:example', namespace_local_name='Sample')
-    __xml_schema_fields__ = {
-        'code': AIaDataObjectFieldXmlSchema(namespace='urn:example',
-            namespace_local_name='Code', value_kind=AInXmlValueKind.ATTRIBUTE),
-    }
+    @AIaDataObjectFieldXmlSchema(namespace='urn:example', namespace_local_name='Code', value_kind=AInXmlValueKind.ATTRIBUTE)
+    def getCode(self):
+        return super().getCode()
 
 
 def test_json_and_yaml_identities_remain_independent():
@@ -46,7 +45,7 @@ def test_xml_schema_and_field_metadata_are_separate():
     schema = CombinedContract.__xml_schema__
     assert schema.definition_kind is AInXmlObjectDefinitionKind.TYPE
     assert (schema.namespace, schema.namespace_local_name) == ('urn:example', 'Sample')
-    field = CombinedContract.__xml_schema_fields__['code']
+    field = CombinedContract.getCode.__xml_field_schema__
     assert field.value_kind is AInXmlValueKind.ATTRIBUTE
     assert (field.namespace, field.namespace_local_name) == ('urn:example', 'Code')
 
@@ -56,8 +55,7 @@ def test_schema_projections_do_not_define_new_data_objects():
     assert '__data_object__' in CommonContract.__dict__
     assert '__data_object__' not in CombinedContract.__dict__
     assert hasattr(CommonContract.getCode, '__data_object_field__')
-    assert 'getCode' not in CombinedContract.__dict__
+    assert '__data_object_field__' not in CombinedContract.getCode.__dict__
     assert set(CommonContract.__dict__).isdisjoint({
         '__json_schema__', '__yaml_schema__', '__xml_schema__',
-        '__xml_schema_fields__',
     })

@@ -30,14 +30,14 @@ public final class AItcSmartDataObjectXmlIndexedRootTest {
         String getId();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Persons.class})
-    public static class PersonsSdo extends AIcSmartDataObject implements Persons {
+    public static class PersonsSdo extends AIcTypedSmartDataObject implements Persons {
         public PersonsSdo() {}
         @Override public AIiMultiMappedList<? extends Person> getPersonList() {
             return (AIiMultiMappedList<? extends Person>) get_OrCreateCollectionField("PersonList",true);
         }
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Person.class})
-    public static class PersonSdo extends AIcSmartDataObject implements Person {
+    public static class PersonSdo extends AIcTypedSmartDataObject implements Person {
         public PersonSdo() {}
         @Override public String getId(){ return (String)get_EffectiveField("Id"); }
         public void setId(String id){set_RawField("Id",id);}

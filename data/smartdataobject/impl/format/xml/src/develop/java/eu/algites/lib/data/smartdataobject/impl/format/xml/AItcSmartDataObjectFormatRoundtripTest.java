@@ -39,13 +39,13 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
         String getCity();
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Address.class})
-    public static class AddressSDO extends AIcSmartDataObject implements Address {
+    public static class AddressSDO extends AIcTypedSmartDataObject implements Address {
         public AddressSDO() { }
         @Override public String getCity() { return (String)get_EffectiveField("City"); }
         public void setCity(String city) { set_RawField("City", city); }
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Person.class})
-    public static class PersonSDO extends AIcSmartDataObject implements Person {
+    public static class PersonSDO extends AIcTypedSmartDataObject implements Person {
         public PersonSDO() { }
         @Override public String getName() { return (String)get_EffectiveField("Name"); }
         @Override public Integer getAge() { return (Integer)get_EffectiveField("Age"); }
@@ -109,7 +109,7 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
     }
 
     @AIaSmartDataObjectImplementationBinding(readContracts={Tags.class})
-    public static class TagsSDO extends AIcSmartDataObject implements Tags {
+    public static class TagsSDO extends AIcTypedSmartDataObject implements Tags {
         @Override @SuppressWarnings("unchecked")
         public eu.algites.lib.common.set.AIiBoundedSet<String> getTags() {
             return (eu.algites.lib.common.set.AIiBoundedSet<String>) get_OrCreateCollectionField("Tags", false);

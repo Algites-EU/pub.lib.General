@@ -6,6 +6,9 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_value_kind import AInXmlValu
 from dataclasses import dataclass
 from typing import final
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_field_json_schema import AIaDataObjectFieldJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_field_yaml_schema import AIaDataObjectFieldYamlSchema
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
@@ -25,10 +28,6 @@ class AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentValue2_1(AIigName
     __xml_choice_component_names__ = ('NameFragmentsSegmentValue',)
     __data_object_type_imports__ = {'AIigNameFragmentsSegmentValue_1': 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_1:AIigNameFragmentsSegmentValue_1'}
     __xml_choice_first_qnames__ = ('NameFragmentsSegmentValue',)
-    __xml_schema_fields__ = {
-        'NameFragmentsSegmentValue': AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='NameFragmentsSegmentValue', value_kind=AInXmlValueKind.ELEMENT),
-    }
-
     field1: AIigNameFragmentsSegmentValue_1
 
     def __post_init__(self) -> None:
@@ -36,6 +35,7 @@ class AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentValue2_1(AIigName
         if self.field1 is None:
             raise ValueError('NameFragmentsSegmentValue' + " is required")
 
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='NameFragmentsSegmentValue', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='NameFragmentsSegmentValue', order=0, presence=AInFieldPresenceKind.REQUIRED, allows_null=False)
     def getNameFragmentsSegmentValue(self) -> AIigNameFragmentsSegmentValue_1:
         """Return field NameFragmentsSegmentValue."""
