@@ -20,15 +20,9 @@
 		<xs:complexContent>
 			<xs:restriction base="common:CommonNamingConventions">
 				<xs:sequence>
-					<xs:element name="IdentifierConventions" type="common:IdentifierConventions">
-						<xs:key name="UniqueIdentifierConventionNames">
-							<xs:selector xpath="IdentifierConvention"/>
-							<xs:field xpath="@name"/>
-						</xs:key>
-					</xs:element>
-					<xs:element name="VersionConventions" type="common:VersionConventions">
-						<xs:key name="UniqueVersionConventionNames">
-							<xs:selector xpath="VersionConvention"/>
+					<xs:element name="VariableConventions" type="common:VariableConventions">
+						<xs:key name="UniqueVariableConventionNames">
+							<xs:selector xpath="VariableConvention"/>
 							<xs:field xpath="@name"/>
 						</xs:key>
 					</xs:element>

@@ -7,9 +7,6 @@ import java.lang.annotation.Target;
 
 /**
  * Schema-independent declaration metadata of a data-object contract.
- *
- * Schema identifiers and instance-document metadata are defined only by the
- * corresponding JSON/YAML source-technology annotations.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
@@ -38,4 +35,9 @@ public @interface AIaDataObject {
     AInFieldSetterInheritancePolicy setterInheritancePolicy()
             default AInFieldSetterInheritancePolicy.DEFAULT;
 
+    /**
+     * Optional schema path prefix used for canonical identity, not for the generated package.
+     * @return the prefix, or an empty string when unspecified
+     */
+    String schemaPathPrefix() default "";
 }

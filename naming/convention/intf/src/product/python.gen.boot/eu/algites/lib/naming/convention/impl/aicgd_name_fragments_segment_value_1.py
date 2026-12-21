@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigNameFragmentsSegmentValue_1."""
 from __future__ import annotations
+from eu.algites.lib.naming.convention.aing_name_fragments_segment_value_kind_1 import AIngNameFragmentsSegmentValueKind_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -22,34 +23,34 @@ from eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_1 import
 class AIcgdNameFragmentsSegmentValue_1(AIcTypedSmartDataObject, AIigdNameFragmentsSegmentValue_1):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getKind(self):
+    def getKind(self) -> AIngNameFragmentsSegmentValueKind_1:
         return self.get_EffectiveField('Kind')
 
-    def setKind(self, a_value):
+    def setKind(self, a_value: object) -> None:
         self.set_RawField('Kind', a_value)
 
-    def _getRaw_Kind(self):
+    def _getRaw_Kind(self) -> object:
         return self.get_RawField('Kind')
 
-    def _isPresent_Kind(self):
+    def _isPresent_Kind(self) -> bool:
         return self.isPresent_Field('Kind')
 
-    def _unset_Kind(self):
+    def _unset_Kind(self) -> None:
         self.unset_Field('Kind')
 
     def getContent(self) -> AIigNameFragmentsSegmentValueContent_1:
         return self.get_EffectiveField('Content')
 
-    def setContent(self, a_value: AIigNameFragmentsSegmentValueContent_1):
+    def setContent(self, a_value: AIigNameFragmentsSegmentValueContent_1) -> None:
         self.set_RawField('Content', a_value)
 
     def _getRaw_Content(self) -> AIigNameFragmentsSegmentValueContent_1:
         return self.get_RawField('Content')
 
-    def _isPresent_Content(self):
+    def _isPresent_Content(self) -> bool:
         return self.isPresent_Field('Content')
 
-    def _unset_Content(self):
+    def _unset_Content(self) -> None:
         self.unset_Field('Content')
 
     def __init__(self, aMapping=None):
@@ -67,10 +68,10 @@ class AIcgdNameFragmentsSegmentValue_1(AIcTypedSmartDataObject, AIigdNameFragmen
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getKind(self):
+        def getKind(self) -> AIngNameFragmentsSegmentValueKind_1:
             """Return a non-mutating read-only view of Kind."""
             return self._getReadOnlyEffectiveField('Kind')
 
-        def getContent(self):
+        def getContent(self) -> AIigNameFragmentsSegmentValueContent_1:
             """Return a non-mutating read-only view of Content."""
             return self._getReadOnlyEffectiveField('Content')

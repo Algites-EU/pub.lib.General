@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:av="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd"
+           targetNamespace="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd"
+           elementFormDefault="qualified" version="1">
+  <xs:annotation>
+    <xs:documentation>XML wire types for dynamic variant values. Scalars use XML Schema built-in types; null uses xsi:nil.</xs:documentation>
+  </xs:annotation>
+  <xs:complexType name="VariantObject">
+    <xs:sequence>
+      <xs:element ref="av:field" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="field">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="value" type="xs:anyType" nillable="true"/>
+      </xs:sequence>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="VariantArray">
+    <xs:sequence>
+      <xs:element name="item" type="xs:anyType" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="variant" type="xs:anyType"/>
+</xs:schema>

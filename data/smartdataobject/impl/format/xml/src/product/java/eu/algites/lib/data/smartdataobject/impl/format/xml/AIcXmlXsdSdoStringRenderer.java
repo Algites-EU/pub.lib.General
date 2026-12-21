@@ -1,5 +1,6 @@
 package eu.algites.lib.data.smartdataobject.impl.format.xml;
 
+import eu.algites.lib.common.techbase.AIsGenericTypeUtils;
 import eu.algites.lib.common.enums.AIiEnumItem;
 import eu.algites.lib.data.dataobject.AIiDataObject;
 import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema;
@@ -141,21 +142,7 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
     }
 
     private static Class<?> nestedContract(Type type) {
-        if (type instanceof Class<?> cls)
-            return AIiDataObject.class.isAssignableFrom(cls) ? cls : null;
-        if (type instanceof ParameterizedType parameterized) {
-            for (Type argument : parameterized.getActualTypeArguments()) {
-                Class<?> candidate = nestedContract(argument);
-                if (candidate != null) return candidate;
-            }
-        }
-        if (type instanceof WildcardType wildcard) {
-            for (Type bound : wildcard.getUpperBounds()) {
-                Class<?> candidate = nestedContract(bound);
-                if (candidate != null) return candidate;
-            }
-        }
-        return null;
+        return AIsGenericTypeUtils.findClass(type, eu.algites.lib.data.dataobject.AIiDataObject.class::isAssignableFrom);
     }
 
     private static void xsiType(Element element, AIaDataObjectXmlSchema schema) {
@@ -242,8 +229,7 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
             var metadata = metadata(node);
             Map<String, AIidVirtualFieldValue> fields = snapshots.computeIfAbsent(node,
                     unused -> node._toMapping(mode, false));
-            for (var field : AIsXmlSdoFieldOrder.fields(((AIcSmartDataObject) node).getClass(),
-                    ((AIcSmartDataObject) node)._getMetadata().getFields())) {
+            for (var field : ((AIcSmartDataObject) node)._getMetadata().getFields()) {
                 Object entry = fields.get(field.getSemanticFieldName());
                 if (entry == null && !fields.containsKey(field.getSemanticFieldName())) continue;
                 if (!(entry instanceof AIidVirtualFieldValue rep))

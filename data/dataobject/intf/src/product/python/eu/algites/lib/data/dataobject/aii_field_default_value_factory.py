@@ -4,5 +4,5 @@ from eu.algites.lib.factory.cpdiscovery.aii_category_provider_factory import AIi
 from .aicd_field_default_value import AIcdFieldDefaultValue
 from .aii_field_default_value_factory_context import AIiFieldDefaultValueFactoryContext
 
-class AIiFieldDefaultValueFactory(AIiCategoryProviderFactory[AIcdFieldDefaultValue, AIiFieldDefaultValueFactoryContext], ABC):
+class AIiFieldDefaultValueFactory(AIiCategoryProviderFactory[AIcdFieldDefaultValue, AIiFieldDefaultValueFactoryContext], ABC, abstract=True):
     pass

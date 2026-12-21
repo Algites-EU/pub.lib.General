@@ -24,7 +24,7 @@ TNameCompositionListItem = TypeVar('TNameCompositionListItem', bound='AIigdNameC
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameCompositions')
-class AIigdNameCompositions_1(AIigNameCompositions_1, AIiTypedSmartDataObject, Generic[TNameCompositionListItem]):
+class AIigdNameCompositions_1(AIigNameCompositions_1, AIiTypedSmartDataObject, Generic[TNameCompositionListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigNameCompositions_1, '__field_labels__', {}),
         'NameCompositionList': AIaFieldLabel(label='Name composition list', roleCode='field.name', labels=()),

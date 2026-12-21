@@ -1,4 +1,5 @@
 """Regression checks for standalone factory-backed defaults."""
+from eu.algites.lib.data.dataobject.aic_field_default_value_factory_context import AIcFieldDefaultValueFactoryContext
 from decimal import Decimal
 from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 from eu.algites.lib.factory.cpdiscovery.impl.standard.aic_category_provider_registry import AIcCategoryProviderRegistry
@@ -99,24 +100,25 @@ def test_structured_factory_metadata_shares_read_only_collection():
     from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
     from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
 
-    class CollectionFactory(AIiFieldDefaultValueFactory):
+    class CollectionFactory(AIiFieldDefaultValueFactory, abstract=True):
         pass
 
     @category_provider_factory(provider_id='test', categories=('default',))
     class Factory(CollectionFactory):
         count = 0
-        def get_implementation_interface_type(self):
+        def get_implementation_interface_type(self) -> type[AIcdFieldDefaultValue]:
             return AIcdFieldDefaultValue
-        def get_context_interface_type(self):
+        def get_context_interface_type(self) -> type[AIiFieldDefaultValueFactoryContext]:
             return AIiFieldDefaultValueFactoryContext
-        def create_instance(self, aCategory, aContext):
+        def create_instance(self, category: str, context: AIiFieldDefaultValueFactoryContext) -> AIcdFieldDefaultValue:
             self.count += 1
-            assert aContext.expected_type == AIiBoundedList[str]
+            assert context.getExpectedType() == AIiBoundedList[str]
             locValues = AIcBoundedList()
-            for locCode in aContext.default_arguments:
+            for locCode in context.getDefaultArguments():
                 locValues.add(locCode)
             return AIcdFieldDefaultValue(locValues)
 
+    Factory.validate_interface_contracts(aLocalNamespace=locals())
     locFactory = Factory()
     registry = AIcCategoryProviderRegistry()
     registry.register_factories('test', (locFactory,))
@@ -171,7 +173,7 @@ def test_boolean_lexical_conversion_and_enum_codes():
     factory = AIcFieldDefaultScalarValueFactory()
 
     def default_value(typ, text):
-        return factory.create_instance('default', AIiFieldDefaultValueFactoryContext(typ, (text,))).value
+        return factory.create_instance('default', AIcFieldDefaultValueFactoryContext(typ, (text,))).value
 
     for text in ('1', 'on', 'oN', ' ON ', 'true', 'TRUE', 'yes', 'i', 'Ja', 'ano', 'si', 'oui', 'da', 'officer'):
         assert default_value(bool, text) is True, text

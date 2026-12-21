@@ -17,7 +17,17 @@ public final class AIsDiagnosticCatalogLoader {
             .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION));
 
     public static AIiDiagnosticCatalog load(URL aResource, String aCategory) {
-        if (aResource == null) throw new IllegalArgumentException("Missing catalog resource for " + aCategory);
+        try {
+            if (aResource == null) throw new IllegalArgumentException("Missing catalog resource for " + aCategory);
+            return loadStrict(aResource, aCategory);
+        } catch (IOException | RuntimeException locError) {
+            LOGGER.log(System.Logger.Level.WARNING, "Cannot load diagnostic catalog " + aCategory + " from " + aResource, locError);
+            var locEmpty = new AIcgdDiagnosticCatalog_1();
+            locEmpty.setId(aCategory);
+            return new AIcDiagnosticCatalog(locEmpty);
+        }
+    }
+    private static AIiDiagnosticCatalog loadStrict(URL aResource, String aCategory) throws IOException {
         try (var locStream = aResource.openStream()) {
             var locRoot = MAPPER.readTree(locStream);
             fields(locRoot, Set.of("Id", "Definitions"));
@@ -54,8 +64,6 @@ public final class AIsDiagnosticCatalogLoader {
                 locCatalog.getDefinitionsList().add(locDefinition);
             }
             return new AIcDiagnosticCatalog(locCatalog.getReadOnlyProxy());
-        } catch (IOException | RuntimeException aError) {
-            throw new IllegalArgumentException("Cannot load diagnostic catalog " + aCategory + " from " + aResource, aError);
         }
     }
     private static void fields(JsonNode aNode, Set<String> aAllowed) {

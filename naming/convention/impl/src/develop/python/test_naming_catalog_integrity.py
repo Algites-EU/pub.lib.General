@@ -28,7 +28,7 @@ def test_named_rules_are_resolved_without_bootstrap_helpers():
 
 def test_duplicate_profile_and_structure_role_are_rejected():
     rule = {'kind': 'file_name_stem', 'Value': 'example-stem'}
-    with pytest.raises(ValueError, match='duplicate name'):
+    with pytest.raises(ValueError, match='ALG-LIB-NAM-ERR-00004'):
         AIcNameConventionCatalog(_catalog(_profile(rule), _profile(rule)))
-    with pytest.raises(ValueError, match='duplicate kind'):
+    with pytest.raises(ValueError, match='ALG-LIB-NAM-ERR-00004'):
         AIcNameConventionCatalog(_catalog(_profile(rule, {'kind': 'file_name_stem', 'Value': 'other-stem'})))

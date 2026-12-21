@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigDiagnosticCatalogElement_1."""
 from __future__ import annotations
+from eu.algites.lib.diagnostic.catalog.aiig_diagnostic_information_definition_1 import AIigDiagnosticInformationDefinition_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,25 +20,25 @@ from eu.algites.lib.diagnostic.catalog.aiig_diagnostic_catalog_element_1 import 
 class AIcgdDiagnosticCatalogElement_1(AIcTypedSmartDataObject, AIigdDiagnosticCatalogElement_1['AIigdDiagnosticInformationDefinition_1']):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getId(self):
+    def getId(self) -> str:
         return self.get_EffectiveField('Id')
 
-    def setId(self, a_value):
+    def setId(self, a_value: object) -> None:
         self.set_RawField('Id', a_value)
 
-    def _getRaw_Id(self):
+    def _getRaw_Id(self) -> object:
         return self.get_RawField('Id')
 
-    def _isPresent_Id(self):
+    def _isPresent_Id(self) -> bool:
         return self.isPresent_Field('Id')
 
-    def _unset_Id(self):
+    def _unset_Id(self) -> None:
         self.unset_Field('Id')
 
-    def _setEmpty_Id(self):
+    def _setEmpty_Id(self) -> None:
         self.set_EmptyField('Id')
 
-    def _isEmpty_Id(self):
+    def _isEmpty_Id(self) -> bool:
         return self.isEmpty_Field('Id')
 
     def getDefinitionsList(self) -> AIiBoundedList[AIigdDiagnosticInformationDefinition_1]:
@@ -46,10 +47,10 @@ class AIcgdDiagnosticCatalogElement_1(AIcTypedSmartDataObject, AIigdDiagnosticCa
     def _getRaw_DefinitionsList(self) -> AIiBoundedList[AIigdDiagnosticInformationDefinition_1]:
         return self.get_RawField('DefinitionsList')
 
-    def _isPresent_DefinitionsList(self):
+    def _isPresent_DefinitionsList(self) -> bool:
         return self.isPresent_Field('DefinitionsList')
 
-    def _unset_DefinitionsList(self):
+    def _unset_DefinitionsList(self) -> None:
         self.unset_Field('DefinitionsList')
 
     def __init__(self, aMapping=None):
@@ -67,10 +68,10 @@ class AIcgdDiagnosticCatalogElement_1(AIcTypedSmartDataObject, AIigdDiagnosticCa
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getId(self):
+        def getId(self) -> str:
             """Return a non-mutating read-only view of Id."""
             return self._getReadOnlyEffectiveField('Id')
 
-        def getDefinitionsList(self):
+        def getDefinitionsList(self) -> AIiBoundedList[AIigDiagnosticInformationDefinition_1]:
             """Return a non-mutating read-only view of DefinitionsList."""
             return self._getReadOnlyCollectionField('DefinitionsList', False)

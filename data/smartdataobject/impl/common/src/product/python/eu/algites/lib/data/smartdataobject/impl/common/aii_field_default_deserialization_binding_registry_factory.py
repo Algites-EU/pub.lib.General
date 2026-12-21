@@ -5,7 +5,7 @@ from .aic_smart_data_object_binding_registry import AIcSmartDataObjectBindingReg
 
 
 class AIiFieldDefaultDeserializationBindingRegistryFactory(
-        AIiCategoryProviderFactory[AIcSmartDataObjectBindingRegistry, AIiFieldDefaultValueFactoryContext]):
+        AIiCategoryProviderFactory[AIcSmartDataObjectBindingRegistry, AIiFieldDefaultValueFactoryContext], abstract=True):
     """Select a registry by expected field type in category 'default'.
 
     Do not recursively initialize metadata of the owner whose default is being resolved.

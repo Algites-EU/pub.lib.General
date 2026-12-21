@@ -119,6 +119,12 @@
           <xs:documentation>File name suffix or extension used by the naming convention.</xs:documentation>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="schema_identity">
+        <xs:annotation>
+          <xs:appinfo><algdoc:title>Schema identity</algdoc:title></xs:appinfo>
+          <xs:documentation>Identifier of a schema, independent of its file name.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 </xs:schema>

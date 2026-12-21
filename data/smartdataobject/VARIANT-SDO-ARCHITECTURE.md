@@ -241,23 +241,74 @@ flowchart TD
     E --> F
 ```
 
-XML uses an explicit namespace `urn:algites:variant-sdo:1` rather than
-guessing types from element text. A root variant is named `av:variant`;
-a nested variant retains the declared outer field QName. The attribute
-`av:kind` identifies object, array, string, integer, decimal, boolean or null.
-Object children are `av:field` elements with a name attribute; array children
-are `av:item` elements. A variant scalar needs an element, not an XML
-attribute. For example:
+XML uses XML Schema instance typing rather than guessing types from element
+text. The wire vocabulary is defined in the XML format artifact's packaged
+`eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd`.
+A root variant is named `av:variant`; a nested variant retains the declared
+outer field QName. Scalar types are `xs:string`, `xs:integer`, `xs:decimal`
+and `xs:boolean` via `xsi:type`. Explicit null uses `xsi:nil="true"`.
+The same attribute selects the named `av:VariantObject` and `av:VariantArray`
+types for dynamic containers. A field declared as an open variant object
+already has an object complex type in its business schema and needs no type
+override. QName values are resolved in the element's namespace scope.
+
+For a registered typed SDO with a named XML Schema **TYPE** declaration,
+the codec retains its concrete type while projecting variant data. At
+`xs:anyType` locations (including the variant root, dynamic values, array
+items and VARIANT_VALUE fields), the XML provider writes its actual type QName
+as `xsi:type` and uses the ordinary typed XML binding — including its
+attributes, qualified elements, collection mappings and CHOICE representation.
+The reader resolves that expanded QName against the XML metadata of the existing
+SDO binding registry; the registry is not populated from input XML. An unknown
+or ambiguous concrete QName is an error. A global element QName is not a type
+QName. No separate registry, Java/Python class name, or private discriminator
+is transmitted.
+
+For example, a registered named type `CustomerRecord` can appear in an array:
 
 ```xml
-<av:variant xmlns:av="urn:algites:variant-sdo:1" av:kind="object">
-  <av:field name="Value" av:kind="array">
-    <av:item av:kind="string">42</av:item>
-    <av:item av:kind="integer">42</av:item>
-    <av:item av:kind="null"/>
+<av:item xmlns:av="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd"
+         xmlns:c="https://defs.dev.algites.eu/api/xmldefs/eu/algites/test/customer_1.xsd"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:type="c:CustomerRecord" id="C1">
+  <c:name>Ada</c:name>
+</av:item>
+```
+
+The generic `av:VariantObject` representation remains the fallback for
+untyped objects and typed objects lacking a named XML type. Fields declared
+as open variant objects with anonymous XSD complex types retain the generic
+mapping, without an unrelated `xsi:type` override. The variant root's XSD
+declares `xs:anyType` so named business types are valid there; the SDO reader
+still requires an object root. The optional logical identity of a typed
+object in natural XML is inferred from its selected binding, not transmitted
+as a separate envelope. An explicitly supplied conflicting logical identity
+is rejected. This does not implement arbitrary XSD type derivation or
+polymorphism of statically declared typed fields.
+
+Each generic object member has an `av:field` wrapper with a name attribute and exactly
+one `av:value` child. Array members are `av:item` elements. The wrapper is
+necessary because XML Schema scalar types cannot carry a custom name attribute.
+For example:
+
+```xml
+<av:variant xmlns:av="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:type="av:VariantObject">
+  <av:field name="Value">
+    <av:value xsi:type="av:VariantArray">
+      <av:item xsi:type="xs:string">42</av:item>
+      <av:item xsi:type="xs:integer">42</av:item>
+      <av:item xsi:nil="true"/>
+    </av:value>
   </av:field>
 </av:variant>
 ```
+
+The previous custom discriminator is not supported. The existing logical
+schema-identity envelope remains unchanged inside generic object values; an
+XML Schema wire type is not a business schema identity.
 
 This encoding is a defined Algites profile, not an interpretation of arbitrary
 third-party XML. Text formats do not preserve arbitrary cyclic graph

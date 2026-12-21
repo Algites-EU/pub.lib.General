@@ -34,6 +34,9 @@ def _kind(value: Any) -> str | None:
     from .aic_smart_data_object import AIcSmartDataObject
     if isinstance(value, AIcSmartDataObject):
         return 'sdo'
+    from .ais_smart_data_object_choice import choice_contract
+    if choice_contract(value) is not None:
+        return 'choice'
     if isinstance(value, Mapping):
         return 'map'
     if isinstance(value, Set):
@@ -47,11 +50,12 @@ class _GraphEquality:
     """Bijection between graph-node identities with unordered backtracking."""
 
     def __init__(self, left_to_right: dict[int, int] | None = None,
-                 right_to_left: dict[int, int] | None = None, pending=None, snapshots=None):
+                 right_to_left: dict[int, int] | None = None, pending=None, snapshots=None, projected=False):
         """Start a new comparison or clone an existing candidate assignment."""
         self.left_to_right = dict(left_to_right or ())
         self.right_to_left = dict(right_to_left or ())
         self.pending = pending
+        self.projected = projected
         self.snapshots = {} if snapshots is None else snapshots
 
     def _accept(self, candidate: _GraphEquality) -> None:
@@ -67,7 +71,7 @@ class _GraphEquality:
         for index, candidate_value in enumerate(right):
             if index in used:
                 continue
-            trial = _GraphEquality(self.left_to_right, self.right_to_left, self.pending, self.snapshots)
+            trial = _GraphEquality(self.left_to_right, self.right_to_left, self.pending, self.snapshots, self.projected)
             if mapping:
                 key, value = left[position]
                 other_key, other_value = candidate_value
@@ -83,7 +87,10 @@ class _GraphEquality:
     def _fields(self, value):
         if id(value) not in self.snapshots:
             fields = dict(value._sdo_values)
-            event = self.pending
+            if self.projected:
+                from .aic_sdo_change_plan_context import projected_fields
+                fields.update(projected_fields(value))
+            event = None if self.projected else self.pending
             if event is not None and event.getOrigin() is value:
                 name = event.getFieldName()
                 if not event.willBePresent():
@@ -108,6 +115,8 @@ class _GraphEquality:
             return left == right if left_kind is None and right_kind is None else False
         if left_kind != right_kind:
             return False
+        if left_kind == 'choice' and type(left) is not type(right):
+            return False
         if left_kind == 'sdo' and _sdo_type_key(left) != _sdo_type_key(right):
             return False
         left_id, right_id = id(left), id(right)
@@ -118,6 +127,13 @@ class _GraphEquality:
         self.right_to_left[right_id] = left_id
         if left_kind == 'sdo':
             return self.equal(self._fields(left), self._fields(right))
+        if left_kind == 'choice':
+            from .ais_smart_data_object_choice import variant_fields
+            return all(self.equal(getter(left), getter(right))
+                       for _, getter in variant_fields(type(left)))
+        if self.projected and left_kind in ('sequence', 'set'):
+            from .aic_sdo_change_plan_context import members
+            left, right = members(left), members(right)
         if len(left) != len(right):
             return False
         if left_kind == 'map':
@@ -135,7 +151,11 @@ class _SetSnapshot(Set):
 
 
 def equivalent_after_change(left, right, event):
-    return _GraphEquality(pending=event).equal(left, right)
+    from .aic_sdo_change_plan_context import active
+    return _GraphEquality(pending=event, projected=active()).equal(left, right)
+
+def equivalent_projected(left, right):
+    return _GraphEquality(projected=True).equal(left, right)
 
 
 def equivalent(left: Any, right: Any) -> bool:
@@ -184,6 +204,12 @@ def graph_hash(root: Any, depth: int = 7) -> int:
             result = hash(('SDO', _sdo_type_key(value)))
             if remaining:
                 result = result * 31 + visit(value._sdo_values, remaining - 1)
+        elif kind == 'choice':
+            from .ais_smart_data_object_choice import variant_fields
+            result = hash(('choice', type(value)))
+            if remaining:
+                for _, getter in variant_fields(type(value)):
+                    result = result * 31 + visit(getter(value), remaining - 1)
         elif kind == 'map':
             result = hash(('map', len(value)))
             if remaining:

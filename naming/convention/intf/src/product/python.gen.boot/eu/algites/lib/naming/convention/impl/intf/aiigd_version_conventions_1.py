@@ -24,7 +24,7 @@ TVersionConventionListItem = TypeVar('TVersionConventionListItem', bound='AIigdV
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='VersionConventions')
-class AIigdVersionConventions_1(AIigVersionConventions_1, AIiTypedSmartDataObject, Generic[TVersionConventionListItem]):
+class AIigdVersionConventions_1(AIigVersionConventions_1, AIiTypedSmartDataObject, Generic[TVersionConventionListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigVersionConventions_1, '__field_labels__', {}),
         'VersionConventionList': AIaFieldLabel(label='Version convention list', roleCode='field.name', labels=()),

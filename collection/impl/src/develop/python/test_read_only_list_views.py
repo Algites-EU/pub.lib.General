@@ -51,3 +51,33 @@ def test_live_supplier_index_map_follows_later_index_replacement():
     assert original_map['later'] == ('later',)
     with pytest.raises(TypeError):
         original_map['later'] = ('modified',)
+
+
+def test_read_only_index_views_keep_java_like_mutable_interfaces():
+    from collections.abc import MutableMapping, MutableSequence
+    from eu.algites.lib.common.list.aic_key_definition import AIcKeyDefinition
+    from eu.algites.lib.common.list.aii_key_definition import AIiKeyDefinition
+    from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+    from eu.algites.lib.common.set.aic_read_only_multi_mapped_set import AIcReadOnlyMultiMappedSet
+    definition = AIcKeyDefinition('key', lambda value: value, True)
+    assert isinstance(definition, AIiKeyDefinition)
+    for source, wrapper in ((AIcMultiMappedList([definition], ['a']), AIcReadOnlyMultiMappedList),
+                            (AIcMultiMappedSet([definition], ['a']), AIcReadOnlyMultiMappedSet)):
+        view = wrapper(source)
+        mapping = view.get_one_key_map()
+        assert isinstance(mapping, MutableMapping)
+        assert mapping['a'] == ('a',)
+        for mutate in (lambda: mapping.__setitem__('b', ('b',)),
+                       lambda: mapping.__delitem__('a'), mapping.clear,
+                       lambda: mapping.update({}), lambda: mapping.setdefault('a', ())):
+            with pytest.raises(TypeError): mutate()
+        assert list(source) == ['a']
+        del source.get_one_key_map()['a']
+        assert not mapping
+    source = AIcMultiMappedList([definition], ['a'])
+    sub = AIcReadOnlyMultiMappedList(source).sub_list(0, 1)
+    assert isinstance(sub, MutableSequence)
+    for mutate in (lambda: sub.__setitem__(0, 'b'), lambda: sub.__delitem__(0),
+                   lambda: sub.insert(0, 'b'), sub.clear, lambda: sub.extend([])):
+        with pytest.raises(TypeError): mutate()
+    assert list(source) == ['a']

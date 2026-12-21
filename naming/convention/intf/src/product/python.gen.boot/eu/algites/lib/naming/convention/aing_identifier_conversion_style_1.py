@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import Any
 
 from enum import Enum
+from eu.algites.lib.common.techbase.aic_abstract_enum_meta import AIcAbstractEnumMeta
+from eu.algites.lib.common.enums.aii_enum_item import AIiEnumItem
 
 
 class CONST:
@@ -17,7 +19,7 @@ class CONST:
     ENUM_ITEM_CODE___UPPER_KEBAB = 'upper_kebab'
 
 
-class AIngIdentifierConversionStyle_1(str, Enum):
+class AIngIdentifierConversionStyle_1(AIiEnumItem, str, Enum, metaclass=AIcAbstractEnumMeta):
     """Optional lexical splitting and formatting policy. Custom regex conventions without a conversion style are validation-only. The style, not the naming convention ID, controls conversion.
 
     Canonical identity: eu.algites.lib.naming.convention.common-naming-conventions#/$defs/IdentifierConversionStyle; version: 1.

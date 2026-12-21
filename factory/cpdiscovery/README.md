@@ -127,3 +127,12 @@ artifact declaring each factory. Python PEP 621 entry-point declarations are
 source controlled under `src/develop/config.python/pyproject-entry-points.toml`;
 Modustro's native bootstrap copies them into staged wheel metadata. This must
 not be replaced by editing generated `pyproject.toml` files.
+
+### Python nominal contracts
+
+The factory, registry and metadata contracts use Techbase nominal validation.
+Specialized abstract factory interfaces must declare `abstract=True`; concrete
+factories inherit validation automatically and must provide compatible typed
+signatures. Registry metadata implements its public contract explicitly and
+remains a frozen slotted dataclass. Registration rejects non-nominal factories.
+Discovery, entry points and provider selection retain their existing semantics.

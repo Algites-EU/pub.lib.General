@@ -41,9 +41,11 @@ NameFragments:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: intf-prefix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -254,422 +256,486 @@ NameFragments:
               Value: g
 NameCompositions:
   NameComposition:
-    - name: algites-java-intf_1
+    - name: algites-java-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-intf_1
-    - name: algites-java-intf-versioned_1
+            Ref: algites-java-intf-file-name_1
+    - name: algites-java-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-intf-versioned_1
-    - name: algites-java-data-intf_1
+            Ref: algites-java-intf-versioned-file-name_1
+    - name: algites-java-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-data-intf_1
-    - name: algites-java-data-intf-versioned_1
+            Ref: algites-java-data-intf-file-name_1
+    - name: algites-java-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-data-intf-versioned_1
-    - name: algites-java-gen-intf_1
+            Ref: algites-java-data-intf-versioned-file-name_1
+    - name: algites-java-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-intf_1
-    - name: algites-java-gen-intf-versioned_1
+            Ref: algites-java-gen-intf-file-name_1
+    - name: algites-java-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-intf-versioned_1
-    - name: algites-java-gen-data-intf_1
+            Ref: algites-java-gen-intf-versioned-file-name_1
+    - name: algites-java-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-data-intf_1
-    - name: algites-java-gen-data-intf-versioned_1
+            Ref: algites-java-gen-data-intf-file-name_1
+    - name: algites-java-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-data-intf-versioned_1
-    - name: algites-java-class_1
+            Ref: algites-java-gen-data-intf-versioned-file-name_1
+    - name: algites-java-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-class_1
-    - name: algites-java-class-versioned_1
+            Ref: algites-java-class-file-name_1
+    - name: algites-java-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-class-versioned_1
-    - name: algites-java-data-class_1
+            Ref: algites-java-class-versioned-file-name_1
+    - name: algites-java-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-data-class_1
-    - name: algites-java-data-class-versioned_1
+            Ref: algites-java-data-class-file-name_1
+    - name: algites-java-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-data-class-versioned_1
-    - name: algites-java-gen-class_1
+            Ref: algites-java-data-class-versioned-file-name_1
+    - name: algites-java-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-class_1
-    - name: algites-java-gen-class-versioned_1
+            Ref: algites-java-gen-class-file-name_1
+    - name: algites-java-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-class-versioned_1
-    - name: algites-java-gen-data-class_1
+            Ref: algites-java-gen-class-versioned-file-name_1
+    - name: algites-java-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-data-class_1
-    - name: algites-java-gen-data-class-versioned_1
+            Ref: algites-java-gen-data-class-file-name_1
+    - name: algites-java-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-data-class-versioned_1
-    - name: algites-java-enum_1
+            Ref: algites-java-gen-data-class-versioned-file-name_1
+    - name: algites-java-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-enum_1
-    - name: algites-java-enum-versioned_1
+            Ref: algites-java-enum-file-name_1
+    - name: algites-java-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-enum-versioned_1
-    - name: algites-java-gen-enum_1
+            Ref: algites-java-enum-versioned-file-name_1
+    - name: algites-java-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-enum_1
-    - name: algites-java-gen-enum-versioned_1
+            Ref: algites-java-gen-enum-file-name_1
+    - name: algites-java-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-enum-versioned_1
-    - name: algites-java-ann_1
+            Ref: algites-java-gen-enum-versioned-file-name_1
+    - name: algites-java-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-ann_1
-    - name: algites-java-ann-versioned_1
+            Ref: algites-java-ann-file-name_1
+    - name: algites-java-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-ann-versioned_1
-    - name: algites-java-gen-ann_1
+            Ref: algites-java-ann-versioned-file-name_1
+    - name: algites-java-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-ann_1
-    - name: algites-java-gen-ann-versioned_1
+            Ref: algites-java-gen-ann-file-name_1
+    - name: algites-java-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-ann-versioned_1
-    - name: algites-java-exc_1
+            Ref: algites-java-gen-ann-versioned-file-name_1
+    - name: algites-java-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-exc_1
-    - name: algites-java-exc-versioned_1
+            Ref: algites-java-exc-file-name_1
+    - name: algites-java-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-exc-versioned_1
-    - name: algites-java-gen-exc_1
+            Ref: algites-java-exc-versioned-file-name_1
+    - name: algites-java-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-exc_1
-    - name: algites-java-gen-exc-versioned_1
+            Ref: algites-java-gen-exc-file-name_1
+    - name: algites-java-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-exc-versioned_1
-    - name: algites-java-rb_1
+            Ref: algites-java-gen-exc-versioned-file-name_1
+    - name: algites-java-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-rb_1
-    - name: algites-java-rb-versioned_1
+            Ref: algites-java-rb-file-name_1
+    - name: algites-java-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-rb-versioned_1
-    - name: algites-java-gen-rb_1
+            Ref: algites-java-rb-versioned-file-name_1
+    - name: algites-java-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-java-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-rb_1
-    - name: algites-java-gen-rb-versioned_1
+            Ref: algites-java-gen-rb-file-name_1
+    - name: algites-java-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-java-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
-            Ref: algites-java-gen-rb-versioned_1
+            Ref: algites-java-gen-rb-versioned-file-name_1
     - name: java-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -679,15 +745,19 @@ NameCompositions:
     - name: java-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_camel_case_1
     - name: java-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_camel_case_1
     - name: java-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -695,9 +765,11 @@ NameCompositions:
             Content:
               Value: get
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -705,54 +777,66 @@ NameCompositions:
             Content:
               Value: set
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-method-parameter-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-local-variable-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
     - name: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: algites-java-intf_1
+      - name: algites-java-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-intf_1
+              Value: algites-java-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-java-intf_1
+              Value: algites-java-intf-file-name_1
             - kind: file_name_stem
               Value: algites-java-intf-file_1
             - kind: file_name_suffix
@@ -775,14 +859,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-intf-versioned_1
+      - name: algites-java-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-intf-versioned_1
+              Value: algites-java-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-intf-versioned_1
+              Value: algites-java-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-intf-versioned-file_1
             - kind: file_name_suffix
@@ -805,14 +889,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-data-intf_1
+      - name: algites-java-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-data-intf_1
+              Value: algites-java-data-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-java-data-intf_1
+              Value: algites-java-data-intf-file-name_1
             - kind: file_name_stem
               Value: algites-java-data-intf-file_1
             - kind: file_name_suffix
@@ -835,14 +919,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-data-intf-versioned_1
+      - name: algites-java-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-data-intf-versioned_1
+              Value: algites-java-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-data-intf-versioned_1
+              Value: algites-java-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -865,14 +949,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-intf_1
+      - name: algites-java-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-intf_1
+              Value: algites-java-gen-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-intf_1
+              Value: algites-java-gen-intf-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-intf-file_1
             - kind: file_name_suffix
@@ -895,14 +979,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-intf-versioned_1
+      - name: algites-java-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-intf-versioned_1
+              Value: algites-java-gen-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-intf-versioned_1
+              Value: algites-java-gen-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-intf-versioned-file_1
             - kind: file_name_suffix
@@ -925,14 +1009,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-data-intf_1
+      - name: algites-java-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-data-intf_1
+              Value: algites-java-gen-data-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-data-intf_1
+              Value: algites-java-gen-data-intf-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-data-intf-file_1
             - kind: file_name_suffix
@@ -955,14 +1039,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-data-intf-versioned_1
+      - name: algites-java-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-data-intf-versioned_1
+              Value: algites-java-gen-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-data-intf-versioned_1
+              Value: algites-java-gen-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -985,14 +1069,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-class_1
+      - name: algites-java-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-class_1
+              Value: algites-java-class-file-name_1
             - kind: sub_container_name
-              Value: algites-java-class_1
+              Value: algites-java-class-file-name_1
             - kind: file_name_stem
               Value: algites-java-class-file_1
             - kind: file_name_suffix
@@ -1015,14 +1099,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-class-versioned_1
+      - name: algites-java-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-class-versioned_1
+              Value: algites-java-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-class-versioned_1
+              Value: algites-java-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-class-versioned-file_1
             - kind: file_name_suffix
@@ -1045,14 +1129,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-data-class_1
+      - name: algites-java-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-data-class_1
+              Value: algites-java-data-class-file-name_1
             - kind: sub_container_name
-              Value: algites-java-data-class_1
+              Value: algites-java-data-class-file-name_1
             - kind: file_name_stem
               Value: algites-java-data-class-file_1
             - kind: file_name_suffix
@@ -1075,14 +1159,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-data-class-versioned_1
+      - name: algites-java-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-data-class-versioned_1
+              Value: algites-java-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-data-class-versioned_1
+              Value: algites-java-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1105,14 +1189,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-class_1
+      - name: algites-java-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-class_1
+              Value: algites-java-gen-class-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-class_1
+              Value: algites-java-gen-class-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-class-file_1
             - kind: file_name_suffix
@@ -1135,14 +1219,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-class-versioned_1
+      - name: algites-java-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-class-versioned_1
+              Value: algites-java-gen-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-class-versioned_1
+              Value: algites-java-gen-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-class-versioned-file_1
             - kind: file_name_suffix
@@ -1165,14 +1249,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-data-class_1
+      - name: algites-java-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-data-class_1
+              Value: algites-java-gen-data-class-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-data-class_1
+              Value: algites-java-gen-data-class-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-data-class-file_1
             - kind: file_name_suffix
@@ -1195,14 +1279,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-data-class-versioned_1
+      - name: algites-java-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-data-class-versioned_1
+              Value: algites-java-gen-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-data-class-versioned_1
+              Value: algites-java-gen-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1225,14 +1309,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-enum_1
+      - name: algites-java-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-enum_1
+              Value: algites-java-enum-file-name_1
             - kind: sub_container_name
-              Value: algites-java-enum_1
+              Value: algites-java-enum-file-name_1
             - kind: file_name_stem
               Value: algites-java-enum-file_1
             - kind: file_name_suffix
@@ -1255,14 +1339,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-enum-versioned_1
+      - name: algites-java-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-enum-versioned_1
+              Value: algites-java-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-enum-versioned_1
+              Value: algites-java-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1285,14 +1369,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-enum_1
+      - name: algites-java-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-enum_1
+              Value: algites-java-gen-enum-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-enum_1
+              Value: algites-java-gen-enum-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-enum-file_1
             - kind: file_name_suffix
@@ -1315,14 +1399,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-enum-versioned_1
+      - name: algites-java-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-enum-versioned_1
+              Value: algites-java-gen-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-enum-versioned_1
+              Value: algites-java-gen-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1345,14 +1429,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-ann_1
+      - name: algites-java-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-ann_1
+              Value: algites-java-ann-file-name_1
             - kind: sub_container_name
-              Value: algites-java-ann_1
+              Value: algites-java-ann-file-name_1
             - kind: file_name_stem
               Value: algites-java-ann-file_1
             - kind: file_name_suffix
@@ -1375,14 +1459,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-ann-versioned_1
+      - name: algites-java-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-ann-versioned_1
+              Value: algites-java-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-ann-versioned_1
+              Value: algites-java-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1405,14 +1489,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-ann_1
+      - name: algites-java-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-ann_1
+              Value: algites-java-gen-ann-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-ann_1
+              Value: algites-java-gen-ann-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-ann-file_1
             - kind: file_name_suffix
@@ -1435,14 +1519,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-ann-versioned_1
+      - name: algites-java-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-ann-versioned_1
+              Value: algites-java-gen-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-ann-versioned_1
+              Value: algites-java-gen-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1465,14 +1549,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-exc_1
+      - name: algites-java-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-exc_1
+              Value: algites-java-exc-file-name_1
             - kind: sub_container_name
-              Value: algites-java-exc_1
+              Value: algites-java-exc-file-name_1
             - kind: file_name_stem
               Value: algites-java-exc-file_1
             - kind: file_name_suffix
@@ -1495,14 +1579,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-exc-versioned_1
+      - name: algites-java-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-exc-versioned_1
+              Value: algites-java-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-exc-versioned_1
+              Value: algites-java-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-exc-versioned-file_1
             - kind: file_name_suffix
@@ -1525,14 +1609,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-exc_1
+      - name: algites-java-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-exc_1
+              Value: algites-java-gen-exc-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-exc_1
+              Value: algites-java-gen-exc-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-exc-file_1
             - kind: file_name_suffix
@@ -1555,14 +1639,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-exc-versioned_1
+      - name: algites-java-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-exc-versioned_1
+              Value: algites-java-gen-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-exc-versioned_1
+              Value: algites-java-gen-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-exc-versioned-file_1
             - kind: file_name_suffix
@@ -1585,14 +1669,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-rb_1
+      - name: algites-java-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-rb_1
+              Value: algites-java-rb-file-name_1
             - kind: sub_container_name
-              Value: algites-java-rb_1
+              Value: algites-java-rb-file-name_1
             - kind: file_name_stem
               Value: algites-java-rb-file_1
             - kind: file_name_suffix
@@ -1615,14 +1699,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-rb-versioned_1
+      - name: algites-java-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-rb-versioned_1
+              Value: algites-java-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-rb-versioned_1
+              Value: algites-java-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-rb-versioned-file_1
             - kind: file_name_suffix
@@ -1645,14 +1729,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-rb_1
+      - name: algites-java-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-rb_1
+              Value: algites-java-gen-rb-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-rb_1
+              Value: algites-java-gen-rb-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-rb-file_1
             - kind: file_name_suffix
@@ -1675,14 +1759,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-java-gen-rb-versioned_1
+      - name: algites-java-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-java-gen-rb-versioned_1
+              Value: algites-java-gen-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-java-gen-rb-versioned_1
+              Value: algites-java-gen-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-java-gen-rb-versioned-file_1
             - kind: file_name_suffix

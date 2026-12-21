@@ -16,7 +16,7 @@ from eu.algites.lib.data.smartdataobject.aii_typed_smart_data_object import AIiT
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentReference', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentReference', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameFragmentsSegmentReference')
-class AIigdNameFragmentsSegmentReference_1(AIigNameFragmentsSegmentReference_1, AIiTypedSmartDataObject):
+class AIigdNameFragmentsSegmentReference_1(AIigNameFragmentsSegmentReference_1, AIiTypedSmartDataObject, abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigNameFragmentsSegmentReference_1, '__field_labels__', {}),
         'Ref': AIaFieldLabel(label='Ref', roleCode='field.name', labels=()),

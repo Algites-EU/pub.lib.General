@@ -10,7 +10,7 @@ from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AIn
 from eu.algites.lib.data.smartdataobject.ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode as VM
 from test_sdo_format_fixture import NodeSDO
 
-_NS = '{urn:algites:smartdataobject:diagnostics:1}'
+_NS = '{https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/diagnostics_1.xsd}'
 
 
 @pytest.fixture

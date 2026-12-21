@@ -1,5 +1,7 @@
 """Purpose-scoped SDO implementation registry with inherited binding metadata."""
 from __future__ import annotations
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_binding import AIiSmartDataObjectBinding
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_binding import AIiSmartDataObjectFieldBinding
 from dataclasses import dataclass
 from typing import Any, get_args, get_origin
 from types import MappingProxyType
@@ -9,21 +11,21 @@ from .ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataR
 from .aic_smart_data_object import AIcSmartDataObject
 
 @dataclass(frozen=True)
-class _FieldBinding:
+class _FieldBinding(AIiSmartDataObjectFieldBinding):
     field: Any
     selected: type | None
-    def getFieldMetadata(self) -> Any: return self.field
+    def getFieldMetadata(self) -> object: return self.field
     def getImplementationClassOverride(self) -> type | None: return self.selected
 
 @dataclass(frozen=True)
-class _Binding:
+class _Binding(AIiSmartDataObjectBinding):
     implementation: type
     metadata: Any
     declared: frozenset[type]
     effective: frozenset[type]
     field_bindings: dict[str, _FieldBinding]
     def getImplementationClass(self) -> type: return self.implementation
-    def getMetadata(self) -> Any: return self.metadata
+    def getMetadata(self) -> object: return self.metadata
     def getDeclaredReadContracts(self) -> frozenset[type]: return self.declared
     def getEffectiveReadContracts(self) -> frozenset[type]: return self.effective
     def getFieldBindings(self) -> tuple[_FieldBinding, ...]: return tuple(self.field_bindings.values())

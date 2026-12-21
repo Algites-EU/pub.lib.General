@@ -1,0 +1,30 @@
+Id: ALG-SDO-ERR
+Definitions:
+- Id: ALG-SDO-ERR-00001
+  SymbolicName: UNSUPPORTED_SYNTAX_CONSTRUCTION
+  LifecycleStatus: ACTIVE
+  Message: 'Unsupported {p1} syntax construction at line {p2}, column {p3}: {p4}'
+  Hint: Use a supported equivalent construction or a provider supporting this syntax.
+  Parameters:
+  - Id: p1
+    Type: STRING
+  - Id: p2
+    Type: INTEGER
+  - Id: p3
+    Type: INTEGER
+  - Id: p4
+    Type: STRING
+- Id: ALG-SDO-ERR-00002
+  SymbolicName: INVALID_DOCUMENT_SYNTAX
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid {p1} document syntax at line {p2}, column {p3}: {p4}'
+  Hint: Check the document syntax at the reported location.
+  Parameters:
+  - Id: p1
+    Type: STRING
+  - Id: p2
+    Type: INTEGER
+  - Id: p3
+    Type: INTEGER
+  - Id: p4
+    Type: STRING

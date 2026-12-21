@@ -12,15 +12,15 @@ from .ais_yaml_text_format_profiles import AIsYamlTextFormatProfiles
 class AIcYamlSdoStringRendererFactory(AIiSdoStringRendererFactory):
     """Resolve the full requested YAML descriptor using its exact category."""
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSdoStringRenderer]:
         """Return the renderer interface."""
         return AIiSdoStringRenderer
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiSdoStringRendererFactoryContext]:
         """Return the typed profile context interface."""
         return AIiSdoStringRendererFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiSdoStringRendererFactoryContext) -> AIiSdoStringRenderer:
         """Select the unique built-in profile defined by the category."""
         profiles = {
             'yaml-standard-1': AIsYamlTextFormatProfiles.YAML_STANDARD,

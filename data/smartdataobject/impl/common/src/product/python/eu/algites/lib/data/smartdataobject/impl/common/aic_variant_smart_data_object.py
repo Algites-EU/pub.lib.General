@@ -1,7 +1,13 @@
 """Variant SDO with open storage or a live typed delegate."""
 from __future__ import annotations
+from eu.algites.lib.data.smartdataobject.aii_sdo_change_event import AIiSdoChangeEvent
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_field_metadata import AIiSmartDataObjectFieldMetadata
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_metadata import AIiSmartDataObjectMetadata
 from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass
+from typing import Any, Self
+from eu.algites.lib.common.object.change.aii_change_listener import AIiChangeListener
+from .aii_smart_data_object_field_default_metadata import AIiSmartDataObjectFieldDefaultMetadata
 from .aic_smart_data_object import AIcSmartDataObject
 from .aic_typed_smart_data_object import AIcTypedSmartDataObject
 from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
@@ -9,52 +15,54 @@ from .ais_sdo_value_metadata import resolve
 from .ais_smart_data_object_schema_bindings import identities
 from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
 from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
+from eu.algites.lib.data.smartdataobject.aii_typed_smart_data_object import AIiTypedSmartDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 
 @dataclass(frozen=True)
-class AIcVariantFieldMetadata:
+class AIcVariantFieldMetadata(AIiSmartDataObjectFieldMetadata):
     name: str
-    def getSemanticFieldName(self): return self.name
-    def getDataFieldName(self): return self.name
-    def getEffectiveGetter(self): return None
-    def getEffectiveReturnType(self): return object
-    def getDefinition(self): return AIaDataObjectField()
+    def getSemanticFieldName(self) -> str: return self.name
+    def getDataFieldName(self) -> str: return self.name
+    def getEffectiveGetter(self) -> Any: return None
+    def getEffectiveReturnType(self) -> Any: return object
+    def getDefinition(self) -> Any: return AIaDataObjectField()
     def isEmbedded(self, aFormat): return False
-    def getDefault(self): return None
+    def getDefault(self) -> AIiSmartDataObjectFieldDefaultMetadata | None: return None
     def getStringConstraints(self): return None
     def getNumericConstraints(self): return None
     def getListConstraints(self): return None
     def getObjectConstraints(self): return None
     def getKeyDefinitions(self): return ()
-    def getSpecificValueMetadata(self, aValue): return resolve(aValue)
+    def getSpecificValueMetadata(self, aValue: object) -> object: return resolve(aValue)
 
-class _DynamicMetadata:
+class _DynamicMetadata(AIiSmartDataObjectMetadata):
     def __init__(self, aObject): self._object = aObject
-    def getImplementationClass(self): return type(self._object)
-    def getFields(self): return tuple(self.getField(k) for k in self._object.getRawValues())
-    def getField(self, aName):
-        if not isinstance(aName, str) or not aName: raise ValueError('Invalid variant field name')
-        return AIcVariantFieldMetadata(aName)
-    def getFormatBindings(self): return ()
-    def getFormatBinding(self, aFormat, aProvider): return None
+    def getImplementationClass(self) -> type: return type(self._object)
+    def getFields(self) -> tuple[AIiSmartDataObjectFieldMetadata, ...]: return tuple(self.getField(k) for k in self._object.getRawValues())
+    def getField(self, aSemanticFieldName: str) -> AIiSmartDataObjectFieldMetadata | None:
+        if not isinstance(aSemanticFieldName, str) or not aSemanticFieldName: raise ValueError('Invalid variant field name')
+        return AIcVariantFieldMetadata(aSemanticFieldName)
+    def getFormatBindings(self) -> tuple[object, ...]: return ()
+    def getFormatBinding(self, aFormatId: str, aProviderId: str) -> object | None: return None
 
-class _ReadOnlyProxy(AIcSmartDataObjectProxy, AIiVariantDataObject):
-    def getProxiedObject(self):
-        raise AttributeError('The variant read-only proxy does not expose its mutable backing object')
+class _ReadOnlyProxy(AIcSmartDataObjectProxy["AIcVariantSmartDataObject"], AIiVariantDataObject):
     def getSchemaIdentity(self): return self._proxied_object.getSchemaIdentity()
     def isTyped(self): return self._proxied_object.isTyped()
     def getFieldNames(self): return self._proxied_object.getFieldNames()
-    def isRawFieldPresent(self, aName): return self._isReadOnlyFieldPresent(aName)
-    def getRawValue(self, aName): return self._getReadOnlyRawField(aName)
-    def getEffectiveValue(self, aName): return self._getReadOnlyEffectiveField(aName)
-    def getTypedReadOnlyObject(self): return self._proxied_object.getTypedReadOnlyObject()
+    def isRawFieldPresent(self, aSemanticFieldName: str): return self._isReadOnlyFieldPresent(aSemanticFieldName)
+    def getRawValue(self, aSemanticFieldName: str): return self._getReadOnlyRawField(aSemanticFieldName)
+    def getEffectiveValue(self, aSemanticFieldName: str): return self._getReadOnlyEffectiveField(aSemanticFieldName)
+    def getTypedObject(self) -> AIiDataObject | None:
+        locTyped = self._getProxiedObject()._delegate
+        return locTyped.getReadOnlyProxy() if locTyped is not None else None
 
 class AIcVariantSmartDataObject(AIcSmartDataObject, AIiVariantSmartDataObject):
     def __init__(self, aIdentity=None, aDelegate=None):
         super().__init__()
         self._identity = aIdentity
-        self._delegate = None
+        self._delegate: AIcTypedSmartDataObject | None = None
         self._sdo_read_only_proxy = _ReadOnlyProxy(self)
         if aDelegate is not None: self._attach(aDelegate, aIdentity)
 
@@ -73,21 +81,19 @@ class AIcVariantSmartDataObject(AIcSmartDataObject, AIiVariantSmartDataObject):
 
     def getSchemaIdentity(self): return self._identity
     def isTyped(self): return self._delegate is not None
-    def getTypedObject(self): return self._delegate
-    def getTypedReadOnlyObject(self):
-        return self._delegate.getReadOnlyProxy() if self.isTyped() else None
+    def getTypedObject(self) -> AIiTypedSmartDataObject | None: return self._delegate
     def getFieldNames(self): return tuple(f.getSemanticFieldName() for f in self._metadata().getFields())
-    def getEffectiveValue(self, aName): return self.get_EffectiveField(aName)
+    def getEffectiveValue(self, aSemanticFieldName: str): return self.get_EffectiveField(aSemanticFieldName)
     def setField(self, aName, aValue): self.set_RawField(aName, aValue)
     def unsetField(self, aName): self.unset_Field(aName)
     def _metadata(self): return self._delegate._metadata() if self.isTyped() else _DynamicMetadata(self)
-    def _indexDefinitions(self, aName): return self._delegate._indexDefinitions(aName) if self.isTyped() else ()
-    def addChangeListener(self, listener):
-        if self.isTyped(): self._delegate.addChangeListener(listener)
-        else: super().addChangeListener(listener)
-    def removeChangeListener(self, listener):
-        if self.isTyped(): self._delegate.removeChangeListener(listener)
-        else: super().removeChangeListener(listener)
+    def _indexDefinitions(self, aFieldName: str): return self._delegate._indexDefinitions(aFieldName) if self.isTyped() else ()
+    def addChangeListener(self, aListener: AIiChangeListener[AIiSdoChangeEvent]) -> None:
+        if self.isTyped(): self._delegate.addChangeListener(aListener)
+        else: super().addChangeListener(aListener)
+    def removeChangeListener(self, aListener: AIiChangeListener[AIiSdoChangeEvent]) -> None:
+        if self.isTyped(): self._delegate.removeChangeListener(aListener)
+        else: super().removeChangeListener(aListener)
     def _prepareRawAssignment(self, name, value):
         if self.isTyped(): return self._delegate._prepareRawAssignment(name, value)
         return super()._prepareRawAssignment(name, value)
@@ -108,16 +114,16 @@ class AIcVariantSmartDataObject(AIcSmartDataObject, AIiVariantSmartDataObject):
         check(value, set())
         super()._validateRawAssignment(name, value)
 
-    def createEmptyClone(self): return type(self)()
+    def createEmptyClone(self) -> Self: return type(self)()
     def copyAdditionalCloneStateTo(self, aClone, aContext):
         aClone._identity = self._identity
-    def clone(self):
+    def clone(self) -> Self:
         if not self.isTyped(): return super().clone()
         clone = self.createEmptyClone()
         clone._attach(self._delegate.clone(), self._identity)
         self.copyAdditionalCloneStateTo(clone, None)
         return clone
-    def deepCloneWithContext(self, aContext):
+    def deepCloneWithContext(self, aContext: 'AIiDeepCloneContext') -> Self:
         if not self.isTyped(): return super().deepCloneWithContext(aContext)
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None: return existing

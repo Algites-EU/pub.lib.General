@@ -1,52 +1,16 @@
-package eu.algites.lib.data.smartdataobject.impl.format.xml;
+package eu.algites.lib.data.smartdataobject.impl.common;
 
-import eu.algites.lib.data.smartdataobject.impl.common.AIiSmartDataObjectFieldMetadata;
-import eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectFormatMetadataUtils;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-/**
- * XML field ordering derived solely from the existing common field annotation.
- * Explicit nonnegative {@code order} values precede fields without an order.
- * The latter retain their original declaration position in the compiled
- * interface, including its inherited interfaces. Reflection's
- * {@code Class.getDeclaredMethods()} iteration order is not specified by Java,
- * so relying on it would silently reorder XSD sequences.
- */
-final class AIsXmlSdoFieldOrder {
-    private AIsXmlSdoFieldOrder() { }
+/** Reads compiled method table order; reflection does not guarantee declaration order. */
+final class AIsSdoFieldDeclarationOrder {
+    private AIsSdoFieldDeclarationOrder() { }
 
-    static List<AIiSmartDataObjectFieldMetadata> fields(Class<?> implementation,
-            Collection<? extends AIiSmartDataObjectFieldMetadata> metadataFields) {
-        Map<String, Integer> declaration = new LinkedHashMap<>();
-        for (Class<?> owner : AIsSmartDataObjectFormatMetadataUtils.hierarchy(implementation)) {
-            for (String semantic : declaredGetters(owner))
-                declaration.putIfAbsent(semantic, declaration.size());
-        }
-        List<AIiSmartDataObjectFieldMetadata> result = new ArrayList<>(metadataFields);
-        Map<String, Integer> fallback = new HashMap<>();
-        for (int i = 0; i < result.size(); i++)
-            fallback.put(result.get(i).getSemanticFieldName(), i);
-        result.sort(Comparator
-                .comparingInt((AIiSmartDataObjectFieldMetadata field) ->
-                        field.getDefinition().order() >= 0 ? 0 : 1)
-                .thenComparingInt(field -> field.getDefinition().order() >= 0
-                        ? field.getDefinition().order() : 0)
-                .thenComparingInt(field -> declaration.getOrDefault(field.getSemanticFieldName(),
-                        Integer.MAX_VALUE))
-                .thenComparingInt(field -> fallback.get(field.getSemanticFieldName())));
-        return List.copyOf(result);
-    }
-
-    private static List<String> declaredGetters(Class<?> owner) {
+    static List<String> declaredGetters(Class<?> owner) {
         String resource = "/" + owner.getName().replace('.', '/') + ".class";
         try (InputStream raw = owner.getResourceAsStream(resource)) {
             if (raw == null) return List.of();
@@ -87,7 +51,7 @@ final class AIsXmlSdoFieldOrder {
             }
             return result;
         } catch (IOException error) {
-            throw new IllegalArgumentException("Unable to read XML field declaration order for "
+            throw new IllegalArgumentException("Unable to read field declaration order for "
                     + owner.getName(), error);
         }
     }

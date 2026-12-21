@@ -16,12 +16,13 @@ public final class AItcSmartDataObjectBindingRegistryTest {
         @AIaDataObjectField(dataFieldName="postal_code")
         String getPostalCode();
     }
+    interface MutableAddress extends Address { }
     interface Contact extends AIiDataObject { }
     interface Empty extends AIiDataObject { }
     @AIaSmartDataObjectImplementationBinding(readContracts={Empty.class})
     static class EmptySDO extends AIcTypedSmartDataObject implements Empty { }
     @AIaSmartDataObjectImplementationBinding(readContracts={Address.class})
-    static class AddressSDO extends AIcTypedSmartDataObject implements Address {
+    static class AddressSDO extends AIcTypedSmartDataObject implements MutableAddress {
         public String getPostalCode() { return "100"; }
     }
     @AIaSmartDataObjectImplementationBinding(readContracts={Contact.class})
@@ -36,6 +37,21 @@ public final class AItcSmartDataObjectBindingRegistryTest {
     static class PersonSDO extends AIcTypedSmartDataObject implements Person {
         @AIaSmartDataObjectFieldImplementationBinding(implementationClass=CustomAddressSDO.class)
         public Address getAddress() { return null; }
+    }
+    @Test
+    public void testMutableContractResolution() {
+        var locRegistry = AIcSmartDataObjectBindingRegistry.builder().register(AddressSDO.class).build();
+        org.testng.Assert.assertEquals(locRegistry.resolveBinding(MutableAddress.class, null, null)
+                .getImplementationClass(), AddressSDO.class);
+        org.testng.Assert.assertEquals(locRegistry.resolveBinding(Address.class, null, null)
+                .getImplementationClass(), AddressSDO.class);
+        var locAmbiguous = AIcSmartDataObjectBindingRegistry.builder()
+                .register(AddressSDO.class).register(CustomAddressSDO.class).build();
+        org.testng.Assert.expectThrows(IllegalArgumentException.class,
+                () -> locAmbiguous.resolveBinding(MutableAddress.class, null, null));
+        var locEmpty = AIcSmartDataObjectBindingRegistry.builder().build();
+        org.testng.Assert.expectThrows(IllegalArgumentException.class,
+                () -> locEmpty.resolveBinding(MutableAddress.class, null, null));
     }
     /**
      * Executes the metadata and binding regression assertions.

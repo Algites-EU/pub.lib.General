@@ -36,10 +36,10 @@ public final class AItcNamingCatalogIntegrityTest {
     public void testDuplicateProfileAndStructureRoleAreRejected() {
         var locProfileError = Assert.expectThrows(IllegalArgumentException.class,
                 () -> load(HEADER + PROFILE + PROFILE));
-        Assert.assertTrue(locProfileError.getMessage().contains("duplicate name"));
+        Assert.assertTrue(locProfileError.getMessage().contains("ALG-LIB-NAM-ERR-00004"));
         var locRoleError = Assert.expectThrows(IllegalArgumentException.class,
                 () -> load(HEADER + PROFILE + "            - kind: file_name_stem\n              Value: other-stem\n"));
-        Assert.assertTrue(locRoleError.getMessage().contains("duplicate kind"));
+        Assert.assertTrue(locRoleError.getMessage().contains("ALG-LIB-NAM-ERR-00004"));
     }
 
     private static AIcNameConventionCatalog load(String aYaml) throws Exception {

@@ -12,13 +12,13 @@ class AIcJsonFormatBindingProviderFactory(AIiSmartDataObjectFormatBindingProvide
     def __init__(self):
         self._provider = AIcJsonFormatBindingProvider()
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSmartDataObjectFormatBindingProvider]:
         return AIiSmartDataObjectFormatBindingProvider
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiCategoryProviderResolutionContext]:
         return AIiCategoryProviderResolutionContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiCategoryProviderResolutionContext) -> AIiSmartDataObjectFormatBindingProvider:
         if category != self._provider.getFormatId():
             raise ValueError(f'Unsupported JSON format category: {category!r}')
         if context is not None:

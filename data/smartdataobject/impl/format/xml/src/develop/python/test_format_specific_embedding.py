@@ -48,8 +48,8 @@ class Name(Content):
     def getName(self) -> str: return self.value
 
 
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace_local_name='Message')
 class Message(AIiDataObject):
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace_local_name='Message')
 
     @AIaDataObjectFieldXmlSchema(namespace_local_name='Language', value_kind=AInXmlValueKind.ATTRIBUTE)
     @AIaDataObjectField(dataFieldName='Language')
@@ -63,8 +63,8 @@ class Message(AIiDataObject):
 @AIaSmartDataObjectImplementationBinding(readContracts=(Message,))
 class MessageSDO(AIcTypedSmartDataObject, Message):
     def __init__(self, aMapping=None): super().__init__(aMapping)
-    def getLanguage(self): return self.get_RawField('Language')
-    def getContent(self): return self.get_RawField('Content')
+    def getLanguage(self) -> str: return self.get_RawField('Language')
+    def getContent(self) -> AIiBoundedList[Content]: return self.get_RawField('Content')
 
 
 def test_mixed_content_roundtrip():
@@ -98,7 +98,7 @@ class Selection(AIiDataObject):
 @AIaSmartDataObjectImplementationBinding(readContracts=(Selection,))
 class SelectionSDO(AIcTypedSmartDataObject, Selection):
     def __init__(self, aMapping=None): super().__init__(aMapping)
-    def getSelection(self): return self.get_RawField('Selection')
+    def getSelection(self) -> Content: return self.get_RawField('Selection')
 
 
 def test_json_embedding_does_not_change_yaml_data_field_name():

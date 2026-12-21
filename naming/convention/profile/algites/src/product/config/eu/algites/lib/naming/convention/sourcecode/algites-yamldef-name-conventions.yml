@@ -7,35 +7,45 @@ NameCompositions:
     - name: schema-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: schema-stem_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_kebab_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_kebab_case_1
     - name: schema-stem-versioned_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_kebab_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_kebab_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: schema-enum-item_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: optionally_qualified_lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: optionally_qualified_lower_snake_case_1
     - name: yamldefs-schema-suffix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -45,19 +55,78 @@ NameCompositions:
     - name: schema-property_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: schema-package_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-schema-path-component_1
+      Segments:
+      - NameFragmentsSegmentValue:
+          Kind: variable
+          Content:
+            NameConvention:
+              Name: schemaPath
               Convention: lower_snake_case_1
+      - NameFragmentsSegmentValue:
+          Kind: constant_string
+          Content:
+            Value: /
+    - name: algites-schema-identity-stem_1
+      Segments:
+      - NameFragmentsSegmentValue:
+          Kind: variable
+          Content:
+            NameConvention:
+              Name: schemaName
+              Convention: lower_kebab_case_1
+      - NameFragmentsSegmentValue:
+          Kind: constant_string
+          Content:
+            Value: _
+      - NameFragmentsSegmentValue:
+          Kind: variable
+          Content:
+            NameConvention:
+              Name: schemaVersion
+              Convention: positive_integer_1
+    - name: algites-yamldef-schema-identity-composition_1
+      Segments:
+      - NameFragmentsSegmentValue:
+          Kind: constant_string
+          Content:
+            Value: https://
+      - NameFragmentsSegmentValue:
+          Kind: variable
+          Content:
+            NameRegexp:
+              Name: schemaPathPrefix
+              Regexp: defs(?:-priv)?\.dev\.algites\.eu
+      - NameFragmentsSegmentValue:
+          Kind: constant_string
+          Content:
+            Value: /api/yamldefs/
+      - NameFragmentsSegmentReference:
+          Ref: algites-schema-path-component_1
+          MultiValueContent:
+            MinOccurrences: 0
+            MaxOccurrences: unbounded
+      - NameFragmentsSegmentReference:
+          Ref: algites-schema-identity-stem_1
+      - NameFragmentsSegmentReference:
+          Ref: yamldefs-schema-suffix_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: algites-yamldef-schema_1
+      - name: algites-yamldef-schema-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:
@@ -73,7 +142,7 @@ SourceStructureNameConventions:
               Value: schema-property_1
             - kind: package_segment_name
               Value: schema-package_1
-      - name: algites-yamldef-schema-versioned_1
+      - name: algites-yamldef-schema-versioned-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:
@@ -89,3 +158,9 @@ SourceStructureNameConventions:
               Value: schema-property_1
             - kind: package_segment_name
               Value: schema-package_1
+      - name: algites-yamldef-schema-versioned-identity_1
+        ContainerStructureType: object
+        StructureNaming:
+          Rule:
+          - kind: schema_identity
+            Value: algites-yamldef-schema-identity-composition_1

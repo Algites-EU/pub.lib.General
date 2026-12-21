@@ -11,18 +11,21 @@ Author: linhart1.
 """
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
+from collections.abc import MutableMapping
+from eu.algites.lib.common.techbase.collection.aii_mutable_covariant_sequence import AIiMutableCovariantSequence
 from abc import abstractmethod
 from typing import TypeVar
 
 from .aii_key_definition import AIiKeyDefinition
 from .aii_bounded_list import AIiBoundedList
 
-V = TypeVar('V')
+V = TypeVar('V', covariant=True)
 K = TypeVar('K')
 
 
-class AIiMultiMappedList(AIiBoundedList[V]):
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+
+class AIiMultiMappedList(AIiBoundedList[V], metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Ordered mutable sequence with cached, deletion-only multi-key maps.
 
     A failed insertion or replacement must leave all maps and list membership
@@ -118,7 +121,7 @@ class AIiMultiMappedList(AIiBoundedList[V]):
         ...
 
     @abstractmethod
-    def sub_list(self, start: int, stop: int) -> MutableSequence[V]:
+    def sub_list(self, start: int, stop: int) -> AIiMutableCovariantSequence[V]:
         """Return a weakly tracked membership-backed mutable subsequence.
 
         Args:

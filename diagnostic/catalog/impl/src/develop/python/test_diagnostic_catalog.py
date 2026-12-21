@@ -65,8 +65,11 @@ def test_duplicate_ids():
 def test_optional_hint_and_unknown_item():
     locRuntime = AIcDiagnosticCatalog(catalog(aHint=None)[0])
     assert locRuntime.create('item', {'Name':'a','Count':1}).hint is None
-    with pytest.raises(ValueError, match='Unknown diagnostic information definition'):
-        locRuntime.create('missing', {})
+    locMissing = locRuntime.create('missing', {'Count': 7})
+    assert locMissing.definitionId == 'missing'
+    assert locMissing.parameters == {'Count': 7}
+    assert locMissing.message == f'*** catalog {locMissing.catalogId} does not contain the diagnostic item definition for code missing ***'
+    assert locMissing.hint is None
 
 
 @pytest.mark.parametrize('aKind,aValue,aExpected', [(Kind.BOOLEAN, True, 'true'), (Kind.NUMBER, 1.25, '1.25'), (Kind.NUMBER, 2, '2')])
@@ -85,11 +88,11 @@ def test_cpdiscovery_categories():
 
     @category_provider_factory(provider_id='algites-default', categories=('defs-warning', 'defs-error'))
     class Factory(AIiDiagnosticCatalogProviderFactory):
-        def get_implementation_interface_type(self):
+        def get_implementation_interface_type(self) -> type[AIiDiagnosticCatalog]:
             return AIiDiagnosticCatalog
-        def get_context_interface_type(self):
+        def get_context_interface_type(self) -> type[AIiCategoryProviderResolutionContext]:
             return AIiCategoryProviderResolutionContext
-        def create_instance(self, category, context):
+        def create_instance(self, category: str, context: AIiCategoryProviderResolutionContext) -> AIiDiagnosticCatalog:
             locModel, _ = catalog()
             locModel.setId(category)
             return AIcDiagnosticCatalog(locModel)

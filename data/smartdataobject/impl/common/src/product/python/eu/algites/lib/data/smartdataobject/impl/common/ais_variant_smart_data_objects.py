@@ -18,7 +18,10 @@ class AIsVariantSmartDataObjects:
 
     @staticmethod
     def fromData(aIdentity, aData, aRegistry, aProviderId=None):
-        return AIsVariantSmartDataObjects._decode(aIdentity, aData, aRegistry, aProviderId, {})
+        locVisited = _GraphVisit()
+        locResult = AIsVariantSmartDataObjects._decode(aIdentity, aData, aRegistry, aProviderId, locVisited)
+        AIsVariantSmartDataObjects._validateGraph(locVisited)
+        return locResult
 
     @staticmethod
     def _decode(aIdentity, aData, aRegistry, aProviderId, visited):
@@ -27,19 +30,13 @@ class AIsVariantSmartDataObjects:
         from eu.algites.lib.data.dataobject.aicd_data_object_schema_identity import AIcdDataObjectSchemaIdentity
         if not isinstance(aData, Mapping): raise TypeError('Variant root must be a mapping')
         original = aData
-        if id(original) in visited: return visited[id(original)]
-        if set(aData) == {'$algitesVariant'}:
-            envelope = aData['$algitesVariant']
-            if not isinstance(envelope, Mapping) or not isinstance(envelope.get('fields'), Mapping) or set(envelope) - {'fields', 'schemaId', 'schemaVersion', 'schemaUrl'}:
-                raise ValueError('Invalid variant identity envelope')
-            if 'schemaId' in envelope or 'schemaVersion' in envelope:
-                if not isinstance(envelope.get('schemaId'), str) or type(envelope.get('schemaVersion')) is not int:
-                    raise ValueError('Invalid variant schema identity')
-                identity = AIcdDataObjectSchemaIdentity(envelope['schemaId'], envelope['schemaVersion'], envelope.get('schemaUrl', ''))
-                if aIdentity is not None and aIdentity.versioned_schema_id != identity.versioned_schema_id:
-                    raise ValueError('Conflicting variant schema identities')
-                if aIdentity is None: aIdentity = identity
-            aData = envelope['fields']
+        if id(original) in visited:
+            from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
+            existing = visited[id(original)]
+            if not isinstance(existing, AIiVariantSmartDataObject):
+                raise ValueError("Incompatible graph target contracts")
+            return existing
+        aIdentity, aData = AIsVariantSmartDataObjects._unwrap(aIdentity, aData)
         binding = aRegistry.resolveSchemaBinding(aIdentity) if aIdentity is not None else None
         if binding is not None:
             obj = binding.getImplementationClass()()
@@ -67,6 +64,23 @@ class AIsVariantSmartDataObjects:
         return result
 
     @staticmethod
+    def _unwrap(aIdentity, aData):
+        from eu.algites.lib.data.dataobject.aicd_data_object_schema_identity import AIcdDataObjectSchemaIdentity
+        if set(aData) == {'$algitesVariant'}:
+            envelope = aData['$algitesVariant']
+            if not isinstance(envelope, Mapping) or not isinstance(envelope.get('fields'), Mapping) or set(envelope) - {'fields', 'schemaId', 'schemaVersion', 'schemaUrl'}:
+                raise ValueError('Invalid variant identity envelope')
+            if 'schemaId' in envelope or 'schemaVersion' in envelope:
+                if not isinstance(envelope.get('schemaId'), str) or type(envelope.get('schemaVersion')) is not int:
+                    raise ValueError('Invalid variant schema identity')
+                identity = AIcdDataObjectSchemaIdentity(envelope['schemaId'], envelope['schemaVersion'], envelope.get('schemaUrl', ''))
+                if aIdentity is not None and aIdentity.versioned_schema_id != identity.versioned_schema_id:
+                    raise ValueError('Conflicting variant schema identities')
+                if aIdentity is None: aIdentity = identity
+            aData = envelope['fields']
+        return aIdentity, aData
+
+    @staticmethod
     def materialize(aSource, aRegistry):
         from .ais_smart_data_object_data_tree import AIsSmartDataObjectDataTree
         if aSource.isTyped(): return aSource
@@ -77,8 +91,12 @@ class AIsVariantSmartDataObjects:
         visited = _GraphVisit()
         result = AIsVariantSmartDataObjects._decode(identity,
             AIsSmartDataObjectDataTree.toData(aSource, registry, _graph=True), registry, None, visited)
+        AIsVariantSmartDataObjects._validateGraph(visited)
+        return result
+
+    @staticmethod
+    def _validateGraph(aVisited):
         from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
-        for value in visited.values():
+        for value in aVisited.values():
             if isinstance(value, AIiVariantSmartDataObject) and value.isTyped() and not value.getTypedObject().is_DeeplyByEffectiveValuesValid():
                 raise ValueError('Invalid materialized SDO')
-        return result

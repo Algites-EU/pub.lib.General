@@ -22,7 +22,10 @@ public final class AIsVariantSmartDataObjects {
     }
     public static AIiVariantSmartDataObject fromData(AIcdDataObjectSchemaIdentity aIdentity,
             Map<String, ?> aData, AIiSmartDataObjectBindingRegistry aRegistry, String aProviderId) {
-        return decode(aIdentity, aData, aRegistry, aProviderId, new IdentityHashMap<>());
+        var locVisited = new GraphVisit();
+        var locResult = decode(aIdentity, aData, aRegistry, aProviderId, locVisited);
+        validateGraph(locVisited);
+        return locResult;
     }
 
     @SuppressWarnings("unchecked")
@@ -30,25 +33,14 @@ public final class AIsVariantSmartDataObjects {
             AIiSmartDataObjectBindingRegistry aRegistry, String aProviderId, IdentityHashMap<Object, Object> aVisited) {
         var locOriginal = aData;
         Object locExisting = aVisited.get(locOriginal);
-        if (locExisting != null) return (AIiVariantSmartDataObject) locExisting;
-        if (aData.size() == 1 && aData.containsKey("$algitesVariant")) {
-            if (!(aData.get("$algitesVariant") instanceof Map<?, ?> locEnvelope)
-                    || !(locEnvelope.get("fields") instanceof Map<?, ?> locFields)
-                    || !Set.of("fields", "schemaId", "schemaVersion", "schemaUrl").containsAll(locEnvelope.keySet()))
-                throw new IllegalArgumentException("Invalid variant identity envelope");
-            if (locEnvelope.containsKey("schemaId") || locEnvelope.containsKey("schemaVersion")) {
-                if (!(locEnvelope.get("schemaId") instanceof String locId)
-                        || !(locEnvelope.get("schemaVersion") instanceof Number locVersion))
-                    throw new IllegalArgumentException("Invalid variant schema identity");
-                var locIdentity = new AIcdDataObjectSchemaIdentity(locId,
-                        new java.math.BigDecimal(locVersion.toString()).intValueExact(),
-                        Objects.toString(locEnvelope.get("schemaUrl"), ""));
-                if (aIdentity != null && !aIdentity.versionedSchemaId().equals(locIdentity.versionedSchemaId()))
-                    throw new IllegalArgumentException("Conflicting variant schema identities");
-                if (aIdentity == null) aIdentity = locIdentity;
-            }
-            aData = (Map<String, ?>) locFields;
+        if (locExisting != null) {
+            if (!(locExisting instanceof AIiVariantSmartDataObject locVariant))
+                throw new IllegalArgumentException("Incompatible graph target contracts");
+            return locVariant;
         }
+        var locDecoded = unwrap(aIdentity, aData);
+        aIdentity = locDecoded.identity();
+        aData = locDecoded.fields();
         var locBinding = aIdentity == null ? null : aRegistry.resolveSchemaBinding(aIdentity);
         if (locBinding != null) {
             var locObject = AIsSmartDataObjectFactory.create(locBinding.getImplementationClass());
@@ -67,6 +59,31 @@ public final class AIsVariantSmartDataObjects {
         return locResult;
     }
 
+    record Envelope(AIcdDataObjectSchemaIdentity identity, Map<String, ?> fields) { }
+
+    @SuppressWarnings("unchecked")
+    static Envelope unwrap(AIcdDataObjectSchemaIdentity aIdentity, Map<String, ?> aData) {
+        if (aData.size() == 1 && aData.containsKey("$algitesVariant")) {
+            if (!(aData.get("$algitesVariant") instanceof Map<?, ?> locEnvelope)
+                    || !(locEnvelope.get("fields") instanceof Map<?, ?> locFields)
+                    || !Set.of("fields", "schemaId", "schemaVersion", "schemaUrl").containsAll(locEnvelope.keySet()))
+                throw new IllegalArgumentException("Invalid variant identity envelope");
+            if (locEnvelope.containsKey("schemaId") || locEnvelope.containsKey("schemaVersion")) {
+                if (!(locEnvelope.get("schemaId") instanceof String locId)
+                        || !(locEnvelope.get("schemaVersion") instanceof Number locVersion))
+                    throw new IllegalArgumentException("Invalid variant schema identity");
+                var locIdentity = new AIcdDataObjectSchemaIdentity(locId,
+                        new java.math.BigDecimal(locVersion.toString()).intValueExact(),
+                        Objects.toString(locEnvelope.get("schemaUrl"), ""));
+                if (aIdentity != null && !aIdentity.versionedSchemaId().equals(locIdentity.versionedSchemaId()))
+                    throw new IllegalArgumentException("Conflicting variant schema identities");
+                if (aIdentity == null) aIdentity = locIdentity;
+            }
+            aData = (Map<String, ?>) locFields;
+        }
+        return new Envelope(aIdentity, aData);
+    }
+
     /** Explicitly convert a previously open object; leave the source intact on all outcomes. */
     public static AIiVariantSmartDataObject materialize(AIiVariantSmartDataObject aSource,
             AIiSmartDataObjectBindingRegistry aRegistry) {
@@ -77,11 +94,15 @@ public final class AIsVariantSmartDataObjects {
             throw new IllegalArgumentException("No registered typed binding for variant identity");
         var locVisited = new GraphVisit();
         var locResult = decode(locIdentity, AIsSmartDataObjectDataTree.toGraphData(aSource, locRegistry), locRegistry, null, locVisited);
-        for (Object locValue : locVisited.values())
+        validateGraph(locVisited);
+        return locResult;
+    }
+
+    private static void validateGraph(GraphVisit aVisited) {
+        for (Object locValue : aVisited.values())
             if (locValue instanceof AIiVariantSmartDataObject locVariant && locVariant.isTyped()
                     && !locVariant.getTypedObject().is_DeeplyByEffectiveValuesValid())
                 throw new IllegalArgumentException("Invalid materialized SDO for " + locVariant.getSchemaIdentity());
-        return locResult;
     }
 
     private static final class GraphVisit extends IdentityHashMap<Object, Object> { }
@@ -89,7 +110,11 @@ public final class AIsVariantSmartDataObjects {
     private static AIiVariantSmartDataObject open(AIcdDataObjectSchemaIdentity aIdentity, Map<String, ?> aData, Map<String, ?> aOriginal,
             AIiSmartDataObjectBindingRegistry aRegistry, String aProvider, IdentityHashMap<Object, Object> aVisited) {
         Object locExisting = aVisited.get(aData);
-        if (locExisting != null) return (AIiVariantSmartDataObject) locExisting;
+        if (locExisting != null) {
+            if (!(locExisting instanceof AIiVariantSmartDataObject locVariant))
+                throw new IllegalArgumentException("Incompatible graph target contracts");
+            return locVariant;
+        }
         var locResult = create(aIdentity, null, aProvider);
         aVisited.put(aData, locResult);
         aVisited.put(aOriginal, locResult);

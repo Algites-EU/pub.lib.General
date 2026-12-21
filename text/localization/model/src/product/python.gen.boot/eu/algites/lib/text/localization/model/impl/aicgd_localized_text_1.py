@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigLocalizedText_1."""
 from __future__ import annotations
+from eu.algites.lib.text.localization.model.aiig_localized_text_variant_1 import AIigLocalizedTextVariant_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -23,25 +24,25 @@ from eu.algites.lib.text.localization.model.aiig_localized_text_1 import AIigLoc
 class AIcgdLocalizedText_1(AIcTypedSmartDataObject, AIigdLocalizedText_1['AIigdLocalizedTextVariant_1']):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getResourceKey(self):
+    def getResourceKey(self) -> str:
         return self.get_EffectiveField('ResourceKey')
 
-    def setResourceKey(self, a_value):
+    def setResourceKey(self, a_value: object) -> None:
         self.set_RawField('ResourceKey', a_value)
 
-    def _getRaw_ResourceKey(self):
+    def _getRaw_ResourceKey(self) -> object:
         return self.get_RawField('ResourceKey')
 
-    def _isPresent_ResourceKey(self):
+    def _isPresent_ResourceKey(self) -> bool:
         return self.isPresent_Field('ResourceKey')
 
-    def _unset_ResourceKey(self):
+    def _unset_ResourceKey(self) -> None:
         self.unset_Field('ResourceKey')
 
-    def _setEmpty_ResourceKey(self):
+    def _setEmpty_ResourceKey(self) -> None:
         self.set_EmptyField('ResourceKey')
 
-    def _isEmpty_ResourceKey(self):
+    def _isEmpty_ResourceKey(self) -> bool:
         return self.isEmpty_Field('ResourceKey')
 
     def getVariantsList(self) -> AIiBoundedList[AIigdLocalizedTextVariant_1]:
@@ -50,10 +51,10 @@ class AIcgdLocalizedText_1(AIcTypedSmartDataObject, AIigdLocalizedText_1['AIigdL
     def _getRaw_VariantsList(self) -> AIiBoundedList[AIigdLocalizedTextVariant_1]:
         return self.get_RawField('VariantsList')
 
-    def _isPresent_VariantsList(self):
+    def _isPresent_VariantsList(self) -> bool:
         return self.isPresent_Field('VariantsList')
 
-    def _unset_VariantsList(self):
+    def _unset_VariantsList(self) -> None:
         self.unset_Field('VariantsList')
 
     def __init__(self, aMapping=None):
@@ -71,10 +72,10 @@ class AIcgdLocalizedText_1(AIcTypedSmartDataObject, AIigdLocalizedText_1['AIigdL
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getResourceKey(self):
+        def getResourceKey(self) -> str:
             """Return a non-mutating read-only view of ResourceKey."""
             return self._getReadOnlyEffectiveField('ResourceKey')
 
-        def getVariantsList(self):
+        def getVariantsList(self) -> AIiBoundedList[AIigLocalizedTextVariant_1]:
             """Return a non-mutating read-only view of VariantsList."""
             return self._getReadOnlyCollectionField('VariantsList', False)

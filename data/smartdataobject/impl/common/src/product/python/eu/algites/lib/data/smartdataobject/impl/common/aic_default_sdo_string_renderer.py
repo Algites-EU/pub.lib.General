@@ -174,7 +174,7 @@ class AIcDefaultSdoStringRenderer(AIiSdoStringRenderer):
         """Return the constant built-in diagnostic profile."""
         return AIsSdoStringRenderingDefaults.BUILTIN_DEFAULT_PROFILE
 
-    def render(self, aObject, aValueMode, aReferenceMode):
+    def render(self, aObject: 'AIiSmartDataObject', aValueMode: 'AInSdoFieldValueLoadingMode', aReferenceMode: 'AInTextOutputObjectReferenceMode') -> str:
         """Render raw/effective SDO fields and cyclic container graphs safely."""
         if aObject is None or aValueMode is None or aReferenceMode is None:
             raise ValueError('Object and rendering modes are required')

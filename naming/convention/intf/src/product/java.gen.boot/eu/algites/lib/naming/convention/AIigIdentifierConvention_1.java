@@ -13,11 +13,14 @@ public interface AIigIdentifierConvention_1 extends eu.algites.lib.data.dataobje
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Regexp. */
-        String FIELD_NAME___REGEXP = "Regexp";
+        String DATA_FIELD_NAME___REGEXP = "Regexp";
+        String SEMANTIC_FIELD_NAME___REGEXP = "Regexp";
         /** Source identifier ConversionStyle. */
-        String FIELD_NAME___CONVERSION_STYLE = "ConversionStyle";
+        String DATA_FIELD_NAME___CONVERSION_STYLE = "ConversionStyle";
+        String SEMANTIC_FIELD_NAME___CONVERSION_STYLE = "ConversionStyle";
         /** Source identifier name. */
-        String FIELD_NAME___NAME = "name";
+        String DATA_FIELD_NAME___NAME = "name";
+        String SEMANTIC_FIELD_NAME___NAME = "Name";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Regexp", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

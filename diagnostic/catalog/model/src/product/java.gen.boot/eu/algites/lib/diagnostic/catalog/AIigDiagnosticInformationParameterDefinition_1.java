@@ -13,11 +13,14 @@ public interface AIigDiagnosticInformationParameterDefinition_1 extends eu.algit
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Id. */
-        String FIELD_NAME___ID = "Id";
+        String DATA_FIELD_NAME___ID = "Id";
+        String SEMANTIC_FIELD_NAME___ID = "Id";
         /** Source identifier Type. */
-        String FIELD_NAME___TYPE = "Type";
+        String DATA_FIELD_NAME___TYPE = "Type";
+        String SEMANTIC_FIELD_NAME___TYPE = "Type";
         /** Source identifier Description. */
-        String FIELD_NAME___DESCRIPTION = "Description";
+        String DATA_FIELD_NAME___DESCRIPTION = "Description";
+        String SEMANTIC_FIELD_NAME___DESCRIPTION = "Description";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Id", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

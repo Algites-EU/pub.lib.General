@@ -8,15 +8,18 @@ Neither this implementation nor its Java counterpart is thread-safe.
 """
 
 from __future__ import annotations
+from typing import Self
 
 import weakref
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping, MutableSequence
+from eu.algites.lib.common.techbase.collection.aii_mutable_covariant_sequence import AIiMutableCovariantSequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
 from typing import Generic, TypeVar, cast, overload
 
 from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
 from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from .aicd_list_change_event import AIcdListChangeEvent
+from eu.algites.lib.common.object.cloning.aii_deep_clone_context import AIiDeepCloneContext
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from .aii_key_definition import AIiKeyDefinition
@@ -25,7 +28,7 @@ from .ain_bounds_mutation_policy import AInBoundsMutationPolicy
 from .aicd_bounded_list_validation_issue import AIcdBoundedListValidationIssue
 
 V = TypeVar("V")
-K = TypeVar("K")
+from .aii_multi_mapped_list import K
 
 
 class _Entry(Generic[V]):
@@ -77,7 +80,7 @@ class _KeyMap(MutableMapping[K, tuple[V, ...]], Generic[V, K]):
         self._owner.clear()
 
 
-class _SubList(MutableSequence[V], Generic[V]):
+class _SubList(AIiMutableCovariantSequence[V], Generic[V]):
     """Weakly tracked backed member set, distinct from a positional slice."""
 
     def __init__(self, owner: AIcMultiMappedList[V], members: list[_Entry[V]], hint: int) -> None:
@@ -234,14 +237,14 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
             self._groups = rebuilt
             self._indexes_dirty = False
 
-    def clone(self):
+    def clone(self) -> Self:
         """Shallow-copy values into independent indexes and tracked-view storage."""
         cloned = type(self)(self._definitions, self, min_size=self._min_size,
                                     max_size=self._max_size, mutation_policy=self._policy,
                                     dynamic_key_defs=self._dynamic_key_defs)
         return AIsDeepCloneUtils.checkedClone(self, cloned)
 
-    def deepCloneWithContext(self, aContext):
+    def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Self:
         """Clone values graph-wise and rebuild local index structures."""
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None:
@@ -542,7 +545,8 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
             self._maps[token] = _KeyMap(self, definition)
         return cast(MutableMapping[K, tuple[V, ...]], self._maps[token])
 
-    def sub_list(self, start: int, end: int) -> MutableSequence[V]:
+    def sub_list(self, start: int, stop: int) -> AIiMutableCovariantSequence[V]:
+        end = stop
         """Create a tracked backed view of current members within a range.
 
         Args:
@@ -559,7 +563,8 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
             raise IndexError("Invalid sublist bounds")
         return self._track(self._items[start:end], start)
 
-    def copy_range(self, start: int, end: int) -> AIcMultiMappedList[V]:
+    def copy_range(self, start: int, stop: int) -> AIcMultiMappedList[V]:
+        end = stop
         """Create a detached shallow copy of a half-open positional range.
 
         Args:

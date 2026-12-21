@@ -1,6 +1,7 @@
 """Regression coverage for the shared exclusive naming-segment grammar."""
 from __future__ import annotations
 
+from eu.algites.lib.naming.convention.aii_name_component_value import AIiNameComponentValue
 import json
 from pathlib import Path
 import pytest
@@ -19,7 +20,8 @@ def segment_document(value: dict) -> dict:
         payload = dict(value)
         content = {}
         if 'Name' in payload or 'Regexp' in payload:
-            content['NameRegexp'] = {k: payload.pop(k) for k in ('Name', 'Regexp') if k in payload}
+            field = 'Convention' if 'Convention' in payload else 'Regexp'
+            content['NameConvention' if field == 'Convention' else 'NameRegexp'] = {k: payload.pop(k) for k in ('Name', field) if k in payload}
         content.update({k: payload.pop(k) for k in ('Value', 'Convention', 'CustomConventionRegexp') if k in payload})
         payload['Content'] = content
     else:
@@ -30,10 +32,10 @@ def segment_document(value: dict) -> dict:
 GOOD = [
     {'Ref': 'fragment_1'},
     {'Kind': 'constant_string', 'Value': ''},
-    {'Kind': 'identifier', 'Convention': 'upper_camel_case_1'},
-    {'Kind': 'version', 'Convention': 'positive_integer_1'},
-    {'Kind': 'identifier', 'CustomConventionRegexp': r'(?<identifier>[A-Z][a-z]+)'},
-    {'Kind': 'version', 'CustomConventionRegexp': r'(?<version>[0-9]+)'},
+    {'Kind': 'variable', 'Name': 'identifier', 'Convention': 'upper_camel_case_1'},
+    {'Kind': 'variable', 'Name': 'version', 'Convention': 'positive_integer_1'},
+    {'Kind': 'variable', 'Name': 'identifier', 'Regexp': r'[A-Z][a-z]+'},
+    {'Kind': 'variable', 'Name': 'version', 'Regexp': r'[0-9]+'},
     {'Kind': 'variable', 'Name': 'region', 'Regexp': r'[a-z]+'},
 ]
 BAD = [
@@ -73,25 +75,20 @@ def test_python_catalog_rejects_invalid_variants(value):
         AIcNameConventionCatalog(segment_document(value))
 
 
-@pytest.mark.parametrize('kind,regex', [
-    ('identifier', r'(?<version>[0-9]+)'),
-    ('version', r'(?<identifier>[A-Z]+)'),
-    ('identifier', r'(?<identifier>[a-z]+'),
-    ('version', r'(?<version>[0-9]+)(?<version>[0-9]+)'),
-])
-def test_custom_regexp_requires_valid_syntax_and_correct_capture(kind, regex):
-    with pytest.raises(ValueError, match='regular expression|named capture'):
-        AIcNameConventionCatalog(segment_document({'Kind': kind, 'CustomConventionRegexp': regex}))
+@pytest.mark.parametrize('regex', [r'([a-z]+', r'(?<part>[0-9]+)(?<part>[0-9]+)'])
+def test_custom_regexp_requires_valid_syntax(regex):
+    with pytest.raises(ValueError, match='regular expression'):
+        AIcNameConventionCatalog(segment_document({'Kind': 'variable', 'Name': 'region', 'Regexp': regex}))
 
 
 def test_custom_regexp_parses_and_formats():
     c = AIcNameConventionCatalog({'NameCompositions': {
-        'example': {'Segments': [{'Kind': 'identifier', 'CustomConventionRegexp': r'(?<identifier>[a-z]+)'}]}
+        'example': {'Segments': [{'Kind': 'variable', 'Name': 'identifier', 'Regexp': r'[a-z]+'}]}
     }, 'NameConventions': {'profile': {'StructureNaming': {'type_name': 'example'}}}})
-    assert c.parse('profile', 'type_name', 'customer') == {'identifier': 'customer'}
-    assert c.format('profile', 'type_name', {'identifier': 'customer'}) == 'customer'
+    assert c.parse('profile', 'type_name', 'customer') == AIiNameComponentValue.single_values({'identifier': 'customer'})
+    assert c.format('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'customer'})) == 'customer'
     with pytest.raises(ValueError):
-        c.format('profile', 'type_name', {'identifier': 'Customer'})
+        c.format('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'Customer'}))
 
 
 def test_xml_xsd_enforces_exclusive_structure():
@@ -114,7 +111,7 @@ def test_xml_xsd_enforces_exclusive_structure():
     for name in ('NameFragments', 'NameCompositions'):
         assert valid_segment(name, '<NameFragmentsSegmentReference><Ref>other</Ref></NameFragmentsSegmentReference>')
         assert valid_segment(name, '<NameFragmentsSegmentValue><Kind>constant_string</Kind><Content><Value>X</Value></Content></NameFragmentsSegmentValue>')
-        assert valid_segment(name, '<NameFragmentsSegmentValue><Kind>identifier</Kind><Content><Convention>lower_1</Convention></Content></NameFragmentsSegmentValue>')
+        assert valid_segment(name, '<NameFragmentsSegmentValue><Kind>variable</Kind><Content><NameConvention><Name>identifier</Name><Convention>lower_1</Convention></NameConvention></Content></NameFragmentsSegmentValue>')
         assert valid_segment(name, '<NameFragmentsSegmentValue><Kind>variable</Kind><Content><NameRegexp><Name>region</Name><Regexp>[a-z]+</Regexp></NameRegexp></Content></NameFragmentsSegmentValue>')
         assert not valid_segment(name, '<NameFragmentsSegmentValue><Kind>identifier</Kind><Content><Value>x</Value><Convention>a</Convention></Content></NameFragmentsSegmentValue>')
         assert not valid_segment(name, '<NameFragmentsSegmentValue><Kind>variable</Kind><Content><NameRegexp><Name>region</Name></NameRegexp></Content></NameFragmentsSegmentValue>')

@@ -23,9 +23,9 @@ class Late(AIiDataObject):
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Late,))
-class LateSDO(AIcTypedSmartDataObject, Late):
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
                                             namespace_local_name='Late')
+class LateSDO(AIcTypedSmartDataObject, Late):
     def __init__(self, aMapping=None): super().__init__(aMapping)
     @AIaDataObjectFieldXmlSchema(namespace_local_name='Name')
     def getName(self) -> str: return self.get_EffectiveField('Name')
@@ -40,14 +40,17 @@ def test_real_format_binding_visibility():
         cases = [
             (json_provider.AIcJsonFormatBindingProvider(), json_provider.json, 'loads', '{"name":"Ada"}'),
             (yaml_provider.AIcYamlFormatBindingProvider(), yaml_provider.yaml, 'load', 'name: Ada'),
-            (xml_provider.AIcXmlFormatBindingProvider(), xml_provider.ET, 'fromstring', '<Late><Name>Ada</Name></Late>'),
+            (xml_provider.AIcXmlFormatBindingProvider(), xml_provider.ET, 'iterparse', '<Late><Name>Ada</Name></Late>'),
         ]
         for provider, parser, function, data in cases:
             for fresh in (False, True):
                 registry = AIcSmartDataObjectBindingRegistry.builder().build()
                 original = getattr(parser, function)
+                registered = False
                 def parse(*args, **kwargs):
+                    nonlocal registered
                     registry.register(LateSDO)
+                    registered = True
                     return original(*args, **kwargs)
                 with patch.object(parser, function, parse):
                     if fresh:
@@ -58,6 +61,7 @@ def test_real_format_binding_visibility():
                         try: provider.createUnmarshaller().unmarshal(data, Late, registry)
                         except ValueError: pass
                         else: raise AssertionError('Operation snapshot observed a later registration')
+                assert registered, 'Parser hook did not register the implementation'
                 assert provider.createUnmarshaller().unmarshal(data, Late, registry).getName() == 'Ada'
     finally:
         AIsCategoryProviderDiscovery.set_registry(previous)
@@ -65,6 +69,7 @@ def test_real_format_binding_visibility():
 
 def test_variant_json_yaml_late_schema():
     from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
+    from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_yaml_schema import AIaDataObjectYamlSchema
     from eu.algites.lib.data.dataobject.aicd_data_object_schema_identity import AIcdDataObjectSchemaIdentity
     from eu.algites.lib.data.smartdataobject.impl.common.aic_standard_variant_smart_data_object_factory import AIcStandardVariantSmartDataObjectFactory
     discovery = AIcCategoryProviderRegistry()
@@ -72,19 +77,22 @@ def test_variant_json_yaml_late_schema():
     previous = AIsCategoryProviderDiscovery._registry
     AIsCategoryProviderDiscovery.set_registry(discovery)
     try:
-        LateSDO.__json_schema__ = AIaDataObjectJsonSchema('test.late', 1)
+        @AIaDataObjectJsonSchema('test.late', 1)
+        @AIaDataObjectYamlSchema('test.late', 1)
+        @AIaSmartDataObjectImplementationBinding(readContracts=(Late,))
+        class LateVariantSDO(LateSDO):
+            pass
         identity = AIcdDataObjectSchemaIdentity('test.late', 1, 'protocol-url')
         for provider, data in ((json_provider.AIcJsonFormatBindingProvider(), '{"name":"Ada"}'),
                                (yaml_provider.AIcYamlFormatBindingProvider(), 'name: Ada')):
             registry = AIcSmartDataObjectBindingRegistry.builder().build()
             first = provider.createUnmarshaller().unmarshalVariant(data, identity, registry)
             assert not first.isTyped() and first.getSchemaIdentity() == identity
-            registry.register(LateSDO)
+            registry.register(LateVariantSDO)
             later = provider.createUnmarshaller().unmarshalVariant(data, identity, registry)
             assert later.isTyped() and later.getTypedObject().getName() == 'Ada'
             assert later.getSchemaIdentity() == identity
             encoded = provider.createMarshaller().marshal(later, registry)
             assert provider.createUnmarshaller().unmarshalVariant(encoded, identity, registry).isTyped()
     finally:
-        del LateSDO.__json_schema__
         AIsCategoryProviderDiscovery.set_registry(previous)

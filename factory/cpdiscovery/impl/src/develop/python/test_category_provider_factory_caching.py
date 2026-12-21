@@ -17,13 +17,13 @@ class Factory(AIcCachingCategoryProviderFactory[object, Context | None]):
         super().__init__()
         self.count = 0
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[object]:
         return object
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[Context]:
         return Context
 
-    def create_uncached_instance(self, category, context):
+    def create_uncached_instance(self, category: str, context: Context | None) -> object:
         self.count += 1
         return object()
 

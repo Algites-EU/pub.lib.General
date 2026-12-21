@@ -29,31 +29,31 @@ class AIcgdNameComposition_1(AIcTypedSmartDataObject, AIigdNameComposition_1):
     def _getRaw_SegmentsList(self) -> AIiBoundedList[AIigNameFragmentsSegmentChoice_1]:
         return self.get_RawField('SegmentsList')
 
-    def _isPresent_SegmentsList(self):
+    def _isPresent_SegmentsList(self) -> bool:
         return self.isPresent_Field('SegmentsList')
 
-    def _unset_SegmentsList(self):
+    def _unset_SegmentsList(self) -> None:
         self.unset_Field('SegmentsList')
 
-    def getName(self):
+    def getName(self) -> str:
         return self.get_EffectiveField('Name')
 
-    def setName(self, a_value):
+    def setName(self, a_value: object) -> None:
         self.set_RawField('Name', a_value)
 
-    def _getRaw_Name(self):
+    def _getRaw_Name(self) -> object:
         return self.get_RawField('Name')
 
-    def _isPresent_Name(self):
+    def _isPresent_Name(self) -> bool:
         return self.isPresent_Field('Name')
 
-    def _unset_Name(self):
+    def _unset_Name(self) -> None:
         self.unset_Field('Name')
 
-    def _setEmpty_Name(self):
+    def _setEmpty_Name(self) -> None:
         self.set_EmptyField('Name')
 
-    def _isEmpty_Name(self):
+    def _isEmpty_Name(self) -> bool:
         return self.isEmpty_Field('Name')
 
     def __init__(self, aMapping=None):
@@ -71,10 +71,10 @@ class AIcgdNameComposition_1(AIcTypedSmartDataObject, AIigdNameComposition_1):
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getSegmentsList(self):
+        def getSegmentsList(self) -> AIiBoundedList[AIigNameFragmentsSegmentChoice_1]:
             """Return a non-mutating read-only view of SegmentsList."""
             return self._getReadOnlyCollectionField('SegmentsList', False)
 
-        def getName(self):
+        def getName(self) -> str:
             """Return a non-mutating read-only view of Name."""
             return self._getReadOnlyEffectiveField('Name')

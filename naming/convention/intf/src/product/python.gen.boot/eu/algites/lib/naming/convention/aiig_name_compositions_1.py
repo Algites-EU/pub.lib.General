@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -30,7 +31,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions', schema_version=1)
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameCompositions', schema_version=1)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameCompositions')
-class AIigNameCompositions_1(AIiDataObject):
+class AIigNameCompositions_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for NameCompositions."""
 
 
@@ -41,7 +42,8 @@ class AIigNameCompositions_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___NAME_COMPOSITION = 'NameComposition'
+        DATA_FIELD_NAME___NAME_COMPOSITION = 'NameComposition'
+        SEMANTIC_FIELD_NAME___NAME_COMPOSITION_LIST = 'NameCompositionList'
 
     @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='NameComposition', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='NameComposition', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=AIiMultiMappedList, order=0, min_item_count=0, max_item_count=-1, is_empty_allowed=False)
@@ -49,4 +51,3 @@ class AIigNameCompositions_1(AIiDataObject):
     def getNameCompositionList(self) -> AIiMultiMappedList[AIigNameComposition_1]:
         """Return Canonical field NameComposition. (optional, cardinality 0..-1)."""
         raise NotImplementedError
-

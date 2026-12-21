@@ -324,4 +324,122 @@ public final class AItcSdoAssignmentMergeTest {
         Assert.expectThrows(AIxChangeRejectedException.class, () -> locSecond.setId("first"));
         Assert.assertEquals(locSecond.getId(), "second");
     }
+
+    private static AIiSdoMergePolicy byIndex() {
+        return new AIiSdoMergePolicy() {
+            @Override public eu.algites.lib.common.object.merging.AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) {
+                return eu.algites.lib.common.object.merging.AIngListMergeStrategy_1.MERGE_BY_INDEX;
+            }
+        };
+    }
+
+    @Test public void graphMergeCollectionCycleAndSharedTargetIdentity() {
+        var locTarget = newNode("target");
+        var locChild = newNode("old");
+        var locSource = newNode("source");
+        var locIncoming = newNode("new");
+        var locCurrent = new AIcBoundedList<Object>();
+        var locSupplied = new AIcBoundedList<Object>();
+        locCurrent.addAll(List.of(locChild, locChild));
+        locSupplied.addAll(List.of(locIncoming, locIncoming));
+        locTarget.setPayload(locCurrent);
+        locSource.setPayload(locSupplied);
+        locChild.setNext(locTarget);
+        locIncoming.setNext(locSource);
+        locTarget.setAlias(locChild);
+        locSource.setAlias(locIncoming);
+        locTarget.mergeReferencesFrom(locSource, byIndex());
+        Assert.assertSame(locTarget.getPayload(), locCurrent);
+        Assert.assertSame(locCurrent.get(0), locChild);
+        Assert.assertSame(locCurrent.get(1), locChild);
+        Assert.assertSame(locTarget.getAlias(), locChild);
+        Assert.assertSame(locChild.getNext(), locTarget);
+        Assert.assertEquals(locChild.getId(), "new");
+        Assert.assertSame(locIncoming.getNext(), locSource);
+    }
+
+    @Test public void graphMergeCollectionVetoDoesNotMutateAnyNode() {
+        var locTarget = newNode("target");
+        var locChild = newNode("old");
+        var locSource = newNode("source");
+        var locIncoming = newNode("new");
+        var locCurrent = new AIcBoundedList<Object>();
+        var locSupplied = new AIcBoundedList<Object>();
+        locCurrent.add(locChild);
+        locSupplied.addAll(List.of(locIncoming, newNode("append")));
+        locTarget.setPayload(locCurrent);
+        locSource.setPayload(locSupplied);
+        AIiChangeListener<AIiSdoChangeEvent> locListener = new AIiChangeListener<>() {
+            @Override public void beforeChange(AIiSdoChangeEvent aEvent) { throw new IllegalArgumentException("veto child"); }
+            @Override public void afterChange(AIiSdoChangeEvent aEvent) { Assert.fail("No commit expected"); }
+        };
+        locChild.addChangeListener(locListener);
+        Assert.expectThrows(AIxChangeRejectedException.class, () -> locTarget.mergeReferencesFrom(locSource, byIndex()));
+        Assert.assertEquals(locTarget.getId(), "target");
+        Assert.assertEquals(locChild.getId(), "old");
+        Assert.assertSame(locTarget.getPayload(), locCurrent);
+        Assert.assertEquals(locCurrent.size(), 1);
+    }
+
+    @Test public void graphMergeMappedItemsSwapKeysAndKeepIdentity() {
+        var locDefinition = List.of(new AIcSdoResolvedKeyDefinition("ById", new String[]{"Id"}, true));
+        var locCurrent = new AIcMultiMappedList<Object>(false, locDefinition);
+        var locSupplied = new AIcMultiMappedList<Object>(false, locDefinition);
+        var locA = newNode("A");
+        var locB = newNode("B");
+        locCurrent.addAll(List.of(locA, locB));
+        locSupplied.addAll(List.of(newNode("B"), newNode("A"), newNode("C")));
+        var locTarget = newNode("target");
+        var locSource = newNode("source");
+        locTarget.setPayload(locCurrent);
+        locSource.setPayload(locSupplied);
+        locTarget.mergeReferencesFrom(locSource, byIndex());
+        Assert.assertSame(locCurrent.get(0), locA);
+        Assert.assertSame(locCurrent.get(1), locB);
+        Assert.assertEquals(locA.getId(), "B");
+        Assert.assertEquals(locB.getId(), "A");
+        Assert.assertSame(locCurrent.get(2), locSupplied.get(2));
+    }
+
+    @Test public void graphMergeRejectsDivergentSourceForSharedTarget() {
+        var locTarget = newNode("target");
+        var locSource = newNode("source");
+        var locShared = newNode("old");
+        locTarget.setNext(locShared);
+        locTarget.setAlias(locShared);
+        locSource.setNext(newNode("one"));
+        locSource.setAlias(newNode("two"));
+        Assert.expectThrows(AIxSdoMergeConflictException.class, () -> locTarget.mergeReferencesFrom(locSource));
+        Assert.assertEquals(locTarget.getId(), "target");
+        Assert.assertEquals(locShared.getId(), "old");
+    }
+
+    @Test public void afterChangeObserverSeesFinalIndexBeforeAnyItemNotification() {
+        var locA = newNode("A");
+        var locB = newNode("B");
+        var locIndex = new AIcMultiMappedList<Object>(false, List.of(
+                new AIcSdoResolvedKeyDefinition("ById", new String[]{"Id"}, true)));
+        locIndex.addAll(List.of(locA, locB));
+        var locTarget = newNode("old");
+        var locSource = newNode("new");
+        locTarget.setPayload(locIndex);
+        locTarget.setNext(locA);
+        locTarget.setAlias(locB);
+        locSource.setNext(newNode("B"));
+        locSource.setAlias(newNode("A"));
+        var locView = locIndex.<String>mapByKeyId("ById");
+        var locObserved = new ArrayList<List<Object>>();
+        AIiChangeListener<AIiSdoChangeEvent> locObserver = new AIiChangeListener<>() {
+            @Override public void beforeChange(AIiSdoChangeEvent aEvent) { }
+            @Override public void afterChange(AIiSdoChangeEvent aEvent) {
+                if (aEvent.getOrigin() == locTarget && aEvent.getFieldName().equals("Id"))
+                    locObserved.add(List.of(locView.get("A").get(0), locView.get("B").get(0)));
+            }
+        };
+        locTarget.addChangeListener(locObserver);
+        locTarget.mergeReferencesFrom(locSource);
+        Assert.assertEquals(locObserved.size(), 1);
+        Assert.assertSame(locObserved.get(0).get(0), locB);
+        Assert.assertSame(locObserved.get(0).get(1), locA);
+    }
 }

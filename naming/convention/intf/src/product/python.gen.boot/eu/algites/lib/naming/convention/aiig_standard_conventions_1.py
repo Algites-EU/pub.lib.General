@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -30,7 +31,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.standard-conventions', schema_version=1, schema_url='https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/naming/convention/standard-conventions_1.jsondef.schema.json')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.standard-conventions', schema_version=1, schema_url='https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/standard-conventions_1.yamldef.schema.json')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/standard-conventions_1.xsd', namespace_local_name='StandardConventions')
-class AIigStandardConventions_1(AIigCommonNamingConventions_1):
+class AIigStandardConventions_1(AIigCommonNamingConventions_1, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Reusable regular expressions with named capture groups. Regex syntax canonicalized from Java named groups."""
 
 
@@ -39,10 +40,12 @@ class AIigStandardConventions_1(AIigCommonNamingConventions_1):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
-        FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        DATA_FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        SEMANTIC_FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        DATA_FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        SEMANTIC_FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
         KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
-        FIELD_NAME___NAME = 'name'
+        DATA_FIELD_NAME___NAME = 'name'
         KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
 
     __scoped_key_definitions__ = {
@@ -67,4 +70,3 @@ class AIigStandardConventions_1(AIigCommonNamingConventions_1):
     def getVersionConventions(self) -> AIigVersionConventions_1:
         """Return Canonical field VersionConventions. (required, cardinality 1..1)."""
         raise NotImplementedError
-

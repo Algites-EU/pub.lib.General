@@ -1,17 +1,26 @@
 """YAML format provider with safe loading and no arbitrary object constructors."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_yaml_schema import AIaDataObjectYamlSchema
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_metadata import AIiSmartDataObjectFormatBindingMetadata
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_provider import AIiSmartDataObjectFormatBindingProvider
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_marshaller import AIiSmartDataObjectMarshaller
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_unmarshaller import AIiSmartDataObjectUnmarshaller
 from eu.algites.lib.data.smartdataobject.impl.common.wire_format import wire_format
 from eu.algites.lib.data.smartdataobject.impl.common.ain_unmarshalling_dynamic_schema_handling_kind import AInUnmarshallingDynamicSchemaHandlingKind as Handling
 from dataclasses import dataclass
 from typing import Any
 import yaml
+from eu.algites.lib.diagnostic.catalog.ais_sdo_diagnostics import diagnostic_text
+from eu.algites.lib.data.smartdataobject.impl.diagnostic.ais_sdo_diagnostic_ids import AIsSdoDiagnosticIds
 import re
 from decimal import Decimal
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_data_tree import AIsSmartDataObjectDataTree
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_factory import AIsSmartDataObjectFactory
 
 @dataclass(frozen=True)
-class _YamlMetadata:
+class _YamlMetadata(AIiSmartDataObjectFormatBindingMetadata):
     """YAML binding metadata derived from JSON Schema metadata."""
     definition: Any
     def getFormatId(self) -> str: return 'YAML'
@@ -54,19 +63,19 @@ _NoDuplicateSafeLoader.add_constructor('tag:yaml.org,2002:float', _decimal)
 _DecimalSafeDumper.add_representer(Decimal, _represent_decimal)
 
 
-class _Marshaller:
-    def marshal(self, aObject, aRegistry) -> str:
+class _Marshaller(AIiSmartDataObjectMarshaller):
+    def marshal(self, aObject: object, aRegistry: object) -> str:
         with wire_format("yaml"):
             return yaml.dump(AIsSmartDataObjectDataTree.toVariantData(aObject, aRegistry), Dumper=_DecimalSafeDumper,
                                   allow_unicode=True, sort_keys=False)
 
-class _Unmarshaller:
-    def unmarshal(self, aText: str, aReadContract: type, aRegistry, aDynamicSchemaHandlingKind=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION):
+class _Unmarshaller(AIiSmartDataObjectUnmarshaller):
+    def unmarshal(self, aText: str, aReadContract: type, aRegistry: object, aDynamicSchemaHandlingKind: Handling=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION) -> object:
         aRegistry = aDynamicSchemaHandlingKind.selectRegistry(aRegistry)
         with wire_format("yaml"):
             return AIsSmartDataObjectFactory.fromData(aReadContract, self._parse(aText), aRegistry)
 
-    def unmarshalVariant(self, aText, aIdentity, aRegistry, aDynamicSchemaHandlingKind=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION):
+    def unmarshalVariant(self, aText: str, aIdentity: object, aRegistry: object, aDynamicSchemaHandlingKind: Handling=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION) -> object:
         from eu.algites.lib.data.smartdataobject.impl.common.ais_variant_smart_data_objects import AIsVariantSmartDataObjects
         aRegistry = aDynamicSchemaHandlingKind.selectRegistry(aRegistry)
         with wire_format("yaml"):
@@ -75,17 +84,23 @@ class _Unmarshaller:
     @staticmethod
     def _parse(aText):
         if len(aText) > 8_000_000: raise ValueError('YAML input size limit exceeded')
-        data = yaml.load(aText, Loader=_NoDuplicateSafeLoader)
-        return data
+        try:
+            return yaml.load(aText, Loader=_NoDuplicateSafeLoader)
+        except yaml.MarkedYAMLError as locError:
+            locMark = locError.problem_mark
+            locMessage = diagnostic_text(AIsSdoDiagnosticIds.Error.E00002__INVALID_DOCUMENT_SYNTAX,
+                'YAML', locMark.line + 1 if locMark else 0, locMark.column + 1 if locMark else 0,
+                locError.problem or str(locError))
+            raise yaml.YAMLError(locMessage) from locError
 
-class AIcYamlFormatBindingProvider:
+class AIcYamlFormatBindingProvider(AIiSmartDataObjectFormatBindingProvider):
     """Service-discoverable YAML provider without legacy SDO type markers."""
     def getFormatId(self) -> str: return 'YAML'
     def getProviderId(self) -> str: return 'algites-yaml'
-    def resolveMetadata(self, aMetadata):
+    def resolveMetadata(self, aMetadata: object) -> object | None:
         for owner in aMetadata.getImplementationClass().__mro__:
-            schema = owner.__dict__.get('__yaml_schema__') or owner.__dict__.get('__json_schema__')
+            schema = AIsAnnotationRegistry.getDeclaredAnnotation(owner, AIaDataObjectYamlSchema) or AIsAnnotationRegistry.getDeclaredAnnotation(owner, AIaDataObjectJsonSchema)
             if schema is not None: return _YamlMetadata(schema)
         return None
-    def createMarshaller(self): return _Marshaller()
-    def createUnmarshaller(self): return _Unmarshaller()
+    def createMarshaller(self) -> object: return _Marshaller()
+    def createUnmarshaller(self) -> object: return _Unmarshaller()

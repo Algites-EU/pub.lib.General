@@ -41,9 +41,11 @@ NameFragments:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: intf-prefix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -350,16 +352,18 @@ NameFragments:
               Value: airg_
 NameCompositions:
   NameComposition:
-    - name: standard-prefix-python-intf_1
+    - name: standard-prefix-python-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: I_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -367,27 +371,33 @@ NameCompositions:
             Content:
               Value: i_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: I_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -395,27 +405,33 @@ NameCompositions:
             Content:
               Value: i_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: ID_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -423,27 +439,33 @@ NameCompositions:
             Content:
               Value: id_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-data-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: ID_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -451,27 +473,33 @@ NameCompositions:
             Content:
               Value: id_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: IG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -479,27 +507,33 @@ NameCompositions:
             Content:
               Value: ig_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: IG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -507,27 +541,33 @@ NameCompositions:
             Content:
               Value: ig_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: IGD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -535,27 +575,33 @@ NameCompositions:
             Content:
               Value: igd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-data-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: IGD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -563,27 +609,33 @@ NameCompositions:
             Content:
               Value: igd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: C_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -591,27 +643,33 @@ NameCompositions:
             Content:
               Value: c_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: C_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -619,27 +677,33 @@ NameCompositions:
             Content:
               Value: c_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -647,27 +711,33 @@ NameCompositions:
             Content:
               Value: cd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-data-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -675,27 +745,33 @@ NameCompositions:
             Content:
               Value: cd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -703,27 +779,33 @@ NameCompositions:
             Content:
               Value: cg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -731,27 +813,33 @@ NameCompositions:
             Content:
               Value: cg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CGD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -759,27 +847,33 @@ NameCompositions:
             Content:
               Value: cgd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-data-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: CGD_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -787,27 +881,33 @@ NameCompositions:
             Content:
               Value: cgd_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: N_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -815,27 +915,33 @@ NameCompositions:
             Content:
               Value: n_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-enum-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: N_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -843,27 +949,33 @@ NameCompositions:
             Content:
               Value: n_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: NG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -871,27 +983,33 @@ NameCompositions:
             Content:
               Value: ng_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-enum-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: NG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -899,27 +1017,33 @@ NameCompositions:
             Content:
               Value: ng_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: A_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -927,27 +1051,33 @@ NameCompositions:
             Content:
               Value: a_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-ann-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: A_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -955,27 +1085,33 @@ NameCompositions:
             Content:
               Value: a_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: AG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -983,27 +1119,33 @@ NameCompositions:
             Content:
               Value: ag_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-ann-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: AG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1011,27 +1153,33 @@ NameCompositions:
             Content:
               Value: ag_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: X_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1039,27 +1187,33 @@ NameCompositions:
             Content:
               Value: x_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-exc-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: X_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1067,27 +1221,33 @@ NameCompositions:
             Content:
               Value: x_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: XG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1095,27 +1255,33 @@ NameCompositions:
             Content:
               Value: xg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-exc-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: XG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1123,27 +1289,33 @@ NameCompositions:
             Content:
               Value: xg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: R_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1151,27 +1323,33 @@ NameCompositions:
             Content:
               Value: r_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-rb-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: R_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1179,27 +1357,33 @@ NameCompositions:
             Content:
               Value: r_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-prefix-python-gen-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-prefix-python-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: RG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: standard-prefix-python-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1207,27 +1391,33 @@ NameCompositions:
             Content:
               Value: rg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-rb-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: standard-prefix-python-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: RG_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-prefix-python-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1235,17 +1425,21 @@ NameCompositions:
             Content:
               Value: rg_
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: python-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1255,15 +1449,19 @@ NameCompositions:
     - name: python-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1271,9 +1469,11 @@ NameCompositions:
             Content:
               Value: get
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1281,54 +1481,66 @@ NameCompositions:
             Content:
               Value: set
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-method-parameter-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-local-variable-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
     - name: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: standard-prefix-python-intf_1
+      - name: standard-prefix-python-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-intf_1
+              Value: standard-prefix-python-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-intf_1
+              Value: standard-prefix-python-intf-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-intf-file_1
             - kind: file_name_suffix
@@ -1351,14 +1563,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-intf-versioned_1
+      - name: standard-prefix-python-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-intf-versioned_1
+              Value: standard-prefix-python-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-intf-versioned_1
+              Value: standard-prefix-python-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1381,14 +1593,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-data-intf_1
+      - name: standard-prefix-python-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-data-intf_1
+              Value: standard-prefix-python-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-data-intf_1
+              Value: standard-prefix-python-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-data-intf-file_1
             - kind: file_name_suffix
@@ -1411,14 +1623,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-data-intf-versioned_1
+      - name: standard-prefix-python-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-data-intf-versioned_1
+              Value: standard-prefix-python-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-data-intf-versioned_1
+              Value: standard-prefix-python-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1441,14 +1653,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-intf_1
+      - name: standard-prefix-python-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-intf_1
+              Value: standard-prefix-python-gen-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-intf_1
+              Value: standard-prefix-python-gen-intf-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-intf-file_1
             - kind: file_name_suffix
@@ -1471,14 +1683,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-intf-versioned_1
+      - name: standard-prefix-python-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-intf-versioned_1
+              Value: standard-prefix-python-gen-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-intf-versioned_1
+              Value: standard-prefix-python-gen-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1501,14 +1713,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-data-intf_1
+      - name: standard-prefix-python-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-data-intf_1
+              Value: standard-prefix-python-gen-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-data-intf_1
+              Value: standard-prefix-python-gen-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-data-intf-file_1
             - kind: file_name_suffix
@@ -1531,14 +1743,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-data-intf-versioned_1
+      - name: standard-prefix-python-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-data-intf-versioned_1
+              Value: standard-prefix-python-gen-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-data-intf-versioned_1
+              Value: standard-prefix-python-gen-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1561,14 +1773,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-class_1
+      - name: standard-prefix-python-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-class_1
+              Value: standard-prefix-python-class-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-class_1
+              Value: standard-prefix-python-class-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-class-file_1
             - kind: file_name_suffix
@@ -1591,14 +1803,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-class-versioned_1
+      - name: standard-prefix-python-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-class-versioned_1
+              Value: standard-prefix-python-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-class-versioned_1
+              Value: standard-prefix-python-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-class-versioned-file_1
             - kind: file_name_suffix
@@ -1621,14 +1833,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-data-class_1
+      - name: standard-prefix-python-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-data-class_1
+              Value: standard-prefix-python-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-data-class_1
+              Value: standard-prefix-python-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-data-class-file_1
             - kind: file_name_suffix
@@ -1651,14 +1863,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-data-class-versioned_1
+      - name: standard-prefix-python-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-data-class-versioned_1
+              Value: standard-prefix-python-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-data-class-versioned_1
+              Value: standard-prefix-python-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1681,14 +1893,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-class_1
+      - name: standard-prefix-python-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-class_1
+              Value: standard-prefix-python-gen-class-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-class_1
+              Value: standard-prefix-python-gen-class-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-class-file_1
             - kind: file_name_suffix
@@ -1711,14 +1923,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-class-versioned_1
+      - name: standard-prefix-python-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-class-versioned_1
+              Value: standard-prefix-python-gen-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-class-versioned_1
+              Value: standard-prefix-python-gen-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-class-versioned-file_1
             - kind: file_name_suffix
@@ -1741,14 +1953,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-data-class_1
+      - name: standard-prefix-python-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-data-class_1
+              Value: standard-prefix-python-gen-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-data-class_1
+              Value: standard-prefix-python-gen-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-data-class-file_1
             - kind: file_name_suffix
@@ -1771,14 +1983,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-data-class-versioned_1
+      - name: standard-prefix-python-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-data-class-versioned_1
+              Value: standard-prefix-python-gen-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-data-class-versioned_1
+              Value: standard-prefix-python-gen-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1801,14 +2013,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-enum_1
+      - name: standard-prefix-python-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-enum_1
+              Value: standard-prefix-python-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-enum_1
+              Value: standard-prefix-python-enum-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-enum-file_1
             - kind: file_name_suffix
@@ -1831,14 +2043,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-enum-versioned_1
+      - name: standard-prefix-python-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-enum-versioned_1
+              Value: standard-prefix-python-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-enum-versioned_1
+              Value: standard-prefix-python-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1861,14 +2073,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-enum_1
+      - name: standard-prefix-python-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-enum_1
+              Value: standard-prefix-python-gen-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-enum_1
+              Value: standard-prefix-python-gen-enum-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-enum-file_1
             - kind: file_name_suffix
@@ -1891,14 +2103,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-enum-versioned_1
+      - name: standard-prefix-python-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-enum-versioned_1
+              Value: standard-prefix-python-gen-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-enum-versioned_1
+              Value: standard-prefix-python-gen-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1921,14 +2133,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-ann_1
+      - name: standard-prefix-python-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-ann_1
+              Value: standard-prefix-python-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-ann_1
+              Value: standard-prefix-python-ann-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-ann-file_1
             - kind: file_name_suffix
@@ -1951,14 +2163,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-ann-versioned_1
+      - name: standard-prefix-python-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-ann-versioned_1
+              Value: standard-prefix-python-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-ann-versioned_1
+              Value: standard-prefix-python-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1981,14 +2193,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-ann_1
+      - name: standard-prefix-python-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-ann_1
+              Value: standard-prefix-python-gen-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-ann_1
+              Value: standard-prefix-python-gen-ann-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-ann-file_1
             - kind: file_name_suffix
@@ -2011,14 +2223,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-ann-versioned_1
+      - name: standard-prefix-python-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-ann-versioned_1
+              Value: standard-prefix-python-gen-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-ann-versioned_1
+              Value: standard-prefix-python-gen-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-ann-versioned-file_1
             - kind: file_name_suffix
@@ -2041,14 +2253,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-exc_1
+      - name: standard-prefix-python-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-exc_1
+              Value: standard-prefix-python-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-exc_1
+              Value: standard-prefix-python-exc-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-exc-file_1
             - kind: file_name_suffix
@@ -2071,14 +2283,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-exc-versioned_1
+      - name: standard-prefix-python-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-exc-versioned_1
+              Value: standard-prefix-python-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-exc-versioned_1
+              Value: standard-prefix-python-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2101,14 +2313,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-exc_1
+      - name: standard-prefix-python-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-exc_1
+              Value: standard-prefix-python-gen-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-exc_1
+              Value: standard-prefix-python-gen-exc-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-exc-file_1
             - kind: file_name_suffix
@@ -2131,14 +2343,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-exc-versioned_1
+      - name: standard-prefix-python-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-exc-versioned_1
+              Value: standard-prefix-python-gen-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-exc-versioned_1
+              Value: standard-prefix-python-gen-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2161,14 +2373,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-rb_1
+      - name: standard-prefix-python-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-rb_1
+              Value: standard-prefix-python-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-rb_1
+              Value: standard-prefix-python-rb-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-rb-file_1
             - kind: file_name_suffix
@@ -2191,14 +2403,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-rb-versioned_1
+      - name: standard-prefix-python-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-rb-versioned_1
+              Value: standard-prefix-python-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-rb-versioned_1
+              Value: standard-prefix-python-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-rb-versioned-file_1
             - kind: file_name_suffix
@@ -2221,14 +2433,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-rb_1
+      - name: standard-prefix-python-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-rb_1
+              Value: standard-prefix-python-gen-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-rb_1
+              Value: standard-prefix-python-gen-rb-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-rb-file_1
             - kind: file_name_suffix
@@ -2251,14 +2463,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-prefix-python-gen-rb-versioned_1
+      - name: standard-prefix-python-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-prefix-python-gen-rb-versioned_1
+              Value: standard-prefix-python-gen-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-prefix-python-gen-rb-versioned_1
+              Value: standard-prefix-python-gen-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-prefix-python-gen-rb-versioned-file_1
             - kind: file_name_suffix

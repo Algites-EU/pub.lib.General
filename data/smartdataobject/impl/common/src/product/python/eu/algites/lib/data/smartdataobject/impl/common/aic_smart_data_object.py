@@ -6,17 +6,23 @@ from collections.abc import Mapping
 from abc import abstractmethod
 from decimal import Decimal
 from typing import Any, Self
+from eu.algites.lib.data.smartdataobject.aiid_virtual_field_value import AIidVirtualFieldValue
+from eu.algites.lib.text.format.aii_text_format_profile import AIiTextFormatProfile
+from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
 import re
 
 from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
 from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from eu.algites.lib.common.object.change.aii_change_listener import AIiChangeListener
 from .aic_sdo_change_event import AIcSdoChangeEvent
+from eu.algites.lib.common.object.cloning.aii_deep_clone_context import AIiDeepCloneContext
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.assignment.aii_assignable import AIiAssignable
 from eu.algites.lib.common.object.assignment.aii_deeply_assignable import AIiDeeplyAssignable
 from eu.algites.lib.common.object.merging.aii_mergeable import AIiMergeable
 from eu.algites.lib.common.object.merging.aii_deeply_mergeable import AIiDeeplyMergeable
+from eu.algites.lib.data.smartdataobject.aii_sdo_change_event import AIiSdoChangeEvent
+from eu.algites.lib.common.list.aicd_list_change_event import AIcdListChangeEvent
 from eu.algites.lib.data.smartdataobject.aii_sdo_value_source import AIiSdoValueSource
 from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIiSdoMergePolicy
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
@@ -31,8 +37,8 @@ _EMPTY = object()
 
 class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObject"],
                            AIiAssignable[AIiSdoValueSource], AIiDeeplyAssignable[AIiSdoValueSource],
-                           AIiMergeable[AIiSdoValueSource, AIiSdoMergePolicy],
-                           AIiDeeplyMergeable[AIiSdoValueSource, AIiSdoMergePolicy]):
+                           AIiMergeable[AIiSdoValueSource, AIiSdoMergePolicy | None],
+                           AIiDeeplyMergeable[AIiSdoValueSource, AIiSdoMergePolicy | None], abstract=True):
     """Common SDO with semantic storage, presence and schema-neutral validation.
 
     Neither this implementation nor the metadata registry consults legacy SDO
@@ -51,11 +57,11 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                 self.set_RawField(key, value.getValueRepresentation()
                                   if hasattr(value, 'getValueRepresentation') else value)
 
-    def addChangeListener(self, listener: AIiChangeListener) -> None:
-        self._sdo_change_listeners_manager.addChangeListener(listener)
+    def addChangeListener(self, aListener: AIiChangeListener[AIiSdoChangeEvent]) -> None:
+        self._sdo_change_listeners_manager.addChangeListener(aListener)
 
-    def removeChangeListener(self, listener: AIiChangeListener) -> None:
-        self._sdo_change_listeners_manager.removeChangeListener(listener)
+    def removeChangeListener(self, aListener: AIiChangeListener[AIiSdoChangeEvent]) -> None:
+        self._sdo_change_listeners_manager.removeChangeListener(aListener)
 
     def _updateChildSubscription(self, name: str, value: Any) -> None:
         previous = self._sdo_child_subscriptions.pop(name, None)
@@ -155,7 +161,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         self.copyAdditionalCloneStateTo(clone, None)
         return clone
 
-    def deepCloneWithContext(self, aContext) -> Self:
+    def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Self:
         """Clone raw field graphs, registering the new SDO before recursion."""
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None:
@@ -412,8 +418,12 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
     def _isSetField(self, name):
         from typing import get_origin, get_args
         from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
-        typ = self._field(name).getEffectiveReturnType()
-        candidates = (typ,) + get_args(typ)
+        field = self._field(name)
+        typ = field.getEffectiveReturnType()
+        # Generated getters may retain postponed generic annotations. The
+        # explicit field metadata carries the actual collection origin.
+        expected = getattr(field.getDefinition(), 'expected_type', None)
+        candidates = (typ, expected) + get_args(typ)
         return any(isinstance(get_origin(t) or t, type) and
                    issubclass(get_origin(t) or t, AIiBoundedSet) for t in candidates)
 
@@ -617,18 +627,18 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         visit(self, '')
         return issues
 
-    def get_DeeplyRawValuesValidationIssues(self): return self._deep_issues(False)
-    def get_DeeplyEffectiveValuesValidationIssues(self): return self._deep_issues(True)
-    def is_ByRawValuesValid(self): return not self._getValidationIssues(AInSdoFieldValueLoadingMode.RAW_VALUES)
-    def is_ByEffectiveValuesValid(self): return not self._getValidationIssues(AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES)
-    def is_DeeplyByRawValuesValid(self): return not self.get_DeeplyRawValuesValidationIssues()
-    def is_DeeplyByEffectiveValuesValid(self): return not self.get_DeeplyEffectiveValuesValidationIssues()
-    def get_DeeplyRawNotPresentRequiredFields(self):
+    def get_DeeplyRawValuesValidationIssues(self) -> list[AIcdSmartDataValidationIssue]: return self._deep_issues(False)
+    def get_DeeplyEffectiveValuesValidationIssues(self) -> list[AIcdSmartDataValidationIssue]: return self._deep_issues(True)
+    def is_ByRawValuesValid(self) -> bool: return not self._getValidationIssues(AInSdoFieldValueLoadingMode.RAW_VALUES)
+    def is_ByEffectiveValuesValid(self) -> bool: return not self._getValidationIssues(AInSdoFieldValueLoadingMode.EFFECTIVE_VALUES)
+    def is_DeeplyByRawValuesValid(self) -> bool: return not self.get_DeeplyRawValuesValidationIssues()
+    def is_DeeplyByEffectiveValuesValid(self) -> bool: return not self.get_DeeplyEffectiveValuesValidationIssues()
+    def get_DeeplyRawNotPresentRequiredFields(self) -> set[str]:
         return {i.path for i in self.get_DeeplyRawValuesValidationIssues() if i.code == 'REQUIRED_ABSENT'}
-    def get_DeeplyEffectiveNotPresentRequiredFields(self):
+    def get_DeeplyEffectiveNotPresentRequiredFields(self) -> set[str]:
         return {i.path for i in self.get_DeeplyEffectiveValuesValidationIssues() if i.code == 'REQUIRED_ABSENT'}
 
-    def _toMapping(self, aMode: AInSdoFieldValueLoadingMode, aReadOnly: bool = False):
+    def _toMapping(self, aMode: AInSdoFieldValueLoadingMode, aReadOnly: bool = False) -> Mapping[str, AIidVirtualFieldValue]:
         """Snapshot raw/effective virtual values, optionally using safe nested views."""
         from dataclasses import dataclass
         from types import MappingProxyType
@@ -664,11 +674,11 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                      else AInSdoFieldValueLoadingMode.RAW_VALUES)
         return AIsSdoStringRendererDiscovery.createRenderer(aProfile).render(self, selection, aMode)
 
-    def toString_RawValues(self, aProfile, aMode=None) -> str:
+    def toString_RawValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode | None = None) -> str:
         """Render explicitly present values through the requested text profile."""
         return self._render(aProfile, aMode, False)
 
-    def toString_EffectiveValues(self, aProfile, aMode=None) -> str:
+    def toString_EffectiveValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode | None = None) -> str:
         """Render effective values, including virtual defaults, without writes."""
         return self._render(aProfile, aMode, True)
 
@@ -678,7 +688,7 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
         return self.toString_RawValues(AIsSdoStringRenderingDefaults.getDefaultProfile())
 
 
-class _SdoChildSubscription(AIiChangeListener):
+class _SdoChildSubscription(AIiChangeListener[AIiSdoChangeEvent]):
     """Strongly retained by the parent; held only weakly by the child."""
     def __init__(self, parent: AIcSmartDataObject, field_name: str,
                  child: AIcSmartDataObject):
@@ -688,18 +698,20 @@ class _SdoChildSubscription(AIiChangeListener):
     def detach(self):
         self.child.removeChangeListener(self)
 
-    def beforeChange(self, event):
+    def beforeChange(self, aEvent: AIiSdoChangeEvent) -> None:
+        event = aEvent
         propagated = event.prepend(self.parent, self.field_name)
         if propagated is not None:
             self.parent._sdo_change_listeners_manager.beforeChange(propagated)
 
-    def afterChange(self, event):
+    def afterChange(self, aEvent: AIiSdoChangeEvent) -> None:
+        event = aEvent
         propagated = event.prepend(self.parent, self.field_name)
         if propagated is not None:
             self.parent._sdo_change_listeners_manager.afterChange(propagated)
 
 
-class _SdoListSubscription(AIiChangeListener):
+class _SdoListSubscription(AIiChangeListener[AIcdListChangeEvent]):
     """Observes list structure and all distinct SDO items by object identity."""
     def __init__(self, parent: AIcSmartDataObject, field_name: str, storage):
         self.parent, self.field_name, self.storage = parent, field_name, storage
@@ -726,15 +738,17 @@ class _SdoListSubscription(AIiChangeListener):
             self.parent, self.field_name, True, event.getOldValues(),
             True, event.getNewValues())
 
-    def beforeChange(self, event):
+    def beforeChange(self, aEvent: AIcdListChangeEvent) -> None:
+        event = aEvent
         self.parent._sdo_change_listeners_manager.beforeChange(self._event(event))
 
-    def afterChange(self, event):
+    def afterChange(self, aEvent: AIcdListChangeEvent) -> None:
+        event = aEvent
         self._synchronize()
         self.parent._sdo_change_listeners_manager.afterChange(self._event(event))
 
 
-class _SdoItemSubscription(AIiChangeListener):
+class _SdoItemSubscription(AIiChangeListener[AIiSdoChangeEvent]):
     def __init__(self, list_subscription: _SdoListSubscription, item: AIcSmartDataObject):
         self.list_subscription = list_subscription
         self.item = item
@@ -755,13 +769,17 @@ class _SdoItemSubscription(AIiChangeListener):
                 # Non-schema index extractors cannot be evaluated against proposed
                 # state without invoking arbitrary user code on mutated values.
                 raise ValueError('Untrackable indexed SDO key definition: ' + definition.id)
-            prospective = definition.prospective_key(self.item, event)
+            from .aic_sdo_change_plan_context import active, members
+            final_members = members(sub.storage)
+            if not any(other is self.item for other in final_members):
+                continue
+            prospective = definition.extract_key(self.item) if active() else definition.prospective_key(self.item, event)
             if prospective is None and definition.required:
                 raise ValueError('Missing required indexed key: ' + definition.id)
             if prospective is None or not definition.unique:
                 continue
             seen_self = False
-            for other in sub.storage:
+            for other in final_members:
                 if other is self.item and not seen_self:
                     seen_self = True
                     continue
@@ -783,18 +801,26 @@ class _SdoItemSubscription(AIiChangeListener):
                 else:
                     sub.parent._sdo_change_listeners_manager.afterChange(via_parent)
 
-    def beforeChange(self, event):
+    def beforeChange(self, aEvent: AIiSdoChangeEvent) -> None:
+        event = aEvent
         from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
         if isinstance(self.list_subscription.storage, AIcBoundedSet):
             from .ais_smart_data_object_graph_values import equivalent_after_change
-            items = list(self.list_subscription.storage)
+            from .aic_sdo_change_plan_context import members
+            items = list(members(self.list_subscription.storage))
             if any(equivalent_after_change(item, other, event)
                    for i, item in enumerate(items) for other in items[:i]):
                 raise ValueError("SDO member change would create duplicate set items")
         self._validate_indexes(event)
+        from .aic_sdo_change_plan_context import defer_index_refresh
+        from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+        from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+        if isinstance(self.list_subscription.storage, (AIcMultiMappedList, AIcMultiMappedSet)):
+            defer_index_refresh(self.list_subscription.storage)
         self._propagate(event, True)
 
-    def afterChange(self, event):
+    def afterChange(self, aEvent: AIiSdoChangeEvent) -> None:
+        event = aEvent
         from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
         storage = self.list_subscription.storage
         from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet

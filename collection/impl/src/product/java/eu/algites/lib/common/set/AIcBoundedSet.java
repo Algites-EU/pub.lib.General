@@ -74,9 +74,17 @@ public class AIcBoundedSet<T> extends AbstractSet<T> implements AIiBoundedSet<T>
     /** Prepare a strict replacement without publishing changes before commit. */
     @SuppressWarnings("unchecked")
     public AIiPreparedChange prepareAtomicReplacement(List<? extends T> aValues) {
+        return prepareAtomicReplacement(aValues, java.util.Objects::equals);
+    }
+
+    /** Prepare a replacement using a caller-supplied prospective equality relation. */
+    @SuppressWarnings("unchecked")
+    public AIiPreparedChange prepareAtomicReplacement(List<? extends T> aValues,
+            java.util.function.BiPredicate<? super T, ? super T> aEquivalent) {
         for (int locIndex = 0; locIndex < aValues.size(); locIndex++)
-            if (aValues.subList(0, locIndex).contains(aValues.get(locIndex)))
-                throw new IllegalArgumentException("Duplicate set item");
+            for (int locOther = 0; locOther < locIndex; locOther++)
+                if (aEquivalent.test(aValues.get(locIndex), aValues.get(locOther)))
+                    throw new IllegalArgumentException("Duplicate set item");
         if (delegate instanceof AIcMultiMappedList<?> locMapped)
             return ((AIcMultiMappedList<T>) locMapped).prepareAtomicReplacement(aValues);
         return ((AIcBoundedList<T>) delegate).prepareAtomicReplacement(aValues);

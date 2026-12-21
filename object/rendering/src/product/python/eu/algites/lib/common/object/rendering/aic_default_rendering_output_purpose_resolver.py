@@ -1,3 +1,5 @@
+from .aii_rendering_output_purpose_resolver import AIiRenderingOutputPurposeResolver
+from .aii_rendering_output_purpose import AIiRenderingOutputPurpose
 from eu.algites.lib.common.object.rendering.ais_rendering_output_utils import AIsRenderingOutputUtils
-class AIcDefaultRenderingOutputPurposeResolver:
-    def resolvePurpose(self): return AIsRenderingOutputUtils.usedRenderingOutputPurpose()
+class AIcDefaultRenderingOutputPurposeResolver(AIiRenderingOutputPurposeResolver):
+    def resolvePurpose(self) -> AIiRenderingOutputPurpose: return AIsRenderingOutputUtils.usedRenderingOutputPurpose()

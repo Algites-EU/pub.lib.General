@@ -1,8 +1,13 @@
 package eu.algites.lib.data.smartdataobject.impl.format.xml;
 
+import eu.algites.lib.common.techbase.AIsGenericTypeUtils;
 import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema;
 import eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema;
 import eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind;
+import eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind;
+import eu.algites.lib.data.smartdataobject.AIiTypedSmartDataObject;
+import eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject;
+import javax.xml.namespace.QName;
 import eu.algites.lib.data.smartdataobject.AIiSmartDataObject;
 import eu.algites.lib.data.smartdataobject.impl.common.*;
 import eu.algites.lib.text.format.AInTextFormatType;
@@ -48,10 +53,16 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
     @Override public Optional<? extends AIiSmartDataObjectFormatBindingMetadata> resolveMetadata(
             AIiSmartDataObjectMetadata aMetadata) {
         AIaDataObjectXmlSchema schema = null;
+        QName locNamedType = null;
         Map<String, XmlField> fields = new LinkedHashMap<>();
         for (Class<?> type : AIsSmartDataObjectFormatMetadataUtils.hierarchy(aMetadata.getImplementationClass())) {
             AIaDataObjectXmlSchema declared = type.getDeclaredAnnotation(AIaDataObjectXmlSchema.class);
-            if (declared != null) schema = declared;
+            if (declared != null) {
+                schema = declared;
+                if (declared.definitionKind() == AInXmlObjectDefinitionKind.TYPE
+                        && !declared.namespaceLocalName().isEmpty())
+                    locNamedType = new QName(declared.namespace(), declared.namespaceLocalName());
+            }
             for (Method getter : type.getDeclaredMethods()) {
                 AIaDataObjectFieldXmlSchema field = getter.getDeclaredAnnotation(AIaDataObjectFieldXmlSchema.class);
                 if (field != null && getter.getParameterCount() == 0 && getter.getName().startsWith("get") && getter.getName().length() > 3)
@@ -64,7 +75,9 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
         String rootName = schema == null || schema.namespaceLocalName().isEmpty()
                 ? aMetadata.getImplementationClass().getSimpleName() : schema.namespaceLocalName();
         String namespace = schema == null ? "" : schema.namespace();
-        return Optional.of(new XmlMetadata(namespace, rootName, Map.copyOf(fields)));
+        return Optional.of(new XmlMetadata(namespace, rootName, Map.copyOf(fields),
+                schema != null && schema.definitionKind() == AInXmlObjectDefinitionKind.TYPE
+                        && !schema.namespaceLocalName().isEmpty() ? new QName(namespace, rootName) : null, locNamedType));
     }
 
     /** {@inheritDoc} */
@@ -78,7 +91,7 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                 Element root;
                 if (sdo instanceof eu.algites.lib.data.dataobject.AIiVariantDataObject) {
                     root = document.createElementNS(VARIANT_NS, "av:variant");
-                    writeVariant(root, AInSmartDataObjectWireFormat.XML.withFormat(() -> AIsSmartDataObjectDataTree.toVariantData(sdo, registry)), 0);
+                    writeVariant(root, variantWireData(sdo, registry, false), 0, false, registry, new java.util.IdentityHashMap<>());
                 } else {
                     if (binding == null) throw new IllegalArgumentException("Unregistered root SDO: " + sdo.getClass());
                     XmlMetadata xml = metadata(binding);
@@ -152,11 +165,11 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
         Element element = document.createElementNS(emptyAsNull(namespace), localName);
         owner.appendChild(element);
         if (value instanceof AIcSmartDataObject sdo && value instanceof eu.algites.lib.data.dataobject.AIiVariantDataObject)
-            writeVariant(element, AInSmartDataObjectWireFormat.XML.withFormat(() -> AIsSmartDataObjectDataTree.toVariantData(sdo, registry)), depth);
+            writeVariant(element, variantWireData(sdo, registry, true), depth, true, registry, active);
         else if (value instanceof eu.algites.lib.data.dataobject.AIiVariantValue locValue)
-            writeVariant(element, AInSmartDataObjectWireFormat.XML.withFormat(() -> AIsSmartDataObjectDataTree.toVariantValueData(locValue, registry)), depth);
+            writeVariant(element, variantWireData(locValue, registry, false), depth, false, registry, active);
         else if (value instanceof eu.algites.lib.common.scalar.AIiVariantScalar locScalar)
-            writeVariant(element, locScalar.toWireValue(), depth);
+            writeVariant(element, locScalar.toWireValue(), depth, false, registry, active);
         else if (eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectChoice.choiceContract(value) != null) encodeChoice(value, element, registry, active, depth);
         else if (value instanceof AIcSmartDataObject sdo) encode(sdo, element, registry, active, depth);
         else if (value != null) element.setTextContent(lexicalValue(value));
@@ -236,83 +249,246 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
         });
     }
 
-    private static final String VARIANT_NS = "urn:algites:variant-sdo:1";
+    private static final String VARIANT_NS = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/impl/format/xml/variant-value_1.xsd";
+    private static final String XSI = XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI;
+    private static final String XS = XMLConstants.W3C_XML_SCHEMA_NS_URI;
 
     @SuppressWarnings("unchecked")
     private static eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject decodeVariant(Element aRoot,
             eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity aIdentity, AIiSmartDataObjectBindingRegistry aRegistry) {
-        if (!sameName(aRoot, VARIANT_NS, "variant") || !(readVariant(aRoot, 0) instanceof Map<?, ?> locMap))
+        if (!sameName(aRoot, VARIANT_NS, "variant"))
             throw new IllegalArgumentException("Expected canonical variant XML root");
+        Object locValue = AInSmartDataObjectWireFormat.XML.withFormat(() ->
+                readVariant(aRoot, 0, variantType(aRoot) == null, aRegistry));
+        if (locValue instanceof AIiVariantSmartDataObject locTyped) {
+            if (aIdentity != null && (locTyped.getSchemaIdentity() == null ||
+                    !AIsSmartDataObjectSchemaBindings.sameIdentity(aIdentity, locTyped.getSchemaIdentity())))
+                throw new IllegalArgumentException("Conflicting variant schema identities");
+            return locTyped;
+        }
+        if (!(locValue instanceof Map<?, ?> locMap)) throw new IllegalArgumentException("Expected canonical variant XML root");
         return AInSmartDataObjectWireFormat.XML.withFormat(() -> AIsVariantSmartDataObjects.fromData(aIdentity, (Map<String, ?>) locMap, aRegistry));
     }
 
-    private static void writeVariant(Element aElement, Object aValue, int aDepth) {
+    private static AIcSmartDataObject typedDelegate(AIiSmartDataObject aObject) {
+        if (aObject instanceof AIiVariantSmartDataObject locVariant)
+            return locVariant.getTypedObject() instanceof AIcSmartDataObject locTyped ? locTyped : null;
+        return aObject instanceof AIiTypedSmartDataObject && aObject instanceof AIcSmartDataObject locTyped ? locTyped : null;
+    }
+
+    private static QName concreteXmlType(AIiSmartDataObject aObject, AIiSmartDataObjectBindingRegistry aRegistry) {
+        var locTyped = typedDelegate(aObject);
+        if (locTyped == null) return null;
+        var locBinding = aRegistry.getBinding(locTyped.getClass());
+        if (locBinding == null) return null;
+        var locMetadata = locBinding.getMetadata().getFormatBinding(AInTextFormatType.XML.code(), PROVIDER_ID).orElse(null);
+        return locMetadata instanceof XmlMetadata locXml ? locXml.typeName() : null;
+    }
+
+    /** Select only explicitly registered named XML types, never Java class names. */
+    private static AIiSmartDataObjectBinding resolveXmlType(QName aType, AIiSmartDataObjectBindingRegistry aRegistry) {
+        AIiSmartDataObjectBinding locResult = null;
+        for (var locBinding : aRegistry.getBindings()) {
+            var locMetadata = locBinding.getMetadata().getFormatBinding(AInTextFormatType.XML.code(), PROVIDER_ID).orElse(null);
+            if (locMetadata instanceof XmlMetadata locXml && aType.equals(locXml.typeName())
+                    && AIiTypedSmartDataObject.class.isAssignableFrom(locBinding.getImplementationClass())) {
+                if (locResult != null) throw new IllegalArgumentException("Ambiguous XML type binding: " + aType);
+                locResult = locBinding;
+            }
+        }
+        return locResult;
+    }
+
+    private static Object variantWireData(Object aValue, AIiSmartDataObjectBindingRegistry aRegistry, boolean aDeclaredObject) {
+        return AInSmartDataObjectWireFormat.XML.withFormat(() -> AIsSmartDataObjectDataTree.toVariantWireData(
+                aValue, aRegistry, aObject -> concreteXmlType(aObject, aRegistry) != null, aDeclaredObject));
+    }
+
+    /** Declare a QName-valued xsi:type, including the namespace used solely in its value. */
+    private static void variantType(Element aElement, String aNamespace, String aPrefix, String aLocalName) {
+        aElement.setAttributeNS(XMLConstants.XMLNS_ATTRIBUTE_NS_URI, "xmlns:" + aPrefix, aNamespace);
+        aElement.setAttributeNS(XSI, "xsi:type", aPrefix + ":" + aLocalName);
+    }
+
+    private static void writeVariant(Element aElement, Object aValue, int aDepth, boolean aDeclaredObject,
+            AIiSmartDataObjectBindingRegistry aRegistry, java.util.IdentityHashMap<Object, Boolean> aActive) {
         if (aDepth > 128) throw new IllegalArgumentException("Variant XML nesting limit exceeded");
-        String locKind;
-        if (aValue instanceof Map<?, ?> locMap) {
-            locKind = "object";
+        if (!aDeclaredObject && aValue instanceof AIiSmartDataObject locObject) {
+            QName locType = concreteXmlType(locObject, aRegistry);
+            var locBinding = resolveXmlType(locType, aRegistry);
+            var locTyped = typedDelegate(locObject);
+            if (locBinding == null || locBinding.getImplementationClass() != locTyped.getClass())
+                throw new IllegalArgumentException("XML type does not identify its registered implementation: " + locType);
+            if (locType.getNamespaceURI().isEmpty()) {
+                aElement.setAttributeNS(XMLConstants.XMLNS_ATTRIBUTE_NS_URI, "xmlns", "");
+                aElement.setAttributeNS(XSI, "xsi:type", locType.getLocalPart());
+            } else variantType(aElement, locType.getNamespaceURI(), "vt", locType.getLocalPart());
+            encode(locTyped, aElement, aRegistry, aActive, aDepth);
+        } else if (aValue instanceof Map<?, ?> locMap) {
+            // An open object field already has an object complex type in its business XSD.
+            // A named xsi:type cannot override an unrelated anonymous complex type.
+            if (!aDeclaredObject) variantType(aElement, VARIANT_NS, "av", "VariantObject");
             for (var locEntry : locMap.entrySet()) {
                 var locField = aElement.getOwnerDocument().createElementNS(VARIANT_NS, "av:field");
                 locField.setAttribute("name", (String) locEntry.getKey());
                 aElement.appendChild(locField);
-                writeVariant(locField, locEntry.getValue(), aDepth + 1);
+                var locValue = aElement.getOwnerDocument().createElementNS(VARIANT_NS, "av:value");
+                locField.appendChild(locValue);
+                writeVariant(locValue, locEntry.getValue(), aDepth + 1, false, aRegistry, aActive);
             }
+        } else if (aDeclaredObject) {
+            throw new IllegalArgumentException("Expected variant XML object");
         } else if (aValue instanceof List<?> locList) {
-            locKind = "array";
+            variantType(aElement, VARIANT_NS, "av", "VariantArray");
             for (var locEntry : locList) {
                 var locItem = aElement.getOwnerDocument().createElementNS(VARIANT_NS, "av:item");
                 aElement.appendChild(locItem);
-                writeVariant(locItem, locEntry, aDepth + 1);
+                writeVariant(locItem, locEntry, aDepth + 1, false, aRegistry, aActive);
             }
-        } else if (aValue == null) locKind = "null";
-        else {
-            if (aValue instanceof String) locKind = "string";
-            else if (aValue instanceof Boolean) locKind = "boolean";
-            else if (aValue instanceof Float || aValue instanceof Double || aValue instanceof java.math.BigDecimal) locKind = "decimal";
-            else if (aValue instanceof Number) locKind = "integer";
+        } else if (aValue == null) {
+            aElement.setAttributeNS(XSI, "xsi:nil", "true");
+        } else {
+            String locType;
+            String locText = aValue.toString();
+            if (aValue instanceof String) locType = "string";
+            else if (aValue instanceof Boolean) locType = "boolean";
+            else if (aValue instanceof Float || aValue instanceof Double || aValue instanceof java.math.BigDecimal) {
+                locType = "decimal";
+                locText = new java.math.BigDecimal(locText).toPlainString();
+            } else if (aValue instanceof Number) locType = "integer";
             else throw new IllegalArgumentException("Unsupported variant XML value");
-            aElement.setTextContent(aValue.toString());
+            variantType(aElement, XS, "xs", locType);
+            aElement.setTextContent(locText);
         }
-        aElement.setAttributeNS(VARIANT_NS, "av:kind", locKind);
     }
 
-    private static Object readVariant(Element aElement, int aDepth) {
-        if (aDepth > 128) throw new IllegalArgumentException("Variant XML nesting limit exceeded");
-        String locKind = aElement.getAttributeNS(VARIANT_NS, "kind");
+    private static List<Element> variantChildren(Element aElement) {
         List<Element> locChildren = new ArrayList<>();
-        for (int i = 0; i < aElement.getChildNodes().getLength(); i++)
-            if (aElement.getChildNodes().item(i) instanceof Element locChild) locChildren.add(locChild);
-        if (locKind.equals("object")) {
+        for (int locIndex = 0; locIndex < aElement.getChildNodes().getLength(); locIndex++)
+            if (aElement.getChildNodes().item(locIndex) instanceof Element locChild) locChildren.add(locChild);
+        return locChildren;
+    }
+
+    private static boolean variantHasText(Element aElement) {
+        for (int locIndex = 0; locIndex < aElement.getChildNodes().getLength(); locIndex++) {
+            Node locChild = aElement.getChildNodes().item(locIndex);
+            if ((locChild.getNodeType() == Node.TEXT_NODE || locChild.getNodeType() == Node.CDATA_SECTION_NODE)
+                    && !locChild.getNodeValue().trim().isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private static javax.xml.namespace.QName variantType(Element aElement) {
+        String locType = aElement.getAttributeNS(XSI, "type").trim();
+        if (locType.isEmpty()) return null;
+        int locColon = locType.indexOf(':');
+        String locPrefix = locColon < 0 ? null : locType.substring(0, locColon);
+        String locLocal = locType.substring(locColon + 1);
+        String locNamespace = aElement.lookupNamespaceURI(locPrefix);
+        if (locLocal.isEmpty() || locLocal.contains(":") || (locPrefix != null && (locPrefix.isEmpty() || locNamespace == null)))
+            throw new IllegalArgumentException("Invalid variant XML xsi:type QName: " + locType);
+        return new javax.xml.namespace.QName(locNamespace == null ? "" : locNamespace, locLocal);
+    }
+
+    private static void validateVariantAttributes(Element aElement, boolean aField) {
+        for (int locIndex = 0; locIndex < aElement.getAttributes().getLength(); locIndex++) {
+            Node locAttribute = aElement.getAttributes().item(locIndex);
+            String locNamespace = locAttribute.getNamespaceURI();
+            if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(locNamespace)) continue;
+            if (aField && locNamespace == null && "name".equals(locAttribute.getNodeName())) continue;
+            if (!aField && XSI.equals(locNamespace) && List.of("type", "nil", "schemaLocation", "noNamespaceSchemaLocation").contains(locAttribute.getLocalName())) continue;
+            throw new IllegalArgumentException("Unexpected variant XML attribute: " + locAttribute.getNodeName());
+        }
+    }
+
+    private static boolean variantBoolean(String aText) {
+        return switch (aText.trim()) {
+            case "true", "1" -> true;
+            case "false", "0" -> false;
+            default -> throw new IllegalArgumentException("Invalid variant XML boolean: " + aText);
+        };
+    }
+
+    private static boolean variantObjectContract(Class<?> aContract) {
+        return aContract == eu.algites.lib.data.dataobject.AIiVariantDataObject.class ||
+                aContract == eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject.class;
+    }
+
+    private static Object readVariant(Element aElement, int aDepth, boolean aDeclaredObject,
+            AIiSmartDataObjectBindingRegistry aRegistry) {
+        if (aDepth > 128) throw new IllegalArgumentException("Variant XML nesting limit exceeded");
+        var locType = variantType(aElement);
+        if (aElement.hasAttributeNS(XSI, "type") && locType == null)
+            throw new IllegalArgumentException("Empty variant XML xsi:type");
+        if (locType != null && !(XS.equals(locType.getNamespaceURI())
+                && List.of("string", "integer", "decimal", "boolean").contains(locType.getLocalPart()))
+                && !(VARIANT_NS.equals(locType.getNamespaceURI())
+                && List.of("VariantObject", "VariantArray").contains(locType.getLocalPart())))
+        {
+            var locBinding = aDeclaredObject ? null : resolveXmlType(locType, aRegistry);
+            if (locBinding == null) throw new IllegalArgumentException("Unknown or incompatible variant XML xsi:type: " + locType);
+            if (aElement.hasAttributeNS(XSI, "nil") && variantBoolean(aElement.getAttributeNS(XSI, "nil"))) {
+                validateVariantAttributes(aElement, false);
+                if (!variantChildren(aElement).isEmpty() || !aElement.getTextContent().isEmpty())
+                    throw new IllegalArgumentException("Nilled variant XML value has content");
+                return null;
+            }
+            var locObject = AIsSmartDataObjectFactory.fromBindingData(locBinding, decode(aElement, locBinding, aRegistry, aDepth), aRegistry);
+            if (!(locObject instanceof AIiTypedSmartDataObject locTyped) || !locTyped.is_DeeplyByEffectiveValuesValid())
+                throw new IllegalArgumentException("Invalid typed variant XML value: " + locType);
+            return AIsVariantSmartDataObjects.create(null, locTyped, null);
+        }
+        validateVariantAttributes(aElement, false);
+        List<Element> locChildren = variantChildren(aElement);
+        if (aElement.hasAttributeNS(XSI, "nil") && variantBoolean(aElement.getAttributeNS(XSI, "nil"))) {
+            if (!locChildren.isEmpty() || !aElement.getTextContent().isEmpty())
+                throw new IllegalArgumentException("Nilled variant XML value has content");
+            return null;
+        }
+        boolean locObject = (locType == null && aDeclaredObject) ||
+                new javax.xml.namespace.QName(VARIANT_NS, "VariantObject").equals(locType);
+        if (aDeclaredObject && !locObject) throw new IllegalArgumentException("Expected variant XML object");
+        if (locObject) {
+            if (variantHasText(aElement)) throw new IllegalArgumentException("Unexpected variant XML object text");
             Map<String,Object> locResult = new LinkedHashMap<>();
             for (Element locChild : locChildren) {
-                if (!sameName(locChild, VARIANT_NS, "field") || !locChild.hasAttribute("name"))
+                validateVariantAttributes(locChild, true);
+                List<Element> locValues = variantChildren(locChild);
+                if (!sameName(locChild, VARIANT_NS, "field") || !locChild.hasAttribute("name")
+                        || locValues.size() != 1 || !sameName(locValues.get(0), VARIANT_NS, "value") || variantHasText(locChild))
                     throw new IllegalArgumentException("Invalid variant XML field");
                 String locName = locChild.getAttribute("name");
                 if (locResult.containsKey(locName)) throw new IllegalArgumentException("Duplicate variant XML field");
-                locResult.put(locName, readVariant(locChild, aDepth + 1));
+                locResult.put(locName, readVariant(locValues.get(0), aDepth + 1, false, aRegistry));
             }
             return locResult;
         }
-        if (locKind.equals("array")) {
+        if (new javax.xml.namespace.QName(VARIANT_NS, "VariantArray").equals(locType)) {
+            if (variantHasText(aElement)) throw new IllegalArgumentException("Unexpected variant XML array text");
             List<Object> locResult = new ArrayList<>();
             for (Element locChild : locChildren) {
                 if (!sameName(locChild, VARIANT_NS, "item")) throw new IllegalArgumentException("Invalid variant XML item");
-                locResult.add(readVariant(locChild, aDepth + 1));
+                locResult.add(readVariant(locChild, aDepth + 1, false, aRegistry));
             }
             return locResult;
         }
+        if (locType == null || !XS.equals(locType.getNamespaceURI()))
+            throw new IllegalArgumentException("Unknown variant XML xsi:type: " + locType);
         if (!locChildren.isEmpty()) throw new IllegalArgumentException("Variant scalar contains elements");
         String locText = aElement.getTextContent();
-        return switch (locKind) {
-            case "null" -> null;
+        return switch (locType.getLocalPart()) {
             case "string" -> locText;
-            case "boolean" -> {
-                if (!locText.equals("true") && !locText.equals("false")) throw new IllegalArgumentException("Invalid variant XML boolean");
-                yield Boolean.valueOf(locText);
+            case "boolean" -> variantBoolean(locText);
+            case "integer" -> {
+                if (!locText.trim().matches("[+-]?[0-9]+")) throw new IllegalArgumentException("Invalid variant XML integer");
+                yield new java.math.BigInteger(locText.trim());
             }
-            case "integer" -> new java.math.BigInteger(locText);
-            case "decimal" -> new java.math.BigDecimal(locText);
-            default -> throw new IllegalArgumentException("Unknown variant XML kind: " + locKind);
+            case "decimal" -> {
+                if (!locText.trim().matches("[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)"))
+                    throw new IllegalArgumentException("Invalid variant XML decimal");
+                yield new java.math.BigDecimal(locText.trim());
+            }
+            default -> throw new IllegalArgumentException("Unknown variant XML xsi:type: " + locType);
         };
     }
 
@@ -372,13 +548,12 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                     if (locWrapped) throw new IllegalArgumentException("Unexpected XML collection item: " + childElement.getTagName());
                     continue;
                 }
-                String nil = childElement.getAttributeNS(XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI, "nil");
-                if ("true".equals(nil) || "1".equals(nil)) { values.add(null); continue; }
                 Class<?> childContract = nestedContract(field.getEffectiveReturnType());
-                if (childContract == eu.algites.lib.data.dataobject.AIiVariantDataObject.class ||
-                        childContract == eu.algites.lib.data.smartdataobject.AIiVariantSmartDataObject.class ||
-                        variantScalar(field.getEffectiveReturnType())) {
-                    values.add(readVariant(childElement, depth + 1));
+                String nil = childElement.getAttributeNS(XSI, "nil");
+                if (variantObjectContract(childContract) || variantScalar(field.getEffectiveReturnType())) {
+                    values.add(readVariant(childElement, depth + 1, variantObjectContract(childContract), registry));
+                } else if ("true".equals(nil) || "1".equals(nil)) {
+                    values.add(null);
                 } else if (childContract != null && !eu.algites.lib.data.smartdataobject.impl.common.AIsSmartDataObjectChoice.variants(childContract).isEmpty()) {
                     values.add(decodeChoice(childElement, childContract, false, binding, field, registry, depth));
                 } else if (childContract != null) {
@@ -430,7 +605,9 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
                 var locType = nestedContract(locField.getter().getGenericReturnType());
                 Object locValue;
                 String locNil = locElement.getAttributeNS(XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI, "nil");
-                if ("true".equals(locNil) || "1".equals(locNil)) locValue = null;
+                if (variantObjectContract(locType) || variantScalar(locField.getter().getGenericReturnType()))
+                    locValue = readVariant(locElement, aDepth + 1, variantObjectContract(locType), aRegistry);
+                else if ("true".equals(locNil) || "1".equals(locNil)) locValue = null;
                 else if (locType != null) {
                     var locNested = aRegistry.resolveBinding(locType.asSubclass(eu.algites.lib.data.dataobject.AIiDataObject.class), aBinding, aField.getSemanticFieldName());
                     locValue = decode(locElement, locNested, aRegistry, aDepth + 1);
@@ -471,21 +648,7 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
     }
 
     private static Class<?> nestedContract(java.lang.reflect.Type type) {
-        if (type instanceof Class<?> cls)
-            return eu.algites.lib.data.dataobject.AIiDataObject.class.isAssignableFrom(cls) ? cls : null;
-        if (type instanceof java.lang.reflect.ParameterizedType parameterized) {
-            for (var arg : parameterized.getActualTypeArguments()) {
-                Class<?> result = nestedContract(arg);
-                if (result != null) return result;
-            }
-        }
-        if (type instanceof java.lang.reflect.WildcardType wildcard) {
-            for (var bound : wildcard.getUpperBounds()) {
-                Class<?> result = nestedContract(bound);
-                if (result != null) return result;
-            }
-        }
-        return null;
+        return AIsGenericTypeUtils.findClass(type, eu.algites.lib.data.dataobject.AIiDataObject.class::isAssignableFrom);
     }
 
     private static boolean sameName(Element element, String namespace, String localName) {
@@ -518,8 +681,16 @@ public final class AIcXmlFormatBindingProvider implements AIiSmartDataObjectForm
     public record XmlField(String namespace, String localName, boolean attribute, String collectionItemElementName, String collectionItemElementNamespace) { }
 
     /** Immutable XML class and field binding metadata. */
-    public record XmlMetadata(String namespace, String rootName, Map<String, XmlField> fields)
+    public record XmlMetadata(String namespace, String rootName, Map<String, XmlField> fields, QName typeName, QName declaredTypeName)
             implements AIiSmartDataObjectFormatBindingMetadata {
+        /** Compatibility constructor for metadata without a named XML type. */
+        public XmlMetadata(String aNamespace, String aRootName, Map<String, XmlField> aFields) {
+            this(aNamespace, aRootName, aFields, null, null);
+        }
+        /** Compatibility constructor for directly declared named types. */
+        public XmlMetadata(String aNamespace, String aRootName, Map<String, XmlField> aFields, QName aTypeName) {
+            this(aNamespace, aRootName, aFields, aTypeName, aTypeName);
+        }
         /** {@inheritDoc} */
         @Override public String getFormatId() { return AInTextFormatType.XML.code(); }
         /** {@inheritDoc} */

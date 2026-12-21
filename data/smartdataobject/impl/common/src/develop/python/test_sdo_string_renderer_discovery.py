@@ -4,6 +4,7 @@ These tests do not import optional JSON/YAML/XML distributions: the common
 runtime must work when no format-specific implementation is installed.
 """
 import pytest
+from eu.algites.lib.data.smartdataobject.aii_smart_data_object import AIiSmartDataObject
 from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
 from eu.algites.lib.factory.cpdiscovery.impl.standard.aic_category_provider_registry import AIcCategoryProviderRegistry
@@ -28,19 +29,19 @@ class _Renderer(AIiSdoStringRenderer):
     def getTextFormatProfile(self):
         return _PROFILE
 
-    def render(self, aObject, aValueMode, aReferenceMode):
+    def render(self, aObject: AIiSmartDataObject, aValueMode: AInSdoFieldValueLoadingMode, aReferenceMode: AInTextOutputObjectReferenceMode) -> str:
         return self.getTextFormatProfile().getId()
 
 
 @category_provider_factory(provider_id='test-one', categories=('test-render-profile_1',))
 class _FirstFactory(AIiSdoStringRendererFactory):
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSdoStringRenderer]:
         return AIiSdoStringRenderer
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiSdoStringRendererFactoryContext]:
         return AIiSdoStringRendererFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiSdoStringRendererFactoryContext) -> AIiSdoStringRenderer:
         assert category == _PROFILE.getId()
         assert not hasattr(context, 'getProfile')
         return _Renderer()

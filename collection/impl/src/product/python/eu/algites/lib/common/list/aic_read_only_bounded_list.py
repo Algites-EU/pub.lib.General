@@ -6,7 +6,7 @@ mutable data objects must be exposed only through their read-only proxies.
 from __future__ import annotations
 from collections.abc import Callable
 from typing import Generic, TypeVar
-from .aii_bounded_list import AIiBoundedList
+from .aii_bounded_list import AInBoundsMutationPolicy, AIcdBoundedListValidationIssue,  AIiBoundedList
 
 T = TypeVar('T')
 
@@ -72,7 +72,7 @@ class AIcReadOnlyBoundedList(AIiBoundedList[T], Generic[T]):
         """Return the delegate's inclusive maximum cardinality."""
         return self._delegate.getMaxSize()
 
-    def getMutationPolicy(self):
+    def getMutationPolicy(self) -> AInBoundsMutationPolicy:
         """Return the cardinality policy without granting write access."""
         return self._delegate.getMutationPolicy()
 
@@ -84,7 +84,7 @@ class AIcReadOnlyBoundedList(AIiBoundedList[T], Generic[T]):
         """Return the current delegate validation result."""
         return self._delegate.isValid()
 
-    def getValidationIssues(self):
+    def getValidationIssues(self) -> list[AIcdBoundedListValidationIssue]:
         """Return a detached list of current delegate validation issues."""
         return list(self._delegate.getValidationIssues())
 

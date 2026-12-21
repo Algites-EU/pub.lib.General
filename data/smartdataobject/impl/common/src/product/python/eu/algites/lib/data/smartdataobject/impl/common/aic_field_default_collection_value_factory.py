@@ -1,4 +1,5 @@
 """Standard lexical default for a typed bounded list."""
+from eu.algites.lib.data.dataobject.aic_field_default_value_factory_context import AIcFieldDefaultValueFactoryContext
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
 from typing import get_args, get_origin
@@ -15,13 +16,13 @@ from .aic_field_default_scalar_value_factory import AIcFieldDefaultScalarValueFa
 
 @category_provider_factory(provider_id='algites-standard', categories=('default',))
 class AIcFieldDefaultCollectionValueFactory(AIiFieldDefaultCollectionValueFactory):
-    def get_implementation_interface_type(self): return AIcdFieldDefaultValue
-    def get_context_interface_type(self): return AIiFieldDefaultValueFactoryContext
+    def get_implementation_interface_type(self) -> type[AIcdFieldDefaultValue]: return AIcdFieldDefaultValue
+    def get_context_interface_type(self) -> type[AIiFieldDefaultValueFactoryContext]: return AIiFieldDefaultValueFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiFieldDefaultValueFactoryContext) -> AIcdFieldDefaultValue:
         if category != 'default':
             raise ValueError('Unsupported collection default category: ' + category)
-        typ = context.expected_type
+        typ = context.getExpectedType()
         if get_origin(typ) not in (AIiBoundedList, AIiBoundedSet) or len(get_args(typ)) != 1:
             raise ValueError(f'Expected a typed bounded list: {typ}')
         item_type = get_args(typ)[0]
@@ -29,9 +30,9 @@ class AIcFieldDefaultCollectionValueFactory(AIiFieldDefaultCollectionValueFactor
             raise ValueError(f'Expected scalar or enum list item: {item_type}')
         scalar = AIcFieldDefaultScalarValueFactory()
         result = AIcBoundedSet() if get_origin(typ) is AIiBoundedSet else AIcBoundedList()
-        for argument in context.default_arguments:
+        for argument in context.getDefaultArguments():
             value = scalar.create_instance(category,
-                AIiFieldDefaultValueFactoryContext(item_type, (argument,))).value
+                AIcFieldDefaultValueFactoryContext(item_type, (argument,))).value
             if isinstance(result, AIiBoundedSet):
                 if not result.add(value):
                     raise ValueError("Duplicate set default item: " + argument)

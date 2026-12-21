@@ -21,13 +21,13 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
     @AIaDataObjectJsonSchema(schemaId="person")
     @AIaDataObjectXmlSchema(namespace="urn:people", namespaceLocalName="Person")
     interface Person extends AIiDataObject {
-        @AIaDataObjectField(dataFieldName="name")
+        @AIaDataObjectField(dataFieldName="name", order=8)
         @AIaDataObjectFieldXmlSchema(namespace="urn:people", namespaceLocalName="Name")
         String getName();
         @AIaDataObjectField(dataFieldName="age")
         @AIaDataObjectFieldXmlSchema(namespaceLocalName="age", valueKind=AInXmlValueKind.ATTRIBUTE)
         Integer getAge();
-        @AIaDataObjectField(dataFieldName="address")
+        @AIaDataObjectField(dataFieldName="address", order=1)
         @AIaDataObjectFieldXmlSchema(namespace="urn:people", namespaceLocalName="Address")
         Address getAddress();
     }
@@ -87,6 +87,19 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
                 throw new AssertionError("Factory did not cache its binding provider");
             formats.add(category);
             String serialized = provider.createMarshaller().marshal(person, registry);
+            if ("XML".equals(category)) {
+                try {
+                    var factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+                    factory.setNamespaceAware(true);
+                    var root = factory.newDocumentBuilder().parse(new org.xml.sax.InputSource(
+                            new java.io.StringReader(serialized))).getDocumentElement();
+                    var children = new java.util.ArrayList<String>();
+                    for (int i = 0; i < root.getChildNodes().getLength(); i++)
+                        if (root.getChildNodes().item(i) instanceof org.w3c.dom.Element child)
+                            children.add(child.getLocalName());
+                    org.testng.Assert.assertEquals(children, java.util.List.of("Address", "Name"));
+                } catch (Exception error) { throw new AssertionError(error); }
+            }
             Person restored = (Person) provider.createUnmarshaller()
                     .unmarshal(serialized, Person.class, registry);
             if (!"Příliš žluťoučký".equals(restored.getName()) ||
@@ -134,5 +147,32 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
             org.testng.Assert.expectThrows(IllegalArgumentException.class,
                     () -> locProvider.createUnmarshaller().unmarshal(locDuplicate, Tags.class, locRegistry));
         }
+    }
+    interface GenericPerson<T extends Address> extends AIiDataObject {
+        @AIaDataObjectField(dataFieldName="address")
+        @AIaDataObjectFieldXmlSchema(namespace="urn:people", namespaceLocalName="Address")
+        T getAddress();
+    }
+    @AIaDataObjectXmlSchema(namespace="urn:people", namespaceLocalName="GenericPerson")
+    interface SpecializedPerson extends GenericPerson<Address> { }
+    public static abstract class GenericPersonSDO<T extends Address> extends AIcTypedSmartDataObject implements GenericPerson<T> {
+        @Override @SuppressWarnings("unchecked")
+        public T getAddress() { return (T) get_EffectiveField("Address"); }
+    }
+    @AIaSmartDataObjectImplementationBinding(readContracts={SpecializedPerson.class})
+    public static class SpecializedPersonSDO extends GenericPersonSDO<Address> implements SpecializedPerson { }
+
+    @Test public void genericNestedXmlRoundtrip() {
+        var registry = AIcSmartDataObjectBindingRegistry.builder()
+                .register(SpecializedPersonSDO.class).register(AddressSDO.class).build();
+        var provider = new AIcXmlFormatBindingProvider();
+        String xml = "<GenericPerson xmlns=\"urn:people\"><Address><City xmlns=\"urn:addr\">Brno</City></Address></GenericPerson>";
+        SpecializedPerson restored = (SpecializedPerson) provider.createUnmarshaller()
+                .unmarshal(xml, SpecializedPerson.class, registry);
+        org.testng.Assert.assertEquals(restored.getAddress().getCity(), "Brno");
+        String encoded = provider.createMarshaller().marshal((SpecializedPersonSDO) restored, registry);
+        SpecializedPerson again = (SpecializedPerson) provider.createUnmarshaller()
+                .unmarshal(encoded, SpecializedPerson.class, registry);
+        org.testng.Assert.assertEquals(again.getAddress().getCity(), "Brno");
     }
 }

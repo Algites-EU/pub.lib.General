@@ -28,10 +28,10 @@ public class AItcGeneratedNamingContractTest {
     }
     @Test
     public void testGeneratedMutableContracts() {
-        Assert.assertTrue(AIigIdentifierConventions_1.class.isAssignableFrom(
-                eu.algites.lib.naming.convention.impl.intf.AIigdIdentifierConventions_1.class));
-        Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdIdentifierConventions_1.class.isAssignableFrom(
-                eu.algites.lib.naming.convention.impl.AIcgdIdentifierConventions_1.class));
+        Assert.assertTrue(AIigVariableConventions_1.class.isAssignableFrom(
+                eu.algites.lib.naming.convention.impl.intf.AIigdVariableConventions_1.class));
+        Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdVariableConventions_1.class.isAssignableFrom(
+                eu.algites.lib.naming.convention.impl.AIcgdVariableConventions_1.class));
         Assert.assertTrue(AIigNameCompositions_1.class.isAssignableFrom(
                 eu.algites.lib.naming.convention.impl.intf.AIigdNameCompositions_1.class));
         Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdNameCompositions_1.class.isAssignableFrom(
@@ -40,10 +40,6 @@ public class AItcGeneratedNamingContractTest {
                 eu.algites.lib.naming.convention.impl.intf.AIigdNameFragments_1.class));
         Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdNameFragments_1.class.isAssignableFrom(
                 eu.algites.lib.naming.convention.impl.AIcgdNameFragments_1.class));
-        Assert.assertTrue(AIigVersionConventions_1.class.isAssignableFrom(
-                eu.algites.lib.naming.convention.impl.intf.AIigdVersionConventions_1.class));
-        Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdVersionConventions_1.class.isAssignableFrom(
-                eu.algites.lib.naming.convention.impl.AIcgdVersionConventions_1.class));
         Assert.assertTrue(AIigCommonNamingConventions_1.class.isAssignableFrom(
                 eu.algites.lib.naming.convention.impl.intf.AIigdCommonNamingConventions_1.class));
         Assert.assertTrue(eu.algites.lib.naming.convention.impl.intf.AIigdCommonNamingConventions_1.class.isAssignableFrom(

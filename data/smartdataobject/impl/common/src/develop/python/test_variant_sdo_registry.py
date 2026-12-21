@@ -18,8 +18,8 @@ from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_data_tree import AIsSmartDataObjectDataTree
 
 
+@AIaDataObjectJsonSchema('test.customer', 1)
 class Customer(AIiDataObject):
-    __json_schema__ = AIaDataObjectJsonSchema('test.customer', 1)
     @AIaDataObjectField(dataFieldName='name', allows_null=False)
     def getName(self) -> str: ...
 
@@ -85,6 +85,14 @@ def test_late_materialization_and_variant_metadata():
         typed = AIsVariantSmartDataObjects.materialize(variant, registry)
         assert typed.isTyped() and typed.getTypedObject().getName() == 'Ada'
         assert not variant.isTyped()
+        assert variant.getTypedObject() is None
+        assert variant.getReadOnlyProxy().getTypedObject() is None
+        proxy = typed.getReadOnlyProxy()
+        assert proxy is typed.getReadOnlyProxy()
+        locDelegate = typed.getTypedObject()
+        assert isinstance(locDelegate, CustomerSDO)
+        assert proxy.getTypedObject() is locDelegate.getReadOnlyProxy()
+        assert proxy.getTypedObject() is not typed.getTypedObject()
         typed.setField('Name', 'Grace')
         assert typed.getTypedObject().getName() == 'Grace'
         clone = typed.deepClone()
@@ -101,6 +109,16 @@ def test_late_materialization_and_variant_metadata():
         assert AIsSmartDataObjectDataTree.toData(variant, registry)['Nested'] == {'x': [None, 'a', 1]}
         assert variant.deepClone().getSchemaIdentity() == identity
         assert AIsVariantSmartDataObjects.fromData(identity, {'name': 'new'}, fresh).isTyped()
+        import pytest
+        with pytest.raises(ValueError):
+            AIsVariantSmartDataObjects.fromData(identity, {'unknown': 'invalid'}, fresh)
+        registry.register(OtherCustomerSDO)
+        with pytest.raises(ValueError):
+            AIsVariantSmartDataObjects.fromData(identity, {'name': 'new'}, fresh)
+        assert not variant.isTyped()
+        # A separate registry remains independent of the ambiguous registry.
+        registry = AIcSmartDataObjectBindingRegistry.builder().build()
+        registry.register(CustomerSDO)
         try: AIsVariantSmartDataObjects.materialize(variant, registry)
         except ValueError: pass
         else: raise AssertionError('Invalid materialization must fail')
@@ -124,8 +142,8 @@ def test_sibling_variant_identity_is_order_independent_and_transparent():
 
     @AIaSmartDataObjectImplementationBinding(readContracts=(Envelope,))
     class EnvelopeSDO(AIcTypedSmartDataObject, Envelope):
-        def __init__(self):
-            super().__init__()
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
             self._sdo_read_only_proxy = AIcSmartDataObjectProxy(self)
         def getSchemaId(self) -> str: return self.get_EffectiveField('SchemaId')
         def getSchemaVersion(self) -> int: return self.get_EffectiveField('SchemaVersion')
@@ -151,8 +169,8 @@ def test_graph_materialization():
     from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
     import pytest
 
+    @AIaDataObjectJsonSchema('test.graph', 1)
     class Graph(AIiDataObject):
-        __json_schema__ = AIaDataObjectJsonSchema('test.graph', 1)
         @AIaDataObjectField(dataFieldName='left')
         def getLeft(self) -> AIiVariantDataObject: ...
         @AIaDataObjectField(dataFieldName='right')
@@ -160,8 +178,8 @@ def test_graph_materialization():
 
     @AIaSmartDataObjectImplementationBinding(readContracts=(Graph,))
     class GraphSDO(AIcTypedSmartDataObject, Graph):
-        def __init__(self):
-            super().__init__()
+        def __init__(self, aMapping=None):
+            super().__init__(aMapping)
             self._sdo_read_only_proxy = AIcSmartDataObjectProxy(self)
         def getLeft(self) -> AIiVariantDataObject: return self.get_EffectiveField('Left')
         def getRight(self) -> AIiVariantDataObject: return self.get_EffectiveField('Right')
@@ -187,7 +205,28 @@ def test_graph_materialization():
         assert nested.getTypedObject().getLeft() is result
         assert nested.getTypedObject().getRight() is nested
         assert not root.isTyped() and root.getRawValue('left') is child
+        locData = AIsSmartDataObjectDataTree.toData(root, registry, _graph=True)
+        locDecoded = AIsVariantSmartDataObjects.fromData(identity, locData, registry)
+        assert locDecoded.getTypedObject().getLeft().getTypedObject().getLeft() is locDecoded
+        assert locDecoded.getTypedObject().getLeft() is locDecoded.getTypedObject().getRight()
         with pytest.raises(ValueError, match='Cyclic'):
             AIsSmartDataObjectDataTree.toData(result, registry)
     finally:
         AIsCategoryProviderDiscovery.set_registry(previous)
+
+
+def test_typed_variant_envelope():
+    import pytest
+    from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_factory import AIsSmartDataObjectFactory
+    registry = AIcSmartDataObjectBindingRegistry.builder().build()
+    registry.register(CustomerSDO)
+    fields = {'name': 'Ada'}
+    for identity in ({}, {'schemaId': 'test.customer', 'schemaVersion': 1}):
+        data = {'$algitesVariant': {'fields': fields, **identity}}
+        result = AIsSmartDataObjectFactory.fromData(Customer, data, registry)
+        assert isinstance(result, CustomerSDO)
+        assert result.getName() == 'Ada'
+    with pytest.raises(ValueError):
+        AIsSmartDataObjectFactory.fromData(Customer, {'$algitesVariant': {
+            'fields': fields, 'schemaId': 'test.other', 'schemaVersion': 1}}, registry)
+    assert fields == {'name': 'Ada'}

@@ -12,15 +12,15 @@ from .ais_json_text_format_profiles import AIsJsonTextFormatProfiles
 class AIcJsonSdoStringRendererFactory(AIiSdoStringRendererFactory):
     """Create an isolated JSON renderer configured with the supplied profile."""
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSdoStringRenderer]:
         """Identify the public renderer SPI."""
         return AIiSdoStringRenderer
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiSdoStringRendererFactoryContext]:
         """Identify the typed profile descriptor context."""
         return AIiSdoStringRendererFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiSdoStringRendererFactoryContext) -> AIiSdoStringRenderer:
         """Select the unique built-in profile defined by the category."""
         profiles = {
             'json-standard-1': AIsJsonTextFormatProfiles.JSON_STANDARD,

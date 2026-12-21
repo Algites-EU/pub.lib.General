@@ -111,29 +111,30 @@ def test_cpdiscovery_metadata_resolution_uses_one_cached_provider_per_factory():
 
     counts = {'create': 0, 'resolve': 0}
     class FormatMetadata:
-        def getFormatId(self): return 'TEST'
-        def getProviderId(self): return 'unit-test'
-    class Provider:
-        def getFormatId(self): return 'TEST'
-        def getProviderId(self): return 'unit-test'
-        def resolveMetadata(self, metadata):
+        def getFormatId(self) -> str: return 'TEST'
+        def getProviderId(self) -> str: return 'unit-test'
+    class Provider(AIiSmartDataObjectFormatBindingProvider):
+        def getFormatId(self) -> str: return 'TEST'
+        def getProviderId(self) -> str: return 'unit-test'
+        def resolveMetadata(self, aMetadata: object) -> object | None:
             counts['resolve'] += 1
-            assert len(metadata.getFields()) == 1
+            assert len(aMetadata.getFields()) == 1
             return FormatMetadata()
-        def createMarshaller(self): return None
-        def createUnmarshaller(self): return None
+        def createMarshaller(self) -> object: return None
+        def createUnmarshaller(self) -> object: return None
 
     @category_provider_factory(provider_id='unit-test', categories=('TEST',))
     class Factory(AIiSmartDataObjectFormatBindingProviderFactory):
         def __init__(self): self.provider = Provider()
-        def get_implementation_interface_type(self): return AIiSmartDataObjectFormatBindingProvider
-        def get_context_interface_type(self): return AIiCategoryProviderResolutionContext
-        def create_instance(self, category, context):
+        def get_implementation_interface_type(self) -> type[AIiSmartDataObjectFormatBindingProvider]: return AIiSmartDataObjectFormatBindingProvider
+        def get_context_interface_type(self) -> type[AIiCategoryProviderResolutionContext]: return AIiCategoryProviderResolutionContext
+        def create_instance(self, category: str, context: AIiCategoryProviderResolutionContext) -> AIiSmartDataObjectFormatBindingProvider:
             counts['create'] += 1
             assert category == 'TEST' and context is None
             return self.provider
 
     registry = AIcCategoryProviderRegistry()
+    Factory.validate_interface_contracts(aLocalNamespace=locals())
     factory = Factory()
     registry.register_factories('tests', (factory,))
     previous = AIsCategoryProviderDiscovery._registry

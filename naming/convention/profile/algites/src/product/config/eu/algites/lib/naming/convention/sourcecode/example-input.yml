@@ -2,10 +2,10 @@
 # $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/sourcecode/source-structure-name-conventions_1.yamldef.schema.json
 $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/sourcecode/source-structure-name-conventions_1.yamldef.schema.json
 StandardConventionsFile: standard-conventions.yml
-VersionConventions:
-  VersionConvention:
+VariableConventions:
+  VariableConvention:
     - name: example_major_minor_1
-      Regexp: (?<version>(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*))
+      Regexp: '(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*)'
 NameFragments:
   NameFragment:
     - name: input-schema-suffix_1
@@ -17,9 +17,11 @@ NameFragments:
     - name: schema-identifier_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
 NameCompositions:
   NameComposition:
     - name: example-input-stem_1
@@ -51,13 +53,15 @@ NameCompositions:
             Content:
               Value: --
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: example_major_minor_1
+              NameConvention:
+                Name: version
+                Convention: example_major_minor_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: example-input_1
+      - name: example-input-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:

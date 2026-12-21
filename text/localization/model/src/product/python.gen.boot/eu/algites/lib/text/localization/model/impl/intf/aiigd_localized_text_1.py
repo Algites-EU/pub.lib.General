@@ -24,7 +24,7 @@ TVariantsListItem = TypeVar('TVariantsListItem', bound='AIigdLocalizedTextVarian
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.text.localization.model.localized-text', schema_version=1, schema_url='https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/text/localization/model/localized-text_1.jsondef.schema.json', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.text.localization.model.localized-text', schema_version=1, schema_url='https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/text/localization/model/localized-text_1.yamldef.schema.json', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd', namespace_local_name='LocalizedText')
-class AIigdLocalizedText_1(AIigLocalizedText_1, AIiTypedSmartDataObject, Generic[TVariantsListItem]):
+class AIigdLocalizedText_1(AIigLocalizedText_1, AIiTypedSmartDataObject, Generic[TVariantsListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigLocalizedText_1, '__field_labels__', {}),
         'ResourceKey': AIaFieldLabel(label='Resource key', roleCode='field.name', labels=()),

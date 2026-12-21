@@ -1,5 +1,8 @@
 package eu.algites.lib.common.enums;
 
+import eu.algites.lib.common.object.serialization.AIiTextuallySerializable;
+import eu.algites.lib.common.object.serialization.AIsTextualSerializationUtils;
+
 /**
  * <p>
  * Title: {@link AIiEnumItem}
@@ -18,7 +21,12 @@ package eu.algites.lib.common.enums;
  * @author linhart1
  * @date 20.01.26 6:58
  */
-public interface AIiEnumItem<CT> {
+public interface AIiEnumItem<CT> extends AIiTextuallySerializable {
+	@Override
+	default String toSerializedText() {
+		return AIsTextualSerializationUtils.toSerializedText(code());
+	}
+
 	/**
 	 * Gets the code of the enum. It is the value, used for writing into databases
 	 * or configuration files, the final code how the enum item is presented

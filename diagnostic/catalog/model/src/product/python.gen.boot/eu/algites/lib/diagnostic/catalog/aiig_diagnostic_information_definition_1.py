@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -31,7 +32,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.diagnostic.catalog.diagnostic-catalog#/$defs/DiagnosticInformationDefinition', schema_version=1)
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.diagnostic.catalog.diagnostic-catalog#/$defs/DiagnosticInformationDefinition', schema_version=1)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DiagnosticInformationDefinition')
-class AIigDiagnosticInformationDefinition_1(AIiDataObject):
+class AIigDiagnosticInformationDefinition_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for DiagnosticInformationDefinition."""
 
 
@@ -44,18 +45,30 @@ class AIigDiagnosticInformationDefinition_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___ID = 'Id'
-        FIELD_NAME___MESSAGE = 'Message'
-        FIELD_NAME___HINT = 'Hint'
-        FIELD_NAME___PARAMETERS = 'Parameters'
-        FIELD_NAME___DOCUMENTATION_URL = 'DocumentationUrl'
-        FIELD_NAME___LIFECYCLE_STATUS = 'LifecycleStatus'
-        FIELD_NAME___INTRODUCED_IN_VERSION = 'IntroducedInVersion'
-        FIELD_NAME___DEPRECATED_IN_VERSION = 'DeprecatedInVersion'
-        FIELD_NAME___RETIRED_IN_VERSION = 'RetiredInVersion'
-        FIELD_NAME___NOTICE = 'Notice'
-        FIELD_NAME___REPLACED_BY_DEFINITION_IDS = 'ReplacedByDefinitionIds'
-        FIELD_NAME___SYMBOLIC_NAME = 'SymbolicName'
+        DATA_FIELD_NAME___ID = 'Id'
+        SEMANTIC_FIELD_NAME___ID = 'Id'
+        DATA_FIELD_NAME___MESSAGE = 'Message'
+        SEMANTIC_FIELD_NAME___MESSAGE = 'Message'
+        DATA_FIELD_NAME___HINT = 'Hint'
+        SEMANTIC_FIELD_NAME___HINT = 'Hint'
+        DATA_FIELD_NAME___PARAMETERS = 'Parameters'
+        SEMANTIC_FIELD_NAME___PARAMETERS_LIST = 'ParametersList'
+        DATA_FIELD_NAME___DOCUMENTATION_URL = 'DocumentationUrl'
+        SEMANTIC_FIELD_NAME___DOCUMENTATION_URL = 'DocumentationUrl'
+        DATA_FIELD_NAME___LIFECYCLE_STATUS = 'LifecycleStatus'
+        SEMANTIC_FIELD_NAME___LIFECYCLE_STATUS = 'LifecycleStatus'
+        DATA_FIELD_NAME___INTRODUCED_IN_VERSION = 'IntroducedInVersion'
+        SEMANTIC_FIELD_NAME___INTRODUCED_IN_VERSION = 'IntroducedInVersion'
+        DATA_FIELD_NAME___DEPRECATED_IN_VERSION = 'DeprecatedInVersion'
+        SEMANTIC_FIELD_NAME___DEPRECATED_IN_VERSION = 'DeprecatedInVersion'
+        DATA_FIELD_NAME___RETIRED_IN_VERSION = 'RetiredInVersion'
+        SEMANTIC_FIELD_NAME___RETIRED_IN_VERSION = 'RetiredInVersion'
+        DATA_FIELD_NAME___NOTICE = 'Notice'
+        SEMANTIC_FIELD_NAME___NOTICE = 'Notice'
+        DATA_FIELD_NAME___REPLACED_BY_DEFINITION_IDS = 'ReplacedByDefinitionIds'
+        SEMANTIC_FIELD_NAME___REPLACED_BY_DEFINITION_IDS_LIST = 'ReplacedByDefinitionIdsList'
+        DATA_FIELD_NAME___SYMBOLIC_NAME = 'SymbolicName'
+        SEMANTIC_FIELD_NAME___SYMBOLIC_NAME = 'SymbolicName'
 
     @AIaDataObjectFieldStringConstraints(min_length=1)
     @AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='Id', value_kind=AInXmlValueKind.ELEMENT)
@@ -147,4 +160,3 @@ class AIigDiagnosticInformationDefinition_1(AIiDataObject):
     def getSymbolicName(self) -> str:
         """Return Canonical field SymbolicName. (optional, cardinality 0..1)."""
         raise NotImplementedError
-

@@ -6,6 +6,6 @@ import eu.algites.lib.data.dataobject.AIiVariantDataObject;
 public interface AIiVariantSmartDataObject extends AIiSmartDataObject, AIiVariantDataObject {
     void setField(String aName, Object aValue);
     void unsetField(String aName);
-    AIiTypedSmartDataObject getTypedObject();
+    @Override AIiTypedSmartDataObject getTypedObject();
     AIiVariantDataObject getReadOnlyProxy();
 }

@@ -1,0 +1,131 @@
+$schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/sourcecode/source-structure-name-conventions_1.yamldef.schema.json
+StandardConventionsFile: standard-conventions.yml
+NameCompositions:
+  NameComposition:
+  - name: standard-uri-path-component_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaPath
+            Regexp: '[^/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: /
+  - name: standard-urn-path-component_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaPath
+            Regexp: '[^:.?#/\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaPathSeparator
+            Regexp: '[:.]'
+  - name: standard-url-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriScheme
+            Regexp: '(?![uU][rR][nN]:)[a-zA-Z][a-zA-Z0-9+.-]*'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: '://'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriEmptyAuthoritySeparator
+            Regexp: '/?'
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-path-component_1
+        MultiValueContent:
+          MinOccurrences: 0
+          MaxOccurrences: unbounded
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+  - name: standard-urn-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriScheme
+            Regexp: '[uU][rR][nN]'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ':'
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-path-component_1
+        MultiValueContent:
+          MinOccurrences: 0
+          MaxOccurrences: unbounded
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+  - name: standard-plain-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaPath
+            Regexp: '[^/]+'
+            MultiValueContent:
+              MinOccurrences: 0
+              MaxOccurrences: 0
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:/?#\s]+'
+  - name: standard-schema-identity_1-composition
+    Choice:
+    - Ref: standard-url-schema-identity_1-composition
+    - Ref: standard-urn-schema-identity_1-composition
+    - Ref: standard-plain-schema-identity_1-composition
+SourceStructureNameConventions:
+  NameConventions:
+    NameConvention:
+    - name: standard-url-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - kind: schema_identity
+          Value: standard-url-schema-identity_1-composition
+    - name: standard-urn-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - kind: schema_identity
+          Value: standard-urn-schema-identity_1-composition
+    - name: standard-plain-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - kind: schema_identity
+          Value: standard-plain-schema-identity_1-composition
+    - name: standard-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - kind: schema_identity
+          Value: standard-schema-identity_1-composition

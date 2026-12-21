@@ -7,5 +7,5 @@ from .aii_smart_data_object_format_binding_provider import AIiSmartDataObjectFor
 
 class AIiSmartDataObjectFormatBindingProviderFactory(
         AIiCategoryProviderFactory[AIiSmartDataObjectFormatBindingProvider,
-                                    AIiCategoryProviderResolutionContext], ABC):
+                                    AIiCategoryProviderResolutionContext], ABC, abstract=True):
     """Resolve a format-specific, reusable metadata/codec provider by category."""

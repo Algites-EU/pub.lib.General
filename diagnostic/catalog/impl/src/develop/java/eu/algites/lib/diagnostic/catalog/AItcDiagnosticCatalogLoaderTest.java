@@ -12,9 +12,9 @@ public final class AItcDiagnosticCatalogLoaderTest {
             Files.writeString(locFile, "Id: test\nDefinitions:\n  - Id: example\n    LifecycleStatus: ACTIVE\n    Notice: Historical context\n    ReplacedByDefinitionIds: [test-000002]\n    Message: 'Value {count}'\n    Parameters:\n      - Id: count\n        Type: INTEGER\n");
             var locCatalog = AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "test");
             assertEquals(locCatalog.create("example", Map.of("count", 10)).message(), "Value 10");
-            expectThrows(IllegalArgumentException.class, () -> AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "wrong"));
+            assertMissing(AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "wrong"), "wrong");
             Files.writeString(locFile, "Id: test\nId: test\n");
-            expectThrows(IllegalArgumentException.class, () -> AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "test"));
+            assertMissing(AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "test"), "test");
         } finally { Files.deleteIfExists(locFile); }
     }
     @Test public void lifecycleStatusRequiredAndPrefixWarningNonFatal() throws Exception {
@@ -27,9 +27,19 @@ public final class AItcDiagnosticCatalogLoaderTest {
             }
             for (var locStatus : new String[] {"", "    LifecycleStatus: UNKNOWN\n"}) {
                 Files.writeString(locFile, "Id: test\nDefinitions:\n  - Id: test-000001\n    Message: Hello\n" + locStatus);
-                expectThrows(IllegalArgumentException.class, () -> AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "test"));
+                assertMissing(AIsDiagnosticCatalogLoader.load(locFile.toUri().toURL(), "test"), "test");
             }
         } finally { Files.deleteIfExists(locFile); }
+    }
+
+    private static void assertMissing(AIiDiagnosticCatalog aCatalog, String aCategory) {
+        assertTrue(aCatalog.getDefinitions().isEmpty());
+        var locInfo = aCatalog.create("missing", Map.of("count", 10));
+        assertEquals(locInfo.message(), "*** catalog " + aCategory + " does not contain the diagnostic item definition for code missing ***");
+        assertEquals(locInfo.parameters(), Map.of("count", 10));
+    }
+    @Test public void missingResource() {
+        assertMissing(AIsDiagnosticCatalogLoader.load(null, "test"), "test");
     }
 
     @Test public void modelLifecycleMetadata() {

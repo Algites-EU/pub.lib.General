@@ -33,7 +33,7 @@ def _node_kind(source):
         return value, 'set'
     return value, None
 
-_NS = 'urn:algites:smartdataobject:diagnostics:1'
+_NS = 'https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/diagnostics_1.xsd'
 ET.register_namespace('sdo', _NS)
 
 
@@ -62,7 +62,7 @@ class AIcXmlSdoStringRenderer(AIiSdoStringRenderer):
             raise ValueError('XML diagnostic renderer requires xml-diagnostic-1 profile')
         self._profile = aProfile
 
-    def render(self, aObject, aValueMode, aReferenceMode):
+    def render(self, aObject: 'AIiSmartDataObject', aValueMode: 'AInSdoFieldValueLoadingMode', aReferenceMode: 'AInTextOutputObjectReferenceMode') -> str:
         """Emit a parseable, identity-aware XML document without SDO writes."""
         if aObject is None or aValueMode is None or aReferenceMode is None:
             raise TypeError('Object, value mode and reference mode are required')

@@ -48,7 +48,7 @@ class AIcJsonSdoStringRenderer(AIiSdoStringRenderer):
             return value, 'list'
         return value, None
 
-    def render(self, aObject, aValueMode, aReferenceMode) -> str:
+    def render(self, aObject: 'AIiSmartDataObject', aValueMode: 'AInSdoFieldValueLoadingMode', aReferenceMode: 'AInTextOutputObjectReferenceMode') -> str:
         """Return valid JSON; fail explicitly for unsupported modes and cycles."""
         if aObject is None or aValueMode is None or aReferenceMode is None:
             raise TypeError('Object, value mode and reference mode are required')

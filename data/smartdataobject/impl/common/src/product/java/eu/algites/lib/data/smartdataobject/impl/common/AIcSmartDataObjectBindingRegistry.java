@@ -1,5 +1,6 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+import eu.algites.lib.common.techbase.AIsGenericTypeUtils;
 import eu.algites.lib.data.dataobject.AIiDataObject;
 import eu.algites.lib.data.dataobject.AIcdDataObjectSchemaIdentity;
 
@@ -167,6 +168,12 @@ public final class AIcSmartDataObjectBindingRegistry implements AIiSmartDataObje
                 }
             }
             List<AIiSmartDataObjectBinding> locCandidates = byReadContract.getOrDefault(aReadContract, List.of());
+            // Mutable contracts may be exposed by nested getters without being indexed as read contracts.
+            if (locCandidates.isEmpty()) {
+                locCandidates = bindings.values().stream()
+                        .filter(aBinding -> aReadContract.isAssignableFrom(aBinding.getImplementationClass()))
+                        .toList();
+            }
             if (locCandidates.isEmpty())
                 throw new IllegalArgumentException("No registered implementation for " + aReadContract.getName());
             List<AIiSmartDataObjectBinding> locPrimary = locCandidates.stream()
@@ -290,37 +297,13 @@ public final class AIcSmartDataObjectBindingRegistry implements AIiSmartDataObje
         }
 
         private static boolean isSdoValued(Type aType) {
-            if (aType instanceof Class<?> locClass) return AIiDataObject.class.isAssignableFrom(locClass);
-            if (aType instanceof ParameterizedType locParameterization) {
-                for (Type locArg : locParameterization.getActualTypeArguments()) {
-                    if (isSdoValued(locArg)) return true;
-                }
-            }
-            if (aType instanceof java.lang.reflect.WildcardType locWildcard) {
-                for (Type locBound : locWildcard.getUpperBounds()) {
-                    if (isSdoValued(locBound)) return true;
-                }
-            }
-            return false;
+            return AIsGenericTypeUtils.findClass(aType, AIiDataObject.class::isAssignableFrom) != null;
         }
 
         private static boolean compatibleWithField(Type aFieldType,
                 Class<? extends AIcSmartDataObject> aImplementation) {
-            if (aFieldType instanceof Class<?> locClass) {
-                return AIiDataObject.class.isAssignableFrom(locClass) &&
-                        locClass.isAssignableFrom(aImplementation);
-            }
-            if (aFieldType instanceof ParameterizedType locGeneric) {
-                for (Type locArg : locGeneric.getActualTypeArguments()) {
-                    if (compatibleWithField(locArg, aImplementation)) return true;
-                }
-            }
-            if (aFieldType instanceof java.lang.reflect.WildcardType locWildcard) {
-                for (Type locBound : locWildcard.getUpperBounds()) {
-                    if (compatibleWithField(locBound, aImplementation)) return true;
-                }
-            }
-            return false;
+            return AIsGenericTypeUtils.findClass(aFieldType, c ->
+                    AIiDataObject.class.isAssignableFrom(c) && c.isAssignableFrom(aImplementation)) != null;
         }
     }
 

@@ -18,46 +18,46 @@ from eu.algites.lib.naming.convention.aiig_version_convention_1 import AIigVersi
 class AIcgdVersionConvention_1(AIcTypedSmartDataObject, AIigdVersionConvention_1):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getRegexp(self):
+    def getRegexp(self) -> str:
         return self.get_EffectiveField('Regexp')
 
-    def setRegexp(self, a_value):
+    def setRegexp(self, a_value: object) -> None:
         self.set_RawField('Regexp', a_value)
 
-    def _getRaw_Regexp(self):
+    def _getRaw_Regexp(self) -> object:
         return self.get_RawField('Regexp')
 
-    def _isPresent_Regexp(self):
+    def _isPresent_Regexp(self) -> bool:
         return self.isPresent_Field('Regexp')
 
-    def _unset_Regexp(self):
+    def _unset_Regexp(self) -> None:
         self.unset_Field('Regexp')
 
-    def _setEmpty_Regexp(self):
+    def _setEmpty_Regexp(self) -> None:
         self.set_EmptyField('Regexp')
 
-    def _isEmpty_Regexp(self):
+    def _isEmpty_Regexp(self) -> bool:
         return self.isEmpty_Field('Regexp')
 
-    def getName(self):
+    def getName(self) -> str:
         return self.get_EffectiveField('Name')
 
-    def setName(self, a_value):
+    def setName(self, a_value: object) -> None:
         self.set_RawField('Name', a_value)
 
-    def _getRaw_Name(self):
+    def _getRaw_Name(self) -> object:
         return self.get_RawField('Name')
 
-    def _isPresent_Name(self):
+    def _isPresent_Name(self) -> bool:
         return self.isPresent_Field('Name')
 
-    def _unset_Name(self):
+    def _unset_Name(self) -> None:
         self.unset_Field('Name')
 
-    def _setEmpty_Name(self):
+    def _setEmpty_Name(self) -> None:
         self.set_EmptyField('Name')
 
-    def _isEmpty_Name(self):
+    def _isEmpty_Name(self) -> bool:
         return self.isEmpty_Field('Name')
 
     def __init__(self, aMapping=None):
@@ -75,10 +75,10 @@ class AIcgdVersionConvention_1(AIcTypedSmartDataObject, AIigdVersionConvention_1
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getRegexp(self):
+        def getRegexp(self) -> str:
             """Return a non-mutating read-only view of Regexp."""
             return self._getReadOnlyEffectiveField('Regexp')
 
-        def getName(self):
+        def getName(self) -> str:
             """Return a non-mutating read-only view of Name."""
             return self._getReadOnlyEffectiveField('Name')

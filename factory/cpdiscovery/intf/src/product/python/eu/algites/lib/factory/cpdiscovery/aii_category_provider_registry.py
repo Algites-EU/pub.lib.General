@@ -1,17 +1,19 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
+from .aii_category_provider_factory import AIiCategoryProviderFactory
 from .aii_category_provider_factory_metadata import AIiCategoryProviderFactoryMetadata
 
 
-class AIiCategoryProviderRegistry(ABC):
+class AIiCategoryProviderRegistry(ABC, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     @abstractmethod
     def get_instance(self, factory_type: type, category: str, context: Any,
                      provider_id: str | None = None) -> Any: ...
 
     @abstractmethod
     def find_factory(self, factory_type: type, category: str,
-                     provider_ids: tuple[str, ...] | list[str] | None = None) -> Any | None:
+                     provider_ids: tuple[str, ...] | list[str] | None = None) -> AIiCategoryProviderFactory | None:
         """Return a matching factory or None, trying provider IDs in order."""
 
     @abstractmethod

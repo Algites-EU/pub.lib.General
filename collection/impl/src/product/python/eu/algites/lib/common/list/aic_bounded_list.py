@@ -1,8 +1,10 @@
 from __future__ import annotations
+from typing import Self
 from collections.abc import Iterable, MutableSequence, Callable
 from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
 from eu.algites.lib.common.object.change.aic_prepared_change import AIcPreparedChange
 from .aicd_list_change_event import AIcdListChangeEvent
+from eu.algites.lib.common.object.cloning.aii_deep_clone_context import AIiDeepCloneContext
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
 from eu.algites.lib.common.interval.ais_interval_utils import AIsIntervalUtils
@@ -44,14 +46,14 @@ class AIcBoundedList(AIiBoundedList[T], AIiDeeplyCloneable["AIcBoundedList[T]"])
     def removeChangeListener(self, listener) -> None:
         self._change_listeners_manager.removeChangeListener(listener)
 
-    def clone(self):
+    def clone(self) -> Self:
         """Create independent list storage with the original element references."""
         cloned = AIsDeepCloneUtils.checkedClone(self,
                                                 type(self)(self._min_size, self._max_size, self._policy))
         cloned._values[:] = self._values
         return cloned
 
-    def deepCloneWithContext(self, aContext):
+    def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Self:
         """Graph-aware clone preserving aliases and cardinality constraints."""
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None:

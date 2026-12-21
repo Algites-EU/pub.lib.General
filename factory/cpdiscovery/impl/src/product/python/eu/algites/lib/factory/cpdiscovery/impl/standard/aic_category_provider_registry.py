@@ -5,6 +5,8 @@ from eu.algites.lib.factory.cpdiscovery.aii_category_provider_factory_metadata i
 from eu.algites.lib.factory.cpdiscovery.impl.standard.aicd_category_provider_factory_metadata import AIcdCategoryProviderFactoryMetadata
 from inspect import isabstract
 from importlib import metadata
+import json
+import os
 from threading import RLock
 from types import MappingProxyType
 from typing import Any
@@ -57,11 +59,17 @@ class AIcCategoryProviderRegistry(AIiCategoryProviderRegistry):
 
     def register_entry_point_factories(self) -> None:
         factories = []
-        for entry in metadata.entry_points().select(group=self.ENTRY_POINT_GROUP):
+        locScope = os.environ.get("ALGITES_CODEGEN_PROVIDER_PATHS")
+        locDistributions = list(metadata.distributions(path=json.loads(locScope))) if locScope is not None else list(metadata.distributions())
+        locEntries = (metadata.entry_points().select(group=self.ENTRY_POINT_GROUP)
+                      if locScope is None else
+                      (locEntry for locDist in locDistributions for locEntry in locDist.entry_points
+                       if locEntry.group == self.ENTRY_POINT_GROUP))
+        for entry in locEntries:
             klass = entry.load()
             factories.append(klass())
         defaults = {}
-        for dist in metadata.distributions():
+        for dist in locDistributions:
             text = dist.read_text(self.DEFAULTS_METADATA_FILENAME)
             if text:
                 for line in text.splitlines():
@@ -169,6 +177,8 @@ class AIcCategoryProviderRegistry(AIiCategoryProviderRegistry):
                 defaults[key] = value
             for factory in items:
                 cls = type(factory)
+                if AIiCategoryProviderFactory not in cls.__mro__:
+                    raise AIxCategoryProviderDiscoveryException(f'Non-nominal factory: {cls}')
                 if cls in seen_classes:
                     continue
                 seen_classes.add(cls)

@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigNameFragments_1."""
 from __future__ import annotations
+from eu.algites.lib.naming.convention.aiig_name_fragment_1 import AIigNameFragment_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -29,10 +30,10 @@ class AIcgdNameFragments_1(AIcTypedSmartDataObject, AIigdNameFragments_1['AIigdN
     def _getRaw_NameFragmentList(self) -> AIiMultiMappedList[AIigdNameFragment_1]:
         return self.get_RawField('NameFragmentList')
 
-    def _isPresent_NameFragmentList(self):
+    def _isPresent_NameFragmentList(self) -> bool:
         return self.isPresent_Field('NameFragmentList')
 
-    def _unset_NameFragmentList(self):
+    def _unset_NameFragmentList(self) -> None:
         self.unset_Field('NameFragmentList')
 
     def __init__(self, aMapping=None):
@@ -50,6 +51,6 @@ class AIcgdNameFragments_1(AIcTypedSmartDataObject, AIigdNameFragments_1['AIigdN
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getNameFragmentList(self):
+        def getNameFragmentList(self) -> AIiMultiMappedList[AIigNameFragment_1]:
             """Return a non-mutating read-only view of NameFragmentList."""
             return self._getReadOnlyCollectionField('NameFragmentList', True)

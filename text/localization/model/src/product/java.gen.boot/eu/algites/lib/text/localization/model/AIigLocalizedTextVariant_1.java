@@ -13,9 +13,11 @@ public interface AIigLocalizedTextVariant_1 extends eu.algites.lib.data.dataobje
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Language. */
-        String FIELD_NAME___LANGUAGE = "Language";
+        String DATA_FIELD_NAME___LANGUAGE = "Language";
+        String SEMANTIC_FIELD_NAME___LANGUAGE = "Language";
         /** Source identifier Text. */
-        String FIELD_NAME___TEXT = "Text";
+        String DATA_FIELD_NAME___TEXT = "Text";
+        String SEMANTIC_FIELD_NAME___TEXT = "Text";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd", namespaceLocalName = "Language", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

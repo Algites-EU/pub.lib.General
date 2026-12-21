@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import Any
 
 from enum import Enum
+from eu.algites.lib.common.techbase.aic_abstract_enum_meta import AIcAbstractEnumMeta
+from eu.algites.lib.common.enums.aii_enum_item import AIiEnumItem
 
 
 class CONST:
@@ -40,7 +42,7 @@ class CONST:
     ENUM_ITEM_CODE___MERGE_BY_INDEX = 'merge_by_index'
 
 
-class AIngListMergeStrategy_1(str, Enum):
+class AIngListMergeStrategy_1(AIiEnumItem, str, Enum, metaclass=AIcAbstractEnumMeta):
     """Controls membership of a list when merging incoming items.
 
     Canonical identity: eu.algites.lib.common.object.merging.list-merge-strategy; version: 1.

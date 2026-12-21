@@ -13,9 +13,8 @@ Defs Codegen does not invent an untyped `Map<String,Object>` or
 `dict[str, Any]` getter. Explicit `additionalProperties: true` cannot
 provide a typed public API without a concrete value schema.
 
-The `$defs` collection structures (`IdentifierConventions`,
-`VersionConventions`, `NameFragments`, `NameCompositions`) mirror XSD:
-objects contain named `IdentifierConvention`, `VersionConvention`,
+The `$defs` collection structures (`VariableConventions`, `NameFragments`, `NameCompositions`) mirror XSD:
+objects contain named `VariableConvention`,
 `NameFragment`, or `NameComposition` lists with a mandatory `name` per item.
 Dynamically keyed maps are not a published input format. Java and Python
 catalog readers build an internal `name` index, reject duplicate names,
@@ -27,8 +26,15 @@ matching XMLDEFS `xs:element` references the corresponding named
 The formerly inline `NameFragmentsSegmentValue` alternative is now the named
 `NameFragmentsSegmentValueContent` choice under a required outer `Content`
 element/property; `NameRegexp` also has its own named type. An example YAML
-segment is `NameFragmentsSegmentValue: {Kind: identifier, Content:
-{Convention: upper_camel_case_1}}` (shown compactly for readability).
+segment is `NameFragmentsSegmentValue: {Kind: variable, Content:
+{NameConvention: {Name: identifier, Convention: upper_camel_case_1}}}` (shown compactly for readability).
+
+## Naming component values
+
+The handwritten public `AIiNameComponentValue` contract and its two immutable
+variants represent scalar and ordered multiple captures. See
+[Naming compositions](../NAMING-COMPOSITIONS.md#typed-naming-component-values)
+for API semantics and migration examples.
 
 ## Temporary naming bootstrap ABI (`*.gen.boot`)
 

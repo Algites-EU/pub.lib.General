@@ -23,9 +23,11 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: generated-interface-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -69,7 +71,7 @@ NameCompositions:
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: example-output_1
+      - name: example-output-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:

@@ -7,6 +7,7 @@ import eu.algites.lib.common.list.AIiBoundedList;
 import eu.algites.lib.common.list.AIiMultiMappedList;
 import eu.algites.lib.common.list.AIcBoundedList;
 import eu.algites.lib.common.list.AIcReadOnlyBoundedList;
+import java.lang.reflect.Method;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.ParameterizedType;
@@ -82,9 +83,24 @@ public final class AIsSmartDataObjectFactory {
     private static AIcSmartDataObject materialize(AIiSmartDataObjectBinding binding,
             Map<String, ?> data, AIiSmartDataObjectBindingRegistry registry,
             IdentityHashMap<Object, Object> visited) {
-        Object existing = visited.get(data);
-        if (existing != null) return (AIcSmartDataObject) existing;
-        AIcSmartDataObject result = create(binding.getImplementationClass());
+        var original = data;
+        var decoded = AIsVariantSmartDataObjects.unwrap(null, data);
+        data = decoded.fields();
+        var cls = binding.getImplementationClass();
+        if (decoded.identity() != null && registry.getBindingsForSchema(decoded.identity()).stream()
+                .noneMatch(candidate -> candidate.getImplementationClass().equals(cls)))
+            throw new IllegalArgumentException("Variant schema identity incompatible with target binding");
+        Object existing = visited.get(original);
+        if (existing == null) existing = visited.get(data);
+        if (existing != null) {
+            if (!cls.isInstance(existing))
+                throw new IllegalArgumentException("Incompatible graph target contracts");
+            visited.put(original, existing);
+            visited.put(data, existing);
+            return (AIcSmartDataObject) existing;
+        }
+        AIcSmartDataObject result = create(cls);
+        visited.put(original, result);
         visited.put(data, result);
         return populate(binding, data, registry, visited, result);
     }
@@ -187,11 +203,14 @@ public final class AIsSmartDataObjectFactory {
         }
     }
 
-    private static Object convert(Object value, Type required, AIiSmartDataObjectBinding owner,
+    // Shared with incremental semantic-path assignment; preserves factory scalar conversion rules.
+    static Object convert(Object value, Type required, AIiSmartDataObjectBinding owner,
             String field, AIiSmartDataObjectBindingRegistry registry,
             IdentityHashMap<Object, Object> visited) {
         if (required == eu.algites.lib.data.dataobject.AIiVariantValue.class) {
             if (value instanceof eu.algites.lib.data.dataobject.AIiVariantValue) return value;
+            if (value instanceof eu.algites.lib.data.dataobject.AIiVariantDataObject locObject)
+                return new eu.algites.lib.data.dataobject.AIiVariantValue.ObjectValue(locObject);
             if (value instanceof Map<?, ?> locMap) return new eu.algites.lib.data.dataobject.AIiVariantValue.ObjectValue(
                 (eu.algites.lib.data.dataobject.AIiVariantDataObject) convert(locMap, eu.algites.lib.data.dataobject.AIiVariantDataObject.class, owner, field, registry, visited));
             if (value instanceof List<?> locList) {
@@ -212,6 +231,37 @@ public final class AIsSmartDataObjectFactory {
         }
         if (required instanceof ParameterizedType parameterized) {
             Type raw = parameterized.getRawType();
+            if (raw instanceof Class<?> cls && AIiMultiMappedList.class.isAssignableFrom(cls) && value instanceof Map<?, ?> values) {
+                Type item = parameterized.getActualTypeArguments()[0];
+                if (item instanceof WildcardType wildcard) item = wildcard.getUpperBounds()[0];
+                if (!(item instanceof Class<?> contract) || !AIiDataObject.class.isAssignableFrom(contract))
+                    throw new IllegalArgumentException("Invalid indexed map item type: " + item);
+                var binding = registry.resolveBinding(contract.asSubclass(AIiDataObject.class), owner, field);
+                var implementation = binding.getImplementationClass();
+                var key = AIsSdoSyntheticMapAccess.find(implementation, AIaSdoSyntheticMapAccessor.Role.KEY);
+                var val = AIsSdoSyntheticMapAccess.find(implementation, AIaSdoSyntheticMapAccessor.Role.VALUE);
+                if (key == null) throw new IllegalArgumentException("Map representation requires a synthetic key: " + field);
+                List<Object> result = new ArrayList<>();
+                for (var entry : values.entrySet()) {
+                    Object decodedKey = convert(entry.getKey(), key.getGenericReturnType(), binding, field, registry, visited);
+                    try {
+                        if (val != null) {
+                            Method declaration = contract.getMethod(val.getName());
+                            Object decodedValue = convertSyntheticValue(entry.getValue(), declaration, binding, field, registry, visited);
+                            result.add(implementation.getConstructor(key.getReturnType(), val.getReturnType()).newInstance(decodedKey, decodedValue));
+                        } else {
+                            if (!(entry.getValue() instanceof Map<?, ?> payload))
+                                throw new IllegalArgumentException("Expected indexed object value: " + field);
+                            @SuppressWarnings("unchecked") Map<String, ?> fields = (Map<String, ?>) payload;
+                            var instance = implementation.getConstructor(key.getReturnType()).newInstance(decodedKey);
+                            result.add(populate(binding, fields, registry, visited, instance));
+                        }
+                    } catch (ReflectiveOperationException error) {
+                        throw new IllegalArgumentException("Cannot construct indexed map entry: " + field, error);
+                    }
+                }
+                return result;
+            }
             if (raw instanceof Class<?> cls && Collection.class.isAssignableFrom(cls) && value instanceof List<?> values) {
                 Object existing = visited.get(value);
                 if (existing != null) return existing;
@@ -324,6 +374,43 @@ public final class AIsSmartDataObjectFactory {
         }
         throw new IllegalArgumentException("Value of type " + value.getClass().getName()
                 + " cannot be converted to " + cls.getName() + " at " + field);
+    }
+
+    /** Materialize the virtual collection using the same bounds and named indexes as a real field. */
+    private static Object convertSyntheticValue(Object aValue, Method aGetter, AIiSmartDataObjectBinding aOwner,
+            String aField, AIiSmartDataObjectBindingRegistry aRegistry, IdentityHashMap<Object, Object> aVisited) {
+        if (aGetter.getReturnType() == eu.algites.lib.common.scalar.AIiVariantScalar.class)
+            return eu.algites.lib.common.scalar.AIiVariantScalar.fromValue(aValue);
+        Object decoded = convert(aValue, aGetter.getGenericReturnType(), aOwner, aField, aRegistry, aVisited);
+        Class<?> raw = aGetter.getReturnType();
+        if (!AIiBoundedList.class.isAssignableFrom(raw)
+                && !eu.algites.lib.common.set.AIiBoundedSet.class.isAssignableFrom(raw)) return decoded;
+        if (!(decoded instanceof List<?> items))
+            throw new IllegalArgumentException("Expected collection-valued map entry: " + aField);
+        var bounds = aGetter.getAnnotation(eu.algites.lib.data.dataobject.AIaDataObjectFieldListConstraints.class);
+        Integer min = bounds == null || bounds.minItems() < 0 ? null : bounds.minItems();
+        Integer max = bounds == null || bounds.maxItems() < 0 ? null : bounds.maxItems();
+        if ((min != null && items.size() < min) || (max != null && items.size() > max))
+            throw new IllegalArgumentException("Indexed-map value cardinality constraint violated: " + aField);
+        List<eu.algites.lib.common.list.AIiKeyDefinition<Object, ?>> keys = new ArrayList<>();
+        for (var key : aGetter.getAnnotationsByType(eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition.class))
+            keys.add(new AIcSdoResolvedKeyDefinition(key.name(), key.fields(), key.required()));
+        if (eu.algites.lib.common.set.AIiBoundedSet.class.isAssignableFrom(raw)) {
+            var result = eu.algites.lib.common.set.AIiMultiMappedSet.class.isAssignableFrom(raw)
+                    ? new eu.algites.lib.common.set.AIcMultiMappedSet<Object>(min, max,
+                        eu.algites.lib.common.list.AInBoundsMutationPolicy.PREVENT_WORSENING, keys.isEmpty(), keys)
+                    : new eu.algites.lib.common.set.AIcBoundedSet<Object>(min, max);
+            if (java.util.stream.IntStream.range(0, items.size()).anyMatch(i -> items.subList(0, i).contains(items.get(i))))
+                throw new IllegalArgumentException("Duplicate indexed-map set value: " + aField);
+            result.addAll(items);
+            return result;
+        }
+        AIiBoundedList<Object> result = AIiMultiMappedList.class.isAssignableFrom(raw)
+                ? new eu.algites.lib.common.list.AIcMultiMappedList<>(min, max,
+                    eu.algites.lib.common.list.AInBoundsMutationPolicy.PREVENT_WORSENING, keys.isEmpty(), keys)
+                : new AIcBoundedList<>(min, max);
+        result.addAll(items);
+        return result;
     }
 
     /** Constructs an independent bounded collection for an immutable variant. */

@@ -1,0 +1,26 @@
+Id: ALG-LIB-NAM-FTL
+Definitions:
+- Id: ALG-LIB-NAM-FTL-00001
+  SymbolicName: INVALID_NORMALIZED_SEGMENT
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid normalized segment of kind ''{segmentKind}'' in ''{compositionId}'': {internalRepresentation}.'
+  Hint: Report an internal naming normalization error.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: segmentKind
+    Type: STRING
+  - Id: internalRepresentation
+    Type: STRING
+- Id: ALG-LIB-NAM-FTL-00002
+  SymbolicName: EXPECTED_CAPTURE_NOT_AVAILABLE
+  LifecycleStatus: ACTIVE
+  Message: 'Expected capture ''{captureName}'' is unavailable in ''{compositionId}'': {expression}.'
+  Hint: Report an inconsistency between the compiled pattern and the naming model.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: captureName
+    Type: STRING
+  - Id: expression
+    Type: STRING

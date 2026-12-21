@@ -532,6 +532,7 @@ def stage_gradle(repository: Path, work: Path, records: list[dict], version: str
     build += '\nrootProject.ext.bootstrapSdoLegacy = ' + str(legacy_sdo).lower() + '\n'
     build += '\nrootProject.ext.bootstrapAllowedAbiSeedArtifactIds = ' + json.dumps(allowed_abi_seed_ids(repository)) + '\n'
     build += '\nrootProject.ext.bootstrapSdoManifest = manifest\n' 
+    build += 'apply from: ' + json.dumps(str((Path(__file__).parent / 'sdo-classpaths.gradle').resolve())) + '\n'
     build += 'apply from: ' + json.dumps(str((Path(__file__).parent / 'sdo-java.gradle').resolve())) + '\n'
     (stage / 'build.gradle').write_text(build, encoding='utf-8')
     (stage / 'release-version.txt').write_text(version + '\n', encoding='utf-8')
@@ -601,6 +602,9 @@ def stage_one_python(repository: Path, work: Path, record: dict, release: str) -
     license_file = repository / 'LICENSE'
     if license_file.is_file():
         shutil.copy2(license_file, package / 'LICENSE')
+    # Explicit package discovery does not discover standalone root modules.
+    root_modules = sorted(file.stem for file in source_target.glob('*.py')
+                          if file.is_file())
     toml = ('[build-system]\nrequires = ["setuptools>=69", "wheel"]\n'
             'build-backend = "setuptools.build_meta"\n\n'
             '[project]\nname = ' + json.dumps(record['pythonName']) + '\n'
@@ -608,7 +612,8 @@ def stage_one_python(repository: Path, work: Path, record: dict, release: str) -
             'description = ' + json.dumps(record['description']) + '\n'
             'requires-python = ' + json.dumps(record['pythonRequires']) + '\n'
             'dependencies = ' + json.dumps(record['pythonDependencies']) + '\n\n'
-            '[tool.setuptools]\ninclude-package-data = true\n\n'
+            '[tool.setuptools]\ninclude-package-data = true\n'
+            'py-modules = ' + json.dumps(root_modules) + '\n\n'
             '[tool.setuptools.packages.find]\nwhere = ["src"]\nnamespaces = true\n\n'
             '[tool.setuptools.package-data]\n"*" = ["*", "**/*"]\n')
     toml += '\n' + python_declared_entry_points(native_source)
@@ -890,9 +895,10 @@ def main() -> None:
             requested = json.loads(explicit)
             if not isinstance(requested, list) or not requested or len(set(requested)) != len(requested):
                 raise ValueError('Invalid session artifact selection')
-            selected = [r for r in selected if r['path'] in requested]
-            if {r['path'] for r in selected} != set(requested):
+            selected_by_path = {r['path']: r for r in selected}
+            if not set(requested) <= selected_by_path.keys():
                 raise ValueError('Session selection contains an undeclared native artifact')
+            selected = [selected_by_path[path] for path in requested]
         if not selected:
             raise ValueError(f'No Java/Python source artifacts beneath {root}')
         records = restrict_to_selection(selected, args.version, release)

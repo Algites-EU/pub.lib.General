@@ -1,6 +1,8 @@
 package eu.algites.lib.data.smartdataobject.impl.format.yaml;
 
 import java.math.BigDecimal;
+import eu.algites.lib.diagnostic.catalog.AIsSdoDiagnostics;
+import eu.algites.lib.data.smartdataobject.impl.diagnostic.AIsSdoDiagnosticIds.Error;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -83,12 +85,17 @@ public final class AIsYamlSyntax {
             if (index >= lines.size()) return null;
             Line here = lines.get(index);
             if (here.indent() != indent) throw new IllegalArgumentException("Invalid YAML indent at line " + here.line());
-            if (here.text().equals("-") || here.text().startsWith("- ")) {
+            if (isSequenceEntry(here.text())) {
                 List<Object> items = new ArrayList<>();
                 while (index < lines.size() && lines.get(index).indent() == indent &&
-                        (lines.get(index).text().equals("-") || lines.get(index).text().startsWith("- "))) {
-                    String part = lines.get(index++).text().substring(1).trim();
-                    if (!part.isEmpty()) items.add(scalar(part));
+                        isSequenceEntry(lines.get(index).text())) {
+                    Line locEntry = lines.get(index++);
+                    String part = locEntry.text().substring(1).trim();
+                    if (!part.isEmpty() && !part.startsWith("{") && !part.startsWith("[") && keyColon(part) >= 0) {
+                        // Treat the inline first mapping entry as an ordinary block line.
+                        lines.set(--index, new Line(indent + 1, part, locEntry.line()));
+                        items.add(block(indent + 1, depth + 1));
+                    } else if (!part.isEmpty()) items.add(scalar(part));
                     else if (index < lines.size() && lines.get(index).indent() > indent)
                         items.add(block(lines.get(index).indent(), depth + 1));
                     else items.add(null);
@@ -100,27 +107,44 @@ public final class AIsYamlSyntax {
                 Line line = lines.get(index++);
                 String entry = line.text();
                 int colon = keyColon(entry);
-                if (colon < 0) throw new IllegalArgumentException("Unsupported YAML mapping at line " + line.line());
+                if (colon < 0) {
+                    String locReason = entry.equals("?") || entry.startsWith("? ")
+                            ? "explicit mapping key is not supported"
+                            : "expected a mapping key followed by a colon and whitespace or end of line";
+                    throw new IllegalArgumentException(AIsSdoDiagnostics.text(
+                            entry.equals("?") || entry.startsWith("? ")
+                                ? Error.E00001__UNSUPPORTED_SYNTAX_CONSTRUCTION
+                                : Error.E00002__INVALID_DOCUMENT_SYNTAX,
+                            "YAML", line.line(), line.indent() * 2 + 1, locReason));
+                }
                 String rawKey = entry.substring(0, colon).trim();
                 String key = rawKey.startsWith("\"") ? (String)AIsYamlFlowSyntax.parse(rawKey) : rawKey;
                 if (map.containsKey(key)) throw new IllegalArgumentException("Duplicate YAML key: " + key);
                 String rawValue = entry.substring(colon + 1).trim();
                 Object value;
                 if (!rawValue.isEmpty()) value = scalar(rawValue);
-                else if (index < lines.size() && lines.get(index).indent() > indent)
+                else if (index < lines.size() && (lines.get(index).indent() > indent ||
+                        (lines.get(index).indent() == indent && isSequenceEntry(lines.get(index).text()))))
                     value = block(lines.get(index).indent(), depth + 1);
                 else value = null;
                 map.put(key, value);
             }
             return map;
         }
+        static boolean isSequenceEntry(String aText) {
+            return aText.equals("-") || aText.startsWith("- ");
+        }
         static int keyColon(String text) {
-            boolean quoted = false, escape = false;
+            boolean quoted = false, singleQuoted = false, escape = false;
             for (int i = 0; i < text.length(); i++) {
                 char ch = text.charAt(i);
                 if (quoted && ch == '\\' && !escape) { escape = true; continue; }
-                if (ch == '"' && !escape) quoted = !quoted;
-                if (ch == ':' && !quoted && (i + 1 == text.length() || Character.isWhitespace(text.charAt(i + 1)))) return i;
+                if (ch == '\'' && !quoted) {
+                    if (singleQuoted && i + 1 < text.length() && text.charAt(i + 1) == '\'') { i++; continue; }
+                    singleQuoted = !singleQuoted;
+                }
+                if (ch == '"' && !escape && !singleQuoted) quoted = !quoted;
+                if (ch == ':' && !quoted && !singleQuoted && (i + 1 == text.length() || Character.isWhitespace(text.charAt(i + 1)))) return i;
                 escape = false;
             }
             return -1;

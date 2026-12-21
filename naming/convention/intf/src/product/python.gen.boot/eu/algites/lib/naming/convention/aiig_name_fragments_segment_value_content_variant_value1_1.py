@@ -23,7 +23,7 @@ from .aiig_name_fragments_segment_value_content_1 import AIigNameFragmentsSegmen
 
 @final
 @dataclass(frozen=True)
-class AIigNameFragmentsSegmentValueContentVariantValue1_1(AIigNameFragmentsSegmentValueContent_1):
+class AIigNameFragmentsSegmentValueContentVariantValue1_1(AIigNameFragmentsSegmentValueContent_1, abstract=False):
     """Exclusive canonical object variant"""
     __xml_choice_component_names__ = ('Value',)
     __data_object_type_imports__ = {}

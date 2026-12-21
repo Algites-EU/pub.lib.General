@@ -8,12 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Generic, TypeVar
 
+from .aii_key_definition import AIiKeyDefinition
+
 V = TypeVar("V")
 K = TypeVar("K")
 
 
 @dataclass(frozen=True, eq=False)
-class AIcKeyDefinition(Generic[V, K]):
+class AIcKeyDefinition(AIiKeyDefinition[V, K]):
     """An immutable definition identified by object identity, not by value.
 
     Attributes:

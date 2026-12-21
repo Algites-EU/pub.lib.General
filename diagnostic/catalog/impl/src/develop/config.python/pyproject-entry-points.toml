@@ -1,0 +1,2 @@
+[project.entry-points."eu.algites.lib.factory.cpdiscovery.factories"]
+algites_sdo_diagnostic = "eu.algites.lib.diagnostic.catalog.aic_sdo_diagnostic_catalog_provider_factory:AIcSdoDiagnosticCatalogProviderFactory"

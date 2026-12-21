@@ -1,8 +1,9 @@
-from typing import Protocol, TypeVar, Any
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+from typing import Generic, TypeVar
 from eu.algites.lib.common.interval.ain_interval_boundary import AInIntervalBoundary
 T = TypeVar('T')
 
-class AIiInterval(Protocol[T]):
+class AIiInterval(Generic[T], metaclass=AIcAbstractInterfaceMeta, abstract=True):
     def getLeftBoundary(self) -> AInIntervalBoundary: ...
     def getLeftValue(self) -> T | None: ...
     def getRightBoundary(self) -> AInIntervalBoundary: ...

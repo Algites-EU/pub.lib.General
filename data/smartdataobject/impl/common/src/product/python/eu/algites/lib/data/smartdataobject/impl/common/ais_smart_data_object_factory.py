@@ -1,5 +1,7 @@
 """Format-neutral SDO factory, selecting implementations only from binding registry."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
+from eu.algites.lib.data.dataobject.aia_data_object_field_list_constraints import AIaDataObjectFieldListConstraints
 from .wire_format import current_format
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.set.aii_multi_mapped_set import AIiMultiMappedSet
@@ -29,7 +31,15 @@ def resolve_effective_return_type(field: Any, registry: AIcSmartDataObjectBindin
         return raw
     from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
     from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+    from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
+    from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+    from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
+    from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
     known: dict[str, type] = {
+        'AIiVariantSmartDataObject': AIiVariantSmartDataObject,
+        'AIiVariantScalar': AIiVariantScalar,
+        'AIiVariantDataObject': AIiVariantDataObject,
+        'AIiVariantValue': AIiVariantValue,
         'AIiBoundedList': AIiBoundedList,
         'AIiBoundedSet': AIiBoundedSet,
         'AIiMultiMappedSet': AIiMultiMappedSet,
@@ -126,11 +136,24 @@ class AIsSmartDataObjectFactory:
 
 
 def _materialize(binding, data: Mapping[str, Any], registry, visited):
-    if id(data) in visited: return visited[id(data)]
-    try: instance = binding.getImplementationClass()()
+    from .ais_variant_smart_data_objects import AIsVariantSmartDataObjects
+    original = data
+    identity, data = AIsVariantSmartDataObjects._unwrap(None, data)
+    cls = binding.getImplementationClass()
+    if identity is not None and not any(candidate.getImplementationClass() is cls
+                                       for candidate in registry.getBindingsForSchema(identity)):
+        raise ValueError('Variant schema identity incompatible with target binding')
+    for node in (original, data):
+        if id(node) in visited:
+            existing = visited[id(node)]
+            if not isinstance(existing, cls):
+                raise ValueError('Incompatible graph target contracts')
+            visited[id(original)] = visited[id(data)] = existing
+            return existing
+    try: instance = cls()
     except TypeError as exc:
         raise ValueError('A zero-argument SDO constructor is required') from exc
-    visited[id(data)] = instance
+    visited[id(original)] = visited[id(data)] = instance
     return _populate(binding, data, registry, visited, instance)
 
 
@@ -181,14 +204,18 @@ def _populate(binding, data, registry, visited, instance):
             if len(alternatives) == 1 and raw_value is not None:
                 requested = alternatives[0]
         collection_type = get_origin(requested) or requested
-        if (isinstance(raw_value, (list, tuple)) and
+        indexed_entries = None
+        if isinstance(raw_value, Mapping) and collection_type is AIiMultiMappedList:
+            indexed_entries = _convert_indexed_entries(raw_value, requested, binding, semantic, registry, visited)
+        if ((isinstance(raw_value, (list, tuple)) or indexed_entries is not None) and
                 isinstance(collection_type, type) and
                 issubclass(collection_type, (AIiBoundedList, AIiBoundedSet))):
             mapped = issubclass(collection_type, (AIiMultiMappedList, AIiMultiMappedSet))
             items = instance.get_OrCreateCollectionField(semantic, mapped)
             item_types = get_args(requested)
-            converted = [_convert(item, item_types[0] if item_types else Any,
-                                  binding, semantic, registry, visited) for item in raw_value]
+            converted = indexed_entries if indexed_entries is not None else [
+                _convert(item, item_types[0] if item_types else Any,
+                         binding, semantic, registry, visited) for item in raw_value]
             if isinstance(items, AIiBoundedSet):
                 if any(value in converted[:i] for i, value in enumerate(converted)):
                     raise ValueError('Duplicate set items: ' + semantic)
@@ -229,11 +256,78 @@ def _populate(binding, data, registry, visited, instance):
     return instance
 
 
+def _convert_indexed_entries(value, requested, owner, field, registry, visited):
+    """Decode JSON/YAML property names through the declared synthetic accessor roles."""
+    (contract,) = get_args(requested)
+    binding = registry.resolveBinding(contract, owner, field)
+    implementation = binding.getImplementationClass()
+    key_name = getattr(implementation, '__sdo_synthetic_key_accessor__', None)
+    val_name = getattr(implementation, '__sdo_synthetic_value_accessor__', None)
+    if not key_name:
+        raise ValueError('Map representation requires a synthetic key: ' + field)
+    key_type = variant_return_type(contract, getattr(contract, key_name))
+    value_getter = getattr(contract, val_name) if val_name else None
+    result = []
+    for key, raw in value.items():
+        decoded_key = _convert(key, key_type, binding, field, registry, visited)
+        if value_getter is not None:
+            decoded = _convert_synthetic_value(raw, contract, value_getter, binding, field, registry, visited)
+            result.append(implementation(parent_property_key=decoded_key, parent_property_value=decoded))
+        else:
+            if not isinstance(raw, Mapping):
+                raise ValueError('Expected indexed object value: ' + field)
+            instance = implementation(parent_property_key=decoded_key)
+            result.append(_populate(binding, raw, registry, visited, instance))
+    return result
+
+
+def _convert_synthetic_value(value, contract, getter, owner, field, registry, visited):
+    """Build the typed collection with its original cardinality and indexes."""
+    from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
+    from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+    from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+    from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
+    from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
+    from eu.algites.lib.common.set.aic_multi_mapped_set import AIcMultiMappedSet
+    from .aic_sdo_resolved_key_definition import AIcSdoResolvedKeyDefinition
+    requested = variant_return_type(contract, getter)
+    from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
+    if requested is AIiVariantScalar:
+        return AIiVariantScalar.fromValue(value)
+    origin = get_origin(requested)
+    if origin not in (AIiBoundedList, AIiMultiMappedList, AIiBoundedSet, AIiMultiMappedSet):
+        return _convert(value, requested, owner, field, registry, visited)
+    if origin is AIiMultiMappedList and isinstance(value, Mapping):
+        items = _convert_indexed_entries(value, requested, owner, field, registry, visited)
+    elif isinstance(value, (list, tuple)):
+        items = [_convert(item, get_args(requested)[0], owner, field, registry, visited) for item in value]
+    else:
+        raise ValueError('Expected collection-valued map entry: ' + field)
+    bounds = AIsAnnotationRegistry.getDeclaredAnnotation(getter, AIaDataObjectFieldListConstraints)
+    minimum = bounds.min_items if bounds and bounds.min_items >= 0 else None
+    maximum = bounds.max_items if bounds and bounds.max_items >= 0 else None
+    if (minimum is not None and len(items) < minimum or maximum is not None and len(items) > maximum):
+        raise ValueError('Indexed-map value cardinality constraint violated: ' + field)
+    if origin in (AIiBoundedSet, AIiMultiMappedSet) and any(item in items[:i] for i, item in enumerate(items)):
+        raise ValueError('Duplicate indexed-map set value: ' + field)
+    if origin in (AIiMultiMappedList, AIiMultiMappedSet):
+        keys = [AIcSdoResolvedKeyDefinition(name, paths, required)
+                for name, paths, required in getattr(contract, '__key_definitions__', {}).get('value', ())]
+        collection = AIcMultiMappedSet if origin is AIiMultiMappedSet else AIcMultiMappedList
+        return collection(keys, items, min_size=minimum, max_size=maximum, dynamic_key_defs=not keys)
+    collection = AIcBoundedSet if origin is AIiBoundedSet else AIcBoundedList
+    result = collection(minimum, maximum)
+    result.addAll(items)
+    return result
+
+
 def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
     from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
     from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
     if requested is AIiVariantValue:
         if isinstance(value, AIiVariantValue): return value
+        from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
+        if isinstance(value, AIiVariantDataObject): return AIiVariantValue.ObjectValue(value)
         if isinstance(value, Mapping):
             from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
             return AIiVariantValue.ObjectValue(_convert(value, AIiVariantDataObject, owner, field, registry, visited))

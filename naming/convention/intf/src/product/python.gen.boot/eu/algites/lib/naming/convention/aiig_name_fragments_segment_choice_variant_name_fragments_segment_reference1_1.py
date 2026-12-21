@@ -23,7 +23,7 @@ from .aiig_name_fragments_segment_choice_1 import AIigNameFragmentsSegmentChoice
 
 @final
 @dataclass(frozen=True)
-class AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentReference1_1(AIigNameFragmentsSegmentChoice_1):
+class AIigNameFragmentsSegmentChoiceVariantNameFragmentsSegmentReference1_1(AIigNameFragmentsSegmentChoice_1, abstract=False):
     """Exclusive canonical object variant"""
     __xml_choice_component_names__ = ('NameFragmentsSegmentReference',)
     __data_object_type_imports__ = {'AIigNameFragmentsSegmentReference_1': 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_reference_1:AIigNameFragmentsSegmentReference_1'}

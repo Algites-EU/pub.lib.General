@@ -8,8 +8,8 @@ from eu.algites.lib.data.smartdataobject.aii_typed_smart_data_object import AIiT
 from .aic_smart_data_object import AIcSmartDataObject
 
 
-class AIcTypedSmartDataObject(AIcSmartDataObject, AIiTypedSmartDataObject):
-    """Resolve class-owned metadata without retaining instance metadata references."""
+class AIcTypedSmartDataObject(AIcSmartDataObject, AIiTypedSmartDataObject, abstract=True):
+    """Resolve registry-owned metadata without retaining instance metadata references."""
 
     @abstractmethod
     def __init__(self, aMapping=None):

@@ -5,8 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import jsonschema
 import pytest
+import referencing
+import referencing.jsonschema
 import yaml
+from lxml import etree
 
 
 MODULE = Path(__file__).resolve().parents[3]
@@ -28,12 +32,12 @@ def test_standard_catalog_only_references_shared_field_definitions(kind: str) ->
     common = definition(kind, "common-naming-conventions")
     standard = definition(kind, "standard-conventions")
     assert standard["allOf"] == [{"$ref": common["$id"]}]
-    assert standard["required"] == ["IdentifierConventions", "VersionConventions"]
+    assert standard["required"] == ["VariableConventions"]
     for name, schema in standard["properties"].items():
-        pointer = ("#/$defs/" if name in ("IdentifierConventions", "VersionConventions")
+        pointer = ("#/$defs/" if name in ("VariableConventions",)
                    else "#/properties/") + name
         assert schema == {"$ref": common["$id"] + pointer}
-    for name in ("IdentifierConventions", "VersionConventions"):
+    for name in ("VariableConventions",):
         assert common["properties"][name] == {"$ref": "#/$defs/" + name}
         assert common["$defs"][name]["type"] == "object"
         section_schema = common["$defs"][name]
@@ -55,10 +59,8 @@ def test_standard_catalog_only_references_shared_field_definitions(kind: str) ->
 
 
 @pytest.mark.parametrize("kind", ["jsondefs", "yamldefs"])
-def test_standard_catalog_requires_both_sections_but_common_does_not(kind: str) -> None:
+def test_standard_catalog_requires_variable_section_but_common_does_not(kind: str) -> None:
     """A complete standard library is stricter than an independently extensible profile."""
-    referencing = pytest.importorskip("referencing")
-    jsonschema = pytest.importorskip("jsonschema")
     common = definition(kind, "common-naming-conventions")
     standard = definition(kind, "standard-conventions")
     registry = referencing.Registry().with_resource(
@@ -69,18 +71,17 @@ def test_standard_catalog_requires_both_sections_but_common_does_not(kind: str) 
     catalog_path = SCHEMAS / "config/eu/algites/lib/naming/convention/standard-conventions.yml"
     catalog = yaml.safe_load(catalog_path.read_text(encoding="utf-8"))
     assert standard_validator.is_valid(catalog)
-    assert not standard_validator.is_valid({"IdentifierConventions": {}})
-    assert not standard_validator.is_valid({"VersionConventions": {}})
-    assert not standard_validator.is_valid({"IdentifierConventions": {}, "VersionConventions": {}, "Unknown": 1})
-    assert common_validator.is_valid({"VersionConventions": {
-        "VersionConvention": [{"name": "v1", "Regexp": "[0-9]+"}]}})
+    assert not standard_validator.is_valid({})
+    assert standard_validator.is_valid({"VariableConventions": {}})
+    assert not standard_validator.is_valid({"VariableConventions": {}, "Unknown": 1})
+    assert common_validator.is_valid({"VariableConventions": {
+        "VariableConvention": [{"name": "v1", "Regexp": "[0-9]+"}]}})
     assert common_validator.is_valid({"StandardConventionsFile": "standard-conventions.yml"})
-    assert not common_validator.is_valid({"VersionConventions": {"v1": {"Regexp": "[0-9]+"}}})
+    assert not common_validator.is_valid({"VariableConventions": {"v1": {"Regexp": "[0-9]+"}}})
 
 
 def test_xsd_restricts_shared_complex_type_without_repeated_shapes() -> None:
     """XML Schema 1.0 accepts required named sections on a restricted common type."""
-    etree = pytest.importorskip("lxml.etree")
     root = SCHEMAS / "xmldefs/eu/algites/lib/naming/convention"
     common = etree.parse(str(root / "common-naming-conventions_1.xsd"))
     standard = etree.parse(str(root / "standard-conventions_1.xsd"))
@@ -91,7 +92,7 @@ def test_xsd_restricts_shared_complex_type_without_repeated_shapes() -> None:
     assert len(restriction) == 1
     assert restriction[0].get("base") == "common:CommonNamingConventions"
     sections = restriction[0].xpath("xs:sequence/xs:element", namespaces=ns)
-    assert [item.get("name") for item in sections] == ["IdentifierConventions", "VersionConventions"]
+    assert [item.get("name") for item in sections] == ["VariableConventions"]
     assert all(item.get("minOccurs") is None for item in sections)
     assert all(not item.xpath("xs:complexType", namespaces=ns) for item in sections)
     # Schema location/namespace URIs are independent of the logical x-algites-schema-id.

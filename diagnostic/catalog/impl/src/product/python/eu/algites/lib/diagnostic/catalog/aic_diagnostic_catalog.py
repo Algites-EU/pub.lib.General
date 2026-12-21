@@ -1,4 +1,8 @@
 """Validated immutable catalog snapshot; no logging or severity policy."""
+from eu.algites.lib.diagnostic.catalog.aiig_diagnostic_information_definition_1 import AIigDiagnosticInformationDefinition_1
+from typing import Mapping
+from typing import Optional
+from typing import Tuple
 import re
 import math
 from types import MappingProxyType
@@ -96,15 +100,16 @@ class AIcDiagnosticCatalog(AIiDiagnosticCatalog):
         self._definitions_by_id = MappingProxyType(locDefinitions)
         self._definitions = tuple(locDefinitions.values())
 
-    def getDefinition(self, aDefinitionId):
+    def getDefinition(self, aDefinitionId: str) -> Optional[AIigDiagnosticInformationDefinition_1]:
         return self._definitions_by_id.get(aDefinitionId)
 
-    def getDefinitions(self):
+    def getDefinitions(self) -> Tuple[AIigDiagnosticInformationDefinition_1, ...]:
         return self._definitions
 
-    def create(self, aDefinitionId, aParameters):
+    def create(self, aDefinitionId: str, aParameters: Mapping[str, object]) -> AIcdDiagnosticInformation:
         if aDefinitionId not in self._items:
-            _fail('Unknown diagnostic information definition ' + str(aDefinitionId))
+            return AIcdDiagnosticInformation(self._id, aDefinitionId, dict(aParameters),
+                f'*** catalog {self._id} does not contain the diagnostic item definition for code {aDefinitionId} ***', None, None)
         locMessage, locHint, locUrl, locTypes = self._items[aDefinitionId]
         locValues = dict(aParameters)
         if locValues.keys() != locTypes.keys():

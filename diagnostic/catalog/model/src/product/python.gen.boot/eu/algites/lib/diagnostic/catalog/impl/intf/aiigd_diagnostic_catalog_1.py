@@ -24,7 +24,7 @@ TDefinitionsListItem = TypeVar('TDefinitionsListItem', bound='AIigdDiagnosticInf
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.diagnostic.catalog.diagnostic-catalog', schema_version=1, schema_url='https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.jsondef.schema.json', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.diagnostic.catalog.diagnostic-catalog', schema_version=1, schema_url='https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.yamldef.schema.json', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DiagnosticCatalog')
-class AIigdDiagnosticCatalog_1(AIigDiagnosticCatalog_1, AIiTypedSmartDataObject, Generic[TDefinitionsListItem]):
+class AIigdDiagnosticCatalog_1(AIigDiagnosticCatalog_1, AIiTypedSmartDataObject, Generic[TDefinitionsListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigDiagnosticCatalog_1, '__field_labels__', {}),
         'Id': AIaFieldLabel(label='Id', roleCode='field.name', labels=()),

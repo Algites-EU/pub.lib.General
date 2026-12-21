@@ -1,11 +1,12 @@
 """Immutable scalar choice shared by DataObjects, codecs and code generators."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 
 from dataclasses import dataclass
 from decimal import Decimal
 
 
-class AIiVariantScalar:
+class AIiVariantScalar(metaclass=AIcAbstractInterfaceMeta, abstract=True):
     __slots__ = ()
 
     @staticmethod

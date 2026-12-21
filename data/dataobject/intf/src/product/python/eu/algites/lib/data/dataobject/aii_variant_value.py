@@ -1,10 +1,11 @@
 """Transparent recursive choice; immutable containers, potentially mutable objects."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from dataclasses import dataclass
 from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
 from .aii_variant_data_object import AIiVariantDataObject
 
-class AIiVariantValue:
+class AIiVariantValue(metaclass=AIcAbstractInterfaceMeta, abstract=True):
     __slots__ = ()
 
 @dataclass(frozen=True, slots=True)

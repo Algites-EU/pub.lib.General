@@ -12,5 +12,5 @@ public interface AIiVariantDataObject extends AIiDataObject {
     Object getRawValue(String aName);
     Object getEffectiveValue(String aName);
     /** Read-only projection of the typed delegate, or null for an open variant. */
-    AIiDataObject getTypedReadOnlyObject();
+    AIiDataObject getTypedObject();
 }

@@ -1,4 +1,5 @@
 """JSON field default regression through the normal SDO format provider."""
+from eu.algites.lib.data.dataobject.aic_field_default_value_factory_context import AIcFieldDefaultValueFactoryContext
 from decimal import InvalidOperation
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
@@ -16,7 +17,7 @@ from eu.algites.lib.data.smartdataobject.impl.common.aii_field_default_deseriali
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_metadata_registry import AIsSmartDataObjectMetadataRegistry
 from eu.algites.lib.data.smartdataobject.impl.format.json.aic_field_default_json_value_factory import AIcFieldDefaultJsonValueFactory
 from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider_factory import AIcJsonFormatBindingProviderFactory
-from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider import AIcJsonFormatBindingProvider
+from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider import AIcJsonFormatBindingProvider, _Unmarshaller
 from eu.algites.lib.factory.cpdiscovery.aia_category_provider_factory_definition import AIaCategoryProviderFactoryDefinition
 from eu.algites.lib.factory.cpdiscovery.ais_category_provider_discovery import AIsCategoryProviderDiscovery
 from eu.algites.lib.factory.cpdiscovery.category_provider_factory import category_provider_factory
@@ -38,55 +39,55 @@ class Settings(AIiDataObject):
 
 
 class NestedProxy(AIcSmartDataObjectProxy, Nested):
-    def getCount(self): return self._getReadOnlyEffectiveField('Count')
+    def getCount(self) -> int: return self._getReadOnlyEffectiveField('Count')
 
 
 class SettingsProxy(AIcSmartDataObjectProxy, Settings):
-    def getName(self): return self._getReadOnlyEffectiveField('Name')
-    def getEnabled(self): return self._getReadOnlyEffectiveField('Enabled')
-    def getNested(self): return self._getReadOnlyEffectiveField('Nested')
+    def getName(self) -> str: return self._getReadOnlyEffectiveField('Name')
+    def getEnabled(self) -> bool: return self._getReadOnlyEffectiveField('Enabled')
+    def getNested(self) -> Nested: return self._getReadOnlyEffectiveField('Nested')
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Nested,))
 class NestedSdo(AIcTypedSmartDataObject, Nested):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
         self._sdo_read_only_proxy = NestedProxy(self)
 
-    def getCount(self): return self.get_EffectiveField('Count')
+    def getCount(self) -> int: return self.get_EffectiveField('Count')
 
 
 @AIaSmartDataObjectImplementationBinding(readContracts=(Settings,))
 class SettingsSdo(AIcTypedSmartDataObject, Settings):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
         self._sdo_read_only_proxy = SettingsProxy(self)
 
-    def getName(self): return self.get_EffectiveField('Name')
-    def getEnabled(self): return self.get_EffectiveField('Enabled')
-    def getNested(self): return self.get_EffectiveField('Nested')
+    def getName(self) -> str: return self.get_EffectiveField('Name')
+    def getEnabled(self) -> bool: return self.get_EffectiveField('Enabled')
+    def getNested(self) -> Nested: return self.get_EffectiveField('Nested')
 
 
 def test_json_default_through_cpdiscovery():
     @category_provider_factory(provider_id='test-bindings', categories=('default',))
     class TestBindings(AIiFieldDefaultDeserializationBindingRegistryFactory):
-        def get_implementation_interface_type(self): return AIcSmartDataObjectBindingRegistry
-        def get_context_interface_type(self): return AIiFieldDefaultValueFactoryContext
-        def create_instance(self, aCategory, aContext):
-            assert aContext.expected_type is Settings
-            if aContext.default_arguments == ('{}',):
+        def get_implementation_interface_type(self) -> type[AIcSmartDataObjectBindingRegistry]: return AIcSmartDataObjectBindingRegistry
+        def get_context_interface_type(self) -> type[AIiFieldDefaultValueFactoryContext]: return AIiFieldDefaultValueFactoryContext
+        def create_instance(self, category: str, context: AIiFieldDefaultValueFactoryContext) -> AIcSmartDataObjectBindingRegistry:
+            assert context.getExpectedType() is Settings
+            if context.getDefaultArguments() == ('{}',):
                 AIsSmartDataObjectMetadataRegistry.forType(CyclicHolder)
             return AIcSmartDataObjectBindingRegistry.builder().register(SettingsSdo).register(NestedSdo).build()
 
     class ObservedCodec(AIcJsonFormatBindingProvider):
         calls = 0
-        def createUnmarshaller(self):
+        def createUnmarshaller(self) -> _Unmarshaller:
             self.calls += 1
             return super().createUnmarshaller()
 
     @category_provider_factory(provider_id='algites-json', categories=('JSON',))
     class ObservedJsonProvider(AIcJsonFormatBindingProviderFactory):
-        def __init__(self):
+        def __init__(self, aMapping=None):
             self._provider = ObservedCodec()
 
     locProvider = ObservedJsonProvider()
@@ -171,7 +172,7 @@ def test_json_default_through_cpdiscovery():
 
         for locText in ('{', '[]', 'null', '{"Name":"a","Name":"b"}', '{"Nested":{"Count":"bad"}}'):
             try:
-                locFactory.create_instance('json', AIiFieldDefaultValueFactoryContext(Settings, (locText,)))
+                locFactory.create_instance('json', AIcFieldDefaultValueFactoryContext(Settings, (locText,)))
             except (ValueError, InvalidOperation):
                 pass
             else:
@@ -179,7 +180,7 @@ def test_json_default_through_cpdiscovery():
         locDiscovery.unregister_factories('test')
         locDiscovery.register_factories('no-bindings', (locProvider, locFactory))
         try:
-            locFactory.create_instance('json', AIiFieldDefaultValueFactoryContext(Settings, (locJson,)))
+            locFactory.create_instance('json', AIcFieldDefaultValueFactoryContext(Settings, (locJson,)))
         except Exception as locError:
             from eu.algites.lib.factory.cpdiscovery.aix_category_provider_unavailable_exception import AIxCategoryProviderUnavailableException
             assert isinstance(locError, AIxCategoryProviderUnavailableException)

@@ -1,6 +1,8 @@
 from enum import Enum
+from eu.algites.lib.common.techbase.aic_abstract_enum_meta import AIcAbstractEnumMeta
+from eu.algites.lib.common.enums.aii_enum_item import AIiEnumItem
 
-class AInIntervalBoundary(Enum):
+class AInIntervalBoundary(AIiEnumItem, Enum, metaclass=AIcAbstractEnumMeta):
     OPEN = ('open', False, True, '(', ')')
     CLOSED = ('closed', False, False, '[', ']')
     UNBOUNDED = ('unbounded', True, True, '(*', '*)')

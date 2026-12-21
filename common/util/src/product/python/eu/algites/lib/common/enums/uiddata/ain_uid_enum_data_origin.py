@@ -1,5 +1,7 @@
 from enum import Enum
-class AInUidEnumDataOrigin(Enum):
+from eu.algites.lib.common.techbase.aic_abstract_enum_meta import AIcAbstractEnumMeta
+from .aii_uid_enum_data_origin import AIiUidEnumDataOrigin
+class AInUidEnumDataOrigin(AIiUidEnumDataOrigin, Enum, metaclass=AIcAbstractEnumMeta):
     BUILTIN = ('builtin', False)
     CUSTOM = ('custom', True)
     def __init__(self, aCode: str, aNamespaceUsed: bool):

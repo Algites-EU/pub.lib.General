@@ -2,9 +2,10 @@
 from __future__ import annotations
 from typing import Generic, TypeVar
 from .aii_cloneable import AIiCloneable
+from .aii_deep_clone_context import AIiDeepCloneContext
 T = TypeVar('T')
 
-class AIiDeeplyCloneable(AIiCloneable[T], Generic[T]):
+class AIiDeeplyCloneable(AIiCloneable[T], Generic[T], abstract=True):
     """Deep clone with a shared identity map preserving aliases and cycles."""
 
     def deepClone(self) -> T:

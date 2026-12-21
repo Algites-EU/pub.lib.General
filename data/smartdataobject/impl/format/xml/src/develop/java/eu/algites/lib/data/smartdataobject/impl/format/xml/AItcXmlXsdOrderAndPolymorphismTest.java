@@ -46,13 +46,13 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
     @AIaDataObjectXmlSchema(definitionKind = AInXmlObjectDefinitionKind.ELEMENT,
             namespace = "urn:animals", namespaceLocalName = "Animal")
     interface Animal extends AIiDataObject {
-        @AIaDataObjectField(dataFieldName = "name") String getName();
+        @AIaDataObjectField(dataFieldName = "name", order = 8) String getName();
     }
 
     @AIaDataObjectXmlSchema(definitionKind = AInXmlObjectDefinitionKind.ELEMENT,
             namespace = "urn:animals", namespaceLocalName = "Dog")
     interface Dog extends Animal {
-        @AIaDataObjectField(dataFieldName = "breed") String getBreed();
+        @AIaDataObjectField(dataFieldName = "breed", order = 0) String getBreed();
     }
 
     /** Child ELEMENT implementation with inherited Animal read contract. */
@@ -67,12 +67,12 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
 
     @AIaDataObjectXmlSchema(namespace = "urn:types", namespaceLocalName = "BaseType")
     interface BaseType extends AIiDataObject {
-        @AIaDataObjectField(dataFieldName = "name") String getName();
+        @AIaDataObjectField(dataFieldName = "name", order = 8) String getName();
     }
 
     @AIaDataObjectXmlSchema(namespace = "urn:types", namespaceLocalName = "DerivedType")
     interface DerivedType extends BaseType {
-        @AIaDataObjectField(dataFieldName = "extra") String getExtra();
+        @AIaDataObjectField(dataFieldName = "extra", order = 0) String getExtra();
     }
 
     /** Child TYPE implementation with inherited BaseType read contract. */
@@ -145,6 +145,8 @@ public final class AItcXmlXsdOrderAndPolymorphismTest {
         if (!"Dog".equals(pet.getLocalName()) || !"urn:animals".equals(pet.getNamespaceURI())
                 || !"Detail".equals(typed.getLocalName()) || !"urn:container".equals(typed.getNamespaceURI()))
             throw new AssertionError("Inherited ELEMENT substitution changed the wrong QName");
+        org.testng.Assert.assertEquals(pet.getFirstChild().getLocalName(), "name");
+        org.testng.Assert.assertEquals(typed.getFirstChild().getLocalName(), "name");
         String type = typed.getAttributeNS(XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI, "type");
         if (!type.endsWith(":DerivedType") || !"urn:types".equals(
                 typed.lookupNamespaceURI(type.substring(0, type.indexOf(':')))))

@@ -1,0 +1,778 @@
+Id: ALG-LIB-NAM-ERR
+Definitions:
+- Id: ALG-LIB-NAM-ERR-00001
+  SymbolicName: UNRESOLVED_COMPOSITION_REFERENCE
+  LifecycleStatus: ACTIVE
+  Message: 'Unknown NameFragment or NameComposition ''{reference}'' in ''{catalogSource}''; reference chain: {referenceChain}.'
+  Hint: Define the referenced fragment or composition, or include its defining catalog.
+  Parameters:
+  - Id: reference
+    Type: STRING
+  - Id: referenceChain
+    Type: STRING
+  - Id: catalogSource
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00002
+  SymbolicName: CYCLIC_COMPOSITION_REFERENCE
+  LifecycleStatus: ACTIVE
+  Message: 'Cyclic naming composition reference in ''{catalogSource}'': {referenceChain}.'
+  Hint: Remove the circular dependency between naming definitions.
+  Parameters:
+  - Id: referenceChain
+    Type: STRING
+  - Id: catalogSource
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00003
+  SymbolicName: INVALID_REGULAR_EXPRESSION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid regular expression at {location} ({stage}): {expression}. Reason: {reason}.'
+  Hint: Correct the regular expression and verify compatibility with the supported regex engines.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: expression
+    Type: STRING
+  - Id: reason
+    Type: STRING
+  - Id: stage
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00004
+  SymbolicName: DUPLICATE_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: Duplicate definition '{definitionId}' at {location}.
+  Hint: Assign unique identifiers to definitions within the same collection.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: definitionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00005
+  SymbolicName: CONFLICTING_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: 'Conflicting naming definition ''{definitionId}'' in {section}: ''{firstSource}'' versus ''{secondSource}''. Difference:
+    {difference}.'
+  Hint: Use identical definitions in both catalogs or assign distinct identifiers.
+  Parameters:
+  - Id: section
+    Type: STRING
+  - Id: definitionId
+    Type: STRING
+  - Id: firstSource
+    Type: STRING
+  - Id: secondSource
+    Type: STRING
+  - Id: difference
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00006
+  SymbolicName: INVALID_REPETITION_CARDINALITY
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid repetition cardinality at {location}: minimum={minOccurrences}, maximum={maxOccurrences}. {reason}.'
+  Hint: Specify both occurrence bounds; use a non-negative minimum and a maximum not smaller than the minimum (at most 2147483647),
+    or unbounded for the maximum.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: minOccurrences
+    Type: STRING
+  - Id: maxOccurrences
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00007
+  SymbolicName: REPEATED_COMPOSITION_WITHOUT_VARIABLES
+  LifecycleStatus: ACTIVE
+  Message: Repeated composition '{compositionId}' at {location} requires at least one variable.
+  Hint: Include at least one variable in the repeated composition.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: compositionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00008
+  SymbolicName: EMPTY_REPETITION_MATCH
+  LifecycleStatus: ACTIVE
+  Message: 'Repeated composition at {location} matches empty text: {expression}.'
+  Hint: Ensure that one occurrence consumes at least one character.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: expression
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00009
+  SymbolicName: UNSUPPORTED_NESTED_REPETITION
+  LifecycleStatus: ACTIVE
+  Message: 'Nested repetition is not supported at {location}: ''{outerCompositionId}'' contains ''{innerCompositionId}''.'
+  Hint: Remove the nested repetition or restructure the composition.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: outerCompositionId
+    Type: STRING
+  - Id: innerCompositionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00010
+  SymbolicName: MISSING_NAMED_CAPTURE
+  LifecycleStatus: ACTIVE
+  Message: 'Regular expression at {location} requires named capture ''{captureName}'': {expression}.'
+  Hint: Add the required named capture group to the variable convention.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: expression
+    Type: STRING
+  - Id: captureName
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00011
+  SymbolicName: UNRESOLVED_VARIABLE_CONVENTION
+  LifecycleStatus: ACTIVE
+  Message: Undefined standard convention '{conventionId}' for variable '{variableName}' at {location}.
+  Hint: Define the variable convention or reference an existing convention.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: variableName
+    Type: STRING
+  - Id: conventionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00012
+  SymbolicName: DUPLICATE_CAPTURE_NAME
+  LifecycleStatus: ACTIVE
+  Message: Duplicate capture name '{captureName}' in composition '{compositionId}' at {firstLocation} and {secondLocation}.
+  Hint: Use distinct variable names within the expanded composition.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: captureName
+    Type: STRING
+  - Id: firstLocation
+    Type: STRING
+  - Id: secondLocation
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00013
+  SymbolicName: REPETITION_NOT_ALLOWED_FOR_SEGMENT
+  LifecycleStatus: ACTIVE
+  Message: Repetition requires a variable or reference at {location}, not '{segmentKind}'.
+  Hint: Declare repetition on a variable or a composition reference containing variables.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: segmentKind
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00014
+  SymbolicName: INVALID_CATALOG_DOCUMENT
+  LifecycleStatus: ACTIVE
+  Message: 'Naming document must be a mapping: ''{catalogSource}'' contains {actualType}.'
+  Hint: Provide a naming catalog with a mapping at its root.
+  Parameters:
+  - Id: catalogSource
+    Type: STRING
+  - Id: actualType
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00015
+  SymbolicName: INVALID_NAMED_COLLECTION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid named collection at {location}: expected {expectedStructure}, got {actualStructure}.'
+  Hint: Use the named collection structure declared by the naming schema.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: expectedStructure
+    Type: STRING
+  - Id: actualStructure
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00016
+  SymbolicName: MISSING_DEFINITION_KEY
+  LifecycleStatus: ACTIVE
+  Message: Missing nonempty {fieldName} at {location}.
+  Hint: Specify a non-empty identifier for the definition.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: fieldName
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00017
+  SymbolicName: INVALID_PROFILE_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid profile ''{profileId}'' at {location}: {reason}.'
+  Hint: Correct the profile structure according to its naming schema.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: profileId
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00018
+  SymbolicName: INVALID_ROLE_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid naming role ''{role}'' at {location}: {actualValue}; expected exactly a string Value.'
+  Hint: Specify a valid string Value for the naming role.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: role
+    Type: STRING
+  - Id: actualValue
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00019
+  SymbolicName: INVALID_COMPOSITION_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid composition ''{compositionId}'' at {location}: {reason}.'
+  Hint: Define the composition using a valid Segments collection.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: compositionId
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00020
+  SymbolicName: INVALID_SEGMENT_STRUCTURE
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid segment at {location}: expected {expectedStructure}, got {actualStructure}.'
+  Hint: Specify a valid value or reference segment.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: expectedStructure
+    Type: STRING
+  - Id: actualStructure
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00021
+  SymbolicName: INVALID_SEGMENT_CHOICE
+  LifecycleStatus: ACTIVE
+  Message: Naming segment Choice at {location} must contain exactly one named alternative; got {actualAlternatives}.
+  Hint: Select exactly one segment or content alternative.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: actualAlternatives
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00022
+  SymbolicName: UNKNOWN_SEGMENT_KIND
+  LifecycleStatus: ACTIVE
+  Message: 'Unknown segment Kind ''{segmentKind}'' at {location}; supported: {supportedKinds}.'
+  Hint: Select one of the supported segment kinds.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: segmentKind
+    Type: STRING
+  - Id: supportedKinds
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00023
+  SymbolicName: INVALID_SEGMENT_FIELDS
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid {segmentKind} segment fields at {location}: expected {expectedFields}, got {actualFields}.'
+  Hint: Provide the required fields and remove incompatible fields.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: segmentKind
+    Type: STRING
+  - Id: expectedFields
+    Type: STRING
+  - Id: actualFields
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00024
+  SymbolicName: INVALID_SEGMENT_FIELD_VALUE
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid or empty ''{fieldName}'' at {location}: {actualValue}; expected {expectedValue}.'
+  Hint: Correct the field value according to the segment definition.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: fieldName
+    Type: STRING
+  - Id: actualValue
+    Type: STRING
+  - Id: expectedValue
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00025
+  SymbolicName: INVALID_VARIABLE_NAME
+  LifecycleStatus: ACTIVE
+  Message: Invalid variable name '{variableName}' at {location}; expected {expectedPattern}.
+  Hint: Use a variable name valid in all supported regex engines.
+  Parameters:
+  - Id: location
+    Type: STRING
+  - Id: variableName
+    Type: STRING
+  - Id: expectedPattern
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00026
+  SymbolicName: INVALID_CATALOG_RESOURCE_NAME
+  LifecycleStatus: ACTIVE
+  Message: Invalid {resourceKind} resource name '{resourceName}'; expected {expectedPattern}.
+  Hint: Specify a valid packaged YAML resource filename.
+  Parameters:
+  - Id: resourceName
+    Type: STRING
+  - Id: resourceKind
+    Type: STRING
+  - Id: expectedPattern
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00027
+  SymbolicName: CATALOG_NOT_FOUND
+  LifecycleStatus: ACTIVE
+  Message: Naming catalog '{catalogSource}' not found in {searchedLocations}.
+  Hint: Verify that the catalog exists and is accessible from the configured location.
+  Parameters:
+  - Id: catalogSource
+    Type: STRING
+  - Id: searchedLocations
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00028
+  SymbolicName: CATALOG_READ_FAILED
+  LifecycleStatus: ACTIVE
+  Message: 'Cannot read naming catalog ''{catalogSource}'': {reason}.'
+  Hint: Verify file accessibility, permissions and encoding.
+  Parameters:
+  - Id: catalogSource
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00029
+  SymbolicName: INVALID_CATALOG_SYNTAX
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid naming catalog syntax in ''{catalogSource}'' at line {line}, column {column}: {reason}.'
+  Hint: Correct the YAML syntax at the reported location.
+  Parameters:
+  - Id: catalogSource
+    Type: STRING
+  - Id: line
+    Type: INTEGER
+  - Id: column
+    Type: INTEGER
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00030
+  SymbolicName: STANDARD_CONVENTIONS_NOT_FOUND
+  LifecycleStatus: ACTIVE
+  Message: Missing shared standard convention resource '{resourceName}' for '{catalogSource}'; searched {searchedLocations}.
+  Hint: Include the referenced standard conventions resource in the naming artifact or alongside the catalog.
+  Parameters:
+  - Id: catalogSource
+    Type: STRING
+  - Id: resourceName
+    Type: STRING
+  - Id: searchedLocations
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00031
+  SymbolicName: EMPTY_CATALOG_SOURCE_COLLECTION
+  LifecycleStatus: ACTIVE
+  Message: At least one naming catalog is required for {operation}.
+  Hint: Provide at least one naming catalog source.
+  Parameters:
+  - Id: operation
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00032
+  SymbolicName: CONFLICTING_CATALOG_FIELD
+  LifecycleStatus: ACTIVE
+  Message: 'Conflicting catalog field ''{fieldName}'': ''{firstSource}'' has {firstValue}, ''{secondSource}'' has {secondValue}.'
+  Hint: Use compatible catalog-level configuration values.
+  Parameters:
+  - Id: fieldName
+    Type: STRING
+  - Id: firstSource
+    Type: STRING
+  - Id: secondSource
+    Type: STRING
+  - Id: firstValue
+    Type: STRING
+  - Id: secondValue
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00033
+  SymbolicName: UNKNOWN_NAMING_PROFILE
+  LifecycleStatus: ACTIVE
+  Message: Unknown naming profile '{profileId}' in family '{profileFamily}'.
+  Hint: Select an existing naming profile from the required profile family.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: profileFamily
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00034
+  SymbolicName: UNCONFIGURED_NAMING_ROLE
+  LifecycleStatus: ACTIVE
+  Message: Missing structure naming '{role}' in '{profileId}'.
+  Hint: Configure the required naming role in the selected profile.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: role
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00035
+  SymbolicName: INVALID_ROLE_PROFILE_BINDING
+  LifecycleStatus: ACTIVE
+  Message: 'Unknown naming convention selected for role ''{role}'': ''{profileId}'' (expected {expectedProfileKind}).'
+  Hint: Bind the role to a profile supporting the required naming operation.
+  Parameters:
+  - Id: role
+    Type: STRING
+  - Id: profileId
+    Type: STRING
+  - Id: expectedProfileKind
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00036
+  SymbolicName: INCOMPLETE_FILENAME_PROFILE
+  LifecycleStatus: ACTIVE
+  Message: 'Incomplete filename profile ''{profileId}''; missing roles: {missingRoles}.'
+  Hint: Configure both filename stem and filename suffix compositions.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: missingRoles
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00037
+  SymbolicName: UNSUPPORTED_CATALOG_OPERATION
+  LifecycleStatus: ACTIVE
+  Message: Naming operation '{operation}' is not supported by {implementationType}.
+  Hint: Use a naming catalog implementation supporting the requested operation.
+  Parameters:
+  - Id: operation
+    Type: STRING
+  - Id: implementationType
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00038
+  SymbolicName: INVALID_CODEGEN_NAMING_DOMAIN
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid codegen naming domain ''{domain}''; supported domains: {supportedDomains}.'
+  Hint: Select a supported code generation domain.
+  Parameters:
+  - Id: domain
+    Type: STRING
+  - Id: supportedDomains
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00039
+  SymbolicName: MISSING_CODEGEN_PROFILE_SELECTION
+  LifecycleStatus: ACTIVE
+  Message: 'Both Common and specialized codegen profile IDs are required for ''{domain}'': ''{commonProfileId}'', ''{specializedProfileId}''.'
+  Hint: Select both the common and specialized codegen naming profiles.
+  Parameters:
+  - Id: domain
+    Type: STRING
+  - Id: commonProfileId
+    Type: STRING
+  - Id: specializedProfileId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00040
+  SymbolicName: INCOMPATIBLE_COMMON_NAMING_PROFILE
+  LifecycleStatus: ACTIVE
+  Message: '{domain} naming profile ''{specializedProfileId}'' does not reference selected Common profile ''{selectedCommonProfileId}''
+    (declared ''{declaredCommonProfileId}'').'
+  Hint: Select the common profile referenced by the specialized profile.
+  Parameters:
+  - Id: domain
+    Type: STRING
+  - Id: specializedProfileId
+    Type: STRING
+  - Id: selectedCommonProfileId
+    Type: STRING
+  - Id: declaredCommonProfileId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00041
+  SymbolicName: MISSING_REQUIRED_CODEGEN_ROLE
+  LifecycleStatus: ACTIVE
+  Message: Missing required codegen naming role '{role}' in '{profileId}' ({domain}).
+  Hint: Define the required structure naming role.
+  Parameters:
+  - Id: domain
+    Type: STRING
+  - Id: profileId
+    Type: STRING
+  - Id: role
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00042
+  SymbolicName: INVALID_CODEGEN_ROLE
+  LifecycleStatus: ACTIVE
+  Message: 'Unknown or invalid {domain} codegen naming role ''{role}'' in ''{profileId}'': {reason}.'
+  Hint: Use a supported naming role in the appropriate profile family.
+  Parameters:
+  - Id: domain
+    Type: STRING
+  - Id: profileId
+    Type: STRING
+  - Id: role
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00043
+  SymbolicName: MISSING_SOURCE_SCHEMA_METADATA_MAPPING
+  LifecycleStatus: ACTIVE
+  Message: Missing source schema metadata mapping '{requiredSourceRole}' for '{dataRole}' in '{profileId}'.
+  Hint: Define the corresponding source-schema metadata mapping or disable the data-schema mapping.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: dataRole
+    Type: STRING
+  - Id: requiredSourceRole
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00044
+  SymbolicName: INVALID_GENERATED_METHOD_NAME
+  LifecycleStatus: ACTIVE
+  Message: Invalid generated method name '{methodName}' for '{role}' in '{profileId}'; expected {expectedPattern}.
+  Hint: Configure a valid method name for the target technology.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: role
+    Type: STRING
+  - Id: methodName
+    Type: STRING
+  - Id: expectedPattern
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00045
+  SymbolicName: UNSUPPORTED_SCHEMA_METADATA_FIELD
+  LifecycleStatus: ACTIVE
+  Message: Unsupported schema metadata field '{side}/{kind}' in '{profileId}'.
+  Hint: Select a supported schema metadata field.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: side
+    Type: STRING
+  - Id: kind
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00046
+  SymbolicName: NAME_DOES_NOT_MATCH
+  LifecycleStatus: ACTIVE
+  Message: 'Name ''{inputName}'' does not match ''{profileId}/{structureRole}'': {expression}.'
+  Hint: Correct the input name or select the applicable naming convention.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: structureRole
+    Type: STRING
+  - Id: inputName
+    Type: STRING
+  - Id: expression
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00047
+  SymbolicName: AMBIGUOUS_FILENAME
+  LifecycleStatus: ACTIVE
+  Message: 'Ambiguous filename ''{filename}'': matches {matchingProfiles}.'
+  Hint: Restrict the allowed profiles or make their filename patterns mutually exclusive.
+  Parameters:
+  - Id: filename
+    Type: STRING
+  - Id: matchingProfiles
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00048
+  SymbolicName: MISSING_NAMING_VARIABLE
+  LifecycleStatus: ACTIVE
+  Message: 'Missing naming variable: {variableName}.'
+  Hint: Supply the required naming component value.
+  Parameters:
+  - Id: variableName
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00049
+  SymbolicName: INVALID_COMPONENT_VALUE_KIND
+  LifecycleStatus: ACTIVE
+  Message: Naming variable '{variableName}' requires a {expectedKind} value, got {actualKind}.
+  Hint: Supply a single or multiple component value as required by the naming composition.
+  Parameters:
+  - Id: variableName
+    Type: STRING
+  - Id: expectedKind
+    Type: STRING
+  - Id: actualKind
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00050
+  SymbolicName: INVALID_NAMING_VARIABLE_VALUE
+  LifecycleStatus: ACTIVE
+  Message: Invalid naming variable '{variableName}'={actualValue} for '{profileId}/{structureRole}'; expected {expression}.
+  Hint: Supply a value matching the variable's naming expression.
+  Parameters:
+  - Id: profileId
+    Type: STRING
+  - Id: structureRole
+    Type: STRING
+  - Id: variableName
+    Type: STRING
+  - Id: actualValue
+    Type: STRING
+  - Id: expression
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00051
+  SymbolicName: UNKNOWN_LEXICAL_CONVENTION
+  LifecycleStatus: ACTIVE
+  Message: Unknown lexical convention '{unknownConventionId}' in conversion '{sourceConventionId}' -> '{targetConventionId}'.
+  Hint: Select existing lexical conventions from the loaded catalog.
+  Parameters:
+  - Id: sourceConventionId
+    Type: STRING
+  - Id: targetConventionId
+    Type: STRING
+  - Id: unknownConventionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00052
+  SymbolicName: MISSING_CONVERSION_STYLE
+  LifecycleStatus: ACTIVE
+  Message: 'Automatic variable conversion requires ConversionStyle for ''{variableName}'': ''{sourceConventionId}'' ({sourceStyle})
+    -> ''{targetConventionId}'' ({targetStyle}).'
+  Hint: Declare the required ConversionStyle in both conventions or supply an already formatted value.
+  Parameters:
+  - Id: variableName
+    Type: STRING
+  - Id: sourceConventionId
+    Type: STRING
+  - Id: targetConventionId
+    Type: STRING
+  - Id: sourceStyle
+    Type: STRING
+  - Id: targetStyle
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00053
+  SymbolicName: UNSUPPORTED_CONVERSION_STYLE
+  LifecycleStatus: ACTIVE
+  Message: 'Unsupported {conversionDirection} lexical style: {conversionStyle}.'
+  Hint: Select a supported lexical conversion style.
+  Parameters:
+  - Id: conversionStyle
+    Type: STRING
+  - Id: conversionDirection
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00054
+  SymbolicName: UNKNOWN_LEGACY_LEXICAL_STYLE
+  LifecycleStatus: ACTIVE
+  Message: 'Unknown historic lexical style: {conventionId}.'
+  Hint: Use a declared variable convention instead of an unknown historical identifier.
+  Parameters:
+  - Id: conventionId
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00055
+  SymbolicName: REPETITION_CARDINALITY_VIOLATION
+  LifecycleStatus: ACTIVE
+  Message: 'Repeated composition {compositionId}: {actualOccurrences} occurrences
+    outside {minOccurrences}..{maxOccurrences}.'
+  Hint: Supply a number of occurrences within the configured bounds.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: actualOccurrences
+    Type: STRING
+  - Id: minOccurrences
+    Type: STRING
+  - Id: maxOccurrences
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00056
+  SymbolicName: INCONSISTENT_PARALLEL_COLLECTION_LENGTHS
+  LifecycleStatus: ACTIVE
+  Message: 'Repeated composition {compositionId} has inconsistent collection lengths:
+    {variableLengths}.'
+  Hint: Provide the same number of values for every variable in the repeated composition.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: variableLengths
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00057
+  SymbolicName: AMBIGUOUS_REPETITION_BOUNDARIES
+  LifecycleStatus: ACTIVE
+  Message: Repeated composition {compositionId} cannot uniquely extract {inputName}
+    using {expression}.
+  Hint: Use explicit delimiters or an unambiguous single-occurrence expression.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: inputName
+    Type: STRING
+  - Id: expression
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00058
+  SymbolicName: AMBIGUOUS_CHOICE_PARSE
+  LifecycleStatus: ACTIVE
+  Message: 'Complete name {inputName} matches multiple alternatives of {compositionId}: {matchingAlternatives}.'
+  Hint: Make the branch patterns disjoint for this name; declaration order cannot resolve ambiguity.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: inputName
+    Type: STRING
+  - Id: matchingAlternatives
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00059
+  SymbolicName: UNSUPPORTED_REPEATED_CHOICE
+  LifecycleStatus: ACTIVE
+  Message: Repeated reference {reference} in {compositionId} contains a Choice.
+  Hint: Place the repetition inside each alternative instead of repeating a choice or a composition containing a
+    choice.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: reference
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00060
+  SymbolicName: INVALID_CHOICE_DEFINITION
+  LifecycleStatus: ACTIVE
+  Message: 'Invalid Choice in {compositionId} at {location}: {reason}.'
+  Hint: Declare exactly one of Segments or Choice. Choice requires at least two distinct references to named compositions,
+    each with a single Ref.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: location
+    Type: STRING
+  - Id: reason
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00061
+  SymbolicName: CHOICE_REQUIRES_BRANCH_SELECTION
+  LifecycleStatus: ACTIVE
+  Message: Operation {operation} on {compositionId} requires an explicitly selected choice branch.
+  Hint: Parse the name to extract its components, or select a concrete non-choice composition for linear access
+    or formatting.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: operation
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00062
+  SymbolicName: NO_FORMATTABLE_CHOICE_VARIANT
+  LifecycleStatus: ACTIVE
+  Message: 'No alternative of {compositionId} can be formatted: {alternativeFailures}.'
+  Hint: Supply valid components for at least one alternative.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: alternativeFailures
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00063
+  SymbolicName: AMBIGUOUS_CHOICE_FORMAT
+  LifecycleStatus: ACTIVE
+  Message: 'Multiple alternatives of {compositionId} use the same maximum number of components: {matchingAlternatives}.'
+  Hint: Supply distinguishing components or use a concrete composition.
+  Parameters:
+  - Id: compositionId
+    Type: STRING
+  - Id: matchingAlternatives
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00064
+  SymbolicName: NO_CONVERTIBLE_CHOICE_VARIANT
+  LifecycleStatus: ACTIVE
+  Message: 'No alternative of {targetCompositionId} can convert {inputName} from {sourceCompositionId}: {alternativeFailures}.'
+  Hint: Supply distinguishing target component values or select a concrete target composition.
+  Parameters:
+  - Id: sourceCompositionId
+    Type: STRING
+  - Id: targetCompositionId
+    Type: STRING
+  - Id: inputName
+    Type: STRING
+  - Id: alternativeFailures
+    Type: STRING
+- Id: ALG-LIB-NAM-ERR-00065
+  SymbolicName: AMBIGUOUS_CHOICE_CONVERSION
+  LifecycleStatus: ACTIVE
+  Message: 'Conversion of {inputName} from {sourceCompositionId} to {targetCompositionId} has equally ranked alternatives: {matchingAlternatives}.'
+  Hint: Supply distinguishing target component values or select a concrete target composition.
+  Parameters:
+  - Id: sourceCompositionId
+    Type: STRING
+  - Id: targetCompositionId
+    Type: STRING
+  - Id: inputName
+    Type: STRING
+  - Id: matchingAlternatives
+    Type: STRING

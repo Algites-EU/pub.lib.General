@@ -36,6 +36,11 @@ class AIcSdoResolvedKeyDefinition:
                         obj = planned
                     else:
                         getter = getattr(obj, 'get'+name, None) if obj is not None else None
+                        if not callable(getter) and name == 'Key' and obj is not None:
+                            from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
+                            owner = obj._getProxiedObject() if isinstance(obj, AIcSmartDataObjectProxy) else obj
+                            accessor = getattr(type(owner), '__sdo_synthetic_key_accessor__', None)
+                            getter = getattr(owner, accessor, None) if accessor else None
                         obj = getter() if callable(getter) else None
                 if obj is None:
                     return None

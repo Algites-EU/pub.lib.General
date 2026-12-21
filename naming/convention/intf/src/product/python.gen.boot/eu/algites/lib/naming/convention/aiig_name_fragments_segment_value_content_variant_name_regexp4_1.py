@@ -23,7 +23,7 @@ from .aiig_name_fragments_segment_value_content_1 import AIigNameFragmentsSegmen
 
 @final
 @dataclass(frozen=True)
-class AIigNameFragmentsSegmentValueContentVariantNameRegexp4_1(AIigNameFragmentsSegmentValueContent_1):
+class AIigNameFragmentsSegmentValueContentVariantNameRegexp4_1(AIigNameFragmentsSegmentValueContent_1, abstract=False):
     """Exclusive canonical object variant"""
     __xml_choice_component_names__ = ('NameRegexp',)
     __data_object_type_imports__ = {'AIigNameRegexp_1': 'eu.algites.lib.naming.convention.aiig_name_regexp_1:AIigNameRegexp_1'}

@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -26,15 +27,17 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConvention', schema_version=1)
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConvention', schema_version=1)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='VersionConvention')
-class AIigVersionConvention_1(AIiDataObject):
+class AIigVersionConvention_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for VersionConvention."""
 
 
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___REGEXP = 'Regexp'
-        FIELD_NAME___NAME = 'name'
+        DATA_FIELD_NAME___REGEXP = 'Regexp'
+        SEMANTIC_FIELD_NAME___REGEXP = 'Regexp'
+        DATA_FIELD_NAME___NAME = 'name'
+        SEMANTIC_FIELD_NAME___NAME = 'Name'
 
     @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Regexp', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Regexp', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, expected_type=str, order=0, min_item_count=1, max_item_count=1, is_empty_allowed=True)

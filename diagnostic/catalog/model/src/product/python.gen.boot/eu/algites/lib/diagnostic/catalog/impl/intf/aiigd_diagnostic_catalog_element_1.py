@@ -20,7 +20,7 @@ TDefinitionsListItem = TypeVar('TDefinitionsListItem', bound='AIigdDiagnosticInf
 
 @AIcdDataObject(title='', description='DiagnosticCatalogElement', setter_inheritance_policy=AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DiagnosticCatalog')
-class AIigdDiagnosticCatalogElement_1(AIigDiagnosticCatalogElement_1, AIiTypedSmartDataObject, Generic[TDefinitionsListItem]):
+class AIigdDiagnosticCatalogElement_1(AIigDiagnosticCatalogElement_1, AIiTypedSmartDataObject, Generic[TDefinitionsListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigDiagnosticCatalogElement_1, '__field_labels__', {}),
         'Id': AIaFieldLabel(label='Id', roleCode='field.name', labels=()),

@@ -41,6 +41,21 @@ public final class AIsSmartDataObjectDataTree {
         final IdentityHashMap<Object, Object> memo = new IdentityHashMap<>();
     }
 
+    /** Format-specific leaf preservation; the canonical JSON/YAML tree remains unchanged. */
+    private static final class WireVisit extends IdentityHashMap<Object, Boolean> {
+        final java.util.function.Predicate<AIiSmartDataObject> preserve;
+        WireVisit(java.util.function.Predicate<AIiSmartDataObject> aPreserve) { preserve = aPreserve; }
+    }
+
+    /** Project variant values while allowing a codec to retain registered typed object leaves. */
+    public static Object toVariantWireData(Object aValue, AIiSmartDataObjectBindingRegistry aRegistry,
+            java.util.function.Predicate<AIiSmartDataObject> aPreserve, boolean aDeclaredObject) {
+        var locVisit = new WireVisit(aPreserve);
+        if (aDeclaredObject && aValue instanceof AIiSmartDataObject locObject)
+            return variantEnvelope(locObject, convert(locObject, aRegistry, locVisit));
+        return scalarOrComposite(aValue, aRegistry, locVisit);
+    }
+
     /** Wire representation of a variant, including its optional logical identity. */
     public static Map<String, Object> toVariantData(AIiSmartDataObject aRoot, AIiSmartDataObjectBindingRegistry aRegistry) {
         return variantEnvelope(aRoot, toData(aRoot, aRegistry));
@@ -99,7 +114,7 @@ public final class AIsSmartDataObjectDataTree {
                     locValue = convert(locPayload, registry, visiting);
                     if (((Map<?, ?>) locValue).containsKey("$algitesVariant"))
                         locValue = Map.of("$algitesVariant", Map.of("fields", locValue));
-                } else locValue = scalarOrComposite(locRaw, registry, visiting);
+                } else locValue = collectionOrComposite(locRaw, field.getEffectiveReturnType(), binding, name, registry, visiting);
                 if (field.isEmbedded(AInSmartDataObjectWireFormat.current()) && locRaw != null && AIsSmartDataObjectChoice.choiceContract(locRaw) != null) {
                     if (!(locValue instanceof Map<?, ?> locMap) || locMap.isEmpty())
                         throw new IllegalArgumentException("Embedded CHOICE must serialize as a nonempty object: " + name);
@@ -131,6 +146,40 @@ public final class AIsSmartDataObjectDataTree {
         return scalarOrComposite(aValue, aRegistry, new IdentityHashMap<>());
     }
 
+    /** Preserve object-map wire shape recursively, including explicitly empty nested maps. */
+    private static Object collectionOrComposite(Object value, java.lang.reflect.Type type,
+            AIiSmartDataObjectBinding owner, String field, AIiSmartDataObjectBindingRegistry registry,
+            IdentityHashMap<Object, Boolean> visiting) {
+        if (value instanceof eu.algites.lib.common.list.AIiMultiMappedList<?> list
+                && AInSmartDataObjectWireFormat.current() != AInSmartDataObjectWireFormat.XML
+                && type instanceof java.lang.reflect.ParameterizedType parameterized) {
+            var item = parameterized.getActualTypeArguments()[0];
+            if (item instanceof java.lang.reflect.WildcardType wildcard) item = wildcard.getUpperBounds()[0];
+            var binding = item instanceof Class<?> contract && eu.algites.lib.data.dataobject.AIiDataObject.class.isAssignableFrom(contract)
+                    ? registry.resolveBinding(contract.asSubclass(eu.algites.lib.data.dataobject.AIiDataObject.class), owner, field) : null;
+            var key = binding == null ? null : AIsSdoSyntheticMapAccess.find(binding.getImplementationClass(), AIaSdoSyntheticMapAccessor.Role.KEY);
+            if (key != null) {
+                if (visiting.put(value, Boolean.TRUE) != null)
+                    throw new IllegalArgumentException("Cyclic indexed map");
+                try {
+                    var val = AIsSdoSyntheticMapAccess.find(binding.getImplementationClass(), AIaSdoSyntheticMapAccessor.Role.VALUE);
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    for (Object element : list) {
+                        String externalKey = String.valueOf(scalarOrComposite(AIsSdoSyntheticMapAccess.read(key, element), registry, visiting));
+                        if (map.containsKey(externalKey)) throw new IllegalArgumentException("Duplicate indexed map key: " + externalKey);
+                        map.put(externalKey, val == null ? scalarOrComposite(element, registry, visiting)
+                                : collectionOrComposite(AIsSdoSyntheticMapAccess.read(val, element),
+                                        val.getGenericReturnType(), binding, field, registry, visiting));
+                    }
+                    return map;
+                } finally {
+                    visiting.remove(value);
+                }
+            }
+        }
+        return scalarOrComposite(value, registry, visiting);
+    }
+
     private static Object scalarOrComposite(Object input,
             AIiSmartDataObjectBindingRegistry registry, IdentityHashMap<Object, Boolean> visiting) {
         if (input instanceof eu.algites.lib.data.dataobject.AIiVariantValue.ScalarValue locValue) return scalarOrComposite(locValue.value(), registry, visiting);
@@ -140,6 +189,7 @@ public final class AIsSmartDataObjectDataTree {
         if (input == null || input instanceof String || input instanceof Number || input instanceof Boolean) return input;
         if (visiting instanceof GraphVisit locGraph && locGraph.memo.containsKey(input)) return locGraph.memo.get(input);
         if (input instanceof AIiSmartDataObject sdo) {
+            if (visiting instanceof WireVisit locWire && locWire.preserve.test(sdo)) return sdo;
             var locFields = convert(sdo, registry, visiting);
             return visiting instanceof GraphVisit locGraph ? locGraph.memo.get(input) : variantEnvelope(sdo, locFields);
         }

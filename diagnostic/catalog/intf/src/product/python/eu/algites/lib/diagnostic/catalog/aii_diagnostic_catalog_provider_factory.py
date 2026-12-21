@@ -6,5 +6,5 @@ from .aii_diagnostic_catalog import AIiDiagnosticCatalog
 
 
 class AIiDiagnosticCatalogProviderFactory(
-        AIiCategoryProviderFactory[AIiDiagnosticCatalog, AIiCategoryProviderResolutionContext], ABC):
+        AIiCategoryProviderFactory[AIiDiagnosticCatalog, AIiCategoryProviderResolutionContext], ABC, abstract=True):
     """Resolve a diagnostic catalog by provider and category."""

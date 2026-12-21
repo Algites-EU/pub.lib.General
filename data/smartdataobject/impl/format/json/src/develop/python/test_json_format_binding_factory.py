@@ -6,6 +6,10 @@ from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_forma
 from eu.algites.lib.data.smartdataobject.impl.format.json.aic_json_format_binding_provider_factory import AIcJsonFormatBindingProviderFactory
 
 
+class _UnexpectedResolutionContext(AIiCategoryProviderResolutionContext):
+    """Concrete context rejected by a context-free factory."""
+
+
 def test_single_instance_and_exact_category():
     """The specialized factory caches one provider and refuses bad categories/context."""
     factory = AIcJsonFormatBindingProviderFactory()
@@ -18,7 +22,7 @@ def test_single_instance_and_exact_category():
     with pytest.raises(ValueError):
         factory.create_instance('JSON-WRONG', None)
     with pytest.raises(ValueError):
-        factory.create_instance('JSON', AIiCategoryProviderResolutionContext())
+        factory.create_instance('JSON', _UnexpectedResolutionContext())
 
 
 def test_registry_factory_selection_and_introspection():

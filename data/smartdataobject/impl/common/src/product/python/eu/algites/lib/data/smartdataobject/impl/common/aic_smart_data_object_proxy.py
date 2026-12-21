@@ -24,7 +24,7 @@ class AIcSmartDataObjectProxy(AIiSdoValueSource, Generic[P]):
         """Use the same cycle-safe content hash as the writable delegate."""
         return hash(self._proxied_object)
 
-    def getProxiedObject(self) -> P:
+    def _getProxiedObject(self) -> P:
         """Access the mutable underlying object from generated proxy code only."""
         return self._proxied_object
 

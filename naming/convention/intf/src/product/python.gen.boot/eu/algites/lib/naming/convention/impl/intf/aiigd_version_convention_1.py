@@ -16,7 +16,7 @@ from eu.algites.lib.data.smartdataobject.aii_typed_smart_data_object import AIiT
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConvention', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/VersionConvention', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='VersionConvention')
-class AIigdVersionConvention_1(AIigVersionConvention_1, AIiTypedSmartDataObject):
+class AIigdVersionConvention_1(AIigVersionConvention_1, AIiTypedSmartDataObject, abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigVersionConvention_1, '__field_labels__', {}),
         'Regexp': AIaFieldLabel(label='Regexp', roleCode='field.name', labels=()),

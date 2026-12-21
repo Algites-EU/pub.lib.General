@@ -70,7 +70,7 @@ public final class AItcSdoXmlStringRendererTest {
         var factory = DocumentBuilderFactory.newDefaultInstance();
         factory.setNamespaceAware(true);
         var xml = factory.newDocumentBuilder().parse(new InputSource(new StringReader(text)));
-        String namespace = "urn:algites:smartdataobject:diagnostics:1";
+        String namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/diagnostics_1.xsd";
         if (!namespace.equals(xml.getDocumentElement().getNamespaceURI()))
             throw new AssertionError("Incorrect diagnostic namespace");
         NodeList objects = xml.getElementsByTagNameNS(namespace, "object");

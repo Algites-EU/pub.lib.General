@@ -41,7 +41,11 @@ final class AIsSmartDataObjectGraphValues {
     /** Compare raw graphs with the same pending field change applied to both sides. */
     static boolean equivalentAfterChange(Object aLeft, Object aRight,
             eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent aEvent) {
-        return new GraphEquality(aEvent).equal(aLeft, aRight);
+        return new GraphEquality(aEvent, AIcSdoChangePlanContext.active()).equal(aLeft, aRight);
+    }
+
+    static boolean equivalentProjected(Object aLeft, Object aRight) {
+        return new GraphEquality(null, true).equal(aLeft, aRight);
     }
 
     /**
@@ -67,11 +71,17 @@ final class AIsSmartDataObjectGraphValues {
                 ? proxy.getProxiedObject() : aValue;
     }
 
+    static boolean isGraphNode(Object aValue) {
+        Object locValue = normalized(aValue);
+        return locValue != null && isNode(locValue);
+    }
+
     /** @return true if the object is a recursively comparable graph node */
     private static boolean isNode(Object aValue) {
         return aValue instanceof AIcSmartDataObject<?, ?>
                 || aValue instanceof List<?> || aValue instanceof Map<?, ?>
-                || aValue instanceof Set<?> || aValue.getClass().isArray();
+                || aValue instanceof Set<?> || aValue.getClass().isArray()
+                || AIsSmartDataObjectChoice.choiceContract(aValue) != null;
     }
 
     /**
@@ -83,12 +93,14 @@ final class AIsSmartDataObjectGraphValues {
         private final IdentityHashMap<Object, Object> leftToRight;
         private final IdentityHashMap<Object, Object> rightToLeft;
         private final eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent pending;
+        private final boolean projected;
         private final IdentityHashMap<Object, Map<String,Object>> snapshots;
 
         private Map<String,Object> fields(AIcSmartDataObject<?,?> aObject) {
             return snapshots.computeIfAbsent(aObject, aKey -> {
                 Map<String,Object> locFields = new java.util.LinkedHashMap<>(aObject.rawGraphFields());
-                if (pending != null && pending.getOrigin() == aObject) {
+                if (projected) locFields.putAll(AIcSdoChangePlanContext.projectedFields(aObject));
+                if (!projected && pending != null && pending.getOrigin() == aObject) {
                     if (!pending.willBePresent()) locFields.remove(pending.getFieldName());
                     else {
                         Object locValue = pending.getNewValue();
@@ -109,9 +121,10 @@ final class AIsSmartDataObjectGraphValues {
 
         /** Starts a fresh comparison with no assigned graph-node identities. */
         private GraphEquality() {
-            this((eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent) null);
+            this(null, false);
         }
-        private GraphEquality(eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent aPending) {
+        private GraphEquality(eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent aPending, boolean aProjected) {
+            projected = aProjected;
             pending = aPending;
             snapshots = new IdentityHashMap<>();
             leftToRight = new IdentityHashMap<>();
@@ -124,6 +137,7 @@ final class AIsSmartDataObjectGraphValues {
          */
         private GraphEquality(GraphEquality aOriginal) {
             pending = aOriginal.pending;
+            projected = aOriginal.projected;
             snapshots = aOriginal.snapshots;
             leftToRight = new IdentityHashMap<>(aOriginal.leftToRight);
             rightToLeft = new IdentityHashMap<>(aOriginal.rightToLeft);
@@ -152,7 +166,8 @@ final class AIsSmartDataObjectGraphValues {
             if (left == null || right == null) return left == right;
             if (AIcSmartDataObject.isRawEmptySentinel(left)
                     || AIcSmartDataObject.isRawEmptySentinel(right)) return left == right;
-            if (!isNode(left) || !isNode(right)) return Objects.equals(left, right);
+            boolean locLeftNode = isNode(left), locRightNode = isNode(right);
+            if (!locLeftNode || !locRightNode) return !locLeftNode && !locRightNode && Objects.equals(left, right);
             if (left instanceof AIcSmartDataObject<?, ?> ls) {
                 if (!(right instanceof AIcSmartDataObject<?, ?> rs) || ls.getClass() != rs.getClass())
                     return false;
@@ -160,6 +175,8 @@ final class AIsSmartDataObjectGraphValues {
                     if (!AIsSmartDataObjectSchemaBindings.sameIdentity(locLeft.getSchemaIdentity(), locRight.getSchemaIdentity())
                             || locLeft.storageOwner().getClass() != locRight.storageOwner().getClass()) return false;
                 }
+            } else if (AIsSmartDataObjectChoice.choiceContract(left) != null) {
+                if (left.getClass() != right.getClass()) return false;
             } else if (left instanceof List<?>) {
                 if (!(right instanceof List<?>)) return false;
             } else if (left instanceof Map<?, ?>) {
@@ -176,8 +193,14 @@ final class AIsSmartDataObjectGraphValues {
             rightToLeft.put(right, left);
             if (left instanceof AIcSmartDataObject<?, ?> ls)
                 return equal(fields(ls), fields((AIcSmartDataObject<?, ?>) right));
+            if (AIsSmartDataObjectChoice.choiceContract(left) != null) {
+                for (var locField : AIsSmartDataObjectChoice.fields(left.getClass()))
+                    if (!equal(AIsSmartDataObjectChoice.read(locField, left), AIsSmartDataObjectChoice.read(locField, right))) return false;
+                return true;
+            }
             if (left instanceof List<?> ll) {
                 List<?> rl = (List<?>) right;
+                if (projected) { ll = AIcSdoChangePlanContext.members(ll); rl = AIcSdoChangePlanContext.members(rl); }
                 if (ll.size() != rl.size()) return false;
                 for (int i = 0; i < ll.size(); i++)
                     if (!equal(ll.get(i), rl.get(i))) return false;
@@ -282,6 +305,10 @@ final class AIsSmartDataObjectGraphValues {
                 code = combine(code, locVariant.storageOwner().getClass().getName().hashCode());
             }
             if (aDepth > 0) code = combine(code, hash(sdo.rawGraphFields(), aDepth - 1, aMemo));
+        } else if (AIsSmartDataObjectChoice.choiceContract(value) != null) {
+            code = combine(0x671a, value.getClass().getName().hashCode());
+            if (aDepth > 0) for (var locField : AIsSmartDataObjectChoice.fields(value.getClass()))
+                code = combine(code, hash(AIsSmartDataObjectChoice.read(locField, value), aDepth - 1, aMemo));
         } else if (value instanceof List<?> list) {
             code = combine(0x6a73, list.size());
             if (aDepth > 0)

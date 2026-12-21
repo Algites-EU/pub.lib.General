@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigDiagnosticInformationParameterDefinition_1."""
 from __future__ import annotations
+from eu.algites.lib.diagnostic.catalog.aing_diagnostic_information_parameter_type_1 import AIngDiagnosticInformationParameterType_1
 from eu.algites.lib.data.dataobject.aicd_data_object import AIcdDataObject
 from eu.algites.lib.data.dataobject.ain_field_setter_inheritance_policy import AInFieldSetterInheritancePolicy
 from eu.algites.lib.data.smartdataobject.impl.common.aic_smart_data_object_proxy import AIcSmartDataObjectProxy
@@ -18,61 +19,61 @@ from eu.algites.lib.diagnostic.catalog.aiig_diagnostic_information_parameter_def
 class AIcgdDiagnosticInformationParameterDefinition_1(AIcTypedSmartDataObject, AIigdDiagnosticInformationParameterDefinition_1):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getId(self):
+    def getId(self) -> str:
         return self.get_EffectiveField('Id')
 
-    def setId(self, a_value):
+    def setId(self, a_value: object) -> None:
         self.set_RawField('Id', a_value)
 
-    def _getRaw_Id(self):
+    def _getRaw_Id(self) -> object:
         return self.get_RawField('Id')
 
-    def _isPresent_Id(self):
+    def _isPresent_Id(self) -> bool:
         return self.isPresent_Field('Id')
 
-    def _unset_Id(self):
+    def _unset_Id(self) -> None:
         self.unset_Field('Id')
 
-    def _setEmpty_Id(self):
+    def _setEmpty_Id(self) -> None:
         self.set_EmptyField('Id')
 
-    def _isEmpty_Id(self):
+    def _isEmpty_Id(self) -> bool:
         return self.isEmpty_Field('Id')
 
-    def getType(self):
+    def getType(self) -> AIngDiagnosticInformationParameterType_1:
         return self.get_EffectiveField('Type')
 
-    def setType(self, a_value):
+    def setType(self, a_value: object) -> None:
         self.set_RawField('Type', a_value)
 
-    def _getRaw_Type(self):
+    def _getRaw_Type(self) -> object:
         return self.get_RawField('Type')
 
-    def _isPresent_Type(self):
+    def _isPresent_Type(self) -> bool:
         return self.isPresent_Field('Type')
 
-    def _unset_Type(self):
+    def _unset_Type(self) -> None:
         self.unset_Field('Type')
 
-    def getDescription(self):
+    def getDescription(self) -> str:
         return self.get_EffectiveField('Description')
 
-    def setDescription(self, a_value):
+    def setDescription(self, a_value: object) -> None:
         self.set_RawField('Description', a_value)
 
-    def _getRaw_Description(self):
+    def _getRaw_Description(self) -> object:
         return self.get_RawField('Description')
 
-    def _isPresent_Description(self):
+    def _isPresent_Description(self) -> bool:
         return self.isPresent_Field('Description')
 
-    def _unset_Description(self):
+    def _unset_Description(self) -> None:
         self.unset_Field('Description')
 
-    def _setEmpty_Description(self):
+    def _setEmpty_Description(self) -> None:
         self.set_EmptyField('Description')
 
-    def _isEmpty_Description(self):
+    def _isEmpty_Description(self) -> bool:
         return self.isEmpty_Field('Description')
 
     def __init__(self, aMapping=None):
@@ -90,14 +91,14 @@ class AIcgdDiagnosticInformationParameterDefinition_1(AIcTypedSmartDataObject, A
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getId(self):
+        def getId(self) -> str:
             """Return a non-mutating read-only view of Id."""
             return self._getReadOnlyEffectiveField('Id')
 
-        def getType(self):
+        def getType(self) -> AIngDiagnosticInformationParameterType_1:
             """Return a non-mutating read-only view of Type."""
             return self._getReadOnlyEffectiveField('Type')
 
-        def getDescription(self):
+        def getDescription(self) -> str:
             """Return a non-mutating read-only view of Description."""
             return self._getReadOnlyEffectiveField('Description')

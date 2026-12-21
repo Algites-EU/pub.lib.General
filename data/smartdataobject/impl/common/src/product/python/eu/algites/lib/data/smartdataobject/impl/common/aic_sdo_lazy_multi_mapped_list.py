@@ -7,14 +7,16 @@ key-map reads follow subsequent field replacement.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, MutableMapping, MutableSequence
+from eu.algites.lib.common.techbase.collection.aii_mutable_covariant_sequence import AIiMutableCovariantSequence
+from collections.abc import Callable, Iterator, MutableMapping
+from eu.algites.lib.common.list.ain_bounds_mutation_policy import AInBoundsMutationPolicy
+from eu.algites.lib.common.list.aicd_bounded_list_validation_issue import AIcdBoundedListValidationIssue
 from typing import Any, TypeVar
 
-from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList, K
 from eu.algites.lib.common.list.aii_key_definition import AIiKeyDefinition
 
 V = TypeVar('V')
-K = TypeVar('K')
 
 
 class _SdoLiveKeyMap(MutableMapping[K, tuple[V, ...]]):
@@ -60,7 +62,7 @@ class _SdoLiveKeyMap(MutableMapping[K, tuple[V, ...]]):
             self._source().clear()
 
 
-class _SdoDeferredSubList(MutableSequence[V]):
+class _SdoDeferredSubList(AIiMutableCovariantSequence[V]):
     """Initially empty membership view attached to the first inserted entry.
 
     A sublist obtained from an absent indexed field has no members. Its first
@@ -72,7 +74,7 @@ class _SdoDeferredSubList(MutableSequence[V]):
         """Retain the insertion hint until the first committed insertion."""
         self._owner = owner
         self._hint = hint
-        self._bound: MutableSequence[V] | None = None
+        self._bound: AIiMutableCovariantSequence[V] | None = None
 
     def __len__(self) -> int:
         """Count members, zero before a successful first insertion."""
@@ -188,15 +190,15 @@ class AIcSdoLazyMultiMappedList(AIiMultiMappedList[V]):
         """Clear the current list without creating an absent field."""
         self.modifyAtomically(list.clear)
 
-    def getMinSize(self):
+    def getMinSize(self) -> int | None:
         """Return the current collection's minimum cardinality."""
         return self._current().getMinSize()
 
-    def getMaxSize(self):
+    def getMaxSize(self) -> int | None:
         """Return the current collection's maximum cardinality."""
         return self._current().getMaxSize()
 
-    def getMutationPolicy(self):
+    def getMutationPolicy(self) -> AInBoundsMutationPolicy:
         """Return the current collection's bounds-mutation policy."""
         return self._current().getMutationPolicy()
 
@@ -204,11 +206,11 @@ class AIcSdoLazyMultiMappedList(AIiMultiMappedList[V]):
         """Report cardinality validity of the current list."""
         return self._current().isValid()
 
-    def getValidationIssues(self):
+    def getValidationIssues(self) -> list[AIcdBoundedListValidationIssue]:
         """Return current indexed-list cardinality violations."""
         return self._current().getValidationIssues()
 
-    def key_definition(self, identifier: str):
+    def key_definition(self, identifier: str) -> AIiKeyDefinition[V, object] | None:
         """Resolve the exact key definition from the current indexed list."""
         return self._current().key_definition(identifier)
 
@@ -273,7 +275,7 @@ class AIcSdoLazyMultiMappedList(AIiMultiMappedList[V]):
         """Return a detached indexed shallow copy, leaving raw storage untouched."""
         return self._current().copy_range(start, stop)
 
-    def sub_list(self, start: int, stop: int) -> MutableSequence[V]:
+    def sub_list(self, start: int, stop: int) -> AIiMutableCovariantSequence[V]:
         """Return a backed membership sublist; defer empty absent-field storage."""
         if self._present():
             return self._current().sub_list(start, stop)

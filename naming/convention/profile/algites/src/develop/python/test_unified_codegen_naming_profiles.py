@@ -1,4 +1,5 @@
 """One DO/SDO type naming family per language across all published profiles."""
+from eu.algites.lib.naming.convention.aii_name_component_value import AIiNameComponentValue
 from pathlib import Path
 import re
 import yaml
@@ -14,8 +15,8 @@ PROFILES = {
     'standardprefix': 'standard-prefix',
     'standardpostfix': 'standard-postfix',
 }
-ROLES = ('gen-intf-versioned_1', 'gen-data-intf-versioned_1',
-         'gen-data-class-versioned_1')
+ROLES = ('gen-intf-versioned-file-name_1', 'gen-data-intf-versioned-file-name_1',
+         'gen-data-class-versioned-file-name_1')
 FORMAT_SPECIFIC = re.compile(r'(?:^|[-_])(?:xml|json|yaml)(?:[-_]|$)')
 
 
@@ -37,16 +38,16 @@ def test_output_catalog_has_only_format_neutral_roles(profile, prefix, language)
     assert all(not FORMAT_SPECIFIC.search(name) for name in catalog.names)
     assert all(f'{prefix}-{language}-{role}' in catalog.names for role in ROLES)
     rendered = [catalog.format(f'{prefix}-{language}-{role}', 'type_name',
-                               {'identifier': 'Customer', 'version': '2'},
+                               AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
                                'upper_camel_case_1') for role in ROLES]
     assert len(set(rendered)) == len(ROLES), (profile, language, rendered)
     for role, type_name in zip(ROLES, rendered):
         convention = f'{prefix}-{language}-{role}'
         stem = catalog.format(convention, 'file_name_stem',
-                              {'identifier': 'Customer', 'version': '2'},
+                              AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
                               'upper_camel_case_1')
         extension = catalog.format(convention, 'file_name_suffix',
-                                   {'identifier': 'Customer', 'version': '2'},
+                                   AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
                                    'upper_camel_case_1')
         assert extension == ('.java' if language == 'java' else '.py')
         assert stem == type_name or language == 'python'

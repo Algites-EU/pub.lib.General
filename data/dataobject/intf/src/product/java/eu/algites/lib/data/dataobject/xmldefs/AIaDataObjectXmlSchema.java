@@ -20,4 +20,6 @@ public @interface AIaDataObjectXmlSchema {
     String namespace() default "";
     /** @return local part of the XML declaration QName */
     String namespaceLocalName() default "";
+    /** @return optional schema location, independent of the namespace URI */
+    String schemaLocation() default "";
 }

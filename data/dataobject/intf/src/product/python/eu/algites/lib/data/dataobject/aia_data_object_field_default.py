@@ -1,4 +1,5 @@
 """Independent, method-bound default declaration for a DataObject getter."""
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 
 from typing import TypeVar
 
@@ -22,5 +23,5 @@ class AIaDataObjectFieldDefault:
     def __call__(self, getter: _T) -> _T:
         if not callable(getter):
             raise TypeError('Default annotation requires a getter method')
-        setattr(getter, '__sdo_field_default_definition__', self)
+        AIsAnnotationRegistry.registerAnnotation(getter, self)
         return getter

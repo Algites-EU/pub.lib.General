@@ -1,5 +1,11 @@
 """JSON format provider for the independent common SDO implementation."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_metadata import AIiSmartDataObjectFormatBindingMetadata
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_format_binding_provider import AIiSmartDataObjectFormatBindingProvider
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_marshaller import AIiSmartDataObjectMarshaller
+from eu.algites.lib.data.smartdataobject.impl.common.aii_smart_data_object_unmarshaller import AIiSmartDataObjectUnmarshaller
 from eu.algites.lib.data.smartdataobject.impl.common.wire_format import wire_format
 from eu.algites.lib.data.smartdataobject.impl.common.ain_unmarshalling_dynamic_schema_handling_kind import AInUnmarshallingDynamicSchemaHandlingKind as Handling
 from dataclasses import dataclass
@@ -10,7 +16,7 @@ from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_data_
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_factory import AIsSmartDataObjectFactory
 
 @dataclass(frozen=True)
-class _JsonMetadata:
+class _JsonMetadata(AIiSmartDataObjectFormatBindingMetadata):
     """Format-specific JSON Schema contribution for one SDO implementation."""
     definition: Any
     def getFormatId(self) -> str: return 'JSON'
@@ -29,20 +35,20 @@ def _write(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 
 
-class _Marshaller:
+class _Marshaller(AIiSmartDataObjectMarshaller):
     """JSON serializer with canonical schema data-field names."""
-    def marshal(self, aObject, aRegistry) -> str:
+    def marshal(self, aObject: object, aRegistry: object) -> str:
         with wire_format("json"):
             return _write(AIsSmartDataObjectDataTree.toVariantData(aObject, aRegistry))
 
-class _Unmarshaller:
+class _Unmarshaller(AIiSmartDataObjectUnmarshaller):
     """JSON parser with duplicate-member detection."""
-    def unmarshal(self, aText: str, aReadContract: type, aRegistry, aDynamicSchemaHandlingKind=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION):
+    def unmarshal(self, aText: str, aReadContract: type, aRegistry: object, aDynamicSchemaHandlingKind: Handling=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION) -> object:
         aRegistry = aDynamicSchemaHandlingKind.selectRegistry(aRegistry)
         with wire_format("json"):
             return AIsSmartDataObjectFactory.fromData(aReadContract, self._parse(aText), aRegistry)
 
-    def unmarshalVariant(self, aText, aIdentity, aRegistry, aDynamicSchemaHandlingKind=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION):
+    def unmarshalVariant(self, aText: str, aIdentity: object, aRegistry: object, aDynamicSchemaHandlingKind: Handling=Handling.SCHEMA_BINDING_PER_UNMARSHALLING_OPERATION) -> object:
         from eu.algites.lib.data.smartdataobject.impl.common.ais_variant_smart_data_objects import AIsVariantSmartDataObjects
         aRegistry = aDynamicSchemaHandlingKind.selectRegistry(aRegistry)
         with wire_format("json"):
@@ -61,14 +67,14 @@ class _Unmarshaller:
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite JSON number')))
         return data
 
-class AIcJsonFormatBindingProvider:
+class AIcJsonFormatBindingProvider(AIiSmartDataObjectFormatBindingProvider):
     """Service-discoverable JSON provider; does not depend on legacy runtime."""
     def getFormatId(self) -> str: return 'JSON'
     def getProviderId(self) -> str: return 'algites-json'
-    def resolveMetadata(self, aMetadata):
+    def resolveMetadata(self, aMetadata: object) -> object | None:
         for owner in aMetadata.getImplementationClass().__mro__:
-            schema = owner.__dict__.get('__json_schema__')
+            schema = AIsAnnotationRegistry.getDeclaredAnnotation(owner, AIaDataObjectJsonSchema)
             if schema is not None: return _JsonMetadata(schema)
         return None
-    def createMarshaller(self): return _Marshaller()
-    def createUnmarshaller(self): return _Unmarshaller()
+    def createMarshaller(self) -> object: return _Marshaller()
+    def createUnmarshaller(self) -> object: return _Unmarshaller()

@@ -1,5 +1,8 @@
 from __future__ import annotations
 from dataclasses import dataclass
+from typing import Any
+from collections.abc import Sequence
+from .aii_uid_enum_data_registry import AIiUidEnumDataRegistry
 from threading import RLock
 from eu.algites.lib.common.enums.uiddata.ais_uid_enum_data_utils import AIsUidEnumDataUtils
 from eu.algites.lib.common.enums.uiddata.aix_enum_data_registry_illegal_operation_exception import AIxEnumDataRegistryIllegalOperationException
@@ -11,7 +14,7 @@ class _Entry:
     read_only: bool
     permanent: bool
 
-class AIcUidEnumDataRegistry:
+class AIcUidEnumDataRegistry(AIiUidEnumDataRegistry):
     """Thread-safe identity-keyed singleton UID registry, like its Java counterpart."""
     _instance = None
     _singleton_lock = RLock()
@@ -33,7 +36,7 @@ class AIcUidEnumDataRegistry:
         self._entries[k] = (data_type, result)
         return result
 
-    def registerData(self,aReadOnly,aPermanent,aOverwriteExisting,*aDataToRegister):
+    def registerData(self, aReadOnly: bool, aPermanent: bool, aOverwriteExisting: bool, *aDataToRegister) -> list:
         items=[]
         with self._lock:
             for item in aDataToRegister:
@@ -61,7 +64,8 @@ class AIcUidEnumDataRegistry:
         del entry[1][uid]
         return found.data
 
-    def releaseData(self,*args):
+    def releaseData(self, *aArguments) -> list:
+        args = aArguments
         if not args: return []
         # Java overload (data_type, *uid_strings) versus (*data_items).
         if len(args)>=2 and isinstance(args[1],str):
@@ -78,19 +82,19 @@ class AIcUidEnumDataRegistry:
                 if x is not None: result.append(x)
             return result
 
-    def findByUid(self,aDataType,aUid):
+    def findByUid(self, aDataType: Any, aUid: str):
         if aDataType is None or aUid is None: raise ValueError('Type and UID are required')
         AIsUidEnumDataUtils.validateUid(aDataType,aUid)
         with self._lock:
             entry=self._entries.get(id(aDataType))
             return entry[1][aUid].data if entry and entry[0] is aDataType and aUid in entry[1] else None
 
-    def getOrThrow(self,aDataType,aUid):
+    def getOrThrow(self, aDataType: Any, aUid: str):
         result=self.findByUid(aDataType,aUid)
         if result is None: raise AIxEnumDataRegistryItemNotFoundException(f'Item not found for uid {aUid!r} in data type {aDataType!r}')
         return result
 
-    def items(self,aDataType):
+    def items(self, aDataType: Any) -> Sequence:
         if aDataType is None: raise ValueError('Data type must not be null')
         with self._lock:
             entry=self._entries.get(id(aDataType))

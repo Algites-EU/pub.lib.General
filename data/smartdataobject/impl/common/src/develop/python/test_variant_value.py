@@ -1,3 +1,5 @@
+from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
+    AIiSdoMergePolicy, AIngListMergeStrategy_1, AIngValueMergeStrategy_1)
 from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue as V
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_factory import _convert
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_data_tree import AIsSmartDataObjectDataTree as Tree
@@ -54,10 +56,121 @@ def test_variant_presence_metadata_and_operations():
     locTarget.getRawValue('value').value[1].value.setField('name', 'changed')
     assert locChild.getRawValue('name') == 'original'
     locTarget.mergeFromDeepCloneOf(locSource)
-    assert locTarget == locSource
+    locMerged = locTarget.getRawValue('value').value
+    assert len(locMerged) == 3
+    assert locMerged[0] == locValue.value[0]
+    assert locMerged[1].value.getRawValue('name') == 'changed'
+    assert locMerged[2].value.getRawValue('name') == 'original'
+    assert locMerged[2].value is not locChild
     locProxy = locSource.getReadOnlyProxy().getRawValue('value').value[1].value
     with pytest.raises(AttributeError):
         locProxy.setField('name', 'changed')
     locSource.unsetField('null')
     assert not locSource.isRawFieldPresent('null')
     assert {f.getSemanticFieldName() for f in locMetadata.getFields()} == {'value'}
+
+
+def _object(aField, aValue):
+    locObject = AIcVariantSmartDataObject()
+    locObject.setField(aField, aValue)
+    return locObject
+
+
+def _root(aValue):
+    return _object('value', aValue)
+
+
+def test_merge_variant_objects_with_same_field():
+    locChild = _object('name', 'changed')
+    locSource = _root(V.ObjectValue(_object('name', 'original')))
+    locTarget = _root(V.ObjectValue(locChild))
+    locTarget.mergeFromDeepCloneOf(locSource)
+    assert locTarget.getRawValue('value').value is locChild
+    assert locChild.getRawValues() == {'name': 'original'}
+
+
+def test_merge_variant_objects_with_different_fields():
+    locChild = _object('left', 'existing')
+    locSource = _root(V.ObjectValue(_object('right', 'incoming')))
+    locTarget = _root(V.ObjectValue(locChild))
+    locTarget.mergeFromDeepCloneOf(locSource)
+    assert locTarget.getRawValue('value').value is locChild
+    assert locChild.getRawValues() == {'left': 'existing', 'right': 'incoming'}
+
+
+def test_merge_variant_list_append_distinct_items():
+    class AppendPolicy(AIiSdoMergePolicy):
+        def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1:
+            return AIngListMergeStrategy_1.APPEND_DISTINCT_ITEMS
+
+    locExisting = V.ObjectValue(_object('name', 'existing'))
+    locIncoming = V.ObjectValue(_object('name', 'incoming'))
+    locTarget = _root(V.ListValue((locExisting,)))
+    locSource = _root(V.ListValue((V.ObjectValue(_object('name', 'existing')), locIncoming)))
+    locTarget.mergeFromDeepCloneOf(locSource, AppendPolicy())
+    locItems = locTarget.getRawValue('value').value
+    assert locItems == (locExisting, locIncoming)
+    assert locItems[0].value is locExisting.value
+    assert locItems[1].value is not locIncoming.value
+
+
+def test_merge_variant_list_replace_value():
+    class ReplacePolicy(AIiSdoMergePolicy):
+        def valueStrategy(self, aPath: str) -> AIngValueMergeStrategy_1:
+            return AIngValueMergeStrategy_1.REPLACE_VALUE
+
+    locIncoming = V.ObjectValue(_object('name', 'incoming'))
+    locSource = _root(V.ListValue((locIncoming,)))
+    locTarget = _root(V.ListValue((V.ObjectValue(_object('name', 'existing')),)))
+    locTarget.mergeFromDeepCloneOf(locSource, ReplacePolicy())
+    assert locTarget == locSource
+    locItems = locTarget.getRawValue('value').value
+    assert locItems == (locIncoming,)
+    assert locItems[0].value is not locIncoming.value
+
+
+def test_variant_immutable_containers_and_live_objects():
+    from dataclasses import FrozenInstanceError
+    from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar as Scalar
+    import pytest
+    locChild = AIcVariantSmartDataObject()
+    locItems = [V.ObjectValue(locChild)]
+    locValue = V.ListValue(locItems)
+    locItems.clear()
+    assert len(locValue.value) == 1
+    assert V.ListValue([]).value == ()
+    assert V.ObjectValue(locChild).value.getFieldNames() == ()
+    with pytest.raises(FrozenInstanceError):
+        locValue.value = ()
+    with pytest.raises(TypeError):
+        V.ListValue([None])
+    locChild.setField('enabled', V.ScalarValue(Scalar.fromValue(True)))
+    assert locValue.value[0].value.getRawValue('enabled').value.toWireValue() is True
+
+
+def test_dynamic_metadata_concurrent_resolution():
+    from concurrent.futures import ThreadPoolExecutor
+    from eu.algites.lib.data.smartdataobject.impl.common.ais_sdo_value_metadata import NULL_TYPE
+    from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar as Scalar
+
+    def run(aIndex):
+        locObject = AIcVariantSmartDataObject()
+        locMetadata = locObject._metadata()
+        locName = f'field{aIndex}'
+        locField = locMetadata.getField(locName)
+        for locValue, locKind in [(True, Kind.SCALAR), (42, Kind.SCALAR),
+                                  (V.ListValue([]), Kind.COLLECTION),
+                                  (V.ScalarValue(Scalar.fromValue(None)), Kind.NULL)]:
+            locObject.setField(locName, locValue)
+            locSpecific = locField.getSpecificValueMetadata(locObject.getRawValue(locName))
+            assert locSpecific.getKind() is locKind
+            if locKind is Kind.NULL:
+                assert locSpecific is NULL_TYPE
+            assert tuple(f.getSemanticFieldName() for f in locMetadata.getFields()) == (locName,)
+        locObject.unsetField(locName)
+        assert not locMetadata.getFields()
+        return locObject
+
+    with ThreadPoolExecutor(max_workers=8) as locExecutor:
+        locObjects = list(locExecutor.map(run, range(32)))
+    assert all(not locObject.getFieldNames() for locObject in locObjects)

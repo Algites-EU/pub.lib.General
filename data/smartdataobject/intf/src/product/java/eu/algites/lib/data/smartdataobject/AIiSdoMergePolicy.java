@@ -18,7 +18,7 @@ public interface AIiSdoMergePolicy {
     }
     /** Explicit index identifier, or null to require an unambiguous single unique key. */
     default String mergeKeyId(String aPath) { return null; }
-    /** Recursively merge matched SDO items by default, on a detached work item. */
+    /** Recursively merge matched SDO items in the same graph transaction by default. */
     default AIngValueMergeStrategy_1 matchedItemValueStrategy(String aPath) {
         return AIngValueMergeStrategy_1.MERGE_VALUE;
     }

@@ -1,4 +1,5 @@
 """XML Schema wire metadata for a DataObject getter."""
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 
 from typing import TypeVar
 
@@ -19,5 +20,5 @@ class AIaDataObjectFieldXmlSchema:
 
     def __call__(self, target: _T) -> _T:
         """Attach XML wire metadata to a getter or CHOICE alternative."""
-        setattr(target, '__xml_field_schema__', self)
+        AIsAnnotationRegistry.registerAnnotation(target, self)
         return target

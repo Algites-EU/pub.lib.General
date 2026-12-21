@@ -1,5 +1,6 @@
 """Explicit raw/effective and identity-aware SDO diagnostic rendering contract."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -7,7 +8,7 @@ if TYPE_CHECKING:
     from .ain_sdo_field_value_loading_mode import AInSdoFieldValueLoadingMode
     from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
 
-class AIiSdoStringRenderer(ABC):
+class AIiSdoStringRenderer(ABC, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     @abstractmethod
     def getTextFormatProfile(self):
         """Return the profile selected by the factory category."""

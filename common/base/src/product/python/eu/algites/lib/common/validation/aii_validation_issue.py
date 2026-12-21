@@ -1,7 +1,9 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
 
-class AIiValidationIssue(ABC):
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+
+class AIiValidationIssue(ABC, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Locale None selects technical text; unknown non-None locales fall back to English."""
     @abstractmethod
     def getCode(self) -> str: ...

@@ -45,7 +45,6 @@ public class AIcVariantSmartDataObject extends
     @Override public AIcdDataObjectSchemaIdentity getSchemaIdentity() { return identity; }
     @Override public boolean isTyped() { return delegate != null; }
     @Override public AIiTypedSmartDataObject getTypedObject() { return delegate; }
-    @Override public AIiDataObject getTypedReadOnlyObject() { return delegate == null ? null : delegate.getReadOnlyProxy(); }
     @Override public Set<String> getFieldNames() {
         var locNames = new LinkedHashSet<String>();
         for (var locField : _getMetadata().getFields()) locNames.add(locField.getSemanticFieldName());
@@ -120,7 +119,10 @@ public class AIcVariantSmartDataObject extends
         @Override public boolean isRawFieldPresent(String aName) { return isReadOnlyFieldPresent(aName); }
         @Override public Object getRawValue(String aName) { return getReadOnlyRawField(aName); }
         @Override public Object getEffectiveValue(String aName) { return getReadOnlyEffectiveField(aName); }
-        @Override public AIiDataObject getTypedReadOnlyObject() { return getProxiedObject().getTypedReadOnlyObject(); }
+        @Override public AIiDataObject getTypedObject() {
+            var locTyped = getProxiedObject().delegate;
+            return locTyped == null ? null : locTyped.getReadOnlyProxy();
+        }
     }
 
     private record DynamicMetadata(AIcVariantSmartDataObject object) implements AIiSmartDataObjectMetadata {

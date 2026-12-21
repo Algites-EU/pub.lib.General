@@ -1,4 +1,5 @@
 """JSON source schema identity and instance-document metadata."""
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 from dataclasses import dataclass
 
 
@@ -14,5 +15,6 @@ class AIaDataObjectJsonSchema:
 
     def __call__(self, target):
         """Attach this declaration to the decorated contract."""
-        setattr(target, "__json_schema__", self)
+        AIsAnnotationRegistry.registerAnnotation(target, self)
+
         return target

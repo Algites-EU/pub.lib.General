@@ -22,7 +22,7 @@ def test_source_schema_profiles_do_not_redefine_dataobject_metadata():
     """Metadata is owned by DataObject, not SourceStructureNameConventions."""
     path = Path(__file__).resolve().parents[3] / 'src/product/config/eu/algites/lib/naming/convention/sourcecode/algites-jsondef-name-conventions.yml'
     catalog = AIcNameConventionCatalog.load(path)
-    fields = catalog.schema_metadata_fields('algites-jsondef-schema-versioned_1')
+    fields = catalog.schema_metadata_fields('algites-jsondef-schema-versioned-file-name_1')
     assert not any(fields.values()), fields
 
 

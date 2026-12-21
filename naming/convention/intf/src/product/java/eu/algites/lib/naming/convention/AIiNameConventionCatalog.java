@@ -13,10 +13,28 @@ public interface AIiNameConventionCatalog {
     Set<String> names();
 
     /** Renders a structural name with captured variables and an optional source lexical convention. */
-    String format(String aProfile, String aStructure, Map<String, String> aValues, String aSourceIdentifierConvention);
+    String format(String aProfile, String aStructure, Map<String, AIiNameComponentValue> aValues, String aSourceIdentifierConvention);
 
-    /** Parses a structural name according to its composition. */
-    Map<String, String> parse(String aProfile, String aStructure, String aName);
+    /** Render named variables with independent source lexical conventions. */
+    default String formatWithConventions(String aProfile, String aStructure,
+            Map<String, AIiNameComponentValue> aValues, Map<String, String> aSourceConventions) {
+        if (aSourceConventions.keySet().stream().anyMatch(name -> !name.equals("identifier")))
+            throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION, "operation", "formatWithConventions", "implementationType", getClass().getName());
+        return format(aProfile, aStructure, aValues, aSourceConventions.get("identifier"));
+    }
+
+    /** Return the declared convention for an arbitrary named variable. */
+    default String variableConvention(String aProfile, String aStructure, String aName) {
+        return "identifier".equals(aName) ? identifierConvention(aProfile, aStructure) : null;
+    }
+
+    /** Convert a value using its declared lexical conventions. */
+    default String convertVariableByDeclaredStyle(String aValue, String aSource, String aTarget) {
+        return convertIdentifierByDeclaredStyle(aValue, aSource, aTarget);
+    }
+
+    /** Parses the uniquely matching complete branch of a structural composition. */
+    Map<String, AIiNameComponentValue> parse(String aProfile, String aStructure, String aName);
 
     /**
      * Resolves a configurable schema metadata property name for a source profile.
@@ -56,7 +74,7 @@ public interface AIiNameConventionCatalog {
      * @throws IllegalArgumentException if a named convention is unknown or lacks a conversion style
      */
     default String convertIdentifierByDeclaredStyle(String aValue, String aSource, String aTarget) {
-        throw new UnsupportedOperationException("Identifier style conversion is not supported by this catalog");
+        throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION, "operation", "convertIdentifierByDeclaredStyle", "implementationType", getClass().getName());
     }
 
     /**
@@ -67,7 +85,7 @@ public interface AIiNameConventionCatalog {
      * @return declared identifier convention, or {@code null} if none is present
      */
     default String identifierConvention(String aProfile, String aStructure) {
-        throw new UnsupportedOperationException("No identifier convention API in this catalog");
+        throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION, "operation", "identifierConvention", "implementationType", getClass().getName());
     }
 
     /**
@@ -98,7 +116,7 @@ public interface AIiNameConventionCatalog {
      */
     String generatedMethodReference(String aRole);
 
-    /** Checks a name against the complete structural naming pattern. */
+    /** Checks a name against the complete structural naming pattern; ambiguity is an error. */
     boolean matches(String aProfile, String aStructure, String aName);
 
 }

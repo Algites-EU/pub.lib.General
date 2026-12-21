@@ -101,7 +101,9 @@ public final class AIcDiagnosticCatalog implements AIiDiagnosticCatalog {
     @Override public List<AIigDiagnosticInformationDefinition_1> getDefinitions() { return definitions; }
     @Override public AIcdDiagnosticInformation create(String aDefinitionId, Map<String, ?> aParameters) {
         var locItem = items.get(aDefinitionId);
-        if (locItem == null) throw fail("Unknown diagnostic information definition " + aDefinitionId);
+        if (locItem == null) return new AIcdDiagnosticInformation(id, aDefinitionId,
+                new LinkedHashMap<String, Object>(aParameters),
+                "*** catalog " + id + " does not contain the diagnostic item definition for code " + aDefinitionId + " ***", null, null);
         var locValues = new LinkedHashMap<String, Object>(aParameters);
         if (!locValues.keySet().equals(locItem.types().keySet())) throw fail("Parameter names do not match declaration");
         var locRendered = new HashMap<String, String>();

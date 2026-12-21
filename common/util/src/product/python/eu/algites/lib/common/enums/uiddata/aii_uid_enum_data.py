@@ -1,5 +1,6 @@
-from typing import Protocol, Any
-class AIiUidEnumData(Protocol):
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+from typing import Any
+class AIiUidEnumData(metaclass=AIcAbstractInterfaceMeta, abstract=True):
     def getDataType(self) -> Any: ...
     def uid(self) -> str: ...
     def getDataRecord(self):

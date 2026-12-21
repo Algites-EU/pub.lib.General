@@ -13,7 +13,7 @@ from eu.algites.lib.text.format.aii_text_format_profile import AIiTextFormatProf
 from eu.algites.lib.text.format.ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
 
 class AIiSmartDataObject(AIiSdoValueSource, AIiValidatable[AIiSdoValidationIssue],
-                         AIiChangeObservable[AIiSdoChangeEvent]):
+                         AIiChangeObservable[AIiSdoChangeEvent], abstract=True):
 
     def getValidationIssues(self) -> list[AIiSdoValidationIssue]:
         return self.get_DeeplyEffectiveValuesValidationIssues()
@@ -57,6 +57,6 @@ class AIiSmartDataObject(AIiSdoValueSource, AIiValidatable[AIiSdoValidationIssue
         """Snapshot raw/effective values, optionally projecting nested mutable data to read-only views."""
         ...
     @abstractmethod
-    def toString_RawValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode) -> str: ...
+    def toString_RawValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode | None = None) -> str: ...
     @abstractmethod
-    def toString_EffectiveValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode) -> str: ...
+    def toString_EffectiveValues(self, aProfile: AIiTextFormatProfile, aMode: AInTextOutputObjectReferenceMode | None = None) -> str: ...

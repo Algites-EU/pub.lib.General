@@ -6,8 +6,7 @@
   "x-algites-schema-id": "eu.algites.lib.naming.convention.standard-conventions",
   "x-algites-schema-version": 1,
   "required": [
-    "IdentifierConventions",
-    "VersionConventions"
+    "VariableConventions"
   ],
   "allOf": [
     {
@@ -20,11 +19,8 @@
     "$schema": {
       "$ref": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.yamldef.schema.json#/properties/$schema"
     },
-    "IdentifierConventions": {
-      "$ref": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.yamldef.schema.json#/$defs/IdentifierConventions"
-    },
-    "VersionConventions": {
-      "$ref": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.yamldef.schema.json#/$defs/VersionConventions"
+    "VariableConventions": {
+      "$ref": "https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.yamldef.schema.json#/$defs/VariableConventions"
     }
   }
 }

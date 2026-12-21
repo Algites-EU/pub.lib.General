@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -26,7 +27,7 @@ from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AI
 from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind import AInXmlObjectDefinitionKind
 @AIcdDataObject(description='DiagnosticCatalogElement')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DiagnosticCatalog')
-class AIigDiagnosticCatalogElement_1(AIiDataObject):
+class AIigDiagnosticCatalogElement_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for DiagnosticCatalogElement."""
 
 
@@ -37,8 +38,10 @@ class AIigDiagnosticCatalogElement_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___ID = 'Id'
-        FIELD_NAME___DEFINITIONS = 'Definitions'
+        DATA_FIELD_NAME___ID = 'Id'
+        SEMANTIC_FIELD_NAME___ID = 'Id'
+        DATA_FIELD_NAME___DEFINITIONS = 'Definitions'
+        SEMANTIC_FIELD_NAME___DEFINITIONS_LIST = 'DefinitionsList'
 
     @AIaDataObjectFieldStringConstraints(min_length=1)
     @AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='Id', value_kind=AInXmlValueKind.ELEMENT)
@@ -54,4 +57,3 @@ class AIigDiagnosticCatalogElement_1(AIiDataObject):
     def getDefinitionsList(self) -> AIiBoundedList[AIigDiagnosticInformationDefinition_1]:
         """Return Canonical field Definitions. (optional, cardinality 0..-1)."""
         raise NotImplementedError
-

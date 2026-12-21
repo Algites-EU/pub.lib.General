@@ -1,10 +1,11 @@
 """Immutable standard rendering profile, with open-ended format codes."""
 from dataclasses import dataclass
+from .aii_standard_text_format_profile import AIiStandardTextFormatProfile
 from .ain_text_reference_encoding import AInTextReferenceEncoding
 from .ain_text_output_object_reference_mode import AInTextOutputObjectReferenceMode
 
 @dataclass(frozen=True, slots=True)
-class AIcdStandardTextFormatProfile:
+class AIcdStandardTextFormatProfile(AIiStandardTextFormatProfile):
     id: str
     format_type_code: str
     reference_encoding: AInTextReferenceEncoding

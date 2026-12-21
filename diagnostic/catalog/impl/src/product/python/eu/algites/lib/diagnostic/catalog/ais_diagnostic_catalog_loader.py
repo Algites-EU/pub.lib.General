@@ -48,6 +48,12 @@ def _array(aNode, aName):
 
 class AIsDiagnosticCatalogLoader:
     @staticmethod
+    def _empty(aCategory):
+        locCatalog = AIcgdDiagnosticCatalog_1()
+        locCatalog.setId(aCategory)
+        return AIcDiagnosticCatalog(locCatalog)
+
+    @staticmethod
     def load(aResource, aCategory):
         """Read a Traversable resource (including wheel/zip resources)."""
         try:
@@ -93,11 +99,20 @@ class AIsDiagnosticCatalogLoader:
                     locDefinition.getParametersList().append(locParameter)
                 locCatalog.getDefinitionsList().append(locDefinition)
             return AIcDiagnosticCatalog(locCatalog.getReadOnlyProxy())
-        except (OSError, ValueError, TypeError, yaml.YAMLError) as locError:
-            raise ValueError(f'Cannot load diagnostic catalog {aCategory} from {aResource}') from locError
+        except Exception:
+            _LOGGER.warning('Cannot load diagnostic catalog %s from %s', aCategory, aResource, exc_info=True)
+            return AIsDiagnosticCatalogLoader._empty(aCategory)
 
     @staticmethod
     def load_resource(aDistribution, aPackage, aFilename, aCategory):
+        try:
+            return AIsDiagnosticCatalogLoader._load_resource(aDistribution, aPackage, aFilename, aCategory)
+        except Exception:
+            _LOGGER.warning('Cannot resolve diagnostic catalog %s from %s/%s', aCategory, aPackage, aFilename, exc_info=True)
+            return AIsDiagnosticCatalogLoader._empty(aCategory)
+
+    @staticmethod
+    def _load_resource(aDistribution, aPackage, aFilename, aCategory):
         locPath = aPackage.replace('.', '/') + '/' + aFilename
         # Source-mode bootstrap explicitly registers config roots on sys.path.
         for locRoot in sys.path:

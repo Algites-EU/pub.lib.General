@@ -5,12 +5,14 @@ it or reading its members does not change the raw presence of that field.
 """
 from __future__ import annotations
 from collections.abc import Callable
+from eu.algites.lib.common.list.ain_bounds_mutation_policy import AInBoundsMutationPolicy
+from eu.algites.lib.common.list.aicd_bounded_list_validation_issue import AIcdBoundedListValidationIssue
 from typing import Any
 
-from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList, T
 
 
-class AIcSdoLazyBoundedList(AIcBoundedList):
+class AIcSdoLazyBoundedList(AIcBoundedList[T]):
     """Writable SDO field view with transactional first-write attachment.
 
     Existing list values are modified through their current list instance.
@@ -57,19 +59,19 @@ class AIcSdoLazyBoundedList(AIcBoundedList):
         """Iterate over the currently assigned collection without storing it."""
         return iter(self._current())
 
-    def getMinSize(self):
+    def getMinSize(self) -> int | None:
         """Return the current collection's declared minimum cardinality."""
         return self._current().getMinSize()
 
-    def getMaxSize(self):
+    def getMaxSize(self) -> int | None:
         """Return the current collection's declared maximum cardinality."""
         return self._current().getMaxSize()
 
-    def getMutationPolicy(self):
+    def getMutationPolicy(self) -> AInBoundsMutationPolicy:
         """Return the current bounds-mutation policy."""
         return self._current().getMutationPolicy()
 
-    def modifyAtomically(self, aChange: Callable[[list], object]) -> None:
+    def modifyAtomically(self, aChange: Callable[[list[T]], object]) -> None:
         """Commit a validated mutation, attaching an absent field only on change.
 
         Args:
@@ -88,7 +90,7 @@ class AIcSdoLazyBoundedList(AIcBoundedList):
         """Report validity of the current, possibly virtual collection."""
         return self._current().isValid()
 
-    def getValidationIssues(self):
+    def getValidationIssues(self) -> list[AIcdBoundedListValidationIssue]:
         """Return issues for the current field value without attaching it."""
         return self._current().getValidationIssues()
 

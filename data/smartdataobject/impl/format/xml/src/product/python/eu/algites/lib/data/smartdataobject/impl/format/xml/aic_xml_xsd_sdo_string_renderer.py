@@ -6,6 +6,9 @@ the existing field-order annotation and inherited TYPE/ELEMENT contracts control
 ordering and polymorphic output. Incomplete SDOs may still produce XSD-incomplete XML.
 """
 from __future__ import annotations
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
 
 from collections.abc import Mapping, Sequence
 from eu.algites.lib.data.smartdataobject.impl.common.ais_smart_data_object_choice import choice_contract, variant_fields, transparent_field
@@ -47,7 +50,7 @@ def _qname(namespace: str, local: str) -> str:
 
 def _metadata(node: AIcSmartDataObject):
     """Require the XML format provider's resolved per-class QName contribution."""
-    if not any('__xml_schema__' in owner.__dict__ for owner in type(node).__mro__):
+    if not any(AIsAnnotationRegistry.isDeclaredAnnotationPresent(owner, AIaDataObjectXmlSchema) for owner in type(node).__mro__):
         raise ValueError('Missing XML root declaration for ' + type(node).__name__)
     metadata = node._metadata()
     contribution = metadata.getFormatBinding('XML', 'algites-xml')
@@ -61,7 +64,7 @@ def _declaration(implementation: type, kind: AInXmlObjectDefinitionKind):
     selected_owner = None
     selected = None
     for owner in reversed(implementation.__mro__):
-        schema = owner.__dict__.get('__xml_schema__')
+        schema = AIsAnnotationRegistry.getDeclaredAnnotation(owner, AIaDataObjectXmlSchema)
         if schema is None or schema.definition_kind is not kind:
             continue
         if selected_owner is None or issubclass(owner, selected_owner):
@@ -82,11 +85,6 @@ def _nested_contract(return_type):
         if found is not None:
             return found
     return None
-
-
-def _field_order(field):
-    """Read existing canonical field order; unset positions sort after ordered ones."""
-    return getattr(field.getDefinition(), 'order', -1)
 
 
 def _polymorphic_element(element: ET.Element, node: AIcSmartDataObject,
@@ -145,7 +143,7 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
         """Return the fixed XML_XSD profile associated with this renderer."""
         return self._profile
 
-    def render(self, aObject, aValueMode, aReferenceMode) -> str:
+    def render(self, aObject: 'AIiSmartDataObject', aValueMode: 'AInSdoFieldValueLoadingMode', aReferenceMode: 'AInTextOutputObjectReferenceMode') -> str:
         """Render raw or effective snapshots, rejecting cycles and unsupported modes."""
         if not isinstance(aObject, AIcSmartDataObject):
             raise TypeError('XML_XSD requires an independent concrete SmartDataObject')
@@ -173,7 +171,7 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                 raise ValueError('XML_XSD cycle or nesting limit exceeded')
             active.add(id(node))
             try:
-                annotation = type(node).__dict__.get('__xml_field_schema__')
+                annotation = AIsAnnotationRegistry.getDeclaredAnnotation(type(node), AIaDataObjectFieldXmlSchema)
                 if annotation is not None and annotation.embedded:
                     _, getter = transparent_field(type(node))
                     text = _scalar(getter(node))
@@ -187,7 +185,7 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                     item = getter(node)
                     if item is None and definition.presence.name != 'REQUIRED':
                         continue
-                    descriptor = getattr(getter, '__xml_field_schema__', None)
+                    descriptor = AIsAnnotationRegistry.getDeclaredAnnotation(getter, AIaDataObjectFieldXmlSchema)
                     if descriptor is None:
                         raise ValueError('Missing XML CHOICE branch binding: ' + name)
                     tag = _qname(descriptor.namespace, descriptor.namespace_local_name)
@@ -220,12 +218,7 @@ class AIcXmlXsdSdoStringRenderer(AIiSdoStringRenderer):
                 if identity not in snapshots:
                     snapshots[identity] = (node, node._toMapping(aValueMode, False))
                 snapshot = snapshots[identity][1]
-                fields = tuple(metadata.getFields())
-                # Python class dictionaries retain the declaration order of interface methods.
-                fields = tuple(sorted(fields, key=lambda field: (
-                    0 if _field_order(field) >= 0 else 1,
-                    _field_order(field) if _field_order(field) >= 0 else 0)))
-                for field in fields:
+                for field in metadata.getFields():
                     semantic = field.getSemanticFieldName()
                     if semantic not in snapshot:
                         continue

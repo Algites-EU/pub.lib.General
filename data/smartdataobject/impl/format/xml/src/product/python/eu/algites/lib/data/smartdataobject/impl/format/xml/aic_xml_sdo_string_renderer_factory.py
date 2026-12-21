@@ -11,15 +11,15 @@ from .ais_xml_text_format_profiles import AIsXmlTextFormatProfiles
 class AIcXmlSdoStringRendererFactory(AIiSdoStringRendererFactory):
     """Build a diagnostic XML renderer for the exact requested profile ID."""
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSdoStringRenderer]:
         """Return the renderer SPI."""
         return AIiSdoStringRenderer
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiSdoStringRendererFactoryContext]:
         """Return the typed factory context."""
         return AIiSdoStringRendererFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiSdoStringRendererFactoryContext) -> AIiSdoStringRenderer:
         """Select the unique built-in profile defined by the category."""
         profiles = {
             'xml-diagnostic-1': AIsXmlTextFormatProfiles.XML_DIAGNOSTIC,

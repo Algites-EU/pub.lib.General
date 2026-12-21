@@ -35,6 +35,22 @@ public class AItcVariantSdoRegistryTest {
     }
 
     @Test
+    public void testTypedVariantEnvelope() {
+        var registry = AIcSmartDataObjectBindingRegistry.builder().build();
+        registry.register(CustomerSDO.class);
+        var fields = Map.of("name", "Ada");
+        var result = AIsSmartDataObjectFactory.fromData(Customer.class,
+                Map.of("$algitesVariant", Map.of("fields", fields)), registry);
+        Assert.assertEquals(result.getName(), "Ada");
+        Assert.assertEquals(AIsSmartDataObjectFactory.fromData(Customer.class,
+                Map.of("$algitesVariant", Map.of("fields", fields,
+                        "schemaId", "test.customer", "schemaVersion", 1)), registry).getName(), "Ada");
+        Assert.expectThrows(IllegalArgumentException.class, () -> AIsSmartDataObjectFactory.fromData(Customer.class,
+                Map.of("$algitesVariant", Map.of("fields", fields,
+                        "schemaId", "test.other", "schemaVersion", 1)), registry));
+    }
+
+    @Test
     public void testConcurrentPublication() throws Exception {
         var locRegistry = AIcSmartDataObjectBindingRegistry.builder().build();
         var locOld = locRegistry.snapshot();
@@ -78,6 +94,12 @@ public class AItcVariantSdoRegistryTest {
         Assert.assertTrue(locTyped.isTyped());
         Assert.assertFalse(locVariant.isTyped());
         Assert.assertEquals(((CustomerSDO) locTyped.getTypedObject()).getName(), "Ada");
+        Assert.assertNull(locVariant.getTypedObject());
+        Assert.assertNull(locVariant.getReadOnlyProxy().getTypedObject());
+        var locProxy = locTyped.getReadOnlyProxy();
+        Assert.assertSame(locProxy, locTyped.getReadOnlyProxy());
+        Assert.assertSame(locProxy.getTypedObject(), ((CustomerSDO) locTyped.getTypedObject()).getReadOnlyProxy());
+        Assert.assertNotSame(locProxy.getTypedObject(), locTyped.getTypedObject());
         locTyped.setField("Name", "Grace");
         Assert.assertEquals(((CustomerSDO) locTyped.getTypedObject()).getName(), "Grace");
         var locClone = ((AIcVariantSmartDataObject) locTyped).deepClone();
@@ -95,6 +117,8 @@ public class AItcVariantSdoRegistryTest {
         Assert.assertFalse(locVariant.getReadOnlyProxy().getRawValue("nested") instanceof AIiVariantSmartDataObject);
         Assert.expectThrows(IllegalArgumentException.class, () -> AIsVariantSmartDataObjects.materialize(locVariant, locRegistry));
         Assert.assertTrue(locVariant.isRawFieldPresent("nullable"));
+        Assert.assertTrue(AIsVariantSmartDataObjects.fromData(locIdentity, Map.of("name", "new"), locRegistry).isTyped());
+        Assert.expectThrows(IllegalArgumentException.class, () -> AIsVariantSmartDataObjects.fromData(locIdentity, Map.of("unknown", "invalid"), locRegistry));
     }
 
     @AIaDataObjectJsonSchema(schemaId="test.graph", schemaVersion=1)
@@ -131,6 +155,10 @@ public class AItcVariantSdoRegistryTest {
         Assert.assertSame(((GraphSDO) locNested.getTypedObject()).getRight(), locNested);
         Assert.assertFalse(locRoot.isTyped());
         Assert.assertSame(locRoot.getRawValue("left"), locChild);
+        var locDecoded = AIsVariantSmartDataObjects.fromData(locIdentity, AIsSmartDataObjectDataTree.toGraphData(locRoot, locRegistry), locRegistry);
+        var locDecodedTyped = (GraphSDO) locDecoded.getTypedObject();
+        Assert.assertSame(locDecodedTyped.getLeft(), locDecodedTyped.getRight());
+        Assert.assertSame(((GraphSDO) ((AIiVariantSmartDataObject) locDecodedTyped.getLeft()).getTypedObject()).getLeft(), locDecoded);
         Assert.expectThrows(IllegalArgumentException.class, () -> AIsSmartDataObjectDataTree.toData(locResult, locRegistry));
     }
 

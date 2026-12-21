@@ -40,9 +40,49 @@ class AIsSmartDataObjectDataTree:
         raise TypeError('Expected variant value')
 
     @staticmethod
-    def toData(aObject: AIcSmartDataObject, aRegistry: object, *, _graph=False) -> dict[str, Any]:
+    def toVariantWireData(aValue, aRegistry, aPreserve, aDeclaredObject=False):
+        """Project variant data with optional codec-specific typed object leaves."""
+        locData = AIsSmartDataObjectDataTree.toData(
+            aValue, aRegistry, _preserve=aPreserve, _root=aDeclaredObject)
+        return AIsSmartDataObjectDataTree.variantEnvelope(aValue, locData) if aDeclaredObject else locData
+
+    @staticmethod
+    def toData(aObject: AIcSmartDataObject, aRegistry: object, *, _graph=False, _preserve=None, _root=True) -> dict[str, Any]:
         """Serialize one root to data-field-name tree with cycle detection."""
         locMemo = {}
+        def collection_or_composite(value, requested, owner, field, active):
+            from typing import get_args, get_origin
+            from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+            from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
+            from .ais_smart_data_object_choice import variant_return_type
+            if (isinstance(value, AIiMultiMappedList) and get_origin(requested) is AIiMultiMappedList
+                    and current_format.get() != 'xml'):
+                (contract,) = get_args(requested)
+                binding = aRegistry.resolveBinding(contract, owner, field)
+                implementation = binding.getImplementationClass()
+                key_name = getattr(implementation, '__sdo_synthetic_key_accessor__', None)
+                val_name = getattr(implementation, '__sdo_synthetic_value_accessor__', None)
+                if key_name:
+                    if id(value) in active: raise ValueError('Cyclic indexed map')
+                    active.add(id(value))
+                    try:
+                        result = {}
+                        for element in value:
+                            if isinstance(element, AIcSmartDataObjectProxy):
+                                element = element._getProxiedObject()
+                            key = convert(getattr(element, key_name)(), active)
+                            key = str(key).lower() if isinstance(key, bool) else str(key)
+                            if key in result: raise ValueError('Duplicate indexed map key: ' + key)
+                            if val_name:
+                                val_type = variant_return_type(contract, getattr(contract, val_name))
+                                result[key] = collection_or_composite(getattr(element, val_name)(), val_type, binding, field, active)
+                            else:
+                                result[key] = convert(element, active)
+                        return result
+                    finally:
+                        active.remove(id(value))
+            return convert(value, active)
+
         def convert(node: Any, active: set[int], root=False) -> Any:
             from eu.algites.lib.common.scalar.aii_variant_scalar import AIiVariantScalar
             from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
@@ -54,6 +94,8 @@ class AIsSmartDataObjectDataTree:
                     raise ValueError('Externally serialized enum must implement code(): ' + repr(type(node)))
                 return node.code()
             if node is None or isinstance(node, (str, int, float, bool, Decimal)):
+                return node
+            if not root and _preserve is not None and isinstance(node, AIcSmartDataObject) and _preserve(node):
                 return node
             if _graph and id(node) in locMemo: return locMemo[id(node)]
             if id(node) in active: raise ValueError('Cyclic SDO graph requires reference-aware profile')
@@ -91,7 +133,13 @@ class AIsSmartDataObjectDataTree:
                             value = convert(locRaw, active, True)
                             if '$algitesVariant' in value: value = {'$algitesVariant': {'fields': value}}
                         else:
-                            value = convert(locRaw, active)
+                            from .ais_smart_data_object_factory import resolve_effective_return_type
+                            from eu.algites.lib.common.list.aii_multi_mapped_list import AIiMultiMappedList
+                            if isinstance(locRaw, AIiMultiMappedList):
+                                requested = resolve_effective_return_type(field, aRegistry, type(owner))
+                                value = collection_or_composite(locRaw, requested, binding, semantic, active)
+                            else:
+                                value = convert(locRaw, active)
                         if field.isEmbedded(current_format.get()) and choice_contract(locRaw) is not None:
                             if not isinstance(value, dict) or not value:
                                 raise ValueError('Embedded CHOICE must serialize as a nonempty object: ' + semantic)
@@ -139,4 +187,4 @@ class AIsSmartDataObjectDataTree:
                 raise TypeError('Unsupported data tree value: ' + repr(type(node)))
             finally:
                 active.remove(id(node))
-        return convert(aObject, set(), True)
+        return convert(aObject, set(), _root)

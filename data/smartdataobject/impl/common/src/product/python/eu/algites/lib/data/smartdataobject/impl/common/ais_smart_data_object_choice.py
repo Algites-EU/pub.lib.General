@@ -4,6 +4,11 @@ Only variants declared by the generated contract are considered. No class names
 are inferred from incoming property names, and no registry implementation is
 required for the immutable variant itself.
 """
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
+from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_field_json_schema import AIaDataObjectFieldJsonSchema
+from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_field_yaml_schema import AIaDataObjectFieldYamlSchema
 from dataclasses import fields, is_dataclass
 from importlib import import_module
 from collections.abc import Mapping
@@ -40,7 +45,7 @@ def variant_fields(aVariant):
     """Map explicitly annotated getters to dataclass constructor positions."""
     locFields = []
     for locGetter in aVariant.__dict__.values():
-        locDefinition = getattr(locGetter, '__sdo_new_field_definition__', None)
+        locDefinition = AIsAnnotationRegistry.getDeclaredAnnotation(locGetter, AIaDataObjectField)
         if locDefinition is None:
             continue
         if not locDefinition.dataFieldName:
@@ -65,7 +70,7 @@ def choice_contract(aValue):
 
 
 def is_transparent(aVariant):
-    return bool(getattr(aVariant.__dict__.get('__' + current_format.get() + '_field_schema__'), 'embedded', False))
+    return bool(getattr(AIsAnnotationRegistry.getDeclaredAnnotation(aVariant, {'json': AIaDataObjectFieldJsonSchema, 'yaml': AIaDataObjectFieldYamlSchema, 'xml': AIaDataObjectFieldXmlSchema}[current_format.get()]), 'embedded', False))
 
 
 def transparent_field(aVariant):

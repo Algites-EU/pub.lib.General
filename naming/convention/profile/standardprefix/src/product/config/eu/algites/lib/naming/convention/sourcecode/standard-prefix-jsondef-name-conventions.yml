@@ -7,35 +7,45 @@ NameCompositions:
     - name: schema-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: schema-stem_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_kebab_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_kebab_case_1
     - name: schema-stem-versioned_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_kebab_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_kebab_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: schema-enum-item_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: jsondefs-schema-suffix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -45,19 +55,23 @@ NameCompositions:
     - name: schema-property_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: schema-package_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: standard-prefix-jsondef-schema_1
+      - name: standard-prefix-jsondef-schema-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:
@@ -73,7 +87,7 @@ SourceStructureNameConventions:
               Value: schema-property_1
             - kind: package_segment_name
               Value: schema-package_1
-      - name: standard-prefix-jsondef-schema-versioned_1
+      - name: standard-prefix-jsondef-schema-versioned-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:

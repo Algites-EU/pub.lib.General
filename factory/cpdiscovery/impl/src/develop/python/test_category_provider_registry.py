@@ -16,16 +16,16 @@ class AIcContext(AIiContext):
     pass
 class AIcResult(AIiResult):
     def __init__(self, provider): self.provider=provider
-class AIiExampleFactory(AIiCategoryProviderFactory[AIiResult,AIiContext]):
+class AIiExampleFactory(AIiCategoryProviderFactory[AIiResult,AIiContext], abstract=True):
     pass
 @category_provider_factory(provider_id='a',categories=('filesystem','durable'))
 class AIcFactoryA(AIiExampleFactory):
-    def get_implementation_interface_type(self): return AIiResult
-    def get_context_interface_type(self): return AIiContext
-    def create_instance(self,category,context): return AIcResult('a')
+    def get_implementation_interface_type(self) -> type[AIiResult]: return AIiResult
+    def get_context_interface_type(self) -> type[AIiContext]: return AIiContext
+    def create_instance(self,category: str,context: AIiContext) -> AIiResult: return AIcResult('a')
 @category_provider_factory(provider_id='b',categories=('filesystem',))
 class AIcFactoryB(AIcFactoryA):
-    def create_instance(self,category,context): return AIcResult('b')
+    def create_instance(self,category: str,context: AIiContext) -> AIiResult: return AIcResult('b')
 
 def test_unique_provider_and_multiple_categories():
     r=AIcCategoryProviderRegistry();r.register_factories('a',(AIcFactoryA(),))
@@ -50,9 +50,9 @@ def test_default_and_unregistration():
 def test_duplicate_provider_rolls_back():
     @category_provider_factory(provider_id='a',categories=('filesystem',))
     class AIcConflictingFactory(AIiExampleFactory):
-        def get_implementation_interface_type(self): return AIiResult
-        def get_context_interface_type(self): return AIiContext
-        def create_instance(self,category,context): return AIcResult('conflict')
+        def get_implementation_interface_type(self) -> type[AIiResult]: return AIiResult
+        def get_context_interface_type(self) -> type[AIiContext]: return AIiContext
+        def create_instance(self,category: str,context: AIiContext) -> AIiResult: return AIcResult('conflict')
     r=AIcCategoryProviderRegistry();r.register_factories('a',(AIcFactoryA(),))
     with pytest.raises(AIxCategoryProviderConflictException):r.register_factories('b',(AIcConflictingFactory(),))
     assert r.get_instance(AIiExampleFactory,'filesystem',AIcContext()).provider=='a'
@@ -100,3 +100,53 @@ def test_ordered_fallback_and_configured_default_are_separate():
             if m.default_provider] == ['b']
     r.unregister_factories('b')
     assert r.find_factory(AIiExampleFactory, 'filesystem') is not None
+
+
+def test_codegen_discovery_excludes_product_entry_points(tmp_path, monkeypatch):
+    import json
+    import sys
+    runtime = tmp_path / 'runtime'
+    product = tmp_path / 'product'
+    for root, name, target in ((runtime, 'generator', f'{__name__}:AIcFactoryA'),
+                               (product, 'product', 'missing_product_provider:Factory')):
+        dist = root / (name + '-1.0.dist-info')
+        dist.mkdir(parents=True)
+        (dist / 'METADATA').write_text(f'Name: {name}\nVersion: 1.0\n')
+        (dist / 'entry_points.txt').write_text(
+            f'[eu.algites.lib.factory.cpdiscovery.factories]\n{name} = {target}\n')
+    monkeypatch.syspath_prepend(str(product))
+    monkeypatch.syspath_prepend(str(runtime))
+    monkeypatch.setenv('ALGITES_CODEGEN_PROVIDER_PATHS', json.dumps([str(runtime)]))
+    registry = AIcCategoryProviderRegistry()
+    registry.register_entry_point_factories()
+    assert registry.get_instance(AIiExampleFactory, 'filesystem', AIcContext()).provider == 'a'
+
+
+def test_nominal_factory_registration():
+    from eu.algites.lib.factory.cpdiscovery.aix_category_provider_discovery_exception import AIxCategoryProviderDiscoveryException
+
+    @category_provider_factory(provider_id='duck', categories=('filesystem',))
+    class Duck:
+        def get_implementation_interface_type(self): return AIiResult
+        def get_context_interface_type(self): return AIiContext
+        def create_instance(self, category, context): return AIcResult('duck')
+
+    locRegistry = AIcCategoryProviderRegistry()
+    with pytest.raises(AIxCategoryProviderDiscoveryException):
+        locRegistry.register_factories('duck', (Duck(),))
+    assert not locRegistry.has_category(AIiExampleFactory, 'filesystem')
+
+
+def test_incompatible_factory_result():
+    with pytest.raises(TypeError):
+        class Invalid(AIcFactoryA):
+            def create_instance(self, category: str, context: AIiContext) -> int:
+                return 1
+        Invalid()
+
+
+def test_metadata_is_immutable():
+    locMetadata = AIcdCategoryProviderFactoryMetadata('filesystem', 'a', AIiResult, AIiContext, False, 'test')
+    assert isinstance(locMetadata, AIiCategoryProviderFactoryMetadata)
+    with pytest.raises(AttributeError):
+        locMetadata.category = 'other'

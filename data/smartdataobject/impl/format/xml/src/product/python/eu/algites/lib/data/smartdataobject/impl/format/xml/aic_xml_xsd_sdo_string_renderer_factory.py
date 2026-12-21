@@ -11,15 +11,15 @@ from .ais_xml_text_format_profiles import AIsXmlTextFormatProfiles
 class AIcXmlXsdSdoStringRendererFactory(AIiSdoStringRendererFactory):
     """Select a schema-aware XML renderer by the exact profile-ID category."""
 
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIiSdoStringRenderer]:
         """Return the stable renderer interface."""
         return AIiSdoStringRenderer
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiSdoStringRendererFactoryContext]:
         """Return the typed CPDiscovery selection context."""
         return AIiSdoStringRendererFactoryContext
 
-    def create_instance(self, category, context):
+    def create_instance(self, category: str, context: AIiSdoStringRendererFactoryContext) -> AIiSdoStringRenderer:
         """Reject unrelated profiles rather than pretending they are XSD XML."""
         if category != 'xml-xsd-1':
             raise ValueError('Unsupported XSD XML profile: ' + str(category))

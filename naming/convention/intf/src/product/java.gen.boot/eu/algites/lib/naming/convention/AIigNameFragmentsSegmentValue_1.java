@@ -13,9 +13,11 @@ public interface AIigNameFragmentsSegmentValue_1 extends eu.algites.lib.data.dat
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Kind. */
-        String FIELD_NAME___KIND = "Kind";
+        String DATA_FIELD_NAME___KIND = "Kind";
+        String SEMANTIC_FIELD_NAME___KIND = "Kind";
         /** Source identifier Content. */
-        String FIELD_NAME___CONTENT = "Content";
+        String DATA_FIELD_NAME___CONTENT = "Content";
+        String SEMANTIC_FIELD_NAME___CONTENT = "Content";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "Kind", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

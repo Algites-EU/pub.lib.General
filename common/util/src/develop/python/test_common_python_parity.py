@@ -90,19 +90,22 @@ class CommonPythonParityTest(unittest.TestCase):
 
     def test_enum_uid(self):
         metadata=[AIrUidPartMetadata(lambda: 'Name',True)]
-        class Type:
-            def getSpecificUidPartsMetadata(self): return metadata
-            def getUidPartCount(self): return len(metadata)+2
+        from eu.algites.lib.common.enums.uiddata.aii_uid_enum_data_type import AIiUidEnumDataType
+        from eu.algites.lib.common.enums.uiddata.aii_uid_enum_data import AIiUidEnumData
+        from typing import Callable, Any
+        class Type(AIiUidEnumDataType):
+            def getSpecificUidPartsMetadata(self) -> list: return metadata
+            def getUidPartCount(self) -> int: return len(metadata)+2
             def getOriginGetter(self): return O.getByCodeOrThrow
-            def getUidRecordFactory(self): return lambda uid, parts: (uid,parts)
+            def getUidRecordFactory(self) -> Callable[[str, list[str]], Any]: return lambda uid, parts: (uid,parts)
         data_type=Type()
         value=U.createBuiltinUid(['abc'],metadata)
         self.assertEqual(value,'builtin::abc')
         self.assertEqual(U.parseUid(data_type,value)[1],["builtin","","abc"])
         registry=AIcUidEnumDataRegistry()
-        class Item:
-            def getDataType(self): return data_type
-            def uid(self): return value
+        class Item(AIiUidEnumData):
+            def getDataType(self) -> Any: return data_type
+            def uid(self) -> str: return value
         item=Item()
         self.assertEqual(registry.registerData(False,False,False,item),[item])
         self.assertIs(registry.findByUid(data_type,value),item)

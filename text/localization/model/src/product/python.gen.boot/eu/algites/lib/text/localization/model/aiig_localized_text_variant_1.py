@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -27,15 +28,17 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.text.localization.model.localized-text#/$defs/LocalizedTextVariant', schema_version=1)
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.text.localization.model.localized-text#/$defs/LocalizedTextVariant', schema_version=1)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd', namespace_local_name='LocalizedTextVariant')
-class AIigLocalizedTextVariant_1(AIiLocalizedTextVariant, AIiDataObject):
+class AIigLocalizedTextVariant_1(AIiLocalizedTextVariant, AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for LocalizedTextVariant."""
 
 
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___LANGUAGE = 'Language'
-        FIELD_NAME___TEXT = 'Text'
+        DATA_FIELD_NAME___LANGUAGE = 'Language'
+        SEMANTIC_FIELD_NAME___LANGUAGE = 'Language'
+        DATA_FIELD_NAME___TEXT = 'Text'
+        SEMANTIC_FIELD_NAME___TEXT = 'Text'
 
     @AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd', namespace_local_name='Language', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Language', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=str, order=0, min_item_count=0, max_item_count=1, is_empty_allowed=True)

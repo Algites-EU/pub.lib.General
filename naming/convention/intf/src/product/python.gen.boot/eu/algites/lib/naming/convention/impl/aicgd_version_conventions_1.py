@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigVersionConventions_1."""
 from __future__ import annotations
+from eu.algites.lib.naming.convention.aiig_version_convention_1 import AIigVersionConvention_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -29,10 +30,10 @@ class AIcgdVersionConventions_1(AIcTypedSmartDataObject, AIigdVersionConventions
     def _getRaw_VersionConventionList(self) -> AIiMultiMappedList[AIigdVersionConvention_1]:
         return self.get_RawField('VersionConventionList')
 
-    def _isPresent_VersionConventionList(self):
+    def _isPresent_VersionConventionList(self) -> bool:
         return self.isPresent_Field('VersionConventionList')
 
-    def _unset_VersionConventionList(self):
+    def _unset_VersionConventionList(self) -> None:
         self.unset_Field('VersionConventionList')
 
     def __init__(self, aMapping=None):
@@ -50,6 +51,6 @@ class AIcgdVersionConventions_1(AIcTypedSmartDataObject, AIigdVersionConventions
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getVersionConventionList(self):
+        def getVersionConventionList(self) -> AIiMultiMappedList[AIigVersionConvention_1]:
             """Return a non-mutating read-only view of VersionConventionList."""
             return self._getReadOnlyCollectionField('VersionConventionList', True)

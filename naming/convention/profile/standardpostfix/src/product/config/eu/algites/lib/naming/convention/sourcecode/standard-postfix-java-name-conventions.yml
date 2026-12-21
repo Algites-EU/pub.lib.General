@@ -41,9 +41,11 @@ NameFragments:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: intf-prefix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -254,12 +256,14 @@ NameFragments:
               Value: g
 NameCompositions:
   NameComposition:
-    - name: standard-postfix-java-intf_1
+    - name: standard-postfix-java-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -267,19 +271,23 @@ NameCompositions:
     - name: standard-postfix-java-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _Intf
-    - name: standard-postfix-java-intf-versioned_1
+    - name: standard-postfix-java-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -289,15 +297,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -307,15 +319,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -323,19 +339,23 @@ NameCompositions:
     - name: standard-postfix-java-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _DataIntf
-    - name: standard-postfix-java-data-intf-versioned_1
+    - name: standard-postfix-java-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -345,15 +365,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -363,15 +387,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -379,19 +407,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenIntf
-    - name: standard-postfix-java-gen-intf-versioned_1
+    - name: standard-postfix-java-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -401,15 +433,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -419,15 +455,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -435,19 +475,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenDataIntf
-    - name: standard-postfix-java-gen-data-intf-versioned_1
+    - name: standard-postfix-java-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -457,15 +501,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -475,15 +523,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -491,19 +543,23 @@ NameCompositions:
     - name: standard-postfix-java-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _Impl
-    - name: standard-postfix-java-class-versioned_1
+    - name: standard-postfix-java-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -513,15 +569,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -531,15 +591,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -547,19 +611,23 @@ NameCompositions:
     - name: standard-postfix-java-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _DataImpl
-    - name: standard-postfix-java-data-class-versioned_1
+    - name: standard-postfix-java-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -569,15 +637,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -587,15 +659,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -603,19 +679,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenImpl
-    - name: standard-postfix-java-gen-class-versioned_1
+    - name: standard-postfix-java-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -625,15 +705,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -643,15 +727,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -659,19 +747,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenDataImpl
-    - name: standard-postfix-java-gen-data-class-versioned_1
+    - name: standard-postfix-java-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -681,15 +773,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -699,15 +795,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -715,19 +815,23 @@ NameCompositions:
     - name: standard-postfix-java-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _Enum
-    - name: standard-postfix-java-enum-versioned_1
+    - name: standard-postfix-java-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -737,15 +841,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -755,15 +863,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -771,19 +883,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenEnum
-    - name: standard-postfix-java-gen-enum-versioned_1
+    - name: standard-postfix-java-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -793,15 +909,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -811,15 +931,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -827,19 +951,23 @@ NameCompositions:
     - name: standard-postfix-java-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _Annotation
-    - name: standard-postfix-java-ann-versioned_1
+    - name: standard-postfix-java-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -849,15 +977,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -867,15 +999,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -883,19 +1019,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenAnnotation
-    - name: standard-postfix-java-gen-ann-versioned_1
+    - name: standard-postfix-java-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -905,15 +1045,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -923,15 +1067,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -939,19 +1087,23 @@ NameCompositions:
     - name: standard-postfix-java-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _Exception
-    - name: standard-postfix-java-exc-versioned_1
+    - name: standard-postfix-java-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -961,15 +1113,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -979,15 +1135,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -995,19 +1155,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenException
-    - name: standard-postfix-java-gen-exc-versioned_1
+    - name: standard-postfix-java-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1017,15 +1181,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1035,15 +1203,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1051,19 +1223,23 @@ NameCompositions:
     - name: standard-postfix-java-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _ResourceBundle
-    - name: standard-postfix-java-rb-versioned_1
+    - name: standard-postfix-java-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1073,15 +1249,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1091,15 +1271,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-java-gen-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-java-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1107,19 +1291,23 @@ NameCompositions:
     - name: standard-postfix-java-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _GenResourceBundle
-    - name: standard-postfix-java-gen-rb-versioned_1
+    - name: standard-postfix-java-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1129,15 +1317,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-java-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1147,9 +1339,11 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: java-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1159,15 +1353,19 @@ NameCompositions:
     - name: java-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_camel_case_1
     - name: java-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_camel_case_1
     - name: java-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1175,9 +1373,11 @@ NameCompositions:
             Content:
               Value: get
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1185,54 +1385,66 @@ NameCompositions:
             Content:
               Value: set
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-method-parameter-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: java-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-local-variable-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
     - name: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: standard-postfix-java-intf_1
+      - name: standard-postfix-java-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-intf_1
+              Value: standard-postfix-java-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-intf_1
+              Value: standard-postfix-java-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-intf-file_1
             - kind: file_name_suffix
@@ -1255,14 +1467,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-intf-versioned_1
+      - name: standard-postfix-java-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-intf-versioned_1
+              Value: standard-postfix-java-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-intf-versioned_1
+              Value: standard-postfix-java-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1285,14 +1497,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-data-intf_1
+      - name: standard-postfix-java-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-data-intf_1
+              Value: standard-postfix-java-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-data-intf_1
+              Value: standard-postfix-java-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-data-intf-file_1
             - kind: file_name_suffix
@@ -1315,14 +1527,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-data-intf-versioned_1
+      - name: standard-postfix-java-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-data-intf-versioned_1
+              Value: standard-postfix-java-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-data-intf-versioned_1
+              Value: standard-postfix-java-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1345,14 +1557,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-intf_1
+      - name: standard-postfix-java-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-intf_1
+              Value: standard-postfix-java-gen-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-intf_1
+              Value: standard-postfix-java-gen-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-intf-file_1
             - kind: file_name_suffix
@@ -1375,14 +1587,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-intf-versioned_1
+      - name: standard-postfix-java-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-intf-versioned_1
+              Value: standard-postfix-java-gen-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-intf-versioned_1
+              Value: standard-postfix-java-gen-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1405,14 +1617,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-data-intf_1
+      - name: standard-postfix-java-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-data-intf_1
+              Value: standard-postfix-java-gen-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-data-intf_1
+              Value: standard-postfix-java-gen-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-data-intf-file_1
             - kind: file_name_suffix
@@ -1435,14 +1647,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-data-intf-versioned_1
+      - name: standard-postfix-java-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-data-intf-versioned_1
+              Value: standard-postfix-java-gen-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-data-intf-versioned_1
+              Value: standard-postfix-java-gen-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1465,14 +1677,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-class_1
+      - name: standard-postfix-java-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-class_1
+              Value: standard-postfix-java-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-class_1
+              Value: standard-postfix-java-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-class-file_1
             - kind: file_name_suffix
@@ -1495,14 +1707,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-class-versioned_1
+      - name: standard-postfix-java-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-class-versioned_1
+              Value: standard-postfix-java-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-class-versioned_1
+              Value: standard-postfix-java-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-class-versioned-file_1
             - kind: file_name_suffix
@@ -1525,14 +1737,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-data-class_1
+      - name: standard-postfix-java-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-data-class_1
+              Value: standard-postfix-java-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-data-class_1
+              Value: standard-postfix-java-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-data-class-file_1
             - kind: file_name_suffix
@@ -1555,14 +1767,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-data-class-versioned_1
+      - name: standard-postfix-java-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-data-class-versioned_1
+              Value: standard-postfix-java-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-data-class-versioned_1
+              Value: standard-postfix-java-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1585,14 +1797,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-class_1
+      - name: standard-postfix-java-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-class_1
+              Value: standard-postfix-java-gen-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-class_1
+              Value: standard-postfix-java-gen-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-class-file_1
             - kind: file_name_suffix
@@ -1615,14 +1827,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-class-versioned_1
+      - name: standard-postfix-java-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-class-versioned_1
+              Value: standard-postfix-java-gen-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-class-versioned_1
+              Value: standard-postfix-java-gen-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-class-versioned-file_1
             - kind: file_name_suffix
@@ -1645,14 +1857,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-data-class_1
+      - name: standard-postfix-java-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-data-class_1
+              Value: standard-postfix-java-gen-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-data-class_1
+              Value: standard-postfix-java-gen-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-data-class-file_1
             - kind: file_name_suffix
@@ -1675,14 +1887,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-data-class-versioned_1
+      - name: standard-postfix-java-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-data-class-versioned_1
+              Value: standard-postfix-java-gen-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-data-class-versioned_1
+              Value: standard-postfix-java-gen-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1705,14 +1917,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-enum_1
+      - name: standard-postfix-java-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-enum_1
+              Value: standard-postfix-java-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-enum_1
+              Value: standard-postfix-java-enum-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-enum-file_1
             - kind: file_name_suffix
@@ -1735,14 +1947,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-enum-versioned_1
+      - name: standard-postfix-java-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-enum-versioned_1
+              Value: standard-postfix-java-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-enum-versioned_1
+              Value: standard-postfix-java-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1765,14 +1977,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-enum_1
+      - name: standard-postfix-java-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-enum_1
+              Value: standard-postfix-java-gen-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-enum_1
+              Value: standard-postfix-java-gen-enum-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-enum-file_1
             - kind: file_name_suffix
@@ -1795,14 +2007,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-enum-versioned_1
+      - name: standard-postfix-java-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-enum-versioned_1
+              Value: standard-postfix-java-gen-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-enum-versioned_1
+              Value: standard-postfix-java-gen-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1825,14 +2037,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-ann_1
+      - name: standard-postfix-java-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-ann_1
+              Value: standard-postfix-java-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-ann_1
+              Value: standard-postfix-java-ann-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-ann-file_1
             - kind: file_name_suffix
@@ -1855,14 +2067,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-ann-versioned_1
+      - name: standard-postfix-java-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-ann-versioned_1
+              Value: standard-postfix-java-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-ann-versioned_1
+              Value: standard-postfix-java-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1885,14 +2097,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-ann_1
+      - name: standard-postfix-java-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-ann_1
+              Value: standard-postfix-java-gen-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-ann_1
+              Value: standard-postfix-java-gen-ann-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-ann-file_1
             - kind: file_name_suffix
@@ -1915,14 +2127,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-ann-versioned_1
+      - name: standard-postfix-java-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-ann-versioned_1
+              Value: standard-postfix-java-gen-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-ann-versioned_1
+              Value: standard-postfix-java-gen-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1945,14 +2157,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-exc_1
+      - name: standard-postfix-java-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-exc_1
+              Value: standard-postfix-java-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-exc_1
+              Value: standard-postfix-java-exc-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-exc-file_1
             - kind: file_name_suffix
@@ -1975,14 +2187,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-exc-versioned_1
+      - name: standard-postfix-java-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-exc-versioned_1
+              Value: standard-postfix-java-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-exc-versioned_1
+              Value: standard-postfix-java-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2005,14 +2217,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-exc_1
+      - name: standard-postfix-java-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-exc_1
+              Value: standard-postfix-java-gen-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-exc_1
+              Value: standard-postfix-java-gen-exc-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-exc-file_1
             - kind: file_name_suffix
@@ -2035,14 +2247,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-exc-versioned_1
+      - name: standard-postfix-java-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-exc-versioned_1
+              Value: standard-postfix-java-gen-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-exc-versioned_1
+              Value: standard-postfix-java-gen-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2065,14 +2277,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-rb_1
+      - name: standard-postfix-java-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-rb_1
+              Value: standard-postfix-java-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-rb_1
+              Value: standard-postfix-java-rb-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-rb-file_1
             - kind: file_name_suffix
@@ -2095,14 +2307,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-rb-versioned_1
+      - name: standard-postfix-java-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-rb-versioned_1
+              Value: standard-postfix-java-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-rb-versioned_1
+              Value: standard-postfix-java-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-rb-versioned-file_1
             - kind: file_name_suffix
@@ -2125,14 +2337,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-rb_1
+      - name: standard-postfix-java-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-rb_1
+              Value: standard-postfix-java-gen-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-rb_1
+              Value: standard-postfix-java-gen-rb-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-rb-file_1
             - kind: file_name_suffix
@@ -2155,14 +2367,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-java-gen-rb-versioned_1
+      - name: standard-postfix-java-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-java-gen-rb-versioned_1
+              Value: standard-postfix-java-gen-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-java-gen-rb-versioned_1
+              Value: standard-postfix-java-gen-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-java-gen-rb-versioned-file_1
             - kind: file_name_suffix

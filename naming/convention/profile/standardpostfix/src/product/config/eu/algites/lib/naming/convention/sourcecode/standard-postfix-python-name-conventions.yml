@@ -41,9 +41,11 @@ NameFragments:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: intf-prefix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -350,12 +352,14 @@ NameFragments:
               Value: airg_
 NameCompositions:
   NameComposition:
-    - name: standard-postfix-python-intf_1
+    - name: standard-postfix-python-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -363,19 +367,23 @@ NameCompositions:
     - name: standard-postfix-python-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _intf
-    - name: standard-postfix-python-intf-versioned_1
+    - name: standard-postfix-python-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -385,15 +393,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -403,15 +415,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -419,19 +435,23 @@ NameCompositions:
     - name: standard-postfix-python-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _dataintf
-    - name: standard-postfix-python-data-intf-versioned_1
+    - name: standard-postfix-python-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -441,15 +461,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -459,15 +483,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -475,19 +503,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genintf
-    - name: standard-postfix-python-gen-intf-versioned_1
+    - name: standard-postfix-python-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -497,15 +529,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -515,15 +551,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-data-intf_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -531,19 +571,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _gendataintf
-    - name: standard-postfix-python-gen-data-intf-versioned_1
+    - name: standard-postfix-python-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -553,15 +597,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -571,15 +619,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -587,19 +639,23 @@ NameCompositions:
     - name: standard-postfix-python-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _impl
-    - name: standard-postfix-python-class-versioned_1
+    - name: standard-postfix-python-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -609,15 +665,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -627,15 +687,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -643,19 +707,23 @@ NameCompositions:
     - name: standard-postfix-python-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _dataimpl
-    - name: standard-postfix-python-data-class-versioned_1
+    - name: standard-postfix-python-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -665,15 +733,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -683,15 +755,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -699,19 +775,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genimpl
-    - name: standard-postfix-python-gen-class-versioned_1
+    - name: standard-postfix-python-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -721,15 +801,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -739,15 +823,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-data-class_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -755,19 +843,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _gendataimpl
-    - name: standard-postfix-python-gen-data-class-versioned_1
+    - name: standard-postfix-python-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -777,15 +869,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -795,15 +891,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -811,19 +911,23 @@ NameCompositions:
     - name: standard-postfix-python-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _enum
-    - name: standard-postfix-python-enum-versioned_1
+    - name: standard-postfix-python-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -833,15 +937,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -851,15 +959,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-enum_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -867,19 +979,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genenum
-    - name: standard-postfix-python-gen-enum-versioned_1
+    - name: standard-postfix-python-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -889,15 +1005,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -907,15 +1027,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -923,19 +1047,23 @@ NameCompositions:
     - name: standard-postfix-python-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _annotation
-    - name: standard-postfix-python-ann-versioned_1
+    - name: standard-postfix-python-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -945,15 +1073,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -963,15 +1095,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-ann_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -979,19 +1115,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genannotation
-    - name: standard-postfix-python-gen-ann-versioned_1
+    - name: standard-postfix-python-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1001,15 +1141,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1019,15 +1163,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1035,19 +1183,23 @@ NameCompositions:
     - name: standard-postfix-python-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _exception
-    - name: standard-postfix-python-exc-versioned_1
+    - name: standard-postfix-python-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1057,15 +1209,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1075,15 +1231,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-exc_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1091,19 +1251,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genexception
-    - name: standard-postfix-python-gen-exc-versioned_1
+    - name: standard-postfix-python-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1113,15 +1277,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1131,15 +1299,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1147,19 +1319,23 @@ NameCompositions:
     - name: standard-postfix-python-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _resourcebundle
-    - name: standard-postfix-python-rb-versioned_1
+    - name: standard-postfix-python-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1169,15 +1345,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1187,15 +1367,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
-    - name: standard-postfix-python-gen-rb_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - name: standard-postfix-python-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1203,19 +1387,23 @@ NameCompositions:
     - name: standard-postfix-python-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: _genresourcebundle
-    - name: standard-postfix-python-gen-rb-versioned_1
+    - name: standard-postfix-python-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1225,15 +1413,19 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: standard-postfix-python-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
@@ -1243,9 +1435,11 @@ NameCompositions:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: python-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1255,15 +1449,19 @@ NameCompositions:
     - name: python-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1271,9 +1469,11 @@ NameCompositions:
             Content:
               Value: get
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -1281,54 +1481,66 @@ NameCompositions:
             Content:
               Value: set
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-method-parameter-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-local-variable-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
     - name: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: standard-postfix-python-intf_1
+      - name: standard-postfix-python-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-intf_1
+              Value: standard-postfix-python-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-intf_1
+              Value: standard-postfix-python-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-intf-file_1
             - kind: file_name_suffix
@@ -1351,14 +1563,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-intf-versioned_1
+      - name: standard-postfix-python-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-intf-versioned_1
+              Value: standard-postfix-python-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-intf-versioned_1
+              Value: standard-postfix-python-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1381,14 +1593,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-data-intf_1
+      - name: standard-postfix-python-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-data-intf_1
+              Value: standard-postfix-python-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-data-intf_1
+              Value: standard-postfix-python-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-data-intf-file_1
             - kind: file_name_suffix
@@ -1411,14 +1623,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-data-intf-versioned_1
+      - name: standard-postfix-python-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-data-intf-versioned_1
+              Value: standard-postfix-python-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-data-intf-versioned_1
+              Value: standard-postfix-python-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1441,14 +1653,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-intf_1
+      - name: standard-postfix-python-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-intf_1
+              Value: standard-postfix-python-gen-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-intf_1
+              Value: standard-postfix-python-gen-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-intf-file_1
             - kind: file_name_suffix
@@ -1471,14 +1683,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-intf-versioned_1
+      - name: standard-postfix-python-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-intf-versioned_1
+              Value: standard-postfix-python-gen-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-intf-versioned_1
+              Value: standard-postfix-python-gen-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1501,14 +1713,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-data-intf_1
+      - name: standard-postfix-python-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-data-intf_1
+              Value: standard-postfix-python-gen-data-intf-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-data-intf_1
+              Value: standard-postfix-python-gen-data-intf-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-data-intf-file_1
             - kind: file_name_suffix
@@ -1531,14 +1743,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-data-intf-versioned_1
+      - name: standard-postfix-python-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-data-intf-versioned_1
+              Value: standard-postfix-python-gen-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-data-intf-versioned_1
+              Value: standard-postfix-python-gen-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1561,14 +1773,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-class_1
+      - name: standard-postfix-python-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-class_1
+              Value: standard-postfix-python-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-class_1
+              Value: standard-postfix-python-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-class-file_1
             - kind: file_name_suffix
@@ -1591,14 +1803,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-class-versioned_1
+      - name: standard-postfix-python-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-class-versioned_1
+              Value: standard-postfix-python-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-class-versioned_1
+              Value: standard-postfix-python-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-class-versioned-file_1
             - kind: file_name_suffix
@@ -1621,14 +1833,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-data-class_1
+      - name: standard-postfix-python-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-data-class_1
+              Value: standard-postfix-python-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-data-class_1
+              Value: standard-postfix-python-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-data-class-file_1
             - kind: file_name_suffix
@@ -1651,14 +1863,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-data-class-versioned_1
+      - name: standard-postfix-python-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-data-class-versioned_1
+              Value: standard-postfix-python-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-data-class-versioned_1
+              Value: standard-postfix-python-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1681,14 +1893,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-class_1
+      - name: standard-postfix-python-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-class_1
+              Value: standard-postfix-python-gen-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-class_1
+              Value: standard-postfix-python-gen-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-class-file_1
             - kind: file_name_suffix
@@ -1711,14 +1923,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-class-versioned_1
+      - name: standard-postfix-python-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-class-versioned_1
+              Value: standard-postfix-python-gen-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-class-versioned_1
+              Value: standard-postfix-python-gen-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-class-versioned-file_1
             - kind: file_name_suffix
@@ -1741,14 +1953,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-data-class_1
+      - name: standard-postfix-python-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-data-class_1
+              Value: standard-postfix-python-gen-data-class-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-data-class_1
+              Value: standard-postfix-python-gen-data-class-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-data-class-file_1
             - kind: file_name_suffix
@@ -1771,14 +1983,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-data-class-versioned_1
+      - name: standard-postfix-python-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-data-class-versioned_1
+              Value: standard-postfix-python-gen-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-data-class-versioned_1
+              Value: standard-postfix-python-gen-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1801,14 +2013,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-enum_1
+      - name: standard-postfix-python-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-enum_1
+              Value: standard-postfix-python-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-enum_1
+              Value: standard-postfix-python-enum-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-enum-file_1
             - kind: file_name_suffix
@@ -1831,14 +2043,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-enum-versioned_1
+      - name: standard-postfix-python-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-enum-versioned_1
+              Value: standard-postfix-python-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-enum-versioned_1
+              Value: standard-postfix-python-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1861,14 +2073,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-enum_1
+      - name: standard-postfix-python-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-enum_1
+              Value: standard-postfix-python-gen-enum-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-enum_1
+              Value: standard-postfix-python-gen-enum-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-enum-file_1
             - kind: file_name_suffix
@@ -1891,14 +2103,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-enum-versioned_1
+      - name: standard-postfix-python-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-enum-versioned_1
+              Value: standard-postfix-python-gen-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-enum-versioned_1
+              Value: standard-postfix-python-gen-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1921,14 +2133,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-ann_1
+      - name: standard-postfix-python-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-ann_1
+              Value: standard-postfix-python-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-ann_1
+              Value: standard-postfix-python-ann-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-ann-file_1
             - kind: file_name_suffix
@@ -1951,14 +2163,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-ann-versioned_1
+      - name: standard-postfix-python-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-ann-versioned_1
+              Value: standard-postfix-python-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-ann-versioned_1
+              Value: standard-postfix-python-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1981,14 +2193,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-ann_1
+      - name: standard-postfix-python-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-ann_1
+              Value: standard-postfix-python-gen-ann-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-ann_1
+              Value: standard-postfix-python-gen-ann-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-ann-file_1
             - kind: file_name_suffix
@@ -2011,14 +2223,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-ann-versioned_1
+      - name: standard-postfix-python-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-ann-versioned_1
+              Value: standard-postfix-python-gen-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-ann-versioned_1
+              Value: standard-postfix-python-gen-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-ann-versioned-file_1
             - kind: file_name_suffix
@@ -2041,14 +2253,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-exc_1
+      - name: standard-postfix-python-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-exc_1
+              Value: standard-postfix-python-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-exc_1
+              Value: standard-postfix-python-exc-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-exc-file_1
             - kind: file_name_suffix
@@ -2071,14 +2283,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-exc-versioned_1
+      - name: standard-postfix-python-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-exc-versioned_1
+              Value: standard-postfix-python-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-exc-versioned_1
+              Value: standard-postfix-python-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2101,14 +2313,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-exc_1
+      - name: standard-postfix-python-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-exc_1
+              Value: standard-postfix-python-gen-exc-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-exc_1
+              Value: standard-postfix-python-gen-exc-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-exc-file_1
             - kind: file_name_suffix
@@ -2131,14 +2343,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-exc-versioned_1
+      - name: standard-postfix-python-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-exc-versioned_1
+              Value: standard-postfix-python-gen-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-exc-versioned_1
+              Value: standard-postfix-python-gen-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-exc-versioned-file_1
             - kind: file_name_suffix
@@ -2161,14 +2373,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-rb_1
+      - name: standard-postfix-python-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-rb_1
+              Value: standard-postfix-python-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-rb_1
+              Value: standard-postfix-python-rb-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-rb-file_1
             - kind: file_name_suffix
@@ -2191,14 +2403,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-rb-versioned_1
+      - name: standard-postfix-python-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-rb-versioned_1
+              Value: standard-postfix-python-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-rb-versioned_1
+              Value: standard-postfix-python-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-rb-versioned-file_1
             - kind: file_name_suffix
@@ -2221,14 +2433,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-rb_1
+      - name: standard-postfix-python-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-rb_1
+              Value: standard-postfix-python-gen-rb-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-rb_1
+              Value: standard-postfix-python-gen-rb-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-rb-file_1
             - kind: file_name_suffix
@@ -2251,14 +2463,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: standard-postfix-python-gen-rb-versioned_1
+      - name: standard-postfix-python-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: standard-postfix-python-gen-rb-versioned_1
+              Value: standard-postfix-python-gen-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: standard-postfix-python-gen-rb-versioned_1
+              Value: standard-postfix-python-gen-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: standard-postfix-python-gen-rb-versioned-file_1
             - kind: file_name_suffix

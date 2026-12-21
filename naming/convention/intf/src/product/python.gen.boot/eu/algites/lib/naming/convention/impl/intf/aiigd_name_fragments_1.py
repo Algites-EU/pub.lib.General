@@ -24,7 +24,7 @@ TNameFragmentListItem = TypeVar('TNameFragmentListItem', bound='AIigdNameFragmen
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragments', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragments', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameFragments')
-class AIigdNameFragments_1(AIigNameFragments_1, AIiTypedSmartDataObject, Generic[TNameFragmentListItem]):
+class AIigdNameFragments_1(AIigNameFragments_1, AIiTypedSmartDataObject, Generic[TNameFragmentListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigNameFragments_1, '__field_labels__', {}),
         'NameFragmentList': AIaFieldLabel(label='Name fragment list', roleCode='field.name', labels=()),

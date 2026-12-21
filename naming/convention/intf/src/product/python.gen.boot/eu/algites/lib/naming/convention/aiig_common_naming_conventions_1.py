@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -32,7 +33,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions', schema_version=1, schema_url='https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/naming/convention/common-naming-conventions_1.jsondef.schema.json')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions', schema_version=1, schema_url='https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.yamldef.schema.json')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='CommonNamingConventions')
-class AIigCommonNamingConventions_1(AIiDataObject):
+class AIigCommonNamingConventions_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for CommonNamingConventions."""
 
 
@@ -41,13 +42,18 @@ class AIigCommonNamingConventions_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___STANDARD_CONVENTIONS_FILE = 'StandardConventionsFile'
-        FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
-        FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
-        FIELD_NAME___NAME_FRAGMENTS = 'NameFragments'
-        FIELD_NAME___NAME_COMPOSITIONS = 'NameCompositions'
+        DATA_FIELD_NAME___STANDARD_CONVENTIONS_FILE = 'StandardConventionsFile'
+        SEMANTIC_FIELD_NAME___STANDARD_CONVENTIONS_FILE = 'StandardConventionsFile'
+        DATA_FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        SEMANTIC_FIELD_NAME___IDENTIFIER_CONVENTIONS = 'IdentifierConventions'
+        DATA_FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        SEMANTIC_FIELD_NAME___VERSION_CONVENTIONS = 'VersionConventions'
+        DATA_FIELD_NAME___NAME_FRAGMENTS = 'NameFragments'
+        SEMANTIC_FIELD_NAME___NAME_FRAGMENTS = 'NameFragments'
+        DATA_FIELD_NAME___NAME_COMPOSITIONS = 'NameCompositions'
+        SEMANTIC_FIELD_NAME___NAME_COMPOSITIONS = 'NameCompositions'
         KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES = 'UniqueIdentifierConventionNames'
-        FIELD_NAME___NAME = 'name'
+        DATA_FIELD_NAME___NAME = 'name'
         KEY_ID___UNIQUE_VERSION_CONVENTION_NAMES = 'UniqueVersionConventionNames'
         KEY_ID___UNIQUE_NAME_FRAGMENT_NAMES = 'UniqueNameFragmentNames'
         KEY_ID___UNIQUE_NAME_COMPOSITION_NAMES = 'UniqueNameCompositionNames'
@@ -101,4 +107,3 @@ class AIigCommonNamingConventions_1(AIiDataObject):
     def getNameCompositions(self) -> AIigNameCompositions_1:
         """Return Reusable name composition definitions. (optional, cardinality 0..1)."""
         raise NotImplementedError
-

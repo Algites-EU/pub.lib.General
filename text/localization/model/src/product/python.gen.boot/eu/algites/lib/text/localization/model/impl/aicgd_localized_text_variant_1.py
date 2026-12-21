@@ -18,46 +18,46 @@ from eu.algites.lib.text.localization.model.aiig_localized_text_variant_1 import
 class AIcgdLocalizedTextVariant_1(AIcTypedSmartDataObject, AIigdLocalizedTextVariant_1):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getLanguage(self):
+    def getLanguage(self) -> str:
         return self.get_EffectiveField('Language')
 
-    def setLanguage(self, a_value):
+    def setLanguage(self, a_value: object) -> None:
         self.set_RawField('Language', a_value)
 
-    def _getRaw_Language(self):
+    def _getRaw_Language(self) -> object:
         return self.get_RawField('Language')
 
-    def _isPresent_Language(self):
+    def _isPresent_Language(self) -> bool:
         return self.isPresent_Field('Language')
 
-    def _unset_Language(self):
+    def _unset_Language(self) -> None:
         self.unset_Field('Language')
 
-    def _setEmpty_Language(self):
+    def _setEmpty_Language(self) -> None:
         self.set_EmptyField('Language')
 
-    def _isEmpty_Language(self):
+    def _isEmpty_Language(self) -> bool:
         return self.isEmpty_Field('Language')
 
-    def getText(self):
+    def getText(self) -> str:
         return self.get_EffectiveField('Text')
 
-    def setText(self, a_value):
+    def setText(self, a_value: object) -> None:
         self.set_RawField('Text', a_value)
 
-    def _getRaw_Text(self):
+    def _getRaw_Text(self) -> object:
         return self.get_RawField('Text')
 
-    def _isPresent_Text(self):
+    def _isPresent_Text(self) -> bool:
         return self.isPresent_Field('Text')
 
-    def _unset_Text(self):
+    def _unset_Text(self) -> None:
         self.unset_Field('Text')
 
-    def _setEmpty_Text(self):
+    def _setEmpty_Text(self) -> None:
         self.set_EmptyField('Text')
 
-    def _isEmpty_Text(self):
+    def _isEmpty_Text(self) -> bool:
         return self.isEmpty_Field('Text')
 
     def __init__(self, aMapping=None):
@@ -75,10 +75,10 @@ class AIcgdLocalizedTextVariant_1(AIcTypedSmartDataObject, AIigdLocalizedTextVar
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getLanguage(self):
+        def getLanguage(self) -> str:
             """Return a non-mutating read-only view of Language."""
             return self._getReadOnlyEffectiveField('Language')
 
-        def getText(self):
+        def getText(self) -> str:
             """Return a non-mutating read-only view of Text."""
             return self._getReadOnlyEffectiveField('Text')

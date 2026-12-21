@@ -2,6 +2,8 @@ from __future__ import annotations
 from typing import Any
 
 from enum import Enum
+from eu.algites.lib.common.techbase.aic_abstract_enum_meta import AIcAbstractEnumMeta
+from eu.algites.lib.common.enums.aii_enum_item import AIiEnumItem
 
 
 class CONST:
@@ -12,7 +14,7 @@ class CONST:
     ENUM_ITEM_CODE___VARIABLE = 'variable'
 
 
-class AIngNameFragmentsSegmentValueKind_1(str, Enum):
+class AIngNameFragmentsSegmentValueKind_1(AIiEnumItem, str, Enum, metaclass=AIcAbstractEnumMeta):
     """Determines how the segment value is interpreted during name construction.
 
     Canonical identity: eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValueKind; version: 1.

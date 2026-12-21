@@ -1,17 +1,20 @@
-"""Typed key-definition protocol for multi-mapped lists.
+"""Typed key-definition interface for multi-mapped lists.
 
 Author: linhart1.
 """
 
 from __future__ import annotations
 
-from typing import Protocol, TypeVar
+from abc import abstractmethod
+from typing import Generic, TypeVar
 
-V = TypeVar("V")
-K = TypeVar("K")
+V = TypeVar("V", contravariant=True)
+K = TypeVar("K", covariant=True)
 
 
-class AIiKeyDefinition(Protocol[V, K]):
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+
+class AIiKeyDefinition(Generic[V, K], metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """A uniquely registered, pure projection from a stored value to a key.
 
     Key objects must be hashable and their equality/hash behavior must remain
@@ -21,20 +24,24 @@ class AIiKeyDefinition(Protocol[V, K]):
     """
 
     @property
+    @abstractmethod
     def id(self) -> str:
         """Return the nonempty diagnostic identifier of the key definition."""
         ...
 
     @property
+    @abstractmethod
     def unique(self) -> bool:
         """Return whether the definition rejects duplicate extracted keys."""
         ...
 
     @property
+    @abstractmethod
     def required(self) -> bool:
         """Whether a missing/None key makes an insertion invalid."""
         ...
 
+    @abstractmethod
     def extract_key(self, value: V) -> K | None:
         """Extract a stable key, or None for a missing optional key.
 

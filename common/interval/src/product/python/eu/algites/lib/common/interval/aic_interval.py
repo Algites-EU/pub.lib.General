@@ -1,10 +1,11 @@
 from __future__ import annotations
-from typing import Generic, TypeVar
+from typing import TypeVar
+from .aii_interval import AIiInterval
 from eu.algites.lib.common.interval.ain_interval_boundary import AInIntervalBoundary
 from eu.algites.lib.common.interval.ais_interval_utils import AIsIntervalUtils
 T = TypeVar('T')
 
-class AIcInterval(Generic[T]):
+class AIcInterval(AIiInterval[T]):
     """Immutable interval with the same endpoints and validation as the Java type."""
     __slots__ = ('_left_boundary', '_left_value', '_right_boundary', '_right_value', '_frozen')
 

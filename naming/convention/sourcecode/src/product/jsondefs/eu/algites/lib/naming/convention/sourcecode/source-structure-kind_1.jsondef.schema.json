@@ -19,7 +19,8 @@
     "local_variable_name",
     "package_segment_name",
     "file_name_stem",
-    "file_name_suffix"
+    "file_name_suffix",
+    "schema_identity"
   ],
   "oneOf": [
     {
@@ -86,6 +87,11 @@
       "const": "file_name_suffix",
       "title": "File name suffix",
       "description": "File name suffix or extension used by the naming convention."
+    },
+    {
+      "const": "schema_identity",
+      "title": "Schema identity",
+      "description": "Identifier of a schema, independent of its file name."
     }
   ]
 }

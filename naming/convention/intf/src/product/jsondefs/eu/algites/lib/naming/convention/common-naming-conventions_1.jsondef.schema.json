@@ -18,58 +18,17 @@
       "title": "Standard conventions file",
       "description": "Relative path to the file containing shared identifier and version convention definitions."
     },
-    "IdentifierConventions": {
-      "$ref": "#/$defs/IdentifierConventions"
-    },
-    "VersionConventions": {
-      "$ref": "#/$defs/VersionConventions"
-    },
     "NameFragments": {
       "$ref": "#/$defs/NameFragments"
     },
     "NameCompositions": {
       "$ref": "#/$defs/NameCompositions"
+    },
+    "VariableConventions": {
+      "$ref": "#/$defs/VariableConventions"
     }
   },
   "$defs": {
-    "IdentifierConventions": {
-      "type": "object",
-      "title": "Identifier conventions",
-      "description": "Named identifier conventions whose regular expressions validate or recognize identifiers.",
-      "additionalProperties": false,
-      "properties": {
-        "IdentifierConvention": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/IdentifierConvention"
-          },
-          "description": "Ordered XSD IdentifierConvention elements; name is an identity attribute.",
-          "x-algites-defscodegen-key": {
-            "id": "UniqueIdentifierConventionNames",
-            "field-name": "name"
-          }
-        }
-      }
-    },
-    "VersionConventions": {
-      "type": "object",
-      "title": "Version conventions",
-      "description": "Named version conventions whose regular expressions recognize version components.",
-      "additionalProperties": false,
-      "properties": {
-        "VersionConvention": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/VersionConvention"
-          },
-          "description": "Ordered XSD VersionConvention elements; name is an identity attribute.",
-          "x-algites-defscodegen-key": {
-            "id": "UniqueVersionConventionNames",
-            "field-name": "name"
-          }
-        }
-      }
-    },
     "NameFragmentsSegmentReference": {
       "type": "object",
       "additionalProperties": false,
@@ -79,6 +38,9 @@
           "title": "Ref",
           "minLength": 1,
           "description": "Name of another defined fragment or composition to include at this position."
+        },
+        "MultiValueContent": {
+          "$ref": "#/$defs/MultiValueContent"
         }
       },
       "required": [
@@ -125,63 +87,12 @@
         {
           "properties": {
             "Kind": {
-              "const": "identifier"
+              "const": "variable"
             },
             "Content": {
               "type": "object",
               "required": [
-                "Convention"
-              ]
-            }
-          },
-          "required": [
-            "Kind",
-            "Content"
-          ]
-        },
-        {
-          "properties": {
-            "Kind": {
-              "const": "identifier"
-            },
-            "Content": {
-              "type": "object",
-              "required": [
-                "CustomConventionRegexp"
-              ]
-            }
-          },
-          "required": [
-            "Kind",
-            "Content"
-          ]
-        },
-        {
-          "properties": {
-            "Kind": {
-              "const": "version"
-            },
-            "Content": {
-              "type": "object",
-              "required": [
-                "Convention"
-              ]
-            }
-          },
-          "required": [
-            "Kind",
-            "Content"
-          ]
-        },
-        {
-          "properties": {
-            "Kind": {
-              "const": "version"
-            },
-            "Content": {
-              "type": "object",
-              "required": [
-                "CustomConventionRegexp"
+                "NameConvention"
               ]
             }
           },
@@ -264,55 +175,6 @@
         }
       }
     },
-    "IdentifierConvention": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Required XSD identity attribute."
-        },
-        "Regexp": {
-          "type": "string",
-          "title": "Regexp",
-          "minLength": 1,
-          "description": "Regular expression defining the syntax recognized by this named convention."
-        },
-        "ConversionStyle": {
-          "$ref": "#/$defs/IdentifierConversionStyle"
-        }
-      },
-      "required": [
-        "name",
-        "Regexp"
-      ],
-      "title": "Additional Properties",
-      "description": "Definition of one named identifier convention."
-    },
-    "VersionConvention": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Required XSD identity attribute."
-        },
-        "Regexp": {
-          "type": "string",
-          "title": "Regexp",
-          "minLength": 1,
-          "description": "Regular expression defining the syntax recognized by this named convention."
-        }
-      },
-      "required": [
-        "name",
-        "Regexp"
-      ],
-      "title": "Additional Properties",
-      "description": "Definition of one named version convention."
-    },
     "NameFragment": {
       "type": "object",
       "additionalProperties": false,
@@ -356,21 +218,46 @@
             "$ref": "#/$defs/NameFragmentsSegmentChoice"
           },
           "description": "Ordered segments using the same reference-or-value grammar as a name fragment."
+        },
+        "Choice": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/NameCompositionReference"
+          }
         }
       },
       "required": [
-        "name",
-        "Segments"
+        "name"
       ],
       "title": "Additional Properties",
-      "description": "Definition of one named name composition."
+      "description": "Definition of one named name composition.",
+      "oneOf": [
+        {
+          "required": [
+            "Segments"
+          ]
+        },
+        {
+          "required": [
+            "Choice"
+          ]
+        }
+      ],
+      "x-algites-defscodegen-choice": {
+        "Content": {
+          "Alternatives": [
+            "Segments",
+            "Choice"
+          ],
+          "MinOccurs": 1
+        }
+      }
     },
     "NameFragmentsSegmentValueKind": {
       "type": "string",
       "enum": [
         "constant_string",
-        "identifier",
-        "version",
         "variable"
       ],
       "title": "Segment value kind",
@@ -391,6 +278,9 @@
           "title": "Regexp",
           "description": "Regular expression defining the syntax recognized by this named convention.",
           "minLength": 1
+        },
+        "MultiValueContent": {
+          "$ref": "#/$defs/MultiValueContent"
         }
       },
       "required": [
@@ -401,7 +291,7 @@
     },
     "NameFragmentsSegmentValueContent": {
       "title": "Inline segment content",
-      "description": "Exactly one alternative: literal, named convention, inline regexp, or NameRegexp variable pair.",
+      "description": "Exactly one alternative: literal, named convention for a named variable, or inline variable regexp.",
       "type": "object",
       "x-algites-defscodegen-choice": true,
       "properties": {
@@ -410,17 +300,8 @@
           "title": "Value",
           "description": "Literal or resolved value emitted by the segment, according to its kind."
         },
-        "Convention": {
-          "type": "string",
-          "title": "Convention",
-          "description": "Required for identifier/version segments when a named identifier/version convention is selected; mutually exclusive with CustomConventionRegexp.",
-          "minLength": 1
-        },
-        "CustomConventionRegexp": {
-          "type": "string",
-          "title": "Custom convention regexp",
-          "description": "Inline Java-style regular expression used instead of a named convention for an identifier/version segment. It must compile and provide the named capture group identifier or version respectively; checked by the naming catalog in Java/Python.",
-          "minLength": 1
+        "NameConvention": {
+          "$ref": "#/$defs/NameConvention"
         },
         "NameRegexp": {
           "$ref": "#/$defs/NameRegexp"
@@ -430,7 +311,79 @@
       "maxProperties": 1,
       "additionalProperties": false
     },
-    "IdentifierConversionStyle": {
+    "MultiValueContent": {
+      "type": "object",
+      "description": "Presence selects a multiple-valued segment, even for cardinality 1..1.",
+      "additionalProperties": false,
+      "properties": {
+        "MinOccurrences": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Minimum number of occurrences."
+        },
+        "MaxOccurrences": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^unbounded$",
+          "default": "unbounded",
+          "description": "Maximum number of occurrences, or unbounded."
+        }
+      },
+      "required": [
+        "MinOccurrences",
+        "MaxOccurrences"
+      ]
+    },
+    "VariableConventions": {
+      "type": "object",
+      "title": "Identifier conventions",
+      "description": "Named variable conventions whose regular expressions validate or recognize variables.",
+      "additionalProperties": false,
+      "properties": {
+        "VariableConvention": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableConvention"
+          },
+          "description": "Ordered XSD VariableConvention elements; name is an identity attribute.",
+          "x-algites-defscodegen-key": {
+            "id": "UniqueVariableConventionNames",
+            "field-name": "name"
+          }
+        }
+      }
+    },
+    "VariableConvention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required XSD identity attribute."
+        },
+        "Regexp": {
+          "type": "string",
+          "title": "Regexp",
+          "minLength": 1,
+          "description": "Regular expression defining the syntax recognized by this named convention."
+        },
+        "ConversionStyle": {
+          "$ref": "#/$defs/VariableConversionStyle"
+        }
+      },
+      "required": [
+        "name",
+        "Regexp"
+      ],
+      "title": "Additional Properties",
+      "description": "Reusable lexical convention for a named variable."
+    },
+    "VariableConversionStyle": {
       "type": "string",
       "enum": [
         "lower_flat",
@@ -445,6 +398,40 @@
       ],
       "title": "Identifier conversion style",
       "description": "Optional lexical splitting and formatting policy. Custom regex conventions without a conversion style are validation-only. The style, not the naming convention ID, controls conversion."
+    },
+    "NameConvention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "MultiValueContent": {
+          "$ref": "#/$defs/MultiValueContent"
+        }
+      },
+      "required": [
+        "Name",
+        "Convention"
+      ]
+    },
+    "NameCompositionReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "Ref"
+      ]
     }
   }
 }

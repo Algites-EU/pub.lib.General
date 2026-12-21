@@ -14,6 +14,7 @@ import eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition;
 import eu.algites.lib.factory.cpdiscovery.AIsCategoryProviderDiscovery;
 import eu.algites.lib.factory.cpdiscovery.AIiCategoryProviderFactoryMetadata;
 
+import eu.algites.lib.common.techbase.AIsGenericTypeUtils;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
@@ -86,7 +87,8 @@ public final class AIsSmartDataObjectMetadataRegistry {
 
     private static ResolvedMetadata scan(Class<? extends AIcSmartDataObject> aType) {
         Map<String, FieldBuilder> locFields = new LinkedHashMap<>();
-        for (Class<?> locType : hierarchy(aType)) {
+        List<Class<?>> locHierarchy = hierarchy(aType);
+        for (Class<?> locType : locHierarchy) {
             Method[] locMethods = locType.getDeclaredMethods();
             Arrays.sort(locMethods, Comparator.comparing(Method::getName)
                     .thenComparing(aMethod -> aMethod.getReturnType().getName()));
@@ -138,10 +140,11 @@ public final class AIsSmartDataObjectMetadataRegistry {
         // A valid DataObject may have no fields (e.g. an empty schema type).
         Map<String, ResolvedField> locBySemantic = new LinkedHashMap<>();
         Set<String> locByData = new LinkedHashSet<>();
-        for (FieldBuilder locBuilder : locFields.values()) {
+        for (String locSemantic : orderedFields(locHierarchy, locFields.keySet())) {
+            FieldBuilder locBuilder = locFields.get(locSemantic);
             ResolvedField locField;
             try {
-                locField = locBuilder.build();
+                locField = locBuilder.build(aType);
             } catch (RuntimeException aError) {
                 throw new IllegalArgumentException("Invalid metadata for " + aType.getName()
                         + "." + locBuilder.semanticFieldName, aError);
@@ -152,6 +155,39 @@ public final class AIsSmartDataObjectMetadataRegistry {
             locBySemantic.put(locField.getSemanticFieldName(), locField);
         }
         return new ResolvedMetadata(aType, locBySemantic);
+    }
+
+    /** Order is local to the declaring contract; overrides retain their first slot. */
+    private static Set<String> orderedFields(List<Class<?>> aHierarchy, Set<String> aFields) {
+        Set<String> result = new LinkedHashSet<>();
+        for (Class<?> owner : aHierarchy) {
+            Map<String, Integer> declaration = new LinkedHashMap<>();
+            for (String name : AIsSdoFieldDeclarationOrder.declaredGetters(owner))
+                declaration.putIfAbsent(name, declaration.size());
+            Map<String, Integer> local = new LinkedHashMap<>();
+            Map<Integer, String> explicit = new LinkedHashMap<>();
+            for (Method method : owner.getDeclaredMethods()) {
+                if (method.isSynthetic() || method.isBridge() || Modifier.isStatic(method.getModifiers())) continue;
+                String name = semanticName(method);
+                AIaDataObjectField definition = method.getDeclaredAnnotation(AIaDataObjectField.class);
+                if (name == null || definition == null || !aFields.contains(name)) continue;
+                int order = definition.order();
+                if (order < -1) throw new IllegalArgumentException("Invalid field order on " + owner.getName() + "." + name);
+                // Redeclared inherited fields keep their original slot, not a local slot.
+                if (result.contains(name)) continue;
+                if (order >= 0 && explicit.putIfAbsent(order, name) != null)
+                    throw new IllegalArgumentException("Duplicate field order " + order + " on " + owner.getName());
+                local.put(name, order);
+            }
+            var names = new ArrayList<>(local.keySet());
+            names.sort(Comparator.comparingInt((String name) -> local.get(name) < 0 ? 1 : 0)
+                    .thenComparingInt(local::get)
+                    .thenComparingInt(name -> declaration.getOrDefault(name, Integer.MAX_VALUE))
+                    .thenComparing(Comparator.naturalOrder()));
+            result.addAll(names);
+        }
+        result.addAll(aFields);
+        return result;
     }
 
     private static <T> T first(T aNew, T aInherited) {
@@ -206,16 +242,17 @@ public final class AIsSmartDataObjectMetadataRegistry {
             object = aOriginal.object;
             keys = aOriginal.keys;
         }
-        ResolvedField build() {
-            ResolvedField locField = new ResolvedField(semanticFieldName, dataFieldName, getter,
+        ResolvedField build(Class<?> aType) {
+            Type locReturnType = AIsGenericTypeUtils.resolve(getter.getGenericReturnType(), getter.getDeclaringClass(), aType);
+            ResolvedField locField = new ResolvedField(semanticFieldName, dataFieldName, getter, locReturnType,
                     definition, null, string, numeric, list, object, List.copyOf(keys), Map.copyOf(embedding));
-            return new ResolvedField(semanticFieldName, dataFieldName, getter, definition,
+            return new ResolvedField(semanticFieldName, dataFieldName, getter, locReturnType, definition,
                     resolveDefault(locField, defaultValue), string, numeric, list, object, List.copyOf(keys), Map.copyOf(embedding));
         }
     }
 
     private record ResolvedField(String semanticFieldName, String dataFieldName,
-            Method getter, AIaDataObjectField definition, AIiSmartDataObjectFieldDefaultMetadata defaultValue,
+            Method getter, Type effectiveReturnType, AIaDataObjectField definition, AIiSmartDataObjectFieldDefaultMetadata defaultValue,
             AIaDataObjectFieldStringConstraints string,
             AIaDataObjectFieldNumericConstraints numeric,
             AIaDataObjectFieldListConstraints list,
@@ -224,7 +261,7 @@ public final class AIsSmartDataObjectMetadataRegistry {
         @Override public String getSemanticFieldName() { return semanticFieldName; }
         @Override public String getDataFieldName() { return dataFieldName; }
         @Override public Method getEffectiveGetter() { return getter; }
-        @Override public Type getEffectiveReturnType() { return getter.getGenericReturnType(); }
+        @Override public Type getEffectiveReturnType() { return effectiveReturnType; }
         @Override public boolean isEmbedded(AInSmartDataObjectWireFormat aFormat) { return embedding.getOrDefault(aFormat, false); }
         @Override public AIaDataObjectField getDefinition() { return definition; }
         @Override public AIiSmartDataObjectFieldDefaultMetadata getDefault() { return defaultValue; }

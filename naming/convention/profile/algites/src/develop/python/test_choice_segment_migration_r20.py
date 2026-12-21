@@ -37,7 +37,7 @@ def test_all_resource_segments_are_exclusively_named():
                         assert set(value) == {'Kind', 'Content'}, path
                         assert isinstance(value['Content'], dict) and len(value['Content']) == 1, path
                         if 'NameRegexp' in value['Content']:
-                            assert set(value['Content']['NameRegexp']) == {'Name', 'Regexp'}, path
+                            assert {'Name', 'Regexp'} <= set(value['Content']['NameRegexp']) <= {'Name', 'Regexp', 'MultiValueContent'}, path
                     checked += 1
         # Only independently scoped source files with naming segments are validated;
         # generated artifacts and build outputs are intentionally not inspected.

@@ -13,7 +13,8 @@ public interface AIigNameCompositions_1 extends eu.algites.lib.data.dataobject.A
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier NameComposition. */
-        String FIELD_NAME___NAME_COMPOSITION = "NameComposition";
+        String DATA_FIELD_NAME___NAME_COMPOSITION = "NameComposition";
+        String SEMANTIC_FIELD_NAME___NAME_COMPOSITION_LIST = "NameCompositionList";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameComposition", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

@@ -25,16 +25,20 @@ def test_load_and_render(tmp_path, caplog):
 
 
 @pytest.mark.parametrize('document', ['Id: wrong', 'Id: test\nId: test', 'Id: test\nDefinitions: {}', DOCUMENT.replace('INTEGER', 'UNKNOWN'), DOCUMENT.replace('    LifecycleStatus: ACTIVE\n', ''), DOCUMENT.replace('ACTIVE', 'UNKNOWN'), DOCUMENT.replace('{count}', '{missing}'), 'Id: test\nUnknown: true'])
-def test_reject_invalid(tmp_path, document):
+def test_reject_invalid(tmp_path, document, caplog):
     resource = tmp_path / 'catalog.yml'
     resource.write_text(document)
-    with pytest.raises(ValueError, match='Cannot load diagnostic catalog'):
-        AIsDiagnosticCatalogLoader.load(resource, 'test')
+    locCatalog = AIsDiagnosticCatalogLoader.load(resource, 'test')
+    assert not locCatalog.getDefinitions()
+    assert 'Cannot load diagnostic catalog' in caplog.text
+    assert locCatalog.create('missing', {'count': 10}).message == '*** catalog test does not contain the diagnostic item definition for code missing ***'
 
 
-def test_missing_resource(tmp_path):
-    with pytest.raises(ValueError, match='Cannot load diagnostic catalog'):
-        AIsDiagnosticCatalogLoader.load(tmp_path / 'missing.yml', 'test')
+def test_missing_resource(tmp_path, caplog):
+    locCatalog = AIsDiagnosticCatalogLoader.load(tmp_path / 'missing.yml', 'test')
+    assert not locCatalog.getDefinitions()
+    assert 'Cannot load diagnostic catalog' in caplog.text
+    assert locCatalog.create('missing', {}).catalogId == 'test'
 
 
 @pytest.mark.parametrize('status', ['ACTIVE', 'DEPRECATED', 'RETIRED'])

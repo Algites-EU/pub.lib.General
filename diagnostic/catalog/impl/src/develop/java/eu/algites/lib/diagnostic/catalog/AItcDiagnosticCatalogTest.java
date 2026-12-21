@@ -65,7 +65,11 @@ public class AItcDiagnosticCatalogTest {
     @Test public void optionalHintAndUnknownItem() {
         var locRuntime = runtime("{Name}: {Count}", null, AIngDiagnosticInformationParameterType_1.INTEGER);
         assertNull(locRuntime.create("item", Map.of("Name","a","Count",1)).hint());
-        expectThrows(IllegalArgumentException.class, () -> locRuntime.create("missing", Map.of()));
+        var locMissing = locRuntime.create("missing", Map.of("Count", 7));
+        assertEquals(locMissing.definitionId(), "missing");
+        assertEquals(locMissing.parameters(), Map.of("Count", 7));
+        assertEquals(locMissing.message(), "*** catalog " + locMissing.catalogId() + " does not contain the diagnostic item definition for code missing ***");
+        assertNull(locMissing.hint());
     }
     @DataProvider public Object[][] types() { return new Object[][]{{AIngDiagnosticInformationParameterType_1.BOOLEAN,true,"true"},{AIngDiagnosticInformationParameterType_1.NUMBER,1.25,"1.25"},{AIngDiagnosticInformationParameterType_1.NUMBER,2,"2"}}; }
     @Test(dataProvider="types") public void types(AIngDiagnosticInformationParameterType_1 aKind,Object aValue,String aExpected) {

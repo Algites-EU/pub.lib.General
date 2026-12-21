@@ -1,4 +1,5 @@
 """Schema-independent field constraints for object data."""
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 
 from typing import TypeVar
 
@@ -13,5 +14,5 @@ class AIaDataObjectFieldObjectConstraints:
 
     def __call__(self, getter: _T) -> _T:
         """Attach constraints to a getter without wrapping the original method."""
-        setattr(getter, '__data_object_field_object_constraints__', self)
+        AIsAnnotationRegistry.registerAnnotation(getter, self)
         return getter

@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigNameCompositions_1."""
 from __future__ import annotations
+from eu.algites.lib.naming.convention.aiig_name_composition_1 import AIigNameComposition_1
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -29,10 +30,10 @@ class AIcgdNameCompositions_1(AIcTypedSmartDataObject, AIigdNameCompositions_1['
     def _getRaw_NameCompositionList(self) -> AIiMultiMappedList[AIigdNameComposition_1]:
         return self.get_RawField('NameCompositionList')
 
-    def _isPresent_NameCompositionList(self):
+    def _isPresent_NameCompositionList(self) -> bool:
         return self.isPresent_Field('NameCompositionList')
 
-    def _unset_NameCompositionList(self):
+    def _unset_NameCompositionList(self) -> None:
         self.unset_Field('NameCompositionList')
 
     def __init__(self, aMapping=None):
@@ -50,6 +51,6 @@ class AIcgdNameCompositions_1(AIcTypedSmartDataObject, AIigdNameCompositions_1['
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getNameCompositionList(self):
+        def getNameCompositionList(self) -> AIiMultiMappedList[AIigNameComposition_1]:
             """Return a non-mutating read-only view of NameCompositionList."""
             return self._getReadOnlyCollectionField('NameCompositionList', True)

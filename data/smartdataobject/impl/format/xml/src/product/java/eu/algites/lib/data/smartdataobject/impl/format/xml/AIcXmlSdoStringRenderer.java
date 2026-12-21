@@ -22,14 +22,14 @@ import java.util.Set;
 
 /**
  * Diagnostic XML 1.0 representation of SDO graphs with explicit identity references.
- * All elements belong to the {@code urn:algites:smartdataobject:diagnostics:1}
+ * All elements belong to the {@code https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/diagnostics_1.xsd}
  * namespace. Fields, map keys and list items have distinct XML elements; cycles
  * and shared references use {@code sdo:ref} rather than object-recursion.
  * This class is intentionally not an XSD-backed wire marshaller: {@code xml-xsd-1}
  * requires format-specific schema binding and must not be handled here.
  */
 public final class AIcXmlSdoStringRenderer implements AIiSdoStringRenderer {
-    private static final String NS = "urn:algites:smartdataobject:diagnostics:1";
+    private static final String NS = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/data/smartdataobject/diagnostics_1.xsd";
     private final AIiTextFormatProfile profile;
 
     /**

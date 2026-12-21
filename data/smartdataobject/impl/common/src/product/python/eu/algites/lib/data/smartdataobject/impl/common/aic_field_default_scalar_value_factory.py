@@ -23,16 +23,16 @@ def _parse_boolean(aValue: str) -> bool:
 
 @category_provider_factory(provider_id='algites-standard', categories=('default',))
 class AIcFieldDefaultScalarValueFactory(AIiFieldDefaultScalarValueFactory):
-    def get_implementation_interface_type(self): return AIcdFieldDefaultValue
-    def get_context_interface_type(self): return AIiFieldDefaultValueFactoryContext
+    def get_implementation_interface_type(self) -> type[AIcdFieldDefaultValue]: return AIcdFieldDefaultValue
+    def get_context_interface_type(self) -> type[AIiFieldDefaultValueFactoryContext]: return AIiFieldDefaultValueFactoryContext
 
     def create_instance(self, category: str, context: AIiFieldDefaultValueFactoryContext) -> AIcdFieldDefaultValue:
         if category != 'default':
             raise ValueError('Unsupported scalar default category: ' + category)
-        if context is None or len(context.default_arguments) != 1:
+        if context is None or len(context.getDefaultArguments()) != 1:
             raise ValueError('Scalar default requires exactly one lexical argument')
-        text = context.default_arguments[0]
-        typ = context.expected_type
+        text = context.getDefaultArguments()[0]
+        typ = context.getExpectedType()
         if typ is str: result = text
         elif typ is bool: result = _parse_boolean(text)
         elif typ is int: result = int(text)

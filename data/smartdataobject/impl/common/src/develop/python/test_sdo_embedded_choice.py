@@ -156,7 +156,7 @@ class RevisionsSDO(AIcTypedSmartDataObject, Revisions):
     def __init__(self, aMapping=None):
         super().__init__(aMapping)
 
-    def getChoice1List(self): return self.get_RawField('Choice1List')
+    def getChoice1List(self) -> AIiBoundedList[Revision]: return self.get_RawField('Choice1List')
 
 
 def test_nullable_selection_and_repeated_choices():

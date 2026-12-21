@@ -37,4 +37,41 @@ public final class AItcTypedSmartDataObjectTest {
         Assert.expectThrows(IllegalArgumentException.class,
                 () -> AIsSmartDataObjectMetadataRegistry.forType(AIcSmartDataObject.class));
     }
+
+    public interface OrderRoot {
+        @AIaDataObjectField(order = Integer.MAX_VALUE) default String getZulu() { return ""; }
+        @AIaDataObjectField(order = 1) default String getAlpha() { return ""; }
+        @AIaDataObjectField default String getYankee() { return ""; }
+        @AIaDataObjectField default String getBeta() { return ""; }
+    }
+    public interface OrderLeft extends OrderRoot {
+        @AIaDataObjectField(order = 1) default String getLeft() { return ""; }
+    }
+    public interface OrderRight extends OrderRoot {
+        @AIaDataObjectField(order = 1) default String getRight() { return ""; }
+    }
+    public static final class Both extends AIcTypedSmartDataObject implements OrderLeft, OrderRight {
+        @AIaDataObjectField(order = 16) public String getOwn() { return ""; }
+        @Override public String getAlpha() { return "override"; }
+    }
+    public static final class Reversed extends AIcTypedSmartDataObject implements OrderRight, OrderLeft { }
+    public static final class Duplicate extends AIcTypedSmartDataObject {
+        @AIaDataObjectField(order = 8) public String getA() { return ""; }
+        @AIaDataObjectField(order = 8) public String getB() { return ""; }
+    }
+    public static final class Negative extends AIcTypedSmartDataObject {
+        @AIaDataObjectField(order = -2) public String getA() { return ""; }
+    }
+    private static java.util.List<String> names(Class<? extends AIcSmartDataObject> type) {
+        return AIsSmartDataObjectMetadataRegistry.forType(type).getFields().stream()
+                .map(AIiSmartDataObjectFieldMetadata::getSemanticFieldName).toList();
+    }
+    @Test public void testLocalFieldOrderAndDiamond() {
+        Assert.assertEquals(names(Both.class), java.util.List.of("Alpha", "Zulu", "Yankee", "Beta", "Left", "Right", "Own"));
+        Assert.assertEquals(names(Reversed.class), java.util.List.of("Alpha", "Zulu", "Yankee", "Beta", "Right", "Left"));
+    }
+    @Test public void testInvalidLocalFieldOrder() {
+        Assert.expectThrows(IllegalArgumentException.class, () -> names(Duplicate.class));
+        Assert.expectThrows(IllegalArgumentException.class, () -> names(Negative.class));
+    }
 }

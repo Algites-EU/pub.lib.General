@@ -48,7 +48,7 @@ class AIcYamlSdoStringRenderer(AIiSdoStringRenderer):
             return source, 'list'
         return source, None
 
-    def render(self, aObject, aValueMode, aReferenceMode) -> str:
+    def render(self, aObject: 'AIiSmartDataObject', aValueMode: 'AInSdoFieldValueLoadingMode', aReferenceMode: 'AInTextOutputObjectReferenceMode') -> str:
         """Emit a YAML 1.2 flow document; reject cycles without aliases."""
         if aObject is None or aValueMode is None or aReferenceMode is None:
             raise TypeError('Object, value mode and reference mode are required')

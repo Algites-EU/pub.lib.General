@@ -7,9 +7,9 @@ from .aic_variant_smart_data_object import AIcVariantSmartDataObject
 
 @category_provider_factory(provider_id='algites-default', categories=(AIiVariantSmartDataObjectFactory.CATEGORY,))
 class AIcStandardVariantSmartDataObjectFactory(AIiVariantSmartDataObjectFactory):
-    def get_implementation_interface_type(self): return AIiVariantSmartDataObject
-    def get_context_interface_type(self): return AIiVariantSmartDataObjectFactoryContext
-    def create_instance(self, category, context):
+    def get_implementation_interface_type(self) -> type[AIiVariantSmartDataObject]: return AIiVariantSmartDataObject
+    def get_context_interface_type(self) -> type[AIiVariantSmartDataObjectFactoryContext]: return AIiVariantSmartDataObjectFactoryContext
+    def create_instance(self, category: str, context: AIiVariantSmartDataObjectFactoryContext) -> AIiVariantSmartDataObject:
         if category != self.CATEGORY: raise ValueError('Unsupported variant category')
         result = AIcVariantSmartDataObject(context.getSchemaIdentity(), context.getTypedObject())
         identity = context.getSchemaIdentity()

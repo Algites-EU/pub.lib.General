@@ -18,25 +18,25 @@ from eu.algites.lib.naming.convention.aiig_name_fragments_segment_reference_1 im
 class AIcgdNameFragmentsSegmentReference_1(AIcTypedSmartDataObject, AIigdNameFragmentsSegmentReference_1):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getRef(self):
+    def getRef(self) -> str:
         return self.get_EffectiveField('Ref')
 
-    def setRef(self, a_value):
+    def setRef(self, a_value: object) -> None:
         self.set_RawField('Ref', a_value)
 
-    def _getRaw_Ref(self):
+    def _getRaw_Ref(self) -> object:
         return self.get_RawField('Ref')
 
-    def _isPresent_Ref(self):
+    def _isPresent_Ref(self) -> bool:
         return self.isPresent_Field('Ref')
 
-    def _unset_Ref(self):
+    def _unset_Ref(self) -> None:
         self.unset_Field('Ref')
 
-    def _setEmpty_Ref(self):
+    def _setEmpty_Ref(self) -> None:
         self.set_EmptyField('Ref')
 
-    def _isEmpty_Ref(self):
+    def _isEmpty_Ref(self) -> bool:
         return self.isEmpty_Field('Ref')
 
     def __init__(self, aMapping=None):
@@ -54,6 +54,6 @@ class AIcgdNameFragmentsSegmentReference_1(AIcTypedSmartDataObject, AIigdNameFra
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getRef(self):
+        def getRef(self) -> str:
             """Return a non-mutating read-only view of Ref."""
             return self._getReadOnlyEffectiveField('Ref')

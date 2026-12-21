@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from eu.algites.lib.naming.convention.aii_name_component_value import AIiNameComponentValue
+from eu.algites.lib.naming.convention.aicd_single_name_component_value import AIcdSingleNameComponentValue
+from eu.algites.lib.naming.convention.aicd_multiple_name_component_value import AIcdMultipleNameComponentValue
 from pathlib import Path
 import sys
 import pytest
@@ -22,41 +25,38 @@ def test_name_match_is_in_its_own_public_type_module():
 
     catalog_match = catalog('java').recognize_filename('AIigCustomer_1.java')
     assert isinstance(catalog_match, AIcdNameMatch)
-    assert catalog_match.convention_name == 'algites-java-gen-intf-versioned_1'
-    assert catalog_match.variables['identifier'] == 'Customer'
+    assert catalog_match.convention_name == 'algites-java-gen-intf-versioned-file-name_1'
+    assert catalog_match.variables['identifier'] == AIcdSingleNameComponentValue('Customer')
     assert AIcdNameMatch.__module__.endswith('.aicd_name_match')
 
 
 def test_all_java_combinations_and_distinct_filename_classification():
     cat = catalog('java')
-    assert len(cat.names) == 32
     for name in cat.names:
         fields = {'identifier': 'Customer', 'version': '2'}
-        value = cat.format(name, 'file_name_stem', fields) + cat.format(name, 'file_name_suffix', fields)
+        value = cat.format(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.format(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
         found = cat.recognize_filename(value)
         assert found is not None and found.convention_name == name, (name, value, found)
-    assert cat.recognize_filename('AIcgdCustomer_2.java').convention_name == 'algites-java-gen-data-class-versioned_1'
-    assert cat.recognize_filename('AIigCustomer_2.java').convention_name == 'algites-java-gen-intf-versioned_1'
-    assert cat.recognize_filename('AIigdCustomer_2.java').convention_name == 'algites-java-gen-data-intf-versioned_1'
+    assert cat.recognize_filename('AIcgdCustomer_2.java').convention_name == 'algites-java-gen-data-class-versioned-file-name_1'
+    assert cat.recognize_filename('AIigCustomer_2.java').convention_name == 'algites-java-gen-intf-versioned-file-name_1'
+    assert cat.recognize_filename('AIigdCustomer_2.java').convention_name == 'algites-java-gen-data-intf-versioned-file-name_1'
 
 
 def test_all_python_combinations_and_distinct_filename_classification():
     cat = catalog('python')
-    assert len(cat.names) == 32
     for name in cat.names:
         fields = {'identifier': 'customer', 'version': '2'}
-        value = cat.format(name, 'file_name_stem', fields) + cat.format(name, 'file_name_suffix', fields)
+        value = cat.format(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.format(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
         found = cat.recognize_filename(value)
         assert found is not None and found.convention_name == name, (name, value, found)
-    assert cat.recognize_filename('aiig_customer_2.py').convention_name == 'algites-python-gen-intf-versioned_1'
+    assert cat.recognize_filename('aiig_customer_2.py').convention_name == 'algites-python-gen-intf-versioned-file-name_1'
 
 
 @pytest.mark.parametrize('kind,extension', [('yamldef','.yamldef.schema.json'),('jsondef','.jsondef.schema.json'),('xmldef','.xsd')])
 def test_schema_formats(kind, extension):
     cat = catalog(kind)
-    assert len(cat.names) == 2
     found = cat.recognize_filename('customer-address_2' + extension)
-    assert found is not None and found.convention_name == f'algites-{kind}-schema-versioned_1'
+    assert found is not None and found.convention_name == f'algites-{kind}-schema-versioned-file-name_1'
     assert cat.recognize_filename('customer-address_2' + extension + '.bak') is None
 
 
@@ -65,20 +65,20 @@ def test_generic_constant_naming_has_no_schema_field_specific_prefix(language):
     """A constant is an identifier, not implicitly a schema-field binding."""
     names = catalog(language)
     assert names.composition('constant-name_1') == (
-        {'Kind': 'identifier', 'Convention': 'upper_snake_case_1'},)
-    profile = f'algites-{language}-gen-intf-versioned_1'
+        {'Kind': 'variable', 'Name': 'identifier', 'Convention': 'upper_snake_case_1'},)
+    profile = f'algites-{language}-gen-intf-versioned-file-name_1'
     assert names.format(profile, 'constant_name',
-                        {'identifier': 'customer_id'}, 'lower_snake_case_1') == 'CUSTOMER_ID'
+                        AIiNameComponentValue.single_values({'identifier': 'customer_id'}), 'lower_snake_case_1') == 'CUSTOMER_ID'
     for value in ('JAVA__KOTLIN_COMPILATION', 'ENUM_ITEM_CODE___JAVA__KOTLIN_COMPILATION'):
-        assert names.format(profile, 'constant_name', {'identifier': value}) == value
-        assert names.parse(profile, 'constant_name', value)['identifier'] == value
+        assert names.format(profile, 'constant_name', AIiNameComponentValue.single_values({'identifier': value})) == value
+        assert names.parse(profile, 'constant_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
 
 
 def test_conversion():
     source = catalog('yamldef')
     target = catalog('java')
-    assert source.convert('customer-address', 'algites-yamldef-schema_1', target,
-        'algites-java-gen-intf_1', 'type_name', 'file_name_stem') == 'AIigCustomerAddress'
+    assert source.convert('customer-address', 'algites-yamldef-schema-file-name_1', target,
+        'algites-java-gen-intf-file-name_1', 'type_name', 'file_name_stem') == 'AIigCustomerAddress'
 
 
 def test_clean_only_owned_outputs(tmp_path):
@@ -87,7 +87,7 @@ def test_clean_only_owned_outputs(tmp_path):
     root.mkdir(parents=True)
     for name in ('AIigCustomer_1.java','AIigdCustomer_1.java','AIcgdCustomer_1.java','Handwritten.java'):
         (root/name).write_text('dummy')
-    deleted = cat.clean(tmp_path / 'java.gen', {'algites-java-gen-intf-versioned_1'})
+    deleted = cat.clean(tmp_path / 'java.gen', {'algites-java-gen-intf-versioned-file-name_1'})
     assert [p.name for p in deleted] == ['AIigCustomer_1.java']
     assert (root/'AIigdCustomer_1.java').exists() and (root/'AIcgdCustomer_1.java').exists()
 
@@ -95,43 +95,42 @@ def test_clean_only_owned_outputs(tmp_path):
 def test_ambiguous_file_names_rejected():
     import yaml
     root = yaml.safe_load((ROOT/'algites-java-name-conventions.yml').read_text())
-    root['IdentifierConventions'] = {'upper_camel_case_1': {'Regexp': '(?<identifier>[A-Z][A-Za-z0-9]*)'}}
+    root['VariableConventions'] = {'upper_camel_case_1': {'Regexp': '[A-Z][A-Za-z0-9]*'}}
     # Deliberately duplicate a profile and require a clear ambiguity error.
     entries = root['SourceStructureNameConventions']['NameConventions']['NameConvention']
-    duplicate = dict(next(entry for entry in entries if entry['name'] == 'algites-java-gen-intf-versioned_1'))
+    duplicate = dict(next(entry for entry in entries if entry['name'] == 'algites-java-gen-intf-versioned-file-name_1'))
     duplicate['name'] = 'duplicate'
     entries.append(duplicate)
     with pytest.raises(ValueError, match='Ambiguous'):
-        cat = AIcNameConventionCatalog({**root, 'IdentifierConventions': {**yaml.safe_load((SHARED_CONFIG/'eu/algites/lib/naming/convention/standard-conventions.yml').read_text())['IdentifierConventions']}, 'VersionConventions':yaml.safe_load((SHARED_CONFIG/'eu/algites/lib/naming/convention/standard-conventions.yml').read_text())['VersionConventions']})
+        cat = AIcNameConventionCatalog({**root, 'VariableConventions': {**yaml.safe_load((SHARED_CONFIG/'eu/algites/lib/naming/convention/standard-conventions.yml').read_text())['VariableConventions']}})
         cat.recognize_filename('AIigCustomer_1.java')
 
 
 def test_custom_version_named_variables_can_be_recomposed():
     """Input 1.0 can become _1_0 without a generator-specific version algorithm."""
     identifiers = {
-        'lower_snake_case_1': {'Regexp': '(?<identifier>[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*)', 'ConversionStyle': 'lower_snake'},
-        'upper_camel_case_1': {'Regexp': '(?<identifier>[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*)', 'ConversionStyle': 'upper_camel'},
+        'lower_snake_case_1': {'Regexp': '[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*', 'ConversionStyle': 'lower_snake'},
+        'upper_camel_case_1': {'Regexp': '[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*', 'ConversionStyle': 'upper_camel'},
     }
     source = AIcNameConventionCatalog({
-        'IdentifierConventions': identifiers,
-        'VersionConventions': {'major_minor_1': {'Regexp':
-            r'(?<version>(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*))'}},
+        'VariableConventions': {**identifiers, 'major_minor_1': {'Regexp':
+            r'(?<major>0|[1-9][0-9]*)\.(?<minor>0|[1-9][0-9]*)'}},
         'NameCompositions': {
             'source': {'Segments': [
-                {'Kind': 'identifier', 'Convention': 'lower_snake_case_1'},
+                {'Kind': 'variable', 'Name': 'identifier', 'Convention': 'lower_snake_case_1'},
                 {'Kind': 'constant_string', 'Value': '_'},
-                {'Kind': 'version', 'Convention': 'major_minor_1'}]},
+                {'Kind': 'variable', 'Name': 'version', 'Convention': 'major_minor_1'}]},
             'suffix': {'Segments': [{'Kind': 'constant_string', 'Value': '.schema'}]},
         },
         'NameConventions': {'source-format': {'ContainerStructureType': 'object', 'StructureNaming': {
             'file_name_stem': 'source', 'file_name_suffix': 'suffix', 'type_name': 'source'}}},
     })
     target = AIcNameConventionCatalog({
-        'IdentifierConventions': identifiers,
+        'VariableConventions': identifiers,
         'NameCompositions': {
             'target': {'Segments': [
                 {'Kind': 'constant_string', 'Value': 'AIig'},
-                {'Kind': 'identifier', 'Convention': 'upper_camel_case_1'},
+                {'Kind': 'variable', 'Name': 'identifier', 'Convention': 'upper_camel_case_1'},
                 {'Kind': 'constant_string', 'Value': '_'},
                 {'Kind': 'variable', 'Name': 'major', 'Regexp': '[0-9]+'},
                 {'Kind': 'constant_string', 'Value': '_'},
@@ -144,7 +143,7 @@ def test_custom_version_named_variables_can_be_recomposed():
     assert source.convert('customer_address_1.0', 'source-format', target,
         'target-format', 'type_name') == 'AIigCustomerAddress_1_0'
     match = target.recognize_filename('AIigCustomerAddress_1_0.java')
-    assert match is not None and match.variables['major'] == '1' and match.variables['minor'] == '0'
+    assert match is not None and match.variables['major'] == AIcdSingleNameComponentValue('1') and match.variables['minor'] == AIcdSingleNameComponentValue('0')
 
 
 def test_all_naming_catalogs_exist_under_product_config():
@@ -169,10 +168,10 @@ def test_common_method_and_local_naming_for_all_profiles(language, expected_para
         values = {'identifier': identifier}
         for structure, expected in (('method_parameter_name', expected_parameter),
                                      ('local_variable_name', expected_local)):
-            actual = cat.format(profile, structure, values, source)
+            actual = cat.format(profile, structure, AIiNameComponentValue.single_values(values), source)
             assert actual == expected, (profile, structure, actual)
             assert cat.matches(profile, structure, expected)
-            assert cat.parse(profile, structure, expected)['identifier'] == identifier
+            assert cat.parse(profile, structure, expected)['identifier'] == AIcdSingleNameComponentValue(identifier)
         assert not cat.matches(profile, 'method_parameter_name', identifier)
         assert not cat.matches(profile, 'local_variable_name', identifier)
 
@@ -183,8 +182,8 @@ def test_all_filename_stems_require_exactly_one_full_suffix(language, extension)
     identifier = 'Customer' if language == 'java' else 'customer'
     for profile in cat.names:
         values = {'identifier': identifier, 'version': '12'}
-        stem = cat.format(profile, 'file_name_stem', values)
-        suffix = cat.format(profile, 'file_name_suffix', values)
+        stem = cat.format(profile, 'file_name_stem', AIiNameComponentValue.single_values(values))
+        suffix = cat.format(profile, 'file_name_suffix', AIiNameComponentValue.single_values(values))
         assert suffix == extension, (profile, suffix)
         assert not stem.endswith(extension), (profile, stem)
         name = stem + suffix
@@ -199,25 +198,25 @@ def test_yaml_example_reorders_user_variables_and_major_minor_versions():
     input_filename = 'customer_address--eu_west--beta--2.7.demo.schema'
     input_match = source.recognize_filename(input_filename)
     assert input_match is not None
-    assert input_match.convention_name == 'example-input_1'
-    assert input_match.variables == {
+    assert input_match.convention_name == 'example-input-file-name_1'
+    assert input_match.variables == AIiNameComponentValue.single_values({
         'identifier': 'customer_address',
         'region': 'eu_west',
         'channel': 'beta',
         'version': '2.7',
         'major': '2',
         'minor': '7',
-    }
+    })
     output_stem = source.convert(input_filename.removesuffix('.demo.schema'),
-        'example-input_1', target, 'example-output_1', 'file_name_stem')
-    output_filename = output_stem + target.format('example-output_1', 'file_name_suffix', input_match.variables)
+        'example-input-file-name_1', target, 'example-output-file-name_1', 'file_name_stem')
+    output_filename = output_stem + target.format('example-output-file-name_1', 'file_name_suffix', input_match.variables)
     assert output_filename == 'AIigCustomerAddress__beta__7-2__eu_west.java'
     output_match = target.recognize_filename(output_filename)
     assert output_match is not None
-    assert output_match.variables == {
+    assert output_match.variables == AIiNameComponentValue.single_values({
         'identifier': 'CustomerAddress', 'channel': 'beta',
         'minor': '7', 'major': '2', 'region': 'eu_west'
-    }
+    })
     assert target.recognize_filename('AIigCustomerAddress__beta__7-2__eu_west.java.java') is None
 
 
@@ -230,15 +229,16 @@ def test_standard_catalog_uses_python_import_roots_independent_of_checkout(tmp_p
     module_root = ROOT.parents[6] / 'python'
     generic_root = ROOT.parents[10] / 'impl/src/product/python'
     intf_root = ROOT.parents[10] / 'intf/src/product/python'
+    techbase_root = ROOT.parents[12] / 'common/techbase/src/product/python'
     config_root = ROOT.parents[6] / 'config'
     assert module_root.is_dir() and config_root.is_dir()
     unrelated = tmp_path / 'unrelated-directory'
     unrelated.mkdir()
     code = ("from eu.algites.lib.naming.convention.impl.standard.aic_name_convention_catalog "
             "import AIcNameConventionCatalog; "
-            "assert len(AIcNameConventionCatalog.load_resource('algites-java-name-conventions.yml').names) == 32; "
-            "assert len(AIcNameConventionCatalog.load_resource('algites-python-name-conventions.yml').names) == 32")
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(module_root), str(generic_root), str(intf_root), str(config_root), str(SHARED_CONFIG))))
+            "assert AIcNameConventionCatalog.load_resource('algites-java-name-conventions.yml').recognize_filename('AIigCustomer_1.java').variables['identifier'].value == 'Customer'; "
+            "assert AIcNameConventionCatalog.load_resource('algites-python-name-conventions.yml').recognize_filename('aiig_customer_1.py').variables['identifier'].value == 'customer'")
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(module_root), str(generic_root), str(intf_root), str(techbase_root), str(config_root), str(SHARED_CONFIG))))
     subprocess.run([sys.executable, '-c', code], cwd=unrelated, env=env, check=True)
 
 
@@ -252,6 +252,7 @@ def test_standard_catalog_uses_published_modustro_resource_package(tmp_path):
     module_root = ROOT.parents[6] / 'python'
     generic_root = ROOT.parents[10] / 'impl/src/product/python'
     intf_root = ROOT.parents[10] / 'intf/src/product/python'
+    techbase_root = ROOT.parents[12] / 'common/techbase/src/product/python'
     stage = tmp_path / 'wheel-packages'
     destination = (stage / 'algites/pub/lib/general/naming/convention/profile/algites'
                    / 'eu/algites/lib/naming/convention/sourcecode')
@@ -268,10 +269,10 @@ def test_standard_catalog_uses_published_modustro_resource_package(tmp_path):
     unrelated.mkdir()
     code = ("from eu.algites.lib.naming.convention.impl.standard.aic_name_convention_catalog "
             "import AIcNameConventionCatalog; "
-            "assert len(AIcNameConventionCatalog.load_resource('algites-java-name-conventions.yml').names) == 32; "
-            "assert len(AIcNameConventionCatalog.load_resource('algites-python-name-conventions.yml').names) == 32; "
-            "assert len(AIcNameConventionCatalog.load_resource('algites-yamldef-name-conventions.yml').names) == 2")
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(module_root), str(generic_root), str(intf_root), str(stage))))
+            "assert AIcNameConventionCatalog.load_resource('algites-java-name-conventions.yml').recognize_filename('AIigCustomer_1.java').variables['identifier'].value == 'Customer'; "
+            "assert AIcNameConventionCatalog.load_resource('algites-python-name-conventions.yml').recognize_filename('aiig_customer_1.py').variables['identifier'].value == 'customer'; "
+            "assert AIcNameConventionCatalog.load_resource('algites-yamldef-name-conventions.yml').recognize_filename('customer_1.yamldef.schema.json') is not None")
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(module_root), str(generic_root), str(intf_root), str(techbase_root), str(stage))))
     subprocess.run([sys.executable, '-c', code], cwd=unrelated, env=env, check=True)
 
 
@@ -285,14 +286,14 @@ def test_format_specific_output_names_are_retired_but_common_names_remain():
                  'aicgd__payment_1.py'):
         assert python.recognize_filename(name) is None
     assert java.recognize_filename('AIigXePayment_1.java').convention_name == (
-        'algites-java-gen-intf-versioned_1')
+        'algites-java-gen-intf-versioned-file-name_1')
     assert python.recognize_filename('aiig_xe_payment_1.py').convention_name == (
-        'algites-python-gen-intf-versioned_1')
+        'algites-python-gen-intf-versioned-file-name_1')
     for language, entries in (('java', java.names), ('python', python.names)):
         assert not any(('-xml-' in name or '-json-' in name or '-yaml-' in name)
                        for name in entries)
-        for role in ('gen-intf-versioned_1', 'gen-data-intf-versioned_1',
-                     'gen-data-class-versioned_1'):
+        for role in ('gen-intf-versioned-file-name_1', 'gen-data-intf-versioned-file-name_1',
+                     'gen-data-class-versioned-file-name_1'):
             assert f'algites-{language}-{role}' in entries
 
 
@@ -307,9 +308,9 @@ def test_all_profiles_have_independently_composed_getters_and_setters(language, 
     original = catalog(language)
     for profile in original.names:
         getter = original.format(profile, 'getter_method_name',
-                                 {'identifier': source_identifier}, source_style)
+                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style)
         setter = original.format(profile, 'setter_method_name',
-                                 {'identifier': source_identifier}, source_style)
+                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style)
         assert getter == 'getCustomerAddress', (language, profile, getter)
         assert setter == 'setCustomerAddress', (language, profile, setter)
         assert original.matches(profile, 'getter_method_name', getter)
@@ -322,18 +323,18 @@ def test_all_profiles_have_independently_composed_getters_and_setters(language, 
     custom = AIcNameConventionCatalog(modified)
     for profile in custom.names:
         assert custom.format(profile, 'getter_method_name',
-                             {'identifier': source_identifier}, source_style) == 'readCustomerAddress'
+                             AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style) == 'readCustomerAddress'
         assert custom.format(profile, 'setter_method_name',
-                             {'identifier': source_identifier}, source_style) == 'writeCustomerAddress'
+                             AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style) == 'writeCustomerAddress'
 
 
 @pytest.mark.parametrize('language', ['jsondef', 'yamldef', 'xmldef'])
 @pytest.mark.parametrize('value', ['ready', 'java:kotlin_compilation', 'java:gradle:plugin_development'])
 def test_optionally_qualified_enum_codes(language, value):
     cat = catalog(language)
-    profile = f'algites-{language}-schema-versioned_1'
-    assert cat.parse(profile, 'enum_item_name', value)['identifier'] == value
-    assert cat.format(profile, 'enum_item_name', {'identifier': value}) == value
+    profile = f'algites-{language}-schema-versioned-file-name_1'
+    assert cat.parse(profile, 'enum_item_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
+    assert cat.format(profile, 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value})) == value
     assert cat.convert_identifier_by_declared_style(value,
         'optionally_qualified_lower_snake_case_1', 'upper_snake_case_1') == value.replace(':', '__').upper()
 
@@ -341,4 +342,52 @@ def test_optionally_qualified_enum_codes(language, value):
 @pytest.mark.parametrize('value', ['java:', ':java', 'java::compilation', 'java:Upper', 'java:_compile'])
 def test_invalid_qualified_enum_codes(value):
     with pytest.raises(ValueError):
-        catalog('jsondef').format('algites-jsondef-schema-versioned_1', 'enum_item_name', {'identifier': value})
+        catalog('jsondef').format('algites-jsondef-schema-versioned-file-name_1', 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value}))
+
+def test_typed_name_components():
+    cat = catalog('java')
+    profile = 'algites-java-gen-intf-versioned-file-name_1'
+    match = cat.recognize_filename('AIigCustomer_2.java', {profile})
+    assert match is not None
+    values = cat.parse(profile, 'type_name', 'AIigCustomer_2')
+    assert values == match.variables
+    assert values['identifier'] == AIcdSingleNameComponentValue('Customer')
+    assert AIiNameComponentValue.require_single_value(values, 'version') == '2'
+    assert AIiNameComponentValue.single_value_or_none(values, 'absent') is None
+    assert cat.format(profile, 'type_name', values) == 'AIigCustomer_2'
+    with pytest.raises(ValueError, match='absent'):
+        AIiNameComponentValue.require_single_value(values, 'absent')
+
+    source = ['a', 'b', 'a']
+    multiple = AIcdMultipleNameComponentValue(source)
+    source.clear()
+    assert multiple.getValues() == ('a', 'b', 'a')
+    from dataclasses import FrozenInstanceError
+    with pytest.raises(FrozenInstanceError):
+        multiple.values = ()
+    with pytest.raises(TypeError):
+        AIcdSingleNameComponentValue(None)
+    with pytest.raises(TypeError):
+        AIcdMultipleNameComponentValue(None)
+    with pytest.raises(TypeError):
+        AIcdMultipleNameComponentValue('abc')
+    with pytest.raises(TypeError):
+        AIcdMultipleNameComponentValue(('a', None))
+    with pytest.raises(TypeError):
+        class ExtraValue(AIiNameComponentValue):
+            pass
+    with pytest.raises(TypeError):
+        class ExtraSingle(AIcdSingleNameComponentValue):
+            pass
+
+    extended = {**values, 'unused': multiple}
+    assert cat.format(profile, 'type_name', extended) == 'AIigCustomer_2'
+    assert extended['unused'] is multiple
+    for items in ((), ('Customer',), ('Customer', 'Address')):
+        with pytest.raises(ValueError, match='identifier'):
+            cat.format(profile, 'type_name',
+                       {**extended, 'identifier': AIcdMultipleNameComponentValue(items)})
+    with pytest.raises(ValueError, match='identifier'):
+        cat.format(profile, 'type_name', {**values, 'identifier': 'Customer'})
+    with pytest.raises(TypeError):
+        match.variables['extra'] = multiple

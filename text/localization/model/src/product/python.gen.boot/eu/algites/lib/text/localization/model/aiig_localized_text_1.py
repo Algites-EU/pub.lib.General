@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -31,7 +32,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.text.localization.model.localized-text', schema_version=1, schema_url='https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/text/localization/model/localized-text_1.jsondef.schema.json')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.text.localization.model.localized-text', schema_version=1, schema_url='https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/text/localization/model/localized-text_1.yamldef.schema.json')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd', namespace_local_name='LocalizedText')
-class AIigLocalizedText_1(AIiLocalizedText, AIiDataObject):
+class AIigLocalizedText_1(AIiLocalizedText, AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for LocalizedText."""
 
 
@@ -42,8 +43,10 @@ class AIigLocalizedText_1(AIiLocalizedText, AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___RESOURCE_KEY = 'ResourceKey'
-        FIELD_NAME___VARIANTS = 'Variants'
+        DATA_FIELD_NAME___RESOURCE_KEY = 'ResourceKey'
+        SEMANTIC_FIELD_NAME___RESOURCE_KEY = 'ResourceKey'
+        DATA_FIELD_NAME___VARIANTS = 'Variants'
+        SEMANTIC_FIELD_NAME___VARIANTS_LIST = 'VariantsList'
 
     @AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/text/localization/model/localized-text_1.xsd', namespace_local_name='ResourceKey', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='ResourceKey', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=str, order=0, min_item_count=0, max_item_count=1, is_empty_allowed=True)
@@ -58,4 +61,3 @@ class AIigLocalizedText_1(AIiLocalizedText, AIiDataObject):
     def getVariantsList(self) -> AIiBoundedList[AIigLocalizedTextVariant_1]:
         """Return Canonical field Variants. (optional, cardinality 0..-1)."""
         raise NotImplementedError
-

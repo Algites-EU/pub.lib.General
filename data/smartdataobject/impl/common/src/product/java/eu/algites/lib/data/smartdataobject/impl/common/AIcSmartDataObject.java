@@ -198,12 +198,14 @@ public abstract class AIcSmartDataObject<
                     if (!(definition instanceof AIcSdoResolvedKeyDefinition key))
                         throw new IllegalStateException("Untrackable indexed SDO key definition: "
                                 + definition.getId());
-                    Object proposed = key.prospectiveKey(child, aEvent);
+                    List<?> locFinal = AIcSdoChangePlanContext.members(storage);
+                    if (locFinal.stream().noneMatch(aItem -> aItem == child)) continue;
+                    Object proposed = AIcSdoChangePlanContext.active() ? key.extractKey(child) : key.prospectiveKey(child, aEvent);
                     if (proposed == null && key.isRequired())
                         throw new IllegalArgumentException("Missing required index key: " + key.getId());
                     if (proposed == null || !key.isUnique()) continue;
                     int selfSeen = 0;
-                    for (Object other : elements()) {
+                    for (Object other : locFinal) {
                         if (other == child && ++selfSeen == 1) continue;
                         if (Objects.equals(proposed, key.extractKey(other)))
                             throw new IllegalArgumentException("Duplicate unique key for "
@@ -229,13 +231,17 @@ public abstract class AIcSmartDataObject<
 
             @Override public void beforeChange(AIiSdoChangeEvent aEvent) {
                 if (storage instanceof AIcBoundedSet<?>) {
-                    List<Object> locItems = elements();
+                    List<?> locItems = AIcSdoChangePlanContext.members(storage);
                     for (int locI = 0; locI < locItems.size(); locI++)
                         for (int locJ = locI + 1; locJ < locItems.size(); locJ++)
                             if (AIsSmartDataObjectGraphValues.equivalentAfterChange(locItems.get(locI), locItems.get(locJ), aEvent))
                                 throw new IllegalArgumentException("SDO member change would create duplicate set items");
                 }
                 validateIndexes(aEvent);
+                if (storage instanceof AIcMultiMappedList<?> locList)
+                    AIcSdoChangePlanContext.deferIndexRefresh(storage, locList::invalidateIndexes);
+                if (storage instanceof AIcMultiMappedSet<?> locSet)
+                    AIcSdoChangePlanContext.deferIndexRefresh(storage, locSet::invalidateIndexes);
                 propagate(aEvent, true);
             }
             @Override public void afterChange(AIiSdoChangeEvent aEvent) {

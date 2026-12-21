@@ -1,3 +1,5 @@
+from __future__ import annotations
+from typing import Self
 from collections.abc import Set
 from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
 from eu.algites.lib.common.list.aicd_list_change_event import AIcdListChangeEvent
@@ -9,9 +11,14 @@ class _SetEventBridge:
     def beforeChange(self, event): self.owner._listeners.beforeChange(self._translate(event))
     def afterChange(self, event): self.owner._listeners.afterChange(self._translate(event))
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
+from eu.algites.lib.common.object.cloning.aii_deep_clone_context import AIiDeepCloneContext
 from eu.algites.lib.common.object.cloning.aii_deeply_cloneable import AIiDeeplyCloneable
 from eu.algites.lib.common.object.cloning.ais_deep_clone_utils import AIsDeepCloneUtils
-from .aii_bounded_set import AIiBoundedSet, T
+from .aii_bounded_set import AIcdBoundedListValidationIssue,  AIiBoundedSet
+from typing import TypeVar
+from collections.abc import Callable
+
+T = TypeVar("T")
 
 class AIcBoundedSet(AIiBoundedSet[T], AIiDeeplyCloneable["AIcBoundedSet[T]"]):
     """List-backed set; elements must retain distinct equality while stored.
@@ -87,26 +94,27 @@ class AIcBoundedSet(AIiBoundedSet[T], AIiDeeplyCloneable["AIcBoundedSet[T]"]):
     def getMinSize(self): return self._delegate.getMinSize()
     def getMaxSize(self): return self._delegate.getMaxSize()
     def getMutationPolicy(self): return self._delegate.getMutationPolicy()
-    def isValid(self): return self._delegate.isValid()
-    def getValidationIssues(self): return self._delegate.getValidationIssues()
+    def isValid(self) -> bool: return self._delegate.isValid()
+    def getValidationIssues(self) -> list[AIcdBoundedListValidationIssue]: return self._delegate.getValidationIssues()
     def addChangeListener(self, listener): self._listeners.addChangeListener(listener)
     def removeChangeListener(self, listener): self._listeners.removeChangeListener(listener)
-    def modifyAtomically(self, aChange):
+    def modifyAtomically(self, aChange: Callable[[AIiBoundedSet[T]], object]) -> None:
         candidate = AIcBoundedSet()
         candidate.addAll(self)
         aChange(candidate)
         self._delegate.modifyAtomically(lambda items: items.__setitem__(slice(None), list(candidate)))
-    def prepareAtomicReplacement(self, values):
+    def prepareAtomicReplacement(self, values, equivalent=None):
         values = list(values)
-        if any(value in values[:i] for i, value in enumerate(values)):
+        equal = equivalent or (lambda left, right: left == right)
+        if any(equal(value, other) for i, value in enumerate(values) for other in values[:i]):
             raise ValueError("Duplicate set item")
         return self._delegate.prepareAtomicReplacement(values)
-    def clone(self):
+    def clone(self) -> Self:
         cloned = object.__new__(type(self))
         cloned._delegate = self._delegate.clone()
         cloned._initialize_listeners()
         return AIsDeepCloneUtils.checkedClone(self, cloned)
-    def deepCloneWithContext(self, aContext):
+    def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Self:
         existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None: return existing
         cloned = self.clone()

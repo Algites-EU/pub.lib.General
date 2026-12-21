@@ -41,9 +41,11 @@ NameFragments:
             Content:
               Value: _
         - NameFragmentsSegmentValue:
-            Kind: version
+            Kind: variable
             Content:
-              Convention: positive_integer_1
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
     - name: intf-prefix_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -350,30 +352,36 @@ NameFragments:
               Value: airg_
 NameCompositions:
   NameComposition:
-    - name: algites-python-intf_1
+    - name: algites-python-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-intf-versioned-file_1
@@ -381,35 +389,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-intf_1
+    - name: algites-python-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-data-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-data-intf-versioned-file_1
@@ -417,35 +433,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-intf_1
+    - name: algites-python-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-intf-versioned-file_1
@@ -453,35 +477,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-intf_1
+    - name: algites-python-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-data-intf-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-data-intf-versioned-file_1
@@ -489,35 +521,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-class_1
+    - name: algites-python-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-class-versioned-file_1
@@ -525,35 +565,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: class-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-class_1
+    - name: algites-python-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-data-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-data-class-versioned-file_1
@@ -561,35 +609,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-class_1
+    - name: algites-python-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-class-versioned-file_1
@@ -597,35 +653,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-class_1
+    - name: algites-python-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-data-class-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-data-class-versioned-file_1
@@ -633,35 +697,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-enum_1
+    - name: algites-python-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-enum-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-enum-versioned-file_1
@@ -669,35 +741,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-enum_1
+    - name: algites-python-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-enum-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-enum-versioned-file_1
@@ -705,35 +785,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-ann_1
+    - name: algites-python-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-ann-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-ann-versioned-file_1
@@ -741,35 +829,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-ann_1
+    - name: algites-python-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-ann-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-ann-versioned-file_1
@@ -777,35 +873,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-exc_1
+    - name: algites-python-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-exc-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-exc-versioned-file_1
@@ -813,35 +917,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-exc_1
+    - name: algites-python-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-exc-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-exc-versioned-file_1
@@ -849,35 +961,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-rb_1
+    - name: algites-python-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-rb-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-rb-versioned-file_1
@@ -885,35 +1005,43 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-rb_1
+    - name: algites-python-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: algites-python-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
-    - name: algites-python-gen-rb-versioned_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
+    - name: algites-python-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: algites-python-gen-rb-versioned-file_1
@@ -921,9 +1049,11 @@ NameCompositions:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix-file_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
     - name: python-source-extension_1
@@ -935,15 +1065,19 @@ NameCompositions:
     - name: python-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -951,9 +1085,11 @@ NameCompositions:
             Content:
               Value: get
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
@@ -961,54 +1097,66 @@ NameCompositions:
             Content:
               Value: set
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_camel_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
     - name: python-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-method-parameter-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: python-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-local-variable-prefix_1
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: lower_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: lower_snake_case_1
     - name: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
     - name: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
-            Kind: identifier
+            Kind: variable
             Content:
-              Convention: upper_snake_case_1
+              NameConvention:
+                Name: identifier
+                Convention: upper_snake_case_1
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
-      - name: algites-python-intf_1
+      - name: algites-python-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-intf_1
+              Value: algites-python-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-python-intf_1
+              Value: algites-python-intf-file-name_1
             - kind: file_name_stem
               Value: algites-python-intf-file_1
             - kind: file_name_suffix
@@ -1031,14 +1179,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-intf-versioned_1
+      - name: algites-python-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-intf-versioned_1
+              Value: algites-python-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-intf-versioned_1
+              Value: algites-python-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1061,14 +1209,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-data-intf_1
+      - name: algites-python-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-data-intf_1
+              Value: algites-python-data-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-python-data-intf_1
+              Value: algites-python-data-intf-file-name_1
             - kind: file_name_stem
               Value: algites-python-data-intf-file_1
             - kind: file_name_suffix
@@ -1091,14 +1239,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-data-intf-versioned_1
+      - name: algites-python-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-data-intf-versioned_1
+              Value: algites-python-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-data-intf-versioned_1
+              Value: algites-python-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1121,14 +1269,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-intf_1
+      - name: algites-python-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-intf_1
+              Value: algites-python-gen-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-intf_1
+              Value: algites-python-gen-intf-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-intf-file_1
             - kind: file_name_suffix
@@ -1151,14 +1299,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-intf-versioned_1
+      - name: algites-python-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-intf-versioned_1
+              Value: algites-python-gen-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-intf-versioned_1
+              Value: algites-python-gen-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1181,14 +1329,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-data-intf_1
+      - name: algites-python-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-data-intf_1
+              Value: algites-python-gen-data-intf-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-data-intf_1
+              Value: algites-python-gen-data-intf-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-data-intf-file_1
             - kind: file_name_suffix
@@ -1211,14 +1359,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-data-intf-versioned_1
+      - name: algites-python-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-data-intf-versioned_1
+              Value: algites-python-gen-data-intf-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-data-intf-versioned_1
+              Value: algites-python-gen-data-intf-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-data-intf-versioned-file_1
             - kind: file_name_suffix
@@ -1241,14 +1389,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-class_1
+      - name: algites-python-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-class_1
+              Value: algites-python-class-file-name_1
             - kind: sub_container_name
-              Value: algites-python-class_1
+              Value: algites-python-class-file-name_1
             - kind: file_name_stem
               Value: algites-python-class-file_1
             - kind: file_name_suffix
@@ -1271,14 +1419,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-class-versioned_1
+      - name: algites-python-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-class-versioned_1
+              Value: algites-python-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-class-versioned_1
+              Value: algites-python-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-class-versioned-file_1
             - kind: file_name_suffix
@@ -1301,14 +1449,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-data-class_1
+      - name: algites-python-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-data-class_1
+              Value: algites-python-data-class-file-name_1
             - kind: sub_container_name
-              Value: algites-python-data-class_1
+              Value: algites-python-data-class-file-name_1
             - kind: file_name_stem
               Value: algites-python-data-class-file_1
             - kind: file_name_suffix
@@ -1331,14 +1479,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-data-class-versioned_1
+      - name: algites-python-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-data-class-versioned_1
+              Value: algites-python-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-data-class-versioned_1
+              Value: algites-python-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1361,14 +1509,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-class_1
+      - name: algites-python-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-class_1
+              Value: algites-python-gen-class-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-class_1
+              Value: algites-python-gen-class-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-class-file_1
             - kind: file_name_suffix
@@ -1391,14 +1539,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-class-versioned_1
+      - name: algites-python-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-class-versioned_1
+              Value: algites-python-gen-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-class-versioned_1
+              Value: algites-python-gen-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-class-versioned-file_1
             - kind: file_name_suffix
@@ -1421,14 +1569,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-data-class_1
+      - name: algites-python-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-data-class_1
+              Value: algites-python-gen-data-class-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-data-class_1
+              Value: algites-python-gen-data-class-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-data-class-file_1
             - kind: file_name_suffix
@@ -1451,14 +1599,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-data-class-versioned_1
+      - name: algites-python-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-data-class-versioned_1
+              Value: algites-python-gen-data-class-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-data-class-versioned_1
+              Value: algites-python-gen-data-class-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-data-class-versioned-file_1
             - kind: file_name_suffix
@@ -1481,14 +1629,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-enum_1
+      - name: algites-python-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-enum_1
+              Value: algites-python-enum-file-name_1
             - kind: sub_container_name
-              Value: algites-python-enum_1
+              Value: algites-python-enum-file-name_1
             - kind: file_name_stem
               Value: algites-python-enum-file_1
             - kind: file_name_suffix
@@ -1511,14 +1659,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-enum-versioned_1
+      - name: algites-python-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-enum-versioned_1
+              Value: algites-python-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-enum-versioned_1
+              Value: algites-python-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1541,14 +1689,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-enum_1
+      - name: algites-python-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-enum_1
+              Value: algites-python-gen-enum-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-enum_1
+              Value: algites-python-gen-enum-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-enum-file_1
             - kind: file_name_suffix
@@ -1571,14 +1719,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-enum-versioned_1
+      - name: algites-python-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-enum-versioned_1
+              Value: algites-python-gen-enum-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-enum-versioned_1
+              Value: algites-python-gen-enum-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-enum-versioned-file_1
             - kind: file_name_suffix
@@ -1601,14 +1749,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-ann_1
+      - name: algites-python-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-ann_1
+              Value: algites-python-ann-file-name_1
             - kind: sub_container_name
-              Value: algites-python-ann_1
+              Value: algites-python-ann-file-name_1
             - kind: file_name_stem
               Value: algites-python-ann-file_1
             - kind: file_name_suffix
@@ -1631,14 +1779,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-ann-versioned_1
+      - name: algites-python-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-ann-versioned_1
+              Value: algites-python-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-ann-versioned_1
+              Value: algites-python-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1661,14 +1809,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-ann_1
+      - name: algites-python-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-ann_1
+              Value: algites-python-gen-ann-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-ann_1
+              Value: algites-python-gen-ann-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-ann-file_1
             - kind: file_name_suffix
@@ -1691,14 +1839,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-ann-versioned_1
+      - name: algites-python-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-ann-versioned_1
+              Value: algites-python-gen-ann-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-ann-versioned_1
+              Value: algites-python-gen-ann-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-ann-versioned-file_1
             - kind: file_name_suffix
@@ -1721,14 +1869,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-exc_1
+      - name: algites-python-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-exc_1
+              Value: algites-python-exc-file-name_1
             - kind: sub_container_name
-              Value: algites-python-exc_1
+              Value: algites-python-exc-file-name_1
             - kind: file_name_stem
               Value: algites-python-exc-file_1
             - kind: file_name_suffix
@@ -1751,14 +1899,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-exc-versioned_1
+      - name: algites-python-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-exc-versioned_1
+              Value: algites-python-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-exc-versioned_1
+              Value: algites-python-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-exc-versioned-file_1
             - kind: file_name_suffix
@@ -1781,14 +1929,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-exc_1
+      - name: algites-python-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-exc_1
+              Value: algites-python-gen-exc-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-exc_1
+              Value: algites-python-gen-exc-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-exc-file_1
             - kind: file_name_suffix
@@ -1811,14 +1959,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-exc-versioned_1
+      - name: algites-python-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-exc-versioned_1
+              Value: algites-python-gen-exc-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-exc-versioned_1
+              Value: algites-python-gen-exc-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-exc-versioned-file_1
             - kind: file_name_suffix
@@ -1841,14 +1989,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-rb_1
+      - name: algites-python-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-rb_1
+              Value: algites-python-rb-file-name_1
             - kind: sub_container_name
-              Value: algites-python-rb_1
+              Value: algites-python-rb-file-name_1
             - kind: file_name_stem
               Value: algites-python-rb-file_1
             - kind: file_name_suffix
@@ -1871,14 +2019,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-rb-versioned_1
+      - name: algites-python-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-rb-versioned_1
+              Value: algites-python-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-rb-versioned_1
+              Value: algites-python-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-rb-versioned-file_1
             - kind: file_name_suffix
@@ -1901,14 +2049,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-rb_1
+      - name: algites-python-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-rb_1
+              Value: algites-python-gen-rb-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-rb_1
+              Value: algites-python-gen-rb-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-rb-file_1
             - kind: file_name_suffix
@@ -1931,14 +2079,14 @@ SourceStructureNameConventions:
               Value: enum-item-name_1
             - kind: constant_name
               Value: constant-name_1
-      - name: algites-python-gen-rb-versioned_1
+      - name: algites-python-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
             - kind: type_name
-              Value: algites-python-gen-rb-versioned_1
+              Value: algites-python-gen-rb-versioned-file-name_1
             - kind: sub_container_name
-              Value: algites-python-gen-rb-versioned_1
+              Value: algites-python-gen-rb-versioned-file-name_1
             - kind: file_name_stem
               Value: algites-python-gen-rb-versioned-file_1
             - kind: file_name_suffix

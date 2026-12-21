@@ -1,5 +1,6 @@
 """Pair holding strong references to an original node and its clone."""
-class AIiDeepCloneEntry:
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+class AIiDeepCloneEntry(metaclass=AIcAbstractInterfaceMeta, abstract=True):
     def getOriginalObject(self):
         """Return the original object."""
         raise NotImplementedError

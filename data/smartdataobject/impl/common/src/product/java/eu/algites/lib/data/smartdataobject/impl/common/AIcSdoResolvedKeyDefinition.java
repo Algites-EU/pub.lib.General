@@ -28,13 +28,18 @@ public final class AIcSdoResolvedKeyDefinition implements AIiKeyDefinition<Objec
             Object planned = AIcSdoChangePlanContext.prospective(aValue, name);
             if (AIcSdoChangePlanContext.hasPlannedValue(planned)) return planned;
             try {
-                Method accessor = accessors.computeIfAbsent(aValue.getClass(), type -> {
+                Object owner = AIsSdoSyntheticMapAccess.backing(aValue);
+                Method accessor = accessors.computeIfAbsent(owner.getClass(), type -> {
                     try { return type.getMethod("get" + name); }
                     catch (NoSuchMethodException error) {
+                        if (name.equals("Key")) {
+                            Method synthetic = AIsSdoSyntheticMapAccess.find(type, AIaSdoSyntheticMapAccessor.Role.KEY);
+                            if (synthetic != null) return synthetic;
+                        }
                         throw new IllegalArgumentException("Unresolvable SDO index field: " + name, error);
                     }
                 });
-                return accessor.invoke(aValue);
+                return accessor.invoke(owner);
             } catch (ReflectiveOperationException error) {
                 throw new IllegalArgumentException("Cannot evaluate SDO index getter: " + name, error);
             }

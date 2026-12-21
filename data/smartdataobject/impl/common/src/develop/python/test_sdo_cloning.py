@@ -1,5 +1,7 @@
 """Clone contracts: raw field identity, mixed cycles, class checks and cleanup."""
 from __future__ import annotations
+from typing import Self
+from eu.algites.lib.common.object.cloning.aii_deep_clone_context import AIiDeepCloneContext
 
 import pytest
 
@@ -25,7 +27,7 @@ class Node(AIcTypedSmartDataObject, Payload):
     def __init__(self, aMapping=None):
         super().__init__(aMapping)
 
-    def getPayload(self):
+    def getPayload(self) -> object:
         return self.get_EffectiveField('Payload')
 
     def setPayload(self, value):
@@ -36,16 +38,16 @@ class Box(AIiDeeplyCloneable['Box']):
     def __init__(self, value=None):
         self.value = value
 
-    def clone(self):
+    def clone(self) -> Box:
         return type(self)(self.value)
 
-    def deepCloneWithContext(self, context):
-        existing = AIsDeepCloneUtils.findClone(self, context)
+    def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Box:
+        existing = AIsDeepCloneUtils.findClone(self, aContext)
         if existing is not None:
             return existing
         cloned = type(self)()
-        AIsDeepCloneUtils.registerClone(self, cloned, context)
-        cloned.value = AIsDeepCloneUtils.deepCloneValue(self.value, context)
+        AIsDeepCloneUtils.registerClone(self, cloned, aContext)
+        cloned.value = AIsDeepCloneUtils.deepCloneValue(self.value, aContext)
         return cloned
 
 
@@ -109,7 +111,7 @@ def test_bounded_and_mapped_lists_are_independently_cloned():
 
 def test_type_mismatch_reports_expected_and_actual_and_cleans_context():
     class Incorrect(Box):
-        def deepCloneWithContext(self, context):
+        def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Box:
             return Box()
 
     with pytest.raises(TypeError, match='Expected:.*Incorrect.*actual:.*Box'):
@@ -120,7 +122,7 @@ def test_type_mismatch_reports_expected_and_actual_and_cleans_context():
 
 def test_exception_always_cleans_context():
     class Failure(Box):
-        def deepCloneWithContext(self, context):
+        def deepCloneWithContext(self, aContext: AIiDeepCloneContext) -> Box:
             raise RuntimeError('clone crashed')
 
     with pytest.raises(RuntimeError, match='clone crashed'):
@@ -158,7 +160,7 @@ def test_repeated_shallow_cloneable_leaves_keep_single_clone_identity():
         def __init__(self, child=None):
             self.child = child
 
-        def clone(self):
+        def clone(self) -> Shallow:
             return Shallow(self.child)
 
     root = Node()
@@ -170,7 +172,7 @@ def test_repeated_shallow_cloneable_leaves_keep_single_clone_identity():
 
 def test_wrong_sdo_clone_class_reports_expected_and_actual():
     class Wrong(Node):
-        def createEmptyClone(self):
+        def createEmptyClone(self) -> Self:
             return Node()
 
     with pytest.raises(TypeError, match='Expected:.*Wrong.*actual:.*Node'):
@@ -185,16 +187,16 @@ def test_custom_value_handler_recurses_through_standard_containers():
             self.back = back
 
     class CustomNode(Node):
-        def deepCloneValue(self, value, context):
-            if isinstance(value, Leaf):
-                existing = AIsDeepCloneUtils.findClone(value, context)
+        def deepCloneValue(self, aValue, aContext):
+            if isinstance(aValue, Leaf):
+                existing = AIsDeepCloneUtils.findClone(aValue, aContext)
                 if existing is not None:
                     return existing
                 clone = Leaf()
-                AIsDeepCloneUtils.registerClone(value, clone, context)
-                clone.back = self.deepCloneValue(value.back, context)
+                AIsDeepCloneUtils.registerClone(aValue, clone, aContext)
+                clone.back = self.deepCloneValue(aValue.back, aContext)
                 return clone
-            return super().deepCloneValue(value, context)
+            return super().deepCloneValue(aValue, aContext)
 
     original = CustomNode()
     leaf = Leaf(original)

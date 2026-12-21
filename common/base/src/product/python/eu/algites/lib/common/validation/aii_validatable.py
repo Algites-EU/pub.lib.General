@@ -5,7 +5,9 @@ from eu.algites.lib.common.validation.aii_validation_issue import AIiValidationI
 
 T = TypeVar('T', bound=AIiValidationIssue)
 
-class AIiValidatable(ABC, Generic[T]):
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
+
+class AIiValidatable(ABC, Generic[T], metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """A value that can be temporarily invalid while being assembled."""
     @abstractmethod
     def isValid(self) -> bool: ...

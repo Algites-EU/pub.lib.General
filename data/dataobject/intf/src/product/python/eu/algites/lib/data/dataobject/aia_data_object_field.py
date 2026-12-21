@@ -1,5 +1,6 @@
 """Method-bound Python counterpart of Java ``@AIaDataObjectField``."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 
 from typing import TypeVar
 
@@ -8,7 +9,6 @@ _T = TypeVar("_T")
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from .aicd_data_object_field import AIcdDataObjectField
 from .ain_field_presence_kind import AInFieldPresenceKind
 from .ain_field_setter_inheritance_policy import AInFieldSetterInheritancePolicy
 
@@ -41,18 +41,5 @@ class AIaDataObjectField:
         """Attach a runtime descriptor to the getter without wrapping its behavior."""
         if not callable(getter):
             raise TypeError('AIaDataObjectField requires a callable getter')
-        # New metadata and legacy metadata remain independent by design.
-        setattr(getter, '__sdo_new_field_definition__', self)
-        setattr(getter, '__data_object_field__', AIcdDataObjectField(
-            field_name=self.field_name,
-            presence=self.presence,
-            allows_null=self.allows_null,
-            default_value_resolver=self.default_value_resolver,
-            expected_type=self.expected_type,
-            getter_name=getter.__name__,
-            order=self.order,
-            min_item_count=self.min_item_count,
-            max_item_count=self.max_item_count,
-            is_empty_allowed=self.is_empty_allowed,
-            setter_inheritance_policy=self.setter_inheritance_policy))
+        AIsAnnotationRegistry.registerAnnotation(getter, self)
         return getter

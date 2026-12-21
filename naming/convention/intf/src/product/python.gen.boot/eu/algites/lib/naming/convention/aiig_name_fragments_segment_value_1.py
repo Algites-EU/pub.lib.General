@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC, abstractmethod
@@ -30,7 +31,7 @@ from eu.algites.lib.data.dataobject.xmldefs.ain_xml_object_definition_kind impor
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameFragmentsSegmentValue', schema_version=1)
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='NameFragmentsSegmentValue')
-class AIigNameFragmentsSegmentValue_1(AIiDataObject):
+class AIigNameFragmentsSegmentValue_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Contract for NameFragmentsSegmentValue."""
 
 
@@ -41,8 +42,10 @@ class AIigNameFragmentsSegmentValue_1(AIiDataObject):
 
     class CONST:
         """Stable key IDs and field names for this DataObject."""
-        FIELD_NAME___KIND = 'Kind'
-        FIELD_NAME___CONTENT = 'Content'
+        DATA_FIELD_NAME___KIND = 'Kind'
+        SEMANTIC_FIELD_NAME___KIND = 'Kind'
+        DATA_FIELD_NAME___CONTENT = 'Content'
+        SEMANTIC_FIELD_NAME___CONTENT = 'Content'
 
     @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Kind', value_kind=AInXmlValueKind.ELEMENT)
     @AIaDataObjectField(dataFieldName='Kind', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, order=0, min_item_count=1, max_item_count=1, is_empty_allowed=False)
@@ -57,4 +60,3 @@ class AIigNameFragmentsSegmentValue_1(AIiDataObject):
     def getContent(self) -> AIigNameFragmentsSegmentValueContent_1:
         """Return Canonical field Content. (required, cardinality 1..1)."""
         raise NotImplementedError
-

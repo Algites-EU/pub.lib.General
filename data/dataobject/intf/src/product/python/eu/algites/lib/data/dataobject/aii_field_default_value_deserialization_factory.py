@@ -2,5 +2,5 @@
 from .aii_field_default_value_factory import AIiFieldDefaultValueFactory
 
 
-class AIiFieldDefaultValueDeserializationFactory(AIiFieldDefaultValueFactory):
+class AIiFieldDefaultValueDeserializationFactory(AIiFieldDefaultValueFactory, abstract=True):
     pass

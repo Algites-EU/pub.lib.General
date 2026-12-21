@@ -53,6 +53,23 @@ public final class AItcDataObjectSchemaMetadataCompatibilityTest {
                 .getAnnotation(AIaDataObjectField.class));
     }
 
+    /** Optional identity prefix and schema location remain independent. */
+    @Test
+    public void optionalSchemaPrefixAndLocation() {
+        var common = LocatedContract.class.getAnnotation(AIaDataObject.class);
+        var xml = LocatedContract.class.getAnnotation(AIaDataObjectXmlSchema.class);
+        Assert.assertEquals(common.schemaPathPrefix(), "defs-priv.dev.algites.eu");
+        Assert.assertEquals(xml.namespace(), "urn:example");
+        Assert.assertEquals(xml.schemaLocation(), "https://example.org/sample.xsd");
+        Assert.assertEquals(CommonContract.class.getAnnotation(AIaDataObject.class).schemaPathPrefix(), "");
+        Assert.assertEquals(CombinedContract.class.getAnnotation(AIaDataObjectXmlSchema.class).schemaLocation(), "");
+    }
+
+    @AIaDataObject(schemaPathPrefix = "defs-priv.dev.algites.eu")
+    @AIaDataObjectXmlSchema(namespace = "urn:example", namespaceLocalName = "Sample",
+            schemaLocation = "https://example.org/sample.xsd")
+    private interface LocatedContract {}
+
     @AIaDataObject(description = "Neutral example")
     private interface CommonContract {
         /** @return sample field value */

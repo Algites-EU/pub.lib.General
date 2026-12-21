@@ -12,27 +12,27 @@ from eu.algites.lib.factory.cpdiscovery.category_provider_factory import categor
 
 @category_provider_factory(provider_id='algites-standard', categories=('json',))
 class AIcFieldDefaultJsonValueFactory(AIiFieldDefaultJsonValueFactory):
-    def get_implementation_interface_type(self):
+    def get_implementation_interface_type(self) -> type[AIcdFieldDefaultValue]:
         return AIcdFieldDefaultValue
 
-    def get_context_interface_type(self):
+    def get_context_interface_type(self) -> type[AIiFieldDefaultValueFactoryContext]:
         return AIiFieldDefaultValueFactoryContext
 
-    def create_instance(self, aCategory: str, aContext: AIiFieldDefaultValueFactoryContext):
-        if aCategory != 'json':
-            raise ValueError(f'Unsupported JSON default category: {aCategory}')
-        if aContext is None or len(aContext.default_arguments) != 1 or not isinstance(aContext.default_arguments[0], str):
+    def create_instance(self, category: str, context: AIiFieldDefaultValueFactoryContext) -> AIcdFieldDefaultValue:
+        if category != 'json':
+            raise ValueError(f'Unsupported JSON default category: {category}')
+        if context is None or len(context.getDefaultArguments()) != 1 or not isinstance(context.getDefaultArguments()[0], str):
             raise ValueError('JSON default requires one non-null JSON argument')
-        locType = aContext.expected_type
+        locType = context.getExpectedType()
         if not isinstance(locType, type) or not issubclass(locType, AIiDataObject):
             raise ValueError(f'JSON default requires an SDO read contract: {locType}')
         locBindings = AIsCategoryProviderDiscovery.get_instance(
             AIaCategoryProviderFactoryDefinition(AIiFieldDefaultDeserializationBindingRegistryFactory),
-            AIiFieldDefaultDeserializationBindingRegistryFactory, 'default', aContext)
+            AIiFieldDefaultDeserializationBindingRegistryFactory, 'default', context)
         locProvider = AIsCategoryProviderDiscovery.get_instance(
             AIaCategoryProviderFactoryDefinition(AIiSmartDataObjectFormatBindingProviderFactory),
             AIiSmartDataObjectFormatBindingProviderFactory, 'JSON', None)
-        locValue = locProvider.createUnmarshaller().unmarshal(aContext.default_arguments[0], locType, locBindings)
+        locValue = locProvider.createUnmarshaller().unmarshal(context.getDefaultArguments()[0], locType, locBindings)
         if not isinstance(locValue, locType):
             raise ValueError(f'JSON unmarshaller returned an incompatible value for {locType}')
         return AIcdFieldDefaultValue(locValue)

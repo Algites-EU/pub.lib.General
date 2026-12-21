@@ -10,7 +10,7 @@ I = TypeVar('I')
 C = TypeVar('C')
 
 
-class AIcCachingCategoryProviderFactory(AIiCategoryProviderFactory[I, C], ABC, Generic[I, C]):
+class AIcCachingCategoryProviderFactory(AIiCategoryProviderFactory[I, C], ABC, Generic[I, C], abstract=True):
     """Optional per-factory cache for shared instances keyed by category and context.
 
     Contexts must be hashable and have stable equality/hash semantics while cached;

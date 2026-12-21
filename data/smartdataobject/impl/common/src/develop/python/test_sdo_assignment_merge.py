@@ -1,5 +1,6 @@
 """Python parity checks for assignment, proxy sources and indexed graph merge."""
 import pytest
+from eu.algites.lib.common.object.merging.aing_list_merge_strategy_1 import AIngListMergeStrategy_1
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
 from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIiSdoMergePolicy
@@ -72,7 +73,7 @@ def test_multi_index_conflict_preserves_candidate_and_live_views():
     source.setPayload(incoming)
 
     class ById(AIiSdoMergePolicy):
-        def mergeKeyId(self, aPath): return 'ById'
+        def mergeKeyId(self, aPath: str) -> str | None: return 'ById'
 
     with pytest.raises(ValueError, match='Duplicate unique'):
         target.mergeReferencesFrom(AIcSmartDataObjectProxy(source), ById())
@@ -113,7 +114,7 @@ def test_merge_failure_in_last_field_does_not_commit_earlier_field():
     source.setPayload(source_list)
 
     class ById(AIiSdoMergePolicy):
-        def mergeKeyId(self, aPath): return 'ById'
+        def mergeKeyId(self, aPath: str) -> str | None: return 'ById'
 
     with pytest.raises(AIxSdoMergeConflictException, match='Duplicate unique'):
         target.mergeReferencesFrom(source, ById())
@@ -243,8 +244,8 @@ def test_keyed_merge_remove_missing():
     source.setPayload(incoming)
 
     class RemoveMissing(AIiSdoMergePolicy):
-        def mergeKeyId(self, aPath): return 'ById'
-        def listStrategy(self, aPath, aMapped):
+        def mergeKeyId(self, aPath: str) -> str | None: return 'ById'
+        def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1:
             return AIngListMergeStrategy_1.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING
 
     target.mergeReferencesFrom(source, RemoveMissing())
@@ -269,7 +270,7 @@ def test_all_equality_and_position_merge_strategies():
     }
     for strategy, expected in cases.items():
         class Policy(AIiSdoMergePolicy):
-            def listStrategy(self, aPath, aMapped): return strategy
+            def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1: return strategy
         target, source = node('target'), node('source')
         current, incoming = AIcBoundedList(), AIcBoundedList()
         current.extend(['A','B','C'])
@@ -292,7 +293,7 @@ def test_keyed_selection_merge_strategies():
     }
     for strategy, expected in cases.items():
         class Policy(AIiSdoMergePolicy):
-            def listStrategy(self, aPath, aMapped): return strategy
+            def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1: return strategy
         definition = (AIcSdoResolvedKeyDefinition('ById', ('Id',), True),)
         current = AIcMultiMappedList(definition, dynamic_key_defs=False)
         incoming = AIcMultiMappedList(definition, dynamic_key_defs=False)
@@ -326,3 +327,102 @@ def test_set_merge_and_prospective_member_collision():
     with pytest.raises(AIxChangeRejectedException):
         second.setId('first')
     assert second.getId() == 'second'
+
+
+def test_graph_merge_collection_cycle_and_shared_target_identity():
+    from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIngListMergeStrategy_1 as S
+    class ByIndex(AIiSdoMergePolicy):
+        def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1: return S.MERGE_BY_INDEX
+    target, child, source, incoming = (node(v) for v in ('target', 'old', 'source', 'new'))
+    current, supplied = AIcBoundedList(), AIcBoundedList()
+    current.extend([child, child])
+    supplied.extend([incoming, incoming])
+    target.setPayload(current)
+    source.setPayload(supplied)
+    child.setNext(target)
+    incoming.setNext(source)
+    target.setAlias(child)
+    source.setAlias(incoming)
+    target.mergeReferencesFrom(source, ByIndex())
+    assert target.getPayload() is current
+    assert current[0] is current[1] is child is target.getAlias()
+    assert child.getNext() is target and child.getId() == 'new'
+    assert incoming.getNext() is source
+
+
+def test_graph_merge_collection_veto_does_not_mutate_any_node():
+    from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIngListMergeStrategy_1 as S
+    from eu.algites.lib.common.object.change.aix_change_rejected_exception import AIxChangeRejectedException
+    class ByIndex(AIiSdoMergePolicy):
+        def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1: return S.MERGE_BY_INDEX
+    target, child, source, incoming = (node(v) for v in ('target', 'old', 'source', 'new'))
+    current, supplied = AIcBoundedList(), AIcBoundedList()
+    current.append(child)
+    supplied.extend([incoming, node('append')])
+    target.setPayload(current)
+    source.setPayload(supplied)
+    class Veto:
+        def beforeChange(self, event): raise ValueError('veto child')
+        def afterChange(self, event): raise AssertionError('no commit expected')
+    listener = Veto()
+    child.addChangeListener(listener)
+    with pytest.raises(AIxChangeRejectedException, match='veto child'):
+        target.mergeReferencesFrom(source, ByIndex())
+    assert target.getId() == 'target' and child.getId() == 'old'
+    assert target.getPayload() is current and list(current) == [child]
+
+
+def test_graph_merge_mapped_items_swap_keys_and_keep_identity():
+    from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import AIngListMergeStrategy_1 as S
+    class ByIndex(AIiSdoMergePolicy):
+        def listStrategy(self, aPath: str, aMapped: bool) -> AIngListMergeStrategy_1: return S.MERGE_BY_INDEX
+    definition = (AIcSdoResolvedKeyDefinition('ById', ('Id',), True),)
+    current = AIcMultiMappedList(definition, dynamic_key_defs=False)
+    supplied = AIcMultiMappedList(definition, dynamic_key_defs=False)
+    a, b = node('A'), node('B')
+    current.extend([a, b])
+    supplied.extend([node('B'), node('A'), node('C')])
+    target, source = node('target'), node('source')
+    target.setPayload(current)
+    source.setPayload(supplied)
+    view = current.map_by_key_id('ById')
+    target.mergeReferencesFrom(source, ByIndex())
+    assert current[0] is a and current[1] is b
+    assert view['B'][0] is a and view['A'][0] is b
+    assert view['C'][0] is supplied[2]
+
+
+def test_graph_merge_rejects_divergent_source_for_shared_target():
+    from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
+    target, source, shared = node('target'), node('source'), node('old')
+    target.setNext(shared)
+    target.setAlias(shared)
+    source.setNext(node('one'))
+    source.setAlias(node('two'))
+    with pytest.raises(AIxSdoMergeConflictException, match='Shared target'):
+        target.mergeReferencesFrom(source)
+    assert target.getId() == 'target' and shared.getId() == 'old'
+
+
+def test_after_change_observer_sees_final_index_before_any_item_notification():
+    locA, locB = node('A'), node('B')
+    locIndex = AIcMultiMappedList((AIcSdoResolvedKeyDefinition('ById', ('Id',), True),), dynamic_key_defs=False)
+    locIndex.extend([locA, locB])
+    locTarget, locSource = node('old'), node('new')
+    locTarget.setPayload(locIndex)
+    locTarget.setNext(locA)
+    locTarget.setAlias(locB)
+    locSource.setNext(node('B'))
+    locSource.setAlias(node('A'))
+    locView = locIndex.map_by_key_id('ById')
+    locObserved = []
+    class Observer:
+        def beforeChange(self, aEvent): pass
+        def afterChange(self, aEvent):
+            if aEvent.getOrigin() is locTarget and aEvent.getFieldName() == 'Id':
+                locObserved.append((locView['A'][0], locView['B'][0]))
+    locObserver = Observer()
+    locTarget.addChangeListener(locObserver)
+    locTarget.mergeReferencesFrom(locSource)
+    assert len(locObserved) == 1
+    assert locObserved[0][0] is locB and locObserved[0][1] is locA

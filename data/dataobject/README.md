@@ -30,6 +30,35 @@ head `_xe` interface. No OpenChoice annotations, runtime role registry or specia
 runtime assignment check are used. XML schema legality is decided by Defs Codegen,
 not by this core data-object marker library.
 
+## Optional schema identity and location metadata
+
+`AIaDataObject.schemaPathPrefix` (Python `AIcdDataObject.schema_path_prefix`)
+is an optional string for the canonical schema path prefix. It is not a package
+component. An empty string (the default) means unspecified. For example, public
+and private schema contracts can retain distinct prefixes while sharing the same
+package naming convention. The annotation itself does not resolve identities.
+
+`AIaDataObjectXmlSchema.schemaLocation` (Python `schema_location`) optionally
+records the XML schema location independently of its namespace URI and QName.
+An empty string means unspecified; it does not imply the namespace is the
+location. These metadata members do not initiate schema retrieval or change
+serialization, naming, or resolution behavior by themselves.
+
+```java
+@AIaDataObject(schemaPathPrefix = "defs-priv.dev.algites.eu")
+@AIaDataObjectXmlSchema(namespace = "urn:example", namespaceLocalName = "Sample",
+        schemaLocation = "https://defs-priv.dev.algites.eu/api/xmldefs/example.xsd")
+interface Sample {}
+```
+
+```python
+@AIcdDataObject(schema_path_prefix="defs-priv.dev.algites.eu")
+@AIaDataObjectXmlSchema(namespace="urn:example", namespace_local_name="Sample",
+                       schema_location="https://defs-priv.dev.algites.eu/api/xmldefs/example.xsd")
+class Sample:
+    pass
+```
+
 ## Type-specific constraints and field defaults
 
 The getter annotations `AIaDataObjectFieldStringConstraints`,

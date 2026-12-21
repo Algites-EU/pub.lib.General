@@ -13,29 +13,41 @@ public interface AIigDiagnosticInformationDefinition_1 extends eu.algites.lib.da
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier Id. */
-        String FIELD_NAME___ID = "Id";
+        String DATA_FIELD_NAME___ID = "Id";
+        String SEMANTIC_FIELD_NAME___ID = "Id";
         /** Source identifier Message. */
-        String FIELD_NAME___MESSAGE = "Message";
+        String DATA_FIELD_NAME___MESSAGE = "Message";
+        String SEMANTIC_FIELD_NAME___MESSAGE = "Message";
         /** Source identifier Hint. */
-        String FIELD_NAME___HINT = "Hint";
+        String DATA_FIELD_NAME___HINT = "Hint";
+        String SEMANTIC_FIELD_NAME___HINT = "Hint";
         /** Source identifier Parameters. */
-        String FIELD_NAME___PARAMETERS = "Parameters";
+        String DATA_FIELD_NAME___PARAMETERS = "Parameters";
+        String SEMANTIC_FIELD_NAME___PARAMETERS_LIST = "ParametersList";
         /** Source identifier DocumentationUrl. */
-        String FIELD_NAME___DOCUMENTATION_URL = "DocumentationUrl";
+        String DATA_FIELD_NAME___DOCUMENTATION_URL = "DocumentationUrl";
+        String SEMANTIC_FIELD_NAME___DOCUMENTATION_URL = "DocumentationUrl";
         /** Source identifier LifecycleStatus. */
-        String FIELD_NAME___LIFECYCLE_STATUS = "LifecycleStatus";
+        String DATA_FIELD_NAME___LIFECYCLE_STATUS = "LifecycleStatus";
+        String SEMANTIC_FIELD_NAME___LIFECYCLE_STATUS = "LifecycleStatus";
         /** Source identifier IntroducedInVersion. */
-        String FIELD_NAME___INTRODUCED_IN_VERSION = "IntroducedInVersion";
+        String DATA_FIELD_NAME___INTRODUCED_IN_VERSION = "IntroducedInVersion";
+        String SEMANTIC_FIELD_NAME___INTRODUCED_IN_VERSION = "IntroducedInVersion";
         /** Source identifier DeprecatedInVersion. */
-        String FIELD_NAME___DEPRECATED_IN_VERSION = "DeprecatedInVersion";
+        String DATA_FIELD_NAME___DEPRECATED_IN_VERSION = "DeprecatedInVersion";
+        String SEMANTIC_FIELD_NAME___DEPRECATED_IN_VERSION = "DeprecatedInVersion";
         /** Source identifier RetiredInVersion. */
-        String FIELD_NAME___RETIRED_IN_VERSION = "RetiredInVersion";
+        String DATA_FIELD_NAME___RETIRED_IN_VERSION = "RetiredInVersion";
+        String SEMANTIC_FIELD_NAME___RETIRED_IN_VERSION = "RetiredInVersion";
         /** Source identifier Notice. */
-        String FIELD_NAME___NOTICE = "Notice";
+        String DATA_FIELD_NAME___NOTICE = "Notice";
+        String SEMANTIC_FIELD_NAME___NOTICE = "Notice";
         /** Source identifier ReplacedByDefinitionIds. */
-        String FIELD_NAME___REPLACED_BY_DEFINITION_IDS = "ReplacedByDefinitionIds";
+        String DATA_FIELD_NAME___REPLACED_BY_DEFINITION_IDS = "ReplacedByDefinitionIds";
+        String SEMANTIC_FIELD_NAME___REPLACED_BY_DEFINITION_IDS_LIST = "ReplacedByDefinitionIdsList";
         /** Source identifier SymbolicName. */
-        String FIELD_NAME___SYMBOLIC_NAME = "SymbolicName";
+        String DATA_FIELD_NAME___SYMBOLIC_NAME = "SymbolicName";
+        String SEMANTIC_FIELD_NAME___SYMBOLIC_NAME = "SymbolicName";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "Id", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

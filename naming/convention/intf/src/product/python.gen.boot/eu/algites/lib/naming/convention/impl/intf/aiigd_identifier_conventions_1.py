@@ -24,7 +24,7 @@ TIdentifierConventionListItem = TypeVar('TIdentifierConventionListItem', bound='
 @AIaDataObjectJsonSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/IdentifierConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectYamlSchema(schema_id='eu.algites.lib.naming.convention.common-naming-conventions#/$defs/IdentifierConventions', schema_version=1, schema_url='', data_source_schema_url_field='', data_source_schema_identifier_field='', data_source_schema_version_field='')
 @AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.TYPE, namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd', namespace_local_name='IdentifierConventions')
-class AIigdIdentifierConventions_1(AIigIdentifierConventions_1, AIiTypedSmartDataObject, Generic[TIdentifierConventionListItem]):
+class AIigdIdentifierConventions_1(AIigIdentifierConventions_1, AIiTypedSmartDataObject, Generic[TIdentifierConventionListItem], abstract=True):
     """Presence-aware setters, raw getters and unsetters."""
     __field_labels__ = {**getattr(AIigIdentifierConventions_1, '__field_labels__', {}),
         'IdentifierConventionList': AIaFieldLabel(label='Identifier convention list', roleCode='field.name', labels=()),

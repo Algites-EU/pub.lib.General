@@ -1,5 +1,10 @@
 """Live, non-mutable projection of a bounded set."""
-from .aii_bounded_set import AIiBoundedSet, T
+from __future__ import annotations
+from .aii_bounded_set import AIcdBoundedListValidationIssue,  AIiBoundedSet
+from typing import TypeVar
+from collections.abc import Callable
+
+T = TypeVar("T")
 from .aic_bounded_set import AIcBoundedSet
 
 class AIcReadOnlyBoundedSet(AIiBoundedSet[T]):
@@ -12,11 +17,12 @@ class AIcReadOnlyBoundedSet(AIiBoundedSet[T]):
     def getMinSize(self): return self._source.getMinSize()
     def getMaxSize(self): return self._source.getMaxSize()
     def getMutationPolicy(self): return self._source.getMutationPolicy()
-    def isValid(self): return self._source.isValid()
-    def getValidationIssues(self): return self._source.getValidationIssues()
+    def isValid(self) -> bool: return self._source.isValid()
+    def getValidationIssues(self) -> list[AIcdBoundedListValidationIssue]: return self._source.getValidationIssues()
     def _reject(self, *args, **kwargs): raise TypeError("Read-only bounded set")
-    add = discard = clear = remove = pop = addAll = removeAll = retainAll = modifyAtomically = update = _reject
+    add = discard = clear = remove = pop = addAll = removeAll = retainAll = update = _reject
     __ior__ = __iand__ = __isub__ = __ixor__ = _reject
+    def modifyAtomically(self, aChange: Callable[[AIiBoundedSet[T]], object]) -> None: self._reject()
     @classmethod
     def _from_iterable(cls, values):
         result = AIcBoundedSet()

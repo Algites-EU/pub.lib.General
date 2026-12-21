@@ -13,7 +13,8 @@ public interface AIigIdentifierConventions_1 extends eu.algites.lib.data.dataobj
     /** Canonical key IDs and field names for this DataObject. */
     interface CONST {
         /** Source identifier IdentifierConvention. */
-        String FIELD_NAME___IDENTIFIER_CONVENTION = "IdentifierConvention";
+        String DATA_FIELD_NAME___IDENTIFIER_CONVENTION = "IdentifierConvention";
+        String SEMANTIC_FIELD_NAME___IDENTIFIER_CONVENTION_LIST = "IdentifierConventionList";
     }
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "IdentifierConvention", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)

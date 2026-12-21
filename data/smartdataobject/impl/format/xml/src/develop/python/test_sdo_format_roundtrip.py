@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import pytest
 
+from eu.algites.lib.data.dataobject.jsondefs.aia_data_object_json_schema import AIaDataObjectJsonSchema
+from eu.algites.lib.data.dataobject.yamldefs.aia_data_object_yaml_schema import AIaDataObjectYamlSchema
+
 from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
 from eu.algites.lib.data.dataobject.aia_data_object_field import AIaDataObjectField
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
@@ -33,15 +36,16 @@ class Address(AIiDataObject):
     def getCity(self) -> str: ...
 
 
+@AIaDataObjectJsonSchema(schema_id="test.roundtrip.address", schema_version=1)
+@AIaDataObjectYamlSchema(schema_id="test.roundtrip.address", schema_version=1)
 @AIaSmartDataObjectImplementationBinding(readContracts=(Address,))
+@AIaDataObjectXmlSchema(namespace='urn:addr', namespace_local_name='Address')
 class AddressSDO(AIcTypedSmartDataObject, Address):
     """Generated-style address implementation."""
     def __init__(self, aMapping=None):
         super().__init__(aMapping)
 
 
-    __xml_schema__ = AIaDataObjectXmlSchema(namespace='urn:addr', namespace_local_name='Address')
-    __json_schema__ = object()
 
     @AIaDataObjectFieldXmlSchema(namespace='urn:addr', namespace_local_name='City')
     def getCity(self) -> str:
@@ -52,25 +56,26 @@ class AddressSDO(AIcTypedSmartDataObject, Address):
 class Person(AIiDataObject):
     """Read-only contract for scalars and nested SDO objects."""
 
-    @AIaDataObjectField(dataFieldName='name')
+    @AIaDataObjectField(dataFieldName='name', order=8)
     def getName(self) -> str: ...
 
     @AIaDataObjectField(dataFieldName='age')
     def getAge(self) -> int: ...
 
-    @AIaDataObjectField(dataFieldName='address')
+    @AIaDataObjectField(dataFieldName='address', order=1)
     def getAddress(self) -> Address: ...
 
 
+@AIaDataObjectJsonSchema(schema_id="test.roundtrip.person", schema_version=1)
+@AIaDataObjectYamlSchema(schema_id="test.roundtrip.person", schema_version=1)
 @AIaSmartDataObjectImplementationBinding(readContracts=(Person,))
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:people', namespace_local_name='Person')
 class PersonSDO(AIcTypedSmartDataObject, Person):
     """Generated-style person implementation with explicit address binding."""
     def __init__(self, aMapping=None):
         super().__init__(aMapping)
 
 
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT, namespace='urn:people', namespace_local_name='Person')
-    __json_schema__ = object()
 
     @AIaDataObjectFieldXmlSchema(namespace='urn:people', namespace_local_name='Name')
     def getName(self) -> str:
@@ -129,6 +134,9 @@ def test_nested_roundtrip(provider_class) -> None:
         assert 'urn:people' in encoded
         assert 'age="42"' in encoded
         assert 'urn:addr' in encoded
+        from xml.etree import ElementTree as ET
+        assert [child.tag for child in ET.fromstring(encoded)] == [
+            '{urn:people}Address', '{urn:people}Name']
 
 
 def test_metadata_provider_contributions_are_available() -> None:
@@ -239,14 +247,15 @@ class Tags(AIiDataObject):
     def getTags(self) -> AIiBoundedSet[str]: ...
 
 
+@AIaDataObjectJsonSchema(schema_id="test.roundtrip.tags", schema_version=1)
+@AIaDataObjectYamlSchema(schema_id="test.roundtrip.tags", schema_version=1)
 @AIaSmartDataObjectImplementationBinding(readContracts=(Tags,))
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
+                                           namespace='urn:tags', namespace_local_name='Tags')
 class TagsSDO(AIcTypedSmartDataObject, Tags):
     def __init__(self, aMapping=None):
         super().__init__(aMapping)
 
-    __xml_schema__ = AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
-                                           namespace='urn:tags', namespace_local_name='Tags')
-    __json_schema__ = object()
     @AIaDataObjectFieldXmlSchema(namespace='urn:tags', namespace_local_name='Tag')
     def getTags(self) -> AIiBoundedSet[str]:
         return self.get_OrCreateCollectionField('Tags', False)

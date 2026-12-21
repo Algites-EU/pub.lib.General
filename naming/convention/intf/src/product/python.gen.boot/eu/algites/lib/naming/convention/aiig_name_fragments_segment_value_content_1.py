@@ -1,10 +1,11 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
 from abc import ABC
 
 
-class AIigNameFragmentsSegmentValueContent_1(ABC):
+class AIigNameFragmentsSegmentValueContent_1(ABC, metaclass=AIcAbstractInterfaceMeta, abstract=True):
     """Exclusive canonical choice"""
     __data_object_choice_variant_imports__ = ('eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_variant_value1_1:AIigNameFragmentsSegmentValueContentVariantValue1_1', 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_variant_convention2_1:AIigNameFragmentsSegmentValueContentVariantConvention2_1', 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_variant_custom_convention_regexp3_1:AIigNameFragmentsSegmentValueContentVariantCustomConventionRegexp3_1', 'eu.algites.lib.naming.convention.aiig_name_fragments_segment_value_content_variant_name_regexp4_1:AIigNameFragmentsSegmentValueContentVariantNameRegexp4_1')
     __xml_choice_variant_imports__ = __data_object_choice_variant_imports__
