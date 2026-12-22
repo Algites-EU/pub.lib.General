@@ -164,13 +164,13 @@ public final class AItcNameConventionCatalogTest {
                                   Value: setter
                             SchemaMetadataNaming:
                               Rule:
-                                - kind: schema_source_schema_url
+                                - StructuralRoleId: schema_source_schema_url
                                   Value: $id
-                                - kind: schema_source_schema_identifier
+                                - StructuralRoleId: schema_source_schema_identifier
                                   Value: x-algites-schema-id
-                                - kind: data_source_schema_url
+                                - StructuralRoleId: data_source_schema_url
                                   Value: $schema
-                                - kind: data_source_schema_identifier
+                                - StructuralRoleId: data_source_schema_identifier
                                   Value: ''
                     """);
             AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.load(locCatalogFile);
@@ -188,9 +188,9 @@ public final class AItcNameConventionCatalogTest {
                                   Value: getter
                             SchemaMetadataNaming:
                               Rule:
-                                - kind: schema_source_schema_url
+                                - StructuralRoleId: schema_source_schema_url
                                   Value: $id
-                                - kind: unsupported_metadata_role
+                                - StructuralRoleId: unsupported_metadata_role
                                   Value: bad
                     """);
             Assert.assertEquals(AIcNameConventionCatalog.load(locCatalogFile)

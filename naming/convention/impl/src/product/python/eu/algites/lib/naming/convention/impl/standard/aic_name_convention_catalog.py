@@ -79,7 +79,7 @@ def _normalize_naming_document(document: Mapping[str, Any]) -> dict[str, Any]:
                 raise error(D.INVALID_PROFILE_DEFINITION, location=family, profileId=name, reason='expected mapping')
             for collection in ('StructureNaming', 'SchemaMetadataNaming'):
                 if collection in profile:
-                    rules = _named_entries(profile[collection], 'Rule', 'StructuralRoleId' if collection == 'StructureNaming' else 'kind', f'{family}/{name}/{collection}')
+                    rules = _named_entries(profile[collection], 'Rule', 'StructuralRoleId', f'{family}/{name}/{collection}')
                     profile[collection] = {
                         kind: (rule if isinstance(rule, str) else
                                rule['Value'] if isinstance(rule, Mapping) and set(rule) == {'Value'}

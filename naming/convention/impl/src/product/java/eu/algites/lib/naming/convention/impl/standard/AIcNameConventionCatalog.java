@@ -79,7 +79,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 if (!(profile.getValue() instanceof com.fasterxml.jackson.databind.node.ObjectNode locProfile))
                     return;
                 normalizeCollection(locProfile, "StructureNaming", "Rule", "StructuralRoleId");
-                normalizeCollection(locProfile, "SchemaMetadataNaming", "Rule", "kind");
+                normalizeCollection(locProfile, "SchemaMetadataNaming", "Rule", "StructuralRoleId");
                 for (String section : List.of("StructureNaming", "SchemaMetadataNaming")) {
                     JsonNode locRoles = locProfile.get(section);
                     if (!(locRoles instanceof com.fasterxml.jackson.databind.node.ObjectNode locRoleMap)) continue;

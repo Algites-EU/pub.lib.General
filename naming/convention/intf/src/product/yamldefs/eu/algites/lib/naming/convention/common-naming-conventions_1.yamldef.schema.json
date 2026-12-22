@@ -219,11 +219,11 @@
       "oneOf": [
         {
           "$ref": "#/$defs/Segments",
-          "x-algites-defscodegen-embedded": "Segments"
+          "x-algites-defscodegen-embedded-with-semantic-field-name": "Segments"
         },
         {
           "$ref": "#/$defs/Choice",
-          "x-algites-defscodegen-embedded": "Choice"
+          "x-algites-defscodegen-embedded-with-semantic-field-name": "Choice"
         }
       ],
       "x-algites-defscodegen-choice": {

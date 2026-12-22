@@ -36,7 +36,7 @@ import java.util.Set;
  * or in shared library resources; its VariableConventions are merged with local ones.</li>
  * <li>Specialized profile families (DataObject, SmartDataObject, common codegen,
  * DefsCodegen, SdoCodegen and generated method conventions) use the same named
- * profile structure. SchemaMetadataNaming maps metadata keys (kind) to literal
+ * profile structure. SchemaMetadataNaming maps metadata keys (StructuralRoleId) to literal
  * field names; IndexesStartingFrom and CommonNamingConvention are profile settings.</li>
  * </ul>
  * <p>Application role bindings are supplied programmatically, not by these files.

@@ -41,7 +41,7 @@ class AIiNameConventionCatalog(ABC, metaclass=AIcAbstractInterfaceMeta, abstract
       catalog or in shared library resources; its VariableConventions are merged.
     - Specialized DataObject, SmartDataObject, common codegen, DefsCodegen,
       SdoCodegen and generated method profile families use the same profile
-      structure. SchemaMetadataNaming maps kind to literal metadata field names;
+      structure. SchemaMetadataNaming maps StructuralRoleId to literal metadata field names;
       IndexesStartingFrom and CommonNamingConvention are profile settings.
 
     The loader reads YAML; JSON and XML schemas describe the same model.

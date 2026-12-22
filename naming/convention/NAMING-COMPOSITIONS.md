@@ -91,7 +91,7 @@ XSD, JSONDEFS and YAMLDEFS now publish the same named-list structure for
 `VariableConventions/VariableConvention`,
 `NameFragments/NameFragment`, `NameCompositions/NameComposition`, and for
 `NameConventions/NameConvention` under each profile family. Every item has an
-explicit `name`, except NameComposition, which uses `NameCompositionId`. Structural rules use `StructureNaming/Rule` with `StructuralRoleId`; schema-metadata rules use `SchemaMetadataNaming/Rule` with `kind`. Both use explicit child `Value`
+explicit `name`, except NameComposition, which uses `NameCompositionId`. Structural rules use `StructureNaming/Rule` with `StructuralRoleId`; schema-metadata rules use `SchemaMetadataNaming/Rule` with `StructuralRoleId`. Both use explicit child `Value`
 in all three schema dialects. Duplicate identity keys are
 rejected by catalog readers. They index the named lists internally to preserve
 fast lookups without changing the published serialization.
