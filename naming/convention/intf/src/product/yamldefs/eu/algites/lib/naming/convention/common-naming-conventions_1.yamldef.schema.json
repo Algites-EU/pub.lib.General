@@ -204,13 +204,42 @@
     },
     "NameComposition": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "NameCompositionId": {
           "type": "string",
           "minLength": 1,
           "description": "Required XSD identity attribute."
+        }
+      },
+      "required": [
+        "NameCompositionId"
+      ],
+      "title": "Additional Properties",
+      "description": "Definition of one named name composition.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Segments",
+          "x-algites-defscodegen-embedded": "Segments"
         },
+        {
+          "$ref": "#/$defs/Choice",
+          "x-algites-defscodegen-embedded": "Choice"
+        }
+      ],
+      "x-algites-defscodegen-choice": {
+        "Content": {
+          "Alternatives": [
+            "Segments",
+            "Choice"
+          ],
+          "MinOccurs": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Segments": {
+      "type": "object",
+      "properties": {
         "Segments": {
           "type": "array",
           "title": "Segments",
@@ -219,7 +248,15 @@
             "$ref": "#/$defs/NameFragmentsSegmentChoice"
           },
           "description": "Ordered segments using the same reference-or-value grammar as a name fragment."
-        },
+        }
+      },
+      "required": [
+        "Segments"
+      ]
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {
         "ChoiceResolutionKind": {
           "$ref": "#/$defs/ChoiceResolutionKind"
         },
@@ -232,36 +269,8 @@
         }
       },
       "required": [
-        "NameCompositionId"
-      ],
-      "title": "Additional Properties",
-      "description": "Definition of one named name composition.",
-      "oneOf": [
-        {
-          "required": [
-            "Segments"
-          ],
-          "not": {
-            "required": [
-              "ChoiceResolutionKind"
-            ]
-          }
-        },
-        {
-          "required": [
-            "Choice"
-          ]
-        }
-      ],
-      "x-algites-defscodegen-choice": {
-        "Content": {
-          "Alternatives": [
-            "Segments",
-            "Choice"
-          ],
-          "MinOccurs": 1
-        }
-      }
+        "Choice"
+      ]
     },
     "ChoiceResolutionKind": {
       "type": "string",

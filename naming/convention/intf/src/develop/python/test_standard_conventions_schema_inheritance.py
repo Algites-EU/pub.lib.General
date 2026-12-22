@@ -122,6 +122,14 @@ def test_choice_resolution_kind_only_with_choice(kind: str) -> None:
         assert not valid({**segments, "ChoiceResolutionKind": policy})
     assert not valid({**choice, "ChoiceResolutionKind": "unknown"})
     assert not valid({**choice, **segments})
+    assert not valid({**choice, **segments, "ChoiceResolutionKind": "first_match"})
+    assert not valid({**choice, "Segments": []})
+    assert not valid({**choice, "Choice": [{"Ref": "a"}]})
+    assert not valid({"Segments": []})
+    assert not valid({"ChoiceResolutionKind": "first_match"})
+    assert not valid({"Choice": {**choice, "ChoiceResolutionKind": "first_match"}})
+    assert not valid({**choice, "Unexpected": True})
+    assert not valid({})
 
 
 def test_xsd_choice_resolution_kind_only_with_choice() -> None:
@@ -144,3 +152,9 @@ def test_xsd_choice_resolution_kind_only_with_choice() -> None:
         assert not valid(field + segments)
     assert not valid("<ChoiceResolutionKind>unknown</ChoiceResolutionKind>" + choice)
     assert not valid(segments + choice)
+    assert not valid(segments + "<ChoiceResolutionKind>first_match</ChoiceResolutionKind>" + choice)
+    assert not valid("<Choice><Ref>a</Ref></Choice>")
+    assert not valid("<ChoiceResolutionKind>first_match</ChoiceResolutionKind>")
+    assert not valid("<Choice><Choice><Ref>a</Ref></Choice><Choice><Ref>b</Ref></Choice></Choice>")
+    assert not valid(choice + "<Unexpected/>")
+    assert not valid("")

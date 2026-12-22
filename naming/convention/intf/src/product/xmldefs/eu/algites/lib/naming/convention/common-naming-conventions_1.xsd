@@ -125,13 +125,21 @@
       </xs:simpleType>
     </xs:attribute>
   </xs:complexType>
+  <xs:group name="Segments">
+    <xs:sequence>
+      <xs:element name="Segments" minOccurs="1" maxOccurs="unbounded" type="tns:NameFragmentsSegmentChoice"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:group name="Choice">
+    <xs:sequence>
+      <xs:element name="ChoiceResolutionKind" type="tns:ChoiceResolutionKind" minOccurs="0"/>
+      <xs:element name="Choice" minOccurs="2" maxOccurs="unbounded" type="tns:NameCompositionReference"/>
+    </xs:sequence>
+  </xs:group>
   <xs:group name="Content">
     <xs:choice>
-      <xs:element name="Segments" minOccurs="1" maxOccurs="unbounded" type="tns:NameFragmentsSegmentChoice"/>
-      <xs:sequence>
-        <xs:element name="ChoiceResolutionKind" type="tns:ChoiceResolutionKind" minOccurs="0"/>
-        <xs:element name="Choice" minOccurs="2" maxOccurs="unbounded" type="tns:NameCompositionReference"/>
-      </xs:sequence>
+      <xs:group ref="tns:Segments"/>
+      <xs:group ref="tns:Choice"/>
     </xs:choice>
   </xs:group>
   <xs:simpleType name="ChoiceResolutionKind">

@@ -47,10 +47,19 @@ public class AItcChoiceResolutionSchemaTest {
         Assert.assertFalse(locSchema.validate(locMapper.readTree(jsonDocument(
                 "\"ChoiceResolutionKind\":\"unknown\"," + locChoice))).isEmpty());
         Assert.assertFalse(locSchema.validate(locMapper.readTree(jsonDocument(locChoice + "," + locSegments))).isEmpty());
+        for (String locInvalid : new String[]{
+                locChoice + "," + locSegments + ",\"ChoiceResolutionKind\":\"first_match\"",
+                locChoice + ",\"Segments\":[]",
+                "\"Choice\":[{\"Ref\":\"a\"}]", "\"Segments\":[]",
+                "\"ChoiceResolutionKind\":\"first_match\"", "\"Choice\":{" + locChoice + "}",
+                locChoice + ",\"Unexpected\":true", ""}) {
+            Assert.assertFalse(locSchema.validate(locMapper.readTree(jsonDocument(locInvalid))).isEmpty());
+        }
     }
 
     private static String jsonDocument(String aContent) {
-        return "{\"NameCompositions\":{\"NameComposition\":[{\"NameCompositionId\":\"root\"," + aContent + "}]}}";
+        return "{\"NameCompositions\":{\"NameComposition\":[{\"NameCompositionId\":\"root\""
+                + (aContent.isEmpty() ? "" : "," + aContent) + "}]}}";
     }
 
     @Test
@@ -81,6 +90,12 @@ public class AItcChoiceResolutionSchemaTest {
         }
         Assert.assertFalse(validXml(locSchema, locNamespace, "<ChoiceResolutionKind>unknown</ChoiceResolutionKind>" + locChoice));
         Assert.assertFalse(validXml(locSchema, locNamespace, locSegments + locChoice));
+        for (String locInvalid : new String[]{
+                locSegments + "<ChoiceResolutionKind>first_match</ChoiceResolutionKind>" + locChoice,
+                "<Choice><Ref>a</Ref></Choice>", "<ChoiceResolutionKind>first_match</ChoiceResolutionKind>",
+                "<Choice>" + locChoice + "</Choice>", locChoice + "<Unexpected/>", ""}) {
+            Assert.assertFalse(validXml(locSchema, locNamespace, locInvalid));
+        }
     }
 
     private static boolean validXml(Schema aSchema, String aNamespace, String aContent) throws Exception {
