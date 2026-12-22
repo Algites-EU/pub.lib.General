@@ -44,8 +44,8 @@ class AIigNameComposition_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, a
         """Stable key IDs and field names for this DataObject."""
         DATA_FIELD_NAME___SEGMENTS = 'Segments'
         SEMANTIC_FIELD_NAME___SEGMENTS_LIST = 'SegmentsList'
-        DATA_FIELD_NAME___NAME = 'name'
-        SEMANTIC_FIELD_NAME___NAME = 'Name'
+        DATA_FIELD_NAME___NAME_COMPOSITION_ID = 'NameCompositionId'
+        SEMANTIC_FIELD_NAME___NAME_COMPOSITION_ID = 'NameCompositionId'
 
     @AIaDataObjectFieldListConstraints(min_items=1)
     @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='Segments', value_kind=AInXmlValueKind.ELEMENT)
@@ -56,9 +56,9 @@ class AIigNameComposition_1(AIiDataObject, metaclass=AIcAbstractInterfaceMeta, a
         raise NotImplementedError
 
     @AIaDataObjectFieldStringConstraints(min_length=1)
-    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='name', value_kind=AInXmlValueKind.ATTRIBUTE)
-    @AIaDataObjectField(dataFieldName='name', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, expected_type=str, order=1, min_item_count=1, max_item_count=1, is_empty_allowed=True)
+    @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='NameCompositionId', value_kind=AInXmlValueKind.ATTRIBUTE)
+    @AIaDataObjectField(dataFieldName='NameCompositionId', presence=AInFieldPresenceKind.REQUIRED, allows_null=False, expected_type=str, order=1, min_item_count=1, max_item_count=1, is_empty_allowed=True)
     @abstractmethod
-    def getName(self) -> str:
-        """Return Canonical field name. (required, cardinality 1..1)."""
+    def getNameCompositionId(self) -> str:
+        """Return Canonical field NameCompositionId. (required, cardinality 1..1)."""
         raise NotImplementedError

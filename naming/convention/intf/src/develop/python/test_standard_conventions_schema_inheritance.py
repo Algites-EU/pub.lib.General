@@ -104,3 +104,43 @@ def test_xsd_restricts_shared_complex_type_without_repeated_shapes() -> None:
     assert any(item.get("namespace") == common.getroot().get("targetNamespace")
                and item.get("schemaLocation") == "common-naming-conventions_1.xsd"
                for item in imports)
+
+
+@pytest.mark.parametrize("kind", ["jsondefs", "yamldefs"])
+def test_choice_resolution_kind_only_with_choice(kind: str) -> None:
+    common = definition(kind, "common-naming-conventions")
+    validator = jsonschema.Draft202012Validator(common)
+    def valid(composition):
+        return validator.is_valid({"NameCompositions": {"NameComposition": [
+            {"NameCompositionId": "root", **composition}]}})
+    choice = {"Choice": [{"Ref": "a"}, {"Ref": "b"}]}
+    segments = {"Segments": [{"NameFragmentsSegmentReference": {"Ref": "a"}}]}
+    assert valid(choice)
+    assert valid(segments)
+    for policy in ("unique_match", "first_match"):
+        assert valid({**choice, "ChoiceResolutionKind": policy})
+        assert not valid({**segments, "ChoiceResolutionKind": policy})
+    assert not valid({**choice, "ChoiceResolutionKind": "unknown"})
+    assert not valid({**choice, **segments})
+
+
+def test_xsd_choice_resolution_kind_only_with_choice() -> None:
+    source = SCHEMAS / "xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd"
+    tree = etree.parse(str(source))
+    ns = tree.getroot().get("targetNamespace")
+    etree.SubElement(tree.getroot(), "{http://www.w3.org/2001/XMLSchema}element",
+                     name="TestComposition", type="tns:NameComposition")
+    validator = etree.XMLSchema(tree)
+    def valid(content):
+        return validator.validate(etree.fromstring(
+            f'<t:TestComposition xmlns:t="{ns}" NameCompositionId="root">{content}</t:TestComposition>'))
+    choice = "<Choice><Ref>a</Ref></Choice><Choice><Ref>b</Ref></Choice>"
+    segments = "<Segments><NameFragmentsSegmentReference><Ref>a</Ref></NameFragmentsSegmentReference></Segments>"
+    assert valid(choice)
+    assert valid(segments)
+    for policy in ("unique_match", "first_match"):
+        field = f"<ChoiceResolutionKind>{policy}</ChoiceResolutionKind>"
+        assert valid(field + choice)
+        assert not valid(field + segments)
+    assert not valid("<ChoiceResolutionKind>unknown</ChoiceResolutionKind>" + choice)
+    assert not valid(segments + choice)

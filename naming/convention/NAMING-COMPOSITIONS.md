@@ -91,9 +91,8 @@ XSD, JSONDEFS and YAMLDEFS now publish the same named-list structure for
 `VariableConventions/VariableConvention`,
 `NameFragments/NameFragment`, `NameCompositions/NameComposition`, and for
 `NameConventions/NameConvention` under each profile family. Every item has an
-explicit `name`. Structural and schema-metadata rules use `StructureNaming/Rule`
-and `SchemaMetadataNaming/Rule` with `kind` and explicit child `Value`
-in all three schema dialects. Duplicate `name`/`kind` entries are
+explicit `name`, except NameComposition, which uses `NameCompositionId`. Structural rules use `StructureNaming/Rule` with `StructuralRoleId`; schema-metadata rules use `SchemaMetadataNaming/Rule` with `kind`. Both use explicit child `Value`
+in all three schema dialects. Duplicate identity keys are
 rejected by catalog readers. They index the named lists internally to preserve
 fast lookups without changing the published serialization.
 
@@ -102,7 +101,7 @@ For example:
 ```yaml
 NameCompositions:
   NameComposition:
-    - name: java-type-name_1
+    - NameCompositionId: java-type-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -117,7 +116,7 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: java-type-name_1
 ```
 
@@ -280,7 +279,7 @@ reference repeats the entire referenced composition, including its constants.
 For example, define a path component in `NameCompositions/NameComposition`:
 
 ```yaml
-- name: schema-path-component_1
+- NameCompositionId: schema-path-component_1
   Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
@@ -489,9 +488,12 @@ repetition in its alternatives instead.
 
 ### Parsing and recognition
 
-Every expansion is matched against the complete input. No alternative is
-chosen according to declaration order or deduplicated merely because it
-produces the same values or regex as another alternative.
+Every expansion is matched against the complete input. A Choice defaults to
+`unique_match`; its optional `ChoiceResolutionKind: first_match` selects the first
+matching reference in declaration order. The policy is local to that Choice,
+and never resolves ambiguity inside a nested unique_match Choice. No branches
+are deduplicated merely because they yield identical values or regexes. The
+following table describes the default policy.
 
 | Complete matching branches | `parse` | `matches` |
 | --- | --- | --- |
@@ -505,7 +507,7 @@ matching choice paths, including nested decisions. Filename recognition
 uses the same rules over combinations of stem and suffix alternatives.
 It still reports ERR 00047 when more than one allowed filename profile
 recognizes the name; an ambiguous branch inside an allowed profile
-reports ERR 00058. Repeated-region extraction runs only for the uniquely
+reports ERR 00058. Repeated-region extraction runs only for the
 selected complete branch and retains its existing validation rules.
 
 In Python, `pattern()` and `filename_pattern()` continue to return a
@@ -543,3 +545,32 @@ Conversion retains the uniquely parsed source branch and evaluates each target b
 The successful branch using the greatest number of distinct supplied components wins; equal scores are ambiguous. Conversion reports `NO_CONVERTIBLE_CHOICE_VARIANT` or `AMBIGUOUS_CHOICE_CONVERSION` with source and target composition context and branch details. Linear target failures retain their original diagnostic. Unexpected internal errors propagate.
 
 For example, converting `person` to a URL requires explicit `uriScheme: https`, `uriEmptyAuthoritySeparator: ''`, and `schemaPath: [example.org, schemas]` (a multiple component). The result is `https://example.org/schemas/person`. To discard URL-specific components, select the concrete plain target convention rather than the encompassing Choice.
+
+### Schema identity conventions
+
+`standard-schema-identity_1` recognizes HTTPS, HTTP, FILE, other hierarchical
+URL schemes, URN and plain identifiers. URI schemes are captured in
+`uriScheme` with their original spelling (recognition is case-insensitive).
+The other-URL convention excludes HTTPS, HTTP, FILE and URN. Path extraction
+retains the previous component representation.
+
+Each protocol-specific convention tries numeric dotted versions in order:
+`name/v1.2`, `v1.2/name`, `name-v1.2`, `name_1.2`, `name-1.2`,
+`name/1.2`, then an unversioned name. URNs use colon rather than slash for
+version path forms; plain names support only suffix forms. Numeric version
+recognition is a heuristic, not a URI standard; select the explicit unversioned
+convention if a numeric suffix is part of the name. No version is inferred
+from file names, schema attributes or schema contents.
+
+`parseWithConventions` (Python: `parse_with_conventions`) returns the same
+components as `parse` plus ordered unique registered convention IDs of the
+selected compositions (requested convention first, aliases in lexical order).
+Internal unregistered composition IDs are not included. For example,
+`https://example.org/model_2` returns the root convention, the HTTPS
+convention, and `standard-https-versioned-underscore-schema-identity_1`.
+The last ID in this example identifies the full alternative for reversible
+formatting. General nested compositions may instead contain multiple
+independent registered conventions that do not individually describe the
+whole input. Formatting and conversion keep their existing ambiguity rules:
+first_match is a recognition policy only. Select an explicit full alternative
+for versioned identity formatting.

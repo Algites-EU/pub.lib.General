@@ -6,18 +6,18 @@ package eu.algites.lib.naming.convention.impl.intf;
 @eu.algites.lib.data.dataobject.yamldefs.AIaDataObjectYamlSchema(schemaId = "eu.algites.lib.naming.convention.common-naming-conventions#/$defs/NameComposition", schemaVersion = 1, schemaUrl = "", dataSourceSchemaUrlField = "", dataSourceSchemaIdentifierField = "", dataSourceSchemaVersionField = "")
 @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectXmlSchema(definitionKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlObjectDefinitionKind.TYPE, namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd", namespaceLocalName = "NameComposition")
 public interface AIigdNameComposition_1<TSegmentsListItem extends eu.algites.lib.naming.convention.AIigNameFragmentsSegmentChoice_1> extends eu.algites.lib.naming.convention.AIigNameComposition_1, eu.algites.lib.data.smartdataobject.AIiTypedSmartDataObject {
-    /** Typed writable access to field Name under the published setter policy. */
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "name", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 1, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = true, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
+    /** Typed writable access to field NameCompositionId under the published setter policy. */
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "NameCompositionId", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 1, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = true, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(minLength = 1, maxLength = -1, pattern = "")
-        @eu.algites.lib.common.object.props.labels.AIaFieldLabel(label = "Name")
-    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "name", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ATTRIBUTE, embedded = false, collectionItemElementName = "", collectionItemElementNamespace = "")
-            @Override java.lang.String getName();
-    void setName(java.lang.String aName);
-    java.lang.String _getRaw_Name();
-    boolean _isPresent_Name();
-    void _unset_Name();
-    void _setEmpty_Name();
-    boolean _isEmpty_Name();
+        @eu.algites.lib.common.object.props.labels.AIaFieldLabel(label = "NameCompositionId")
+    @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "NameCompositionId", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ATTRIBUTE, embedded = false, collectionItemElementName = "", collectionItemElementNamespace = "")
+            @Override java.lang.String getNameCompositionId();
+    void setNameCompositionId(java.lang.String aNameCompositionId);
+    java.lang.String _getRaw_NameCompositionId();
+    boolean _isPresent_NameCompositionId();
+    void _unset_NameCompositionId();
+    void _setEmpty_NameCompositionId();
+    boolean _isEmpty_NameCompositionId();
     /** Typed writable access to field SegmentsList under the published setter policy. */
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "Segments", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 0, minItemCount = 1, maxItemCount = -1, isEmptyAllowed = false, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
     @eu.algites.lib.data.dataobject.AIaDataObjectFieldListConstraints(minItems = 1, maxItems = -1, uniqueItems = false)

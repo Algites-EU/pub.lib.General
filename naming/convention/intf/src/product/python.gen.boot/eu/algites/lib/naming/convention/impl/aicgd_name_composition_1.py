@@ -35,26 +35,26 @@ class AIcgdNameComposition_1(AIcTypedSmartDataObject, AIigdNameComposition_1):
     def _unset_SegmentsList(self) -> None:
         self.unset_Field('SegmentsList')
 
-    def getName(self) -> str:
-        return self.get_EffectiveField('Name')
+    def getNameCompositionId(self) -> str:
+        return self.get_EffectiveField('NameCompositionId')
 
-    def setName(self, a_value: object) -> None:
-        self.set_RawField('Name', a_value)
+    def setNameCompositionId(self, a_value: object) -> None:
+        self.set_RawField('NameCompositionId', a_value)
 
-    def _getRaw_Name(self) -> object:
-        return self.get_RawField('Name')
+    def _getRaw_NameCompositionId(self) -> object:
+        return self.get_RawField('NameCompositionId')
 
-    def _isPresent_Name(self) -> bool:
-        return self.isPresent_Field('Name')
+    def _isPresent_NameCompositionId(self) -> bool:
+        return self.isPresent_Field('NameCompositionId')
 
-    def _unset_Name(self) -> None:
-        self.unset_Field('Name')
+    def _unset_NameCompositionId(self) -> None:
+        self.unset_Field('NameCompositionId')
 
-    def _setEmpty_Name(self) -> None:
-        self.set_EmptyField('Name')
+    def _setEmpty_NameCompositionId(self) -> None:
+        self.set_EmptyField('NameCompositionId')
 
-    def _isEmpty_Name(self) -> bool:
-        return self.isEmpty_Field('Name')
+    def _isEmpty_NameCompositionId(self) -> bool:
+        return self.isEmpty_Field('NameCompositionId')
 
     def __init__(self, aMapping=None):
         """Initialize writable semantic fields and one stable read-only proxy."""
@@ -75,6 +75,6 @@ class AIcgdNameComposition_1(AIcTypedSmartDataObject, AIigdNameComposition_1):
             """Return a non-mutating read-only view of SegmentsList."""
             return self._getReadOnlyCollectionField('SegmentsList', False)
 
-        def getName(self) -> str:
-            """Return a non-mutating read-only view of Name."""
-            return self._getReadOnlyEffectiveField('Name')
+        def getNameCompositionId(self) -> str:
+            """Return a non-mutating read-only view of NameCompositionId."""
+            return self._getReadOnlyEffectiveField('NameCompositionId')

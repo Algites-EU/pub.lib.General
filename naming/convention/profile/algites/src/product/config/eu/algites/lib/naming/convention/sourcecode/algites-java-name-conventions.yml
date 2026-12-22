@@ -256,7 +256,7 @@ NameFragments:
               Value: g
 NameCompositions:
   NameComposition:
-    - name: algites-java-intf-file-name_1
+    - NameCompositionId: algites-java-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
@@ -266,11 +266,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-intf-file_1
+    - NameCompositionId: algites-java-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-intf-file-name_1
-    - name: algites-java-intf-versioned-file-name_1
+    - NameCompositionId: algites-java-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
@@ -282,11 +282,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-intf-versioned-file_1
+    - NameCompositionId: algites-java-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-intf-versioned-file-name_1
-    - name: algites-java-data-intf-file-name_1
+    - NameCompositionId: algites-java-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
@@ -296,11 +296,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-data-intf-file_1
+    - NameCompositionId: algites-java-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-data-intf-file-name_1
-    - name: algites-java-data-intf-versioned-file-name_1
+    - NameCompositionId: algites-java-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
@@ -312,11 +312,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-data-intf-versioned-file_1
+    - NameCompositionId: algites-java-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-data-intf-versioned-file-name_1
-    - name: algites-java-gen-intf-file-name_1
+    - NameCompositionId: algites-java-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
@@ -326,11 +326,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-intf-file_1
+    - NameCompositionId: algites-java-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-intf-file-name_1
-    - name: algites-java-gen-intf-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
@@ -342,11 +342,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-intf-versioned-file_1
+    - NameCompositionId: algites-java-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-intf-versioned-file-name_1
-    - name: algites-java-gen-data-intf-file-name_1
+    - NameCompositionId: algites-java-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
@@ -356,11 +356,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-data-intf-file_1
+    - NameCompositionId: algites-java-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-data-intf-file-name_1
-    - name: algites-java-gen-data-intf-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
@@ -372,11 +372,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-data-intf-versioned-file_1
+    - NameCompositionId: algites-java-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-data-intf-versioned-file-name_1
-    - name: algites-java-class-file-name_1
+    - NameCompositionId: algites-java-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
@@ -386,11 +386,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-class-file_1
+    - NameCompositionId: algites-java-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-class-file-name_1
-    - name: algites-java-class-versioned-file-name_1
+    - NameCompositionId: algites-java-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
@@ -402,11 +402,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-class-versioned-file_1
+    - NameCompositionId: algites-java-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-class-versioned-file-name_1
-    - name: algites-java-data-class-file-name_1
+    - NameCompositionId: algites-java-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
@@ -416,11 +416,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-data-class-file_1
+    - NameCompositionId: algites-java-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-data-class-file-name_1
-    - name: algites-java-data-class-versioned-file-name_1
+    - NameCompositionId: algites-java-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
@@ -432,11 +432,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-data-class-versioned-file_1
+    - NameCompositionId: algites-java-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-data-class-versioned-file-name_1
-    - name: algites-java-gen-class-file-name_1
+    - NameCompositionId: algites-java-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
@@ -446,11 +446,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-class-file_1
+    - NameCompositionId: algites-java-gen-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-class-file-name_1
-    - name: algites-java-gen-class-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
@@ -462,11 +462,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-class-versioned-file_1
+    - NameCompositionId: algites-java-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-class-versioned-file-name_1
-    - name: algites-java-gen-data-class-file-name_1
+    - NameCompositionId: algites-java-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
@@ -476,11 +476,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-data-class-file_1
+    - NameCompositionId: algites-java-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-data-class-file-name_1
-    - name: algites-java-gen-data-class-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
@@ -492,11 +492,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-data-class-versioned-file_1
+    - NameCompositionId: algites-java-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-data-class-versioned-file-name_1
-    - name: algites-java-enum-file-name_1
+    - NameCompositionId: algites-java-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
@@ -506,11 +506,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-enum-file_1
+    - NameCompositionId: algites-java-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-enum-file-name_1
-    - name: algites-java-enum-versioned-file-name_1
+    - NameCompositionId: algites-java-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
@@ -522,11 +522,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-enum-versioned-file_1
+    - NameCompositionId: algites-java-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-enum-versioned-file-name_1
-    - name: algites-java-gen-enum-file-name_1
+    - NameCompositionId: algites-java-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
@@ -536,11 +536,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-enum-file_1
+    - NameCompositionId: algites-java-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-enum-file-name_1
-    - name: algites-java-gen-enum-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
@@ -552,11 +552,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-enum-versioned-file_1
+    - NameCompositionId: algites-java-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-enum-versioned-file-name_1
-    - name: algites-java-ann-file-name_1
+    - NameCompositionId: algites-java-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
@@ -566,11 +566,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-ann-file_1
+    - NameCompositionId: algites-java-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-ann-file-name_1
-    - name: algites-java-ann-versioned-file-name_1
+    - NameCompositionId: algites-java-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
@@ -582,11 +582,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-ann-versioned-file_1
+    - NameCompositionId: algites-java-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-ann-versioned-file-name_1
-    - name: algites-java-gen-ann-file-name_1
+    - NameCompositionId: algites-java-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
@@ -596,11 +596,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-ann-file_1
+    - NameCompositionId: algites-java-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-ann-file-name_1
-    - name: algites-java-gen-ann-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
@@ -612,11 +612,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-ann-versioned-file_1
+    - NameCompositionId: algites-java-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-ann-versioned-file-name_1
-    - name: algites-java-exc-file-name_1
+    - NameCompositionId: algites-java-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
@@ -626,11 +626,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-exc-file_1
+    - NameCompositionId: algites-java-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-exc-file-name_1
-    - name: algites-java-exc-versioned-file-name_1
+    - NameCompositionId: algites-java-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
@@ -642,11 +642,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-exc-versioned-file_1
+    - NameCompositionId: algites-java-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-exc-versioned-file-name_1
-    - name: algites-java-gen-exc-file-name_1
+    - NameCompositionId: algites-java-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
@@ -656,11 +656,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-exc-file_1
+    - NameCompositionId: algites-java-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-exc-file-name_1
-    - name: algites-java-gen-exc-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
@@ -672,11 +672,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-exc-versioned-file_1
+    - NameCompositionId: algites-java-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-exc-versioned-file-name_1
-    - name: algites-java-rb-file-name_1
+    - NameCompositionId: algites-java-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
@@ -686,11 +686,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-rb-file_1
+    - NameCompositionId: algites-java-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-rb-file-name_1
-    - name: algites-java-rb-versioned-file-name_1
+    - NameCompositionId: algites-java-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
@@ -702,11 +702,11 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-rb-versioned-file_1
+    - NameCompositionId: algites-java-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-rb-versioned-file-name_1
-    - name: algites-java-gen-rb-file-name_1
+    - NameCompositionId: algites-java-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
@@ -716,11 +716,11 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-java-gen-rb-file_1
+    - NameCompositionId: algites-java-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-rb-file-name_1
-    - name: algites-java-gen-rb-versioned-file-name_1
+    - NameCompositionId: algites-java-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
@@ -732,17 +732,17 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-java-gen-rb-versioned-file_1
+    - NameCompositionId: algites-java-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: algites-java-gen-rb-versioned-file-name_1
-    - name: java-source-extension_1
+    - NameCompositionId: java-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: .java
-    - name: java-field-name_1
+    - NameCompositionId: java-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -750,7 +750,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_camel_case_1
-    - name: java-method-name_1
+    - NameCompositionId: java-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -758,7 +758,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_camel_case_1
-    - name: java-getter-method-name_1
+    - NameCompositionId: java-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -770,7 +770,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-setter-method-name_1
+    - NameCompositionId: java-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -782,7 +782,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-parameter-name_1
+    - NameCompositionId: java-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-method-parameter-prefix_1
@@ -792,7 +792,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-local-variable-name_1
+    - NameCompositionId: java-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-local-variable-prefix_1
@@ -802,7 +802,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: package-segment-name_1
+    - NameCompositionId: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -810,7 +810,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: enum-item-name_1
+    - NameCompositionId: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -818,7 +818,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_snake_case_1
-    - name: constant-name_1
+    - NameCompositionId: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -833,959 +833,959 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-java-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-java-gen-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-java-gen-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-java-gen-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1

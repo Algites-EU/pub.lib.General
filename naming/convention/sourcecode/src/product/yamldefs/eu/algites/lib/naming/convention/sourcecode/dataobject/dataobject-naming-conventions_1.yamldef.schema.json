@@ -72,7 +72,7 @@
               },
               "x-algites-defscodegen-key": {
                 "id": "UniqueNamingRoles",
-                "field-name": "kind"
+                "field-name": "StructuralRoleId"
               }
             }
           }
@@ -87,7 +87,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "kind": {
+        "StructuralRoleId": {
           "$ref": "dataobject-schema-metadata-kind_1.yamldef.schema.json"
         },
         "Value": {
@@ -99,7 +99,7 @@
         }
       },
       "required": [
-        "kind",
+        "StructuralRoleId",
         "Value"
       ]
     }

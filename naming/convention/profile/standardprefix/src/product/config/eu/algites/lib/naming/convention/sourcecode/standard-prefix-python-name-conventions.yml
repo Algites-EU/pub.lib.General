@@ -352,7 +352,7 @@ NameFragments:
               Value: airg_
 NameCompositions:
   NameComposition:
-    - name: standard-prefix-python-intf-file-name_1
+    - NameCompositionId: standard-prefix-python-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -364,7 +364,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-intf-file_1
+    - NameCompositionId: standard-prefix-python-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -376,7 +376,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-intf-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -398,7 +398,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-intf-versioned-file_1
+    - NameCompositionId: standard-prefix-python-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -420,7 +420,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-data-intf-file-name_1
+    - NameCompositionId: standard-prefix-python-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -432,7 +432,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-data-intf-file_1
+    - NameCompositionId: standard-prefix-python-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -444,7 +444,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-data-intf-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -466,7 +466,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-data-intf-versioned-file_1
+    - NameCompositionId: standard-prefix-python-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -488,7 +488,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-intf-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -500,7 +500,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-intf-file_1
+    - NameCompositionId: standard-prefix-python-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -512,7 +512,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-intf-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -534,7 +534,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-intf-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -556,7 +556,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-intf-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -568,7 +568,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-data-intf-file_1
+    - NameCompositionId: standard-prefix-python-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -580,7 +580,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-data-intf-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -602,7 +602,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-intf-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -624,7 +624,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-class-file-name_1
+    - NameCompositionId: standard-prefix-python-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -636,7 +636,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-class-file_1
+    - NameCompositionId: standard-prefix-python-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -648,7 +648,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-class-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -670,7 +670,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-class-versioned-file_1
+    - NameCompositionId: standard-prefix-python-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -692,7 +692,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-data-class-file-name_1
+    - NameCompositionId: standard-prefix-python-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -704,7 +704,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-data-class-file_1
+    - NameCompositionId: standard-prefix-python-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -716,7 +716,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-data-class-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -738,7 +738,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-data-class-versioned-file_1
+    - NameCompositionId: standard-prefix-python-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -760,7 +760,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-class-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -772,7 +772,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-class-file_1
+    - NameCompositionId: standard-prefix-python-gen-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -784,7 +784,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-class-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -806,7 +806,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-class-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -828,7 +828,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-class-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -840,7 +840,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-data-class-file_1
+    - NameCompositionId: standard-prefix-python-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -852,7 +852,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-data-class-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -874,7 +874,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-data-class-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -896,7 +896,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-enum-file-name_1
+    - NameCompositionId: standard-prefix-python-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -908,7 +908,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-enum-file_1
+    - NameCompositionId: standard-prefix-python-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -920,7 +920,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-enum-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -942,7 +942,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-enum-versioned-file_1
+    - NameCompositionId: standard-prefix-python-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -964,7 +964,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-enum-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -976,7 +976,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-enum-file_1
+    - NameCompositionId: standard-prefix-python-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -988,7 +988,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-enum-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1010,7 +1010,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-enum-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1032,7 +1032,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-ann-file-name_1
+    - NameCompositionId: standard-prefix-python-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1044,7 +1044,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-ann-file_1
+    - NameCompositionId: standard-prefix-python-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1056,7 +1056,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-ann-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1078,7 +1078,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-ann-versioned-file_1
+    - NameCompositionId: standard-prefix-python-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1100,7 +1100,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-ann-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1112,7 +1112,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-ann-file_1
+    - NameCompositionId: standard-prefix-python-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1124,7 +1124,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-ann-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1146,7 +1146,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-ann-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1168,7 +1168,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-exc-file-name_1
+    - NameCompositionId: standard-prefix-python-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1180,7 +1180,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-exc-file_1
+    - NameCompositionId: standard-prefix-python-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1192,7 +1192,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-exc-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1214,7 +1214,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-exc-versioned-file_1
+    - NameCompositionId: standard-prefix-python-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1236,7 +1236,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-exc-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1248,7 +1248,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-exc-file_1
+    - NameCompositionId: standard-prefix-python-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1260,7 +1260,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-exc-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1282,7 +1282,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-exc-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1304,7 +1304,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-rb-file-name_1
+    - NameCompositionId: standard-prefix-python-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1316,7 +1316,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-rb-file_1
+    - NameCompositionId: standard-prefix-python-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1328,7 +1328,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-rb-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1350,7 +1350,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-rb-versioned-file_1
+    - NameCompositionId: standard-prefix-python-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1372,7 +1372,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-rb-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1384,7 +1384,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: standard-prefix-python-gen-rb-file_1
+    - NameCompositionId: standard-prefix-python-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1396,7 +1396,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: standard-prefix-python-gen-rb-versioned-file-name_1
+    - NameCompositionId: standard-prefix-python-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1418,7 +1418,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-prefix-python-gen-rb-versioned-file_1
+    - NameCompositionId: standard-prefix-python-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1440,13 +1440,13 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: python-source-extension_1
+    - NameCompositionId: python-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: .py
-    - name: python-field-name_1
+    - NameCompositionId: python-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1454,7 +1454,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-method-name_1
+    - NameCompositionId: python-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1462,7 +1462,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-getter-method-name_1
+    - NameCompositionId: python-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1474,7 +1474,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: python-setter-method-name_1
+    - NameCompositionId: python-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1486,7 +1486,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: python-parameter-name_1
+    - NameCompositionId: python-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-method-parameter-prefix_1
@@ -1496,7 +1496,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-local-variable-name_1
+    - NameCompositionId: python-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-local-variable-prefix_1
@@ -1506,7 +1506,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: package-segment-name_1
+    - NameCompositionId: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1514,7 +1514,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: enum-item-name_1
+    - NameCompositionId: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1522,7 +1522,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_snake_case_1
-    - name: constant-name_1
+    - NameCompositionId: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1537,959 +1537,959 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-prefix-python-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-prefix-python-gen-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-prefix-python-gen-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-prefix-python-gen-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1

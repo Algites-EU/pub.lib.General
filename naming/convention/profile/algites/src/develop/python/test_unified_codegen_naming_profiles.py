@@ -34,7 +34,7 @@ def test_output_catalog_has_only_format_neutral_roles(profile, prefix, language)
     for section, key in (('NameFragments', 'NameFragment'),
                          ('NameCompositions', 'NameComposition')):
         entries = doc[section][key]
-        assert all(not FORMAT_SPECIFIC.search(item['name']) for item in entries)
+        assert all(not FORMAT_SPECIFIC.search(item['NameCompositionId' if 'NameCompositionId' in item else 'name']) for item in entries)
     assert all(not FORMAT_SPECIFIC.search(name) for name in catalog.names)
     assert all(f'{prefix}-{language}-{role}' in catalog.names for role in ROLES)
     rendered = [catalog.format(f'{prefix}-{language}-{role}', 'type_name',

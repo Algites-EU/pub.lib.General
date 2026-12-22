@@ -4,7 +4,7 @@ $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/conventi
 StandardConventionsFile: standard-conventions.yml
 NameCompositions:
   NameComposition:
-    - name: schema-name_1
+    - NameCompositionId: schema-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -12,7 +12,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: schema-stem_1
+    - NameCompositionId: schema-stem_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -20,7 +20,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_kebab_case_1
-    - name: schema-stem-versioned_1
+    - NameCompositionId: schema-stem-versioned_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -38,7 +38,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: schema-enum-item_1
+    - NameCompositionId: schema-enum-item_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -46,13 +46,13 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: optionally_qualified_lower_snake_case_1
-    - name: xmldefs-schema-suffix_1
+    - NameCompositionId: xmldefs-schema-suffix_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: .xsd
-    - name: schema-property_1
+    - NameCompositionId: schema-property_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -60,7 +60,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: schema-package_1
+    - NameCompositionId: schema-package_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -68,7 +68,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-schema-path-component_1
+    - NameCompositionId: algites-schema-path-component_1
       Segments:
       - NameFragmentsSegmentValue:
           Kind: variable
@@ -80,7 +80,7 @@ NameCompositions:
           Kind: constant_string
           Content:
             Value: /
-    - name: algites-schema-identity-stem_1
+    - NameCompositionId: algites-schema-identity-stem_1
       Segments:
       - NameFragmentsSegmentValue:
           Kind: variable
@@ -98,7 +98,7 @@ NameCompositions:
             NameConvention:
               Name: schemaVersion
               Convention: positive_integer_1
-    - name: algites-xmldef-schema-identity-composition_1
+    - NameCompositionId: algites-xmldef-schema-identity-composition_1
       Segments:
       - NameFragmentsSegmentValue:
           Kind: constant_string
@@ -130,37 +130,37 @@ SourceStructureNameConventions:
         ContainerStructureType: object
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: schema-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: schema-stem_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: xmldefs-schema-suffix_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: schema-enum-item_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: schema-property_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: schema-package_1
       - name: algites-xmldef-schema-versioned-file-name_1
         ContainerStructureType: object
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: schema-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: schema-stem-versioned_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: xmldefs-schema-suffix_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: schema-enum-item_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: schema-property_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: schema-package_1
       - name: algites-xmldef-schema-versioned-identity_1
         ContainerStructureType: object
         StructureNaming:
           Rule:
-          - kind: schema_identity
+          - StructuralRoleId: schema_identity
             Value: algites-xmldef-schema-identity-composition_1

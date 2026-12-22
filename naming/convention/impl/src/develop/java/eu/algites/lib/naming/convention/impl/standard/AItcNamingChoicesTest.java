@@ -17,7 +17,7 @@ public final class AItcNamingChoicesTest {
     private static final String VERSIONS = """
             NameCompositions:
               NameComposition:
-              - name: prefixed
+              - NameCompositionId: prefixed
                 Segments:
                 - NameFragmentsSegmentValue:
                     Kind: constant_string
@@ -25,12 +25,12 @@ public final class AItcNamingChoicesTest {
                 - NameFragmentsSegmentValue:
                     Kind: variable
                     Content: {NameRegexp: {Name: version, Regexp: '[0-9]+'}}
-              - name: bare
+              - NameCompositionId: bare
                 Segments:
                 - NameFragmentsSegmentValue:
                     Kind: variable
                     Content: {NameRegexp: {Name: version, Regexp: '[0-9]+'}}
-              - name: root
+              - NameCompositionId: root
                 Choice: [{Ref: prefixed}, {Ref: bare}]
             """;
     private static final String TYPE_PROFILE = """
@@ -150,11 +150,11 @@ public final class AItcNamingChoicesTest {
     @Test
     public void testFilenameRecognition() throws Exception {
         String defs = VERSIONS + """
-              - name: txt
+              - NameCompositionId: txt
                 Segments: [{Kind: constant_string, Value: .txt}]
-              - name: xml
+              - NameCompositionId: xml
                 Segments: [{Kind: constant_string, Value: .xml}]
-              - name: suffix
+              - NameCompositionId: suffix
                 Choice: [{Ref: txt}, {Ref: xml}]
             NameConventions:
               profile:
@@ -180,39 +180,39 @@ public final class AItcNamingChoicesTest {
                 "Choice: [null, {Ref: bare}]",
                 "Choice: [{Ref: bare, Extra: true}, {Ref: prefixed}]",
                 "Choice: [{Ref: ' '}, {Ref: bare}]")) {
-            rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS + "  - name: unused\n    " + malformed + "\n"));
+            rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS + "  - NameCompositionId: unused\n    " + malformed + "\n"));
         }
         rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS + """
-                  - name: unused
+                  - NameCompositionId: unused
                     Choice: [{Ref: bare}, {Ref: prefixed}]
                     Segments: [{Kind: constant_string, Value: x}]
                 """));
-        rejects(DUPLICATE_DEFINITION, () -> catalog(VERSIONS + "  - name: unused\n    Choice: [{Ref: bare}, {Ref: bare}]\n"));
-        rejects(UNRESOLVED_COMPOSITION_REFERENCE, () -> catalog(VERSIONS + "  - name: unused\n    Choice: [{Ref: bare}, {Ref: missing}]\n"));
+        rejects(DUPLICATE_DEFINITION, () -> catalog(VERSIONS + "  - NameCompositionId: unused\n    Choice: [{Ref: bare}, {Ref: bare}]\n"));
+        rejects(UNRESOLVED_COMPOSITION_REFERENCE, () -> catalog(VERSIONS + "  - NameCompositionId: unused\n    Choice: [{Ref: bare}, {Ref: missing}]\n"));
         rejects(CYCLIC_COMPOSITION_REFERENCE, () -> catalog(VERSIONS + """
-                  - name: unused
+                  - NameCompositionId: unused
                     Choice: [{Ref: bare}, {Ref: loop}]
-                  - name: loop
+                  - NameCompositionId: loop
                     Segments: [{Ref: unused}]
                 """));
         rejects(UNSUPPORTED_REPEATED_CHOICE, () -> catalog(VERSIONS + """
-                  - name: indirect
+                  - NameCompositionId: indirect
                     Segments: [{Ref: root}]
-                  - name: repeat
+                  - NameCompositionId: repeat
                     Segments:
                     - Ref: indirect
                       MultiValueContent: {MinOccurrences: 0, MaxOccurrences: unbounded}
                 """));
         rejects(DUPLICATE_CAPTURE_NAME, () -> catalog(VERSIONS + """
-                  - name: bad
+                  - NameCompositionId: bad
                     Segments:
                     - {Kind: variable, Name: x, Regexp: a}
                     - {Kind: variable, Name: x, Regexp: b}
-                  - name: unused
+                  - NameCompositionId: unused
                     Choice: [{Ref: bare}, {Ref: bad}]
                 """));
         rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS + """
-                  - name: unused
+                  - NameCompositionId: unused
                     Choice: [{Ref: bare}, {Ref: fragment}]
                 NameFragments:
                   fragment:
@@ -230,7 +230,7 @@ public final class AItcNamingChoicesTest {
                       root:
                         Choice: [{Ref: prefixed}, {Ref: bare}]
                     """ + TYPE_PROFILE);
-            Files.writeString(second, VERSIONS.substring(0, VERSIONS.indexOf("  - name: root")));
+            Files.writeString(second, VERSIONS.substring(0, VERSIONS.indexOf("  - NameCompositionId: root")));
             rejects(UNRESOLVED_COMPOSITION_REFERENCE, () -> AIcNameConventionCatalog.load(first));
             for (List<String> sources : List.of(
                     List.of(first.toString(), second.toString()), List.of(second.toString(), first.toString()))) {
@@ -307,5 +307,66 @@ public final class AItcNamingChoicesTest {
         Assert.assertEquals(locCatalog.convert("abc", "profile", locCatalog, "profile", "target", "type_name", Map.of()), "[abc]");
         Assert.assertEquals(locCatalog.convert("src:FirstName=1;", "profile", locCatalog, "profile", "target", "type_name", Map.of("key", new AIcdMultipleNameComponentValue(List.of("custom_key")))), "[dst:custom_key=1;]");
         rejects(NO_CONVERTIBLE_CHOICE_VARIANT, () -> locCatalog.convert("src:FirstName=1;", "profile", locCatalog, "profile", "target", "type_name", Map.of("key", new AIcdMultipleNameComponentValue(List.of()))));
+    }
+    @Test
+    public void testFirstMatchAndRegisteredConventions() throws Exception {
+        var locCatalog = catalog("""
+                NameCompositions:
+                  a:
+                    Segments: [{Kind: variable, Name: value, Regexp: '[a-z]+'}]
+                  b:
+                    Segments: [{Kind: variable, Name: value, Regexp: '[a-z0-9]+'}]
+                  inner:
+                    ChoiceResolutionKind: first_match
+                    Choice: [{Ref: a}, {Ref: b}]
+                  other:
+                    Segments: [{Kind: constant_string, Value: '!'}]
+                  root:
+                    Choice: [{Ref: inner}, {Ref: other}]
+                NameConventions:
+                  profile:
+                    StructureNaming: {type_name: root}
+                  a:
+                    StructureNaming: {type_name: a}
+                  b:
+                    StructureNaming: {type_name: b}
+                  inner:
+                    StructureNaming: {type_name: inner}
+                """);
+        var locResult = locCatalog.parseWithConventions("profile", "type_name", "abc");
+        Assert.assertEquals(locResult.components(), Map.of("value", new AIcdSingleNameComponentValue("abc")));
+        Assert.assertEquals(locResult.matchedConventionIds(), List.of("profile", "inner", "a"));
+        Assert.assertEquals(locCatalog.parseWithConventions("profile", "type_name", "abc0").matchedConventionIds(),
+                List.of("profile", "inner", "b"));
+        rejects(AMBIGUOUS_CHOICE_FORMAT, () -> locCatalog.format("profile", "type_name", locResult.components(), null));
+        rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS.replace("Choice: [{Ref: prefixed}", "ChoiceResolutionKind: unknown\n    Choice: [{Ref: prefixed}") + TYPE_PROFILE));
+    }
+
+    @Test
+    public void testVersionedSchemaIdentityConventions() throws Exception {
+        var locCatalog = AIcNameConventionCatalog.loadResource("standard-schema-identity-conventions.yml");
+        String locRoot = "standard-schema-identity_1";
+        String locRole = "schema_identity";
+        for (String[] locCase : new String[][] {
+                {"HTTPS://example.org/a/model_1.2", "https", "versioned-underscore", "1.2"},
+                {"http://example.org/model-v2", "http", "versioned-v-suffix", "2"},
+                {"file:///a/model/2.1", "file", "versioned-path", "2.1"},
+                {"git+ssh://server/v2/model", "url", "versioned-v-prefix-path", "2"},
+                {"https://example.org/model/v2", "https", "versioned-v-path", "2"},
+                {"URN:example:model:2.1", "urn", "versioned-path", "2.1"},
+                {"model-2", "plain", "versioned-hyphen", "2"},
+                {"model", "plain", "unversioned", null}}) {
+            var locResult = locCatalog.parseWithConventions(locRoot, locRole, locCase[0]);
+            String locLeaf = "standard-" + locCase[1] + "-" + locCase[2] + "-schema-identity_1";
+            Assert.assertEquals(locResult.components().get("schemaName"), new AIcdSingleNameComponentValue("model"));
+            Assert.assertEquals(locResult.components().get("schemaVersion"),
+                    locCase[3] == null ? null : new AIcdSingleNameComponentValue(locCase[3]));
+            Assert.assertEquals(locResult.matchedConventionIds(), List.of(locRoot,
+                    "standard-" + locCase[1] + "-schema-identity_1", locLeaf));
+            Assert.assertEquals(locCatalog.format(locLeaf, locRole, locResult.components(), null), locCase[0]);
+            Assert.assertEquals(locCatalog.parse(locRoot, locRole, locCase[0]), locResult.components());
+            if (!Set.of("url", "plain").contains(locCase[1]))
+                Assert.assertFalse(locCatalog.matches("standard-url-schema-identity_1", locRole, locCase[0]));
+        }
     }
 }

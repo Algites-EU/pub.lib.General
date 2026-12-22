@@ -16,7 +16,7 @@ public final class AItcNamingCatalogIntegrityTest {
                   - name: example_1
                     StructureNaming:
                       Rule:
-                        - kind: file_name_stem
+                        - StructuralRoleId: file_name_stem
                           Value: example-stem
             """;
 
@@ -38,7 +38,7 @@ public final class AItcNamingCatalogIntegrityTest {
                 () -> load(HEADER + PROFILE + PROFILE));
         Assert.assertTrue(locProfileError.getMessage().contains("ALG-LIB-NAM-ERR-00004"));
         var locRoleError = Assert.expectThrows(IllegalArgumentException.class,
-                () -> load(HEADER + PROFILE + "            - kind: file_name_stem\n              Value: other-stem\n"));
+                () -> load(HEADER + PROFILE + "            - StructuralRoleId: file_name_stem\n              Value: other-stem\n"));
         Assert.assertTrue(locRoleError.getMessage().contains("ALG-LIB-NAM-ERR-00004"));
     }
 

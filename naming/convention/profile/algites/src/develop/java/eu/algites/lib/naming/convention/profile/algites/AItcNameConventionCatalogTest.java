@@ -158,9 +158,9 @@ public final class AItcNameConventionCatalogTest {
                           - name: example-methods_1
                             StructureNaming:
                               Rule:
-                                - kind: standard_getter
+                                - StructuralRoleId: standard_getter
                                   Value: getter
-                                - kind: standard_setter
+                                - StructuralRoleId: standard_setter
                                   Value: setter
                             SchemaMetadataNaming:
                               Rule:
@@ -174,9 +174,9 @@ public final class AItcNameConventionCatalogTest {
                                   Value: ''
                     """);
             AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.load(locCatalogFile);
-            Assert.assertEquals(locCatalog.schemaMetadataField("example-methods_1", "schema_source", "url"), "$id");
-            Assert.assertEquals(locCatalog.schemaMetadataField("example-methods_1", "data_source", "url"), "$schema");
-            Assert.assertEquals(locCatalog.schemaMetadataField("example-methods_1", "data_source", "version"), "");
+            Assert.assertEquals(locCatalog.profileValue("example-methods_1", "SchemaMetadataNaming", "schema_source_schema_url"), "$id");
+            Assert.assertEquals(locCatalog.profileValue("example-methods_1", "SchemaMetadataNaming", "data_source_schema_url"), "$schema");
+            Assert.assertEquals(locCatalog.profileValue("example-methods_1", "SchemaMetadataNaming", "data_source_schema_version"), "");
             Files.writeString(locCatalogFile, """
                     GeneratedDataObjectMethodNameConventions:
                       NameConventions:
@@ -184,7 +184,7 @@ public final class AItcNameConventionCatalogTest {
                           - name: example-methods_1
                             StructureNaming:
                               Rule:
-                                - kind: standard_getter
+                                - StructuralRoleId: standard_getter
                                   Value: getter
                             SchemaMetadataNaming:
                               Rule:
@@ -219,7 +219,7 @@ public final class AItcNameConventionCatalogTest {
         }) {
             Path locFile = Files.createTempFile("algites-invalid-segment", ".yml");
             try {
-                Files.writeString(locFile, "NameCompositions:\n  NameComposition:\n    - name: segment\n"
+                Files.writeString(locFile, "NameCompositions:\n  NameComposition:\n    - NameCompositionId: segment\n"
                         + "      Segments:\n        - " + locBody + "\n");
                 Assert.expectThrows(IllegalArgumentException.class,
                         () -> AIcNameConventionCatalog.load(locFile));
@@ -243,7 +243,7 @@ public final class AItcNameConventionCatalogTest {
             Path locFile = Files.createTempFile("algites-invalid-regexp", ".yml");
             try {
                 Files.writeString(locFile, "NameCompositions:\n  NameComposition:\n"
-                        + "    - name: segment\n      Segments:\n"
+                        + "    - NameCompositionId: segment\n      Segments:\n"
                         + "        - NameFragmentsSegmentValue:\n"
                         + "            Kind: variable\n"
                         + "            Content:\n"
@@ -261,7 +261,7 @@ public final class AItcNameConventionCatalogTest {
         Path locFile = Files.createTempFile("algites-valid-regexp", ".yml");
         try {
             Files.writeString(locFile, "NameCompositions:\n  NameComposition:\n"
-                    + "    - name: segment\n      Segments:\n"
+                    + "    - NameCompositionId: segment\n      Segments:\n"
                     + "        - NameFragmentsSegmentValue:\n"
                     + "            Kind: variable\n"
                     + "            Content:\n"
@@ -270,7 +270,7 @@ public final class AItcNameConventionCatalogTest {
                     + "    NameConvention:\n      - name: profile\n"
                     + "        ContainerStructureType: interface\n"
                     + "        StructureNaming:\n          Rule:\n"
-                    + "            - kind: type_name\n              Value: segment\n");
+                    + "            - StructuralRoleId: type_name\n              Value: segment\n");
             AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.load(locFile);
             Assert.assertEquals(locCatalog.parse("profile", "type_name", "customer")
                     .get("identifier"), new AIcdSingleNameComponentValue("customer"));
@@ -346,7 +346,7 @@ public final class AItcNameConventionCatalogTest {
                       Regexp: '[a-z]+'
                 NameCompositions:
                   NameComposition:
-                    - name: pair
+                    - NameCompositionId: pair
                       Segments:
                         - NameFragmentsSegmentValue:
                             Kind: variable
@@ -371,7 +371,7 @@ public final class AItcNameConventionCatalogTest {
                         ContainerStructureType: interface
                         StructureNaming:
                           Rule:
-                            - kind: type_name
+                            - StructuralRoleId: type_name
                               Value: pair
                 """);
             var locCatalog = AIcNameConventionCatalog.load(locFile);

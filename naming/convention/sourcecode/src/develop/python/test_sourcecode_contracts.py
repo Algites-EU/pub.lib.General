@@ -50,18 +50,18 @@ def test_new_do_sdo_profiles_are_separate_and_enum_typed(kind, suffix):
         'dataobject/dataobject-naming-conventions_1': {
             'DataObjectNameConventions': {'NameConventions': {'NameConvention': [{
                 'name': 'sample', 'StructureNaming': {'Rule': [
-                    {'kind': 'schema_source_schema_url', 'Value': '$id'},
-                    {'kind': 'schema_source_schema_identifier', 'Value': 'x-algites-schema-id'},
-                    {'kind': 'schema_source_schema_version', 'Value': 'x-algites-schema-version'},
-                    {'kind': 'data_source_schema_url', 'Value': '$schema'},
-                    {'kind': 'data_source_schema_identifier', 'Value': ''},
-                    {'kind': 'data_source_schema_version', 'Value': ''}]}}]}}},
+                    {'StructuralRoleId': 'schema_source_schema_url', 'Value': '$id'},
+                    {'StructuralRoleId': 'schema_source_schema_identifier', 'Value': 'x-algites-schema-id'},
+                    {'StructuralRoleId': 'schema_source_schema_version', 'Value': 'x-algites-schema-version'},
+                    {'StructuralRoleId': 'data_source_schema_url', 'Value': '$schema'},
+                    {'StructuralRoleId': 'data_source_schema_identifier', 'Value': ''},
+                    {'StructuralRoleId': 'data_source_schema_version', 'Value': ''}]}}]}}},
         'smartdataobject/smartdataobject-naming-conventions_1': {
             'SmartDataObjectNameConventions': {'NameConventions': {'NameConvention': [{
                 'name': 'sample', 'StructureNaming': {'Rule': [
-                    {'kind': 'standard_getter', 'Value': 'java-getter-method-name_1'},
-                    {'kind': 'standard_setter', 'Value': 'java-setter-method-name_1'},
-                    {'kind': 'raw_getter', 'Value': 'algites-java-sdo-raw-getter_1'}]}}]}}},
+                    {'StructuralRoleId': 'standard_getter', 'Value': 'java-getter-method-name_1'},
+                    {'StructuralRoleId': 'standard_setter', 'Value': 'java-setter-method-name_1'},
+                    {'StructuralRoleId': 'raw_getter', 'Value': 'algites-java-sdo-raw-getter_1'}]}}]}}},
     }
     for name, doc in samples.items():
         url = base + name + f'.{suffix}.schema.json'
@@ -70,11 +70,11 @@ def test_new_do_sdo_profiles_are_separate_and_enum_typed(kind, suffix):
         invalid = json.loads(json.dumps(doc))
         key = next(iter(invalid))
         rules = invalid[key]['NameConventions']['NameConvention'][0]['StructureNaming']['Rule']
-        rules.append({'kind': 'not_a_declared_kind', 'Value': 'bad'})
+        rules.append({'StructuralRoleId': 'not_a_declared_kind', 'Value': 'bad'})
         assert not validator.is_valid(invalid)
         rules.pop()
         other_role = ('standard_getter' if name.startswith('dataobject/') else 'schema_source_schema_url')
-        rules.append({'kind': other_role, 'Value': 'must-not-leak'})
+        rules.append({'StructuralRoleId': other_role, 'Value': 'must-not-leak'})
         assert not validator.is_valid(invalid)
         rules.pop()
         rules.append(dict(rules[0]))  # UniqueStructureKinds must hold.
@@ -82,7 +82,7 @@ def test_new_do_sdo_profiles_are_separate_and_enum_typed(kind, suffix):
         # the XSD identity key is represented explicitly in the schema annotation.
         profile_items = by_id[url]['properties'][key]['properties']['NameConventions']['properties']['NameConvention']['items']
         profile = registry.resolver(url).lookup(profile_items['$ref']).contents
-        assert profile['properties']['StructureNaming']['properties']['Rule']['x-algites-defscodegen-key']['field-name'] == 'kind'
+        assert profile['properties']['StructureNaming']['properties']['Rule']['x-algites-defscodegen-key']['field-name'] == 'StructuralRoleId'
 
 
 

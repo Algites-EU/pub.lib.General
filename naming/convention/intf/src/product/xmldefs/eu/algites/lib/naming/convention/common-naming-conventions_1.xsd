@@ -34,7 +34,7 @@
         </xs:annotation>
         <xs:key name="UniqueNameCompositionNames">
           <xs:selector xpath="NameComposition"/>
-          <xs:field xpath="@name"/>
+          <xs:field xpath="@NameCompositionId"/>
         </xs:key>
       </xs:element>
     </xs:sequence>
@@ -128,9 +128,18 @@
   <xs:group name="Content">
     <xs:choice>
       <xs:element name="Segments" minOccurs="1" maxOccurs="unbounded" type="tns:NameFragmentsSegmentChoice"/>
-      <xs:element name="Choice" minOccurs="2" maxOccurs="unbounded" type="tns:NameCompositionReference"/>
+      <xs:sequence>
+        <xs:element name="ChoiceResolutionKind" type="tns:ChoiceResolutionKind" minOccurs="0"/>
+        <xs:element name="Choice" minOccurs="2" maxOccurs="unbounded" type="tns:NameCompositionReference"/>
+      </xs:sequence>
     </xs:choice>
   </xs:group>
+  <xs:simpleType name="ChoiceResolutionKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="unique_match"/>
+      <xs:enumeration value="first_match"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:complexType name="NameCompositionReference">
     <xs:sequence>
       <xs:element name="Ref">
@@ -144,7 +153,7 @@
   </xs:complexType>
   <xs:complexType name="NameComposition">
     <xs:group ref="tns:Content"/>
-    <xs:attribute name="name" use="required">
+    <xs:attribute name="NameCompositionId" use="required">
       <xs:simpleType>
         <xs:restriction base="xs:string">
           <xs:minLength value="1"/>

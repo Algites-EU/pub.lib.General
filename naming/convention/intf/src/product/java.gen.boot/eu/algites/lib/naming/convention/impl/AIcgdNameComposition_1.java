@@ -17,13 +17,13 @@ public class AIcgdNameComposition_1 extends eu.algites.lib.data.smartdataobject.
     public AIcgdNameComposition_1() { super(); }
     /** Reconstruct an identity-preserving typed SmartDataObject graph. */
     public AIcgdNameComposition_1(java.util.Map<String, eu.algites.lib.data.smartdataobject.AIidVirtualFieldValue> aMapping) { super(aMapping); }
-    @Override public java.lang.String getName() { return (java.lang.String) get_EffectiveField("Name"); }
-    @Override public void setName(java.lang.String aName) { set_RawField("Name", aName); }
-    @Override public java.lang.String _getRaw_Name() { return (java.lang.String) get_RawField("Name"); }
-    @Override public boolean _isPresent_Name() { return isPresent_Field("Name"); }
-    @Override public void _unset_Name() { unset_Field("Name"); }
-    @Override public void _setEmpty_Name() { set_EmptyField("Name"); }
-    @Override public boolean _isEmpty_Name() { return isEmpty_Field("Name"); }
+    @Override public java.lang.String getNameCompositionId() { return (java.lang.String) get_EffectiveField("NameCompositionId"); }
+    @Override public void setNameCompositionId(java.lang.String aNameCompositionId) { set_RawField("NameCompositionId", aNameCompositionId); }
+    @Override public java.lang.String _getRaw_NameCompositionId() { return (java.lang.String) get_RawField("NameCompositionId"); }
+    @Override public boolean _isPresent_NameCompositionId() { return isPresent_Field("NameCompositionId"); }
+    @Override public void _unset_NameCompositionId() { unset_Field("NameCompositionId"); }
+    @Override public void _setEmpty_NameCompositionId() { set_EmptyField("NameCompositionId"); }
+    @Override public boolean _isEmpty_NameCompositionId() { return isEmpty_Field("NameCompositionId"); }
     @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.naming.convention.AIigNameFragmentsSegmentChoice_1> getSegmentsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.naming.convention.AIigNameFragmentsSegmentChoice_1>) get_OrCreateCollectionField("SegmentsList", false); }
     @Override public eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.naming.convention.AIigNameFragmentsSegmentChoice_1> _getRaw_SegmentsList() { return (eu.algites.lib.common.list.AIiBoundedList<eu.algites.lib.naming.convention.AIigNameFragmentsSegmentChoice_1>) get_RawField("SegmentsList"); }
     @Override public boolean _isPresent_SegmentsList() { return isPresent_Field("SegmentsList"); }
@@ -34,10 +34,10 @@ public class AIcgdNameComposition_1 extends eu.algites.lib.data.smartdataobject.
          * @param aOwner non-null mutable SDO owning this proxy
          */
         private ROP(AIcgdNameComposition_1 aOwner) { super(aOwner); }
-        /** Read Name without exposing mutable SDOs or materializing unset fields.
+        /** Read NameCompositionId without exposing mutable SDOs or materializing unset fields.
          * @return read-only view of the schema field
          */
-        @Override @SuppressWarnings("unchecked") public java.lang.String getName() { return (java.lang.String) getReadOnlyEffectiveField("Name"); }
+        @Override @SuppressWarnings("unchecked") public java.lang.String getNameCompositionId() { return (java.lang.String) getReadOnlyEffectiveField("NameCompositionId"); }
         /** Read SegmentsList without exposing mutable SDOs or materializing unset fields.
          * @return read-only view of the schema field
          */

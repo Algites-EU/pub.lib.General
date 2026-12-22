@@ -18,7 +18,7 @@ NameFragments:
               Value: AIig
 NameCompositions:
   NameComposition:
-    - name: example-output-stem_1
+    - NameCompositionId: example-output-stem_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: generated-interface-prefix_1
@@ -75,9 +75,9 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: example-output-stem_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: example-output-stem_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: output-java-suffix_1

@@ -352,7 +352,7 @@ NameFragments:
               Value: airg_
 NameCompositions:
   NameComposition:
-    - name: algites-python-intf-file-name_1
+    - NameCompositionId: algites-python-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
@@ -362,7 +362,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-intf-file_1
+    - NameCompositionId: algites-python-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix-file_1
@@ -372,7 +372,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-intf-versioned-file-name_1
+    - NameCompositionId: algites-python-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix_1
@@ -384,7 +384,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-intf-versioned-file_1
+    - NameCompositionId: algites-python-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-prefix-file_1
@@ -396,7 +396,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-intf-file-name_1
+    - NameCompositionId: algites-python-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
@@ -406,7 +406,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-data-intf-file_1
+    - NameCompositionId: algites-python-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix-file_1
@@ -416,7 +416,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-data-intf-versioned-file-name_1
+    - NameCompositionId: algites-python-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix_1
@@ -428,7 +428,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-intf-versioned-file_1
+    - NameCompositionId: algites-python-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-data-prefix-file_1
@@ -440,7 +440,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-intf-file-name_1
+    - NameCompositionId: algites-python-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
@@ -450,7 +450,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-intf-file_1
+    - NameCompositionId: algites-python-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix-file_1
@@ -460,7 +460,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-intf-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix_1
@@ -472,7 +472,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-intf-versioned-file_1
+    - NameCompositionId: algites-python-gen-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-prefix-file_1
@@ -484,7 +484,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-intf-file-name_1
+    - NameCompositionId: algites-python-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
@@ -494,7 +494,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-data-intf-file_1
+    - NameCompositionId: algites-python-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix-file_1
@@ -504,7 +504,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-data-intf-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix_1
@@ -516,7 +516,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-intf-versioned-file_1
+    - NameCompositionId: algites-python-gen-data-intf-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: intf-generated-data-prefix-file_1
@@ -528,7 +528,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-class-file-name_1
+    - NameCompositionId: algites-python-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
@@ -538,7 +538,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-class-file_1
+    - NameCompositionId: algites-python-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix-file_1
@@ -548,7 +548,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-class-versioned-file-name_1
+    - NameCompositionId: algites-python-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix_1
@@ -560,7 +560,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-class-versioned-file_1
+    - NameCompositionId: algites-python-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-prefix-file_1
@@ -572,7 +572,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-class-file-name_1
+    - NameCompositionId: algites-python-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
@@ -582,7 +582,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-data-class-file_1
+    - NameCompositionId: algites-python-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix-file_1
@@ -592,7 +592,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-data-class-versioned-file-name_1
+    - NameCompositionId: algites-python-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix_1
@@ -604,7 +604,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-data-class-versioned-file_1
+    - NameCompositionId: algites-python-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-data-prefix-file_1
@@ -616,7 +616,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-class-file-name_1
+    - NameCompositionId: algites-python-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
@@ -626,7 +626,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-class-file_1
+    - NameCompositionId: algites-python-gen-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix-file_1
@@ -636,7 +636,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-class-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix_1
@@ -648,7 +648,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-class-versioned-file_1
+    - NameCompositionId: algites-python-gen-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-prefix-file_1
@@ -660,7 +660,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-class-file-name_1
+    - NameCompositionId: algites-python-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
@@ -670,7 +670,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-data-class-file_1
+    - NameCompositionId: algites-python-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix-file_1
@@ -680,7 +680,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-data-class-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix_1
@@ -692,7 +692,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-data-class-versioned-file_1
+    - NameCompositionId: algites-python-gen-data-class-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: class-generated-data-prefix-file_1
@@ -704,7 +704,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-enum-file-name_1
+    - NameCompositionId: algites-python-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
@@ -714,7 +714,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-enum-file_1
+    - NameCompositionId: algites-python-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix-file_1
@@ -724,7 +724,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-enum-versioned-file-name_1
+    - NameCompositionId: algites-python-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix_1
@@ -736,7 +736,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-enum-versioned-file_1
+    - NameCompositionId: algites-python-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-prefix-file_1
@@ -748,7 +748,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-enum-file-name_1
+    - NameCompositionId: algites-python-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
@@ -758,7 +758,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-enum-file_1
+    - NameCompositionId: algites-python-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix-file_1
@@ -768,7 +768,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-enum-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix_1
@@ -780,7 +780,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-enum-versioned-file_1
+    - NameCompositionId: algites-python-gen-enum-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: enum-generated-prefix-file_1
@@ -792,7 +792,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-ann-file-name_1
+    - NameCompositionId: algites-python-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
@@ -802,7 +802,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-ann-file_1
+    - NameCompositionId: algites-python-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix-file_1
@@ -812,7 +812,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-ann-versioned-file-name_1
+    - NameCompositionId: algites-python-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix_1
@@ -824,7 +824,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-ann-versioned-file_1
+    - NameCompositionId: algites-python-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-prefix-file_1
@@ -836,7 +836,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-ann-file-name_1
+    - NameCompositionId: algites-python-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
@@ -846,7 +846,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-ann-file_1
+    - NameCompositionId: algites-python-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix-file_1
@@ -856,7 +856,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-ann-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix_1
@@ -868,7 +868,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-ann-versioned-file_1
+    - NameCompositionId: algites-python-gen-ann-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: ann-generated-prefix-file_1
@@ -880,7 +880,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-exc-file-name_1
+    - NameCompositionId: algites-python-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
@@ -890,7 +890,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-exc-file_1
+    - NameCompositionId: algites-python-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix-file_1
@@ -900,7 +900,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-exc-versioned-file-name_1
+    - NameCompositionId: algites-python-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix_1
@@ -912,7 +912,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-exc-versioned-file_1
+    - NameCompositionId: algites-python-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-prefix-file_1
@@ -924,7 +924,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-exc-file-name_1
+    - NameCompositionId: algites-python-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
@@ -934,7 +934,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-exc-file_1
+    - NameCompositionId: algites-python-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix-file_1
@@ -944,7 +944,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-exc-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix_1
@@ -956,7 +956,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-exc-versioned-file_1
+    - NameCompositionId: algites-python-gen-exc-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: exc-generated-prefix-file_1
@@ -968,7 +968,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-rb-file-name_1
+    - NameCompositionId: algites-python-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
@@ -978,7 +978,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-rb-file_1
+    - NameCompositionId: algites-python-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix-file_1
@@ -988,7 +988,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-rb-versioned-file-name_1
+    - NameCompositionId: algites-python-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix_1
@@ -1000,7 +1000,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-rb-versioned-file_1
+    - NameCompositionId: algites-python-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-prefix-file_1
@@ -1012,7 +1012,7 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-rb-file-name_1
+    - NameCompositionId: algites-python-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
@@ -1022,7 +1022,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: algites-python-gen-rb-file_1
+    - NameCompositionId: algites-python-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix-file_1
@@ -1032,7 +1032,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: algites-python-gen-rb-versioned-file-name_1
+    - NameCompositionId: algites-python-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix_1
@@ -1044,7 +1044,7 @@ NameCompositions:
                 Convention: upper_camel_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: algites-python-gen-rb-versioned-file_1
+    - NameCompositionId: algites-python-gen-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: rb-generated-prefix-file_1
@@ -1056,13 +1056,13 @@ NameCompositions:
                 Convention: lower_snake_case_1
         - NameFragmentsSegmentReference:
             Ref: version-suffix_1
-    - name: python-source-extension_1
+    - NameCompositionId: python-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: .py
-    - name: python-field-name_1
+    - NameCompositionId: python-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1070,7 +1070,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-method-name_1
+    - NameCompositionId: python-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1078,7 +1078,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-getter-method-name_1
+    - NameCompositionId: python-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1090,7 +1090,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: python-setter-method-name_1
+    - NameCompositionId: python-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1102,7 +1102,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: python-parameter-name_1
+    - NameCompositionId: python-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-method-parameter-prefix_1
@@ -1112,7 +1112,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: python-local-variable-name_1
+    - NameCompositionId: python-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: python-local-variable-prefix_1
@@ -1122,7 +1122,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: package-segment-name_1
+    - NameCompositionId: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1130,7 +1130,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: enum-item-name_1
+    - NameCompositionId: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1138,7 +1138,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_snake_case_1
-    - name: constant-name_1
+    - NameCompositionId: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1153,959 +1153,959 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: algites-python-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: algites-python-gen-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: algites-python-gen-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: algites-python-gen-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: python-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: python-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: python-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: python-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: python-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: python-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: python-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1

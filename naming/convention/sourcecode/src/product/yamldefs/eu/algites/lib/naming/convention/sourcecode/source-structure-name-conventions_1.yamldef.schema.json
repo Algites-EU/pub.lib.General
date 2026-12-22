@@ -52,7 +52,7 @@
                           "type": "object",
                           "additionalProperties": false,
                           "properties": {
-                            "kind": {
+                            "StructuralRoleId": {
                               "$ref": "source-structure-kind_1.yamldef.schema.json",
                               "title": "Property Names",
                               "description": "Structural role supported as a key in the naming rules map."
@@ -64,13 +64,13 @@
                             }
                           },
                           "required": [
-                            "kind",
+                            "StructuralRoleId",
                             "Value"
                           ]
                         },
                         "x-algites-defscodegen-key": {
                           "id": "UniqueStructureKinds",
-                          "field-name": "kind"
+                          "field-name": "StructuralRoleId"
                         }
                       }
                     }

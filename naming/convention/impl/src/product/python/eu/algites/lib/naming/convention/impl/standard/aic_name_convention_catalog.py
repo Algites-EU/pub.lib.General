@@ -4,6 +4,7 @@ from eu.algites.lib.naming.convention.ais_naming_diagnostic_ids import AIsNaming
 from eu.algites.lib.naming.convention.ais_naming_diagnostics import error, lookup, missing_resource, io, fatal, AIcNamingException
 
 from eu.algites.lib.naming.convention.aii_name_component_value import AIiNameComponentValue
+from eu.algites.lib.naming.convention.aicd_name_parse_result import AIcdNameParseResult
 from eu.algites.lib.naming.convention.aicd_single_name_component_value import AIcdSingleNameComponentValue
 
 from eu.algites.lib.naming.convention.aicd_multiple_name_component_value import AIcdMultipleNameComponentValue
@@ -61,7 +62,7 @@ def _normalize_naming_document(document: Mapping[str, Any]) -> dict[str, Any]:
     doc = deepcopy(dict(document))
     for plural, singular in _NAMED_CONVENTION_ITEMS.items():
         if plural in doc:
-            doc[plural] = _named_entries(doc[plural], singular, 'name', plural)
+            doc[plural] = _named_entries(doc[plural], singular, 'NameCompositionId' if plural == 'NameCompositions' else 'name', plural)
     for family, value in doc.items():
         if family == 'NameConventions' and isinstance(value, Mapping):
             profiles = value
@@ -75,7 +76,7 @@ def _normalize_naming_document(document: Mapping[str, Any]) -> dict[str, Any]:
                 raise error(D.INVALID_PROFILE_DEFINITION, location=family, profileId=name, reason='expected mapping')
             for collection in ('StructureNaming', 'SchemaMetadataNaming'):
                 if collection in profile:
-                    rules = _named_entries(profile[collection], 'Rule', 'kind', f'{family}/{name}/{collection}')
+                    rules = _named_entries(profile[collection], 'Rule', 'StructuralRoleId' if collection == 'StructureNaming' else 'kind', f'{family}/{name}/{collection}')
                     profile[collection] = {
                         kind: (rule if isinstance(rule, str) else
                                rule['Value'] if isinstance(rule, Mapping) and set(rule) == {'Value'}
@@ -90,13 +91,25 @@ def _invalid_rule(family: str, name: str, collection: str, kind: str):
 
 
 @dataclass(frozen=True)
+class _ChoiceDecision:
+    composition: str
+    reference: str
+    first_match: bool
+
+    def __repr__(self):
+        return f'{self.composition} -> {self.reference}'
+
+
+@dataclass(frozen=True)
 class _Branch:
     """One linear composition and its ordered choice decisions."""
     segments: tuple[dict, ...]
-    decisions: tuple[str, ...] = ()
+    decisions: tuple[_ChoiceDecision, ...] = ()
+    compositions: tuple[str, ...] = ()
 
     def then(self, other: _Branch) -> _Branch:
-        return _Branch(self.segments + other.segments, self.decisions + other.decisions)
+        return _Branch(self.segments + other.segments, self.decisions + other.decisions,
+                       self.compositions + other.compositions)
 
 
 @dataclass(frozen=True)
@@ -127,6 +140,20 @@ class _ChoicePattern:
 def _select_branch(alternatives, composition: str, value: str):
     matches = [(item, match) for item in alternatives
                if (match := item.pattern.fullmatch(value)) is not None]
+    depth = 0
+    while len(matches) > 1:
+        decisions = matches[0][0].branch.decisions
+        if depth >= len(decisions):
+            break
+        first = decisions[depth]
+        if any(len(item.branch.decisions) <= depth or
+               item.branch.decisions[depth].composition != first.composition for item, _ in matches):
+            break
+        if any(item.branch.decisions[depth] != first for item, _ in matches):
+            if not first.first_match:
+                break
+            matches = [(item, match) for item, match in matches if item.branch.decisions[depth] == first]
+        depth += 1
     if len(matches) > 1:
         raise error(D.AMBIGUOUS_CHOICE_PARSE, compositionId=composition,
                     inputName=value, matchingAlternatives=[item.branch.decisions for item, _ in matches])
@@ -161,10 +188,11 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                 location = f'{section}/{name}'
                 if 'Choice' in definition:
                     choices = definition['Choice']
-                    if (section != 'NameCompositions' or set(definition) != {'Choice'}
+                    if (section != 'NameCompositions' or set(definition) - {'Choice', 'ChoiceResolutionKind'}
+                            or definition.get('ChoiceResolutionKind', 'unique_match') not in ('unique_match', 'first_match')
                             or not isinstance(choices, list) or len(choices) < 2):
                         raise error(D.INVALID_CHOICE_DEFINITION, compositionId=name, location=location,
-                                    reason='expected Choice with at least two references, without Segments or Content')
+                                    reason='expected Choice with at least two references and optional valid ChoiceResolutionKind, without Segments or Content')
                     seen = set()
                     for index, choice in enumerate(choices):
                         where = f'{location}/Choice[{index}]'
@@ -334,17 +362,9 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         mapping = definition.get(section, {}) if section else definition
         return mapping.get(key, '') if isinstance(mapping, Mapping) else ''
 
-    def composition_reference(self, profile: str, role: str) -> str:
-        """Resolve a structure role without interpreting what that role represents."""
-        return self.profile_value(profile, 'StructureNaming', role)
-
-    def schema_metadata_fields(self, profile: str) -> dict[str, str]:
-        """Deprecated compatibility for existing generators; use profile_value instead."""
-        definition = self.profile(profile)
-        mapping = definition.get('SchemaMetadataNaming', definition)
-        return {f'{side}_schema_{suffix}': mapping.get(f'{side}_schema_{suffix}', '')
-                for side in ('schema_source', 'data_source')
-                for suffix in ('url', 'identifier', 'version')}
+    def composition_reference(self, profile: str, structural_role: str) -> str:
+        """Resolve a structural role without interpreting what that role represents."""
+        return self.profile_value(profile, 'StructureNaming', structural_role)
 
     @classmethod
     def _load_document(cls, filename: str, read_text: Callable[[str], str], *, catalog_source: str | None = None,
@@ -518,16 +538,16 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         """Return the selected generated-method naming profile, if any."""
         return self._generated_method_profile
 
-    def generated_method_reference(self, role: str) -> str | None:
+    def generated_method_reference(self, structural_role: str) -> str | None:
         """Return the selected composition ID, or None for a disabled optional raw method.
 
-        An omitted/empty raw role explicitly suppresses both its abstract declaration
+        An omitted/empty raw structural role explicitly suppresses both its abstract declaration
         and its concrete implementation.  Callers must not synthesize default names.
         """
         if self._generated_method_profile is None:
             return None
         return (self._generated_methods[self._generated_method_profile]
-                .get('StructureNaming', {}).get(role) or None)
+                .get('StructureNaming', {}).get(structural_role) or None)
 
     def _branches(self, name: str) -> tuple[_Branch, ...]:
         if name not in self._expanded:
@@ -562,9 +582,10 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                     raise error(D.UNRESOLVED_COMPOSITION_REFERENCE, reference=ref,
                                 referenceChain=' -> '.join(path + (ref,)), catalogSource=self._catalog_source)
                 for branch in self._expand(ref, path):
-                    branches.append(_Branch(branch.segments, (f'{name} -> {ref}',) + branch.decisions))
+                    branches.append(_Branch(branch.segments, (_ChoiceDecision(name, ref, value.get('ChoiceResolutionKind') == 'first_match'),) + branch.decisions,
+                                            (name,) + branch.compositions))
             return tuple(branches)
-        results = (_Branch(()),)
+        results = (_Branch((), compositions=(name,)),)
         for segment in value['Segments']:
             self._validate_segment(segment, f'composition {name}')
             if 'Ref' in segment:
@@ -583,7 +604,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                 occurrence = self._compile(body, name)
                 if occurrence.fullmatch('') is not None:
                     raise error(D.EMPTY_REPETITION_MATCH, location=name, expression=occurrence.pattern)
-                bodies = (_Branch(({'Repeat': body, 'MultiValueContent': dict(bounds)},)),)
+                bodies = (_Branch(({'Repeat': body, 'MultiValueContent': dict(bounds)},), compositions=bodies[0].compositions),)
             # Do not deduplicate even identical segment lists: the paths are distinct.
             results = tuple(prefix.then(body) for prefix in results for body in bodies)
         return results
@@ -654,20 +675,14 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         result._generated_method_profile = profile
         return result
 
-    def _structure_branches(self, profile_name: str, structure: str) -> tuple[_Branch, ...]:
-        if self._generated_method_profile:
-            # Transitional mapping kept only for code generators not migrated yet.
-            aliases = {'getter_method_name': 'standard_getter',
-                       'setter_method_name': 'standard_setter'}
-            if structure in aliases:
-                profile_name, structure = self._generated_method_profile, aliases[structure]
-        reference = self.profile(profile_name).get('StructureNaming', {}).get(structure)
+    def _structure_branches(self, profile_name: str, structural_role: str) -> tuple[_Branch, ...]:
+        reference = self.profile(profile_name).get('StructureNaming', {}).get(structural_role)
         if not isinstance(reference, str) or not reference:
-            raise lookup(D.UNCONFIGURED_NAMING_ROLE, profileId=profile_name, role=structure)
+            raise lookup(D.UNCONFIGURED_NAMING_ROLE, profileId=profile_name, role=structural_role)
         return self._branches(reference)
 
-    def segments(self, profile_name: str, structure: str) -> tuple[dict, ...]:
-        return self._linear(self._structure_branches(profile_name, structure), f"{profile_name}/{structure}")
+    def segments(self, profile_name: str, structural_role: str) -> tuple[dict, ...]:
+        return self._linear(self._structure_branches(profile_name, structural_role), f"{profile_name}/{structural_role}")
 
     def _segment_pattern(self, segment: dict) -> str:
         kind = segment['Kind']
@@ -787,9 +802,9 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         return tuple(_CompiledBranch(branch, self._compile(branch.segments, composition))
                      for branch in branches)
 
-    def _structure_patterns(self, profile_name: str, structure: str) -> tuple[_CompiledBranch, ...]:
-        return self._compile_branches(self._structure_branches(profile_name, structure),
-                                      f'{profile_name}/{structure}')
+    def _structure_patterns(self, profile_name: str, structural_role: str) -> tuple[_CompiledBranch, ...]:
+        return self._compile_branches(self._structure_branches(profile_name, structural_role),
+                                      f'{profile_name}/{structural_role}')
 
     @staticmethod
     def _pattern_view(alternatives, composition: str) -> re.Pattern | _ChoicePattern:
@@ -797,10 +812,10 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
             return alternatives[0].pattern
         return _ChoicePattern(alternatives, composition)
 
-    def pattern(self, profile_name: str, structure: str) -> re.Pattern | _ChoicePattern:
+    def pattern(self, profile_name: str, structural_role: str) -> re.Pattern | _ChoicePattern:
         """Return a full-match view; a choice has independently compiled alternatives."""
-        return self._pattern_view(self._structure_patterns(profile_name, structure),
-                                  f'{profile_name}/{structure}')
+        return self._pattern_view(self._structure_patterns(profile_name, structural_role),
+                                  f'{profile_name}/{structural_role}')
 
     def filename_pattern(self, profile_name: str) -> re.Pattern | _ChoicePattern:
         if profile_name not in self._patterns:
@@ -813,18 +828,26 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
             self._patterns[profile_name] = self._compile_branches(branches, profile_name)
         return self._pattern_view(self._patterns[profile_name], profile_name)
 
-    def parse(self, profile_name: str, structure: str, value: str) -> dict[str, AIiNameComponentValue]:
-        composition = f'{profile_name}/{structure}'
-        alternatives = self._structure_patterns(profile_name, structure)
+    def parse(self, profile_name: str, structural_role: str, value: str) -> dict[str, AIiNameComponentValue]:
+        return dict(self.parse_with_conventions(profile_name, structural_role, value).components)
+
+    def parse_with_conventions(self, profile_name: str, structural_role: str, value: str) -> AIcdNameParseResult:
+        composition = f'{profile_name}/{structural_role}'
+        alternatives = self._structure_patterns(profile_name, structural_role)
         selected = _select_branch(alternatives, composition, value)
         if selected is None:
-            raise error(D.NAME_DOES_NOT_MATCH, profileId=profile_name, structureRole=structure,
+            raise error(D.NAME_DOES_NOT_MATCH, profileId=profile_name, structureRole=structural_role,
                         inputName=value, expression=self._pattern_view(alternatives, composition).pattern)
         item, match = selected
-        return self._capture(item.branch.segments, match, composition)
+        components = self._capture(item.branch.segments, match, composition)
+        ids = dict.fromkeys((profile_name,))
+        for reference in item.branch.compositions:
+            ids.update(dict.fromkeys(sorted(name for name, profile in self._conventions.items()
+                                           if profile.get('StructureNaming', {}).get(structural_role) == reference)))
+        return AIcdNameParseResult(components, tuple(ids))
 
-    def matches(self, profile_name: str, structure: str, value: str) -> bool:
-        return self.pattern(profile_name, structure).fullmatch(value) is not None
+    def matches(self, profile_name: str, structural_role: str, value: str) -> bool:
+        return self.pattern(profile_name, structural_role).fullmatch(value) is not None
 
     def recognize_filename(self, filename: str, allowed: set[str] | None = None) -> AIcdNameMatch | None:
         found = []
@@ -854,37 +877,37 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                 deleted.append(path)
         return tuple(deleted)
 
-    def variable_convention(self, profile_name: str, structure: str, name: str) -> str | None:
+    def variable_convention(self, profile_name: str, structural_role: str, name: str) -> str | None:
         conventions = set()
-        for branch in self._structure_branches(profile_name, structure):
+        for branch in self._structure_branches(profile_name, structural_role):
             convention = next((segment.get('Convention') for segment in self._flat(branch.segments)
                                if segment.get('Kind') == 'variable' and segment.get('Name') == name), None)
             conventions.add(convention)
         if len(conventions) > 1:
-            raise error(D.CHOICE_REQUIRES_BRANCH_SELECTION, compositionId=f'{profile_name}/{structure}',
+            raise error(D.CHOICE_REQUIRES_BRANCH_SELECTION, compositionId=f'{profile_name}/{structural_role}',
                         operation=f'variable convention for {name}')
         return next(iter(conventions))
 
-    def identifier_convention(self, profile_name: str, structure: str) -> str | None:
-        return self.variable_convention(profile_name, structure, 'identifier')
+    def identifier_convention(self, profile_name: str, structural_role: str) -> str | None:
+        return self.variable_convention(profile_name, structural_role, 'identifier')
 
-    def format(self, profile_name: str, structure: str, variables: Mapping[str, AIiNameComponentValue],
+    def format(self, profile_name: str, structural_role: str, variables: Mapping[str, AIiNameComponentValue],
                source_convention: str | None = None) -> str:
         # Legacy caller adapter: the caller's semantic identifier, not a segment kind.
         origins = {'identifier': source_convention} if source_convention else {}
-        return self.format_with_conventions(profile_name, structure, variables, origins)
+        return self.format_with_conventions(profile_name, structural_role, variables, origins)
 
-    def format_with_conventions(self, profile_name: str, structure: str,
+    def format_with_conventions(self, profile_name: str, structural_role: str,
                                 variables: Mapping[str, AIiNameComponentValue],
                                 source_conventions: Mapping[str, str]) -> str:
-        branches = self._structure_branches(profile_name, structure)
+        branches = self._structure_branches(profile_name, structural_role)
         if len(branches) == 1:
-            return self._format_segments(branches[0].segments, variables, source_conventions, profile_name, structure)
+            return self._format_segments(branches[0].segments, variables, source_conventions, profile_name, structural_role)
         successes, failures = [], []
-        composition = f'{profile_name}/{structure}'
+        composition = f'{profile_name}/{structural_role}'
         for branch in branches:
             try:
-                result = self._format_segments(branch.segments, variables, source_conventions, profile_name, structure)
+                result = self._format_segments(branch.segments, variables, source_conventions, profile_name, structural_role)
             except AIcNamingException as exc:
                 if exc.diagnostic.definitionId not in {
                     D.MISSING_NAMING_VARIABLE, D.INVALID_COMPONENT_VALUE_KIND,
@@ -903,7 +926,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
             raise error(D.AMBIGUOUS_CHOICE_FORMAT, compositionId=composition, matchingAlternatives=[x[1] for x in best])
         return best[0][2]
 
-    def _format_segments(self, segments, variables, source_conventions, profile_name, structure):
+    def _format_segments(self, segments, variables, source_conventions, profile_name, structural_role):
         parts = []
         for segment in segments:
             if 'Repeat' in segment:
@@ -917,7 +940,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                         raise error(D.INVALID_COMPONENT_VALUE_KIND, variableName=name, expectedKind='multiple', actualKind='single')
                     collections[name] = value.values
                 lengths = {name: len(items) for name, items in collections.items()}
-                composition = f'{profile_name}/{structure}'
+                composition = f'{profile_name}/{structural_role}'
                 if len(set(lengths.values())) != 1:
                     raise error(D.INCONSISTENT_PARALLEL_COLLECTION_LENGTHS, compositionId=composition, variableLengths=lengths)
                 count = next(iter(lengths.values()))
@@ -925,7 +948,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                 if count < lo or (hi != 'unbounded' and count > hi):
                     raise error(D.REPETITION_CARDINALITY_VIOLATION, compositionId=composition, actualOccurrences=count, minOccurrences=lo, maxOccurrences=hi)
                 for i in range(count):
-                    parts.append(self._format_segments(segment['Repeat'], {name: AIcdSingleNameComponentValue(items[i]) for name, items in collections.items()}, source_conventions, profile_name, structure))
+                    parts.append(self._format_segments(segment['Repeat'], {name: AIcdSingleNameComponentValue(items[i]) for name, items in collections.items()}, source_conventions, profile_name, structural_role))
                 continue
             if segment['Kind'] == 'constant_string':
                 parts.append(segment['Value'])
@@ -936,7 +959,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
             if origin and 'Convention' in segment:
                 value = self.convert_variable_by_declared_style(value, origin, segment['Convention'])
             if not self._capture_valid(segment, value):
-                raise error(D.INVALID_NAMING_VARIABLE_VALUE, profileId=profile_name, structureRole=structure, variableName=name, actualValue=value, expression=self._segment_pattern(segment))
+                raise error(D.INVALID_NAMING_VARIABLE_VALUE, profileId=profile_name, structureRole=structural_role, variableName=name, actualValue=value, expression=self._segment_pattern(segment))
             parts.append(value)
         return ''.join(parts)
 
@@ -1011,21 +1034,21 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         return AIcNameConventionCatalog._convert_style(value, legacy[source], legacy[target])
 
     def convert(self, a_value: str, a_source_profile: str, a_target_catalog: AIcNameConventionCatalog,
-                a_target_profile: str, a_structure: str, a_source_structure: str | None = None,
+                a_target_profile: str, a_structural_role: str, a_source_structural_role: str | None = None,
                 a_target_convention_component_values: Mapping[str, AIiNameComponentValue] | None = None) -> str:
-        loc_source_structure = a_source_structure or a_structure
-        loc_composition = f'{a_source_profile}/{loc_source_structure}'
-        loc_alternatives = self._structure_patterns(a_source_profile, loc_source_structure)
+        loc_source_structural_role = a_source_structural_role or a_structural_role
+        loc_composition = f'{a_source_profile}/{loc_source_structural_role}'
+        loc_alternatives = self._structure_patterns(a_source_profile, loc_source_structural_role)
         loc_selected = _select_branch(loc_alternatives, loc_composition, a_value)
         if loc_selected is None:
-            raise error(D.NAME_DOES_NOT_MATCH, profileId=a_source_profile, structureRole=loc_source_structure,
+            raise error(D.NAME_DOES_NOT_MATCH, profileId=a_source_profile, structureRole=loc_source_structural_role,
                         inputName=a_value, expression=self._pattern_view(loc_alternatives, loc_composition).pattern)
         loc_item, loc_match = loc_selected
         loc_values = self._capture(loc_item.branch.segments, loc_match, loc_composition)
         loc_origins = {s['Name']: s['Convention'] for s in self._flat(loc_item.branch.segments)
                        if s['Kind'] == 'variable' and 'Convention' in s}
         loc_explicit = dict(a_target_convention_component_values or {})
-        loc_branches = a_target_catalog._structure_branches(a_target_profile, a_structure)
+        loc_branches = a_target_catalog._structure_branches(a_target_profile, a_structural_role)
         loc_successes, loc_failures = [], []
         for loc_branch in loc_branches:
             try:
@@ -1048,7 +1071,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                     else:
                         loc_candidate[loc_name] = AIcdSingleNameComponentValue(self._convert_style(
                             AIiNameComponentValue.require_single_value(loc_values, loc_name), loc_origin_style, loc_target_style))
-                loc_result = a_target_catalog._format_segments(loc_branch.segments, loc_candidate, {}, a_target_profile, a_structure)
+                loc_result = a_target_catalog._format_segments(loc_branch.segments, loc_candidate, {}, a_target_profile, a_structural_role)
             except AIcNamingException as loc_exc:
                 if len(loc_branches) == 1 or loc_exc.diagnostic.definitionId not in {
                     D.MISSING_NAMING_VARIABLE, D.INVALID_COMPONENT_VALUE_KIND,
@@ -1060,7 +1083,7 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
                 continue
             loc_names = {s['Name'] for s in self._flat(loc_branch.segments) if s['Kind'] == 'variable'}
             loc_successes.append((len(loc_names & loc_candidate.keys()), loc_branch.decisions, loc_result))
-        loc_target_composition = f'{a_target_profile}/{a_structure}'
+        loc_target_composition = f'{a_target_profile}/{a_structural_role}'
         if not loc_successes:
             raise error(D.NO_CONVERTIBLE_CHOICE_VARIANT, sourceCompositionId=loc_composition, targetCompositionId=loc_target_composition, inputName=a_value, alternativeFailures=loc_failures)
         loc_best = [x for x in loc_successes if x[0] == max(y[0] for y in loc_successes)]

@@ -72,19 +72,19 @@
               },
               "x-algites-defscodegen-key": {
                 "id": "UniqueNamingRoles",
-                "field-name": "kind"
+                "field-name": "StructuralRoleId"
               },
               "allOf": [
                 {
                   "contains": {
                     "type": "object",
                     "properties": {
-                      "kind": {
+                      "StructuralRoleId": {
                         "const": "standard_getter"
                       }
                     },
                     "required": [
-                      "kind"
+                      "StructuralRoleId"
                     ]
                   }
                 },
@@ -92,12 +92,12 @@
                   "contains": {
                     "type": "object",
                     "properties": {
-                      "kind": {
+                      "StructuralRoleId": {
                         "const": "standard_setter"
                       }
                     },
                     "required": [
-                      "kind"
+                      "StructuralRoleId"
                     ]
                   }
                 }
@@ -115,7 +115,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "kind": {
+        "StructuralRoleId": {
           "$ref": "smartdataobject-method-kind_1.yamldef.schema.json"
         },
         "Value": {
@@ -123,19 +123,19 @@
         }
       },
       "required": [
-        "kind",
+        "StructuralRoleId",
         "Value"
       ],
       "allOf": [
         {
           "if": {
             "properties": {
-              "kind": {
+              "StructuralRoleId": {
                 "const": "standard_getter"
               }
             },
             "required": [
-              "kind"
+              "StructuralRoleId"
             ]
           },
           "then": {
@@ -151,12 +151,12 @@
         {
           "if": {
             "properties": {
-              "kind": {
+              "StructuralRoleId": {
                 "const": "standard_setter"
               }
             },
             "required": [
-              "kind"
+              "StructuralRoleId"
             ]
           },
           "then": {

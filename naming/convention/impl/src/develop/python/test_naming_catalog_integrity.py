@@ -22,13 +22,13 @@ def _catalog(*profiles):
 
 
 def test_named_rules_are_resolved_without_bootstrap_helpers():
-    engine = AIcNameConventionCatalog(_catalog(_profile({'kind': 'file_name_stem', 'Value': 'example-stem'})))
+    engine = AIcNameConventionCatalog(_catalog(_profile({'StructuralRoleId': 'file_name_stem', 'Value': 'example-stem'})))
     assert engine.composition_reference('example_1', 'file_name_stem') == 'example-stem'
 
 
 def test_duplicate_profile_and_structure_role_are_rejected():
-    rule = {'kind': 'file_name_stem', 'Value': 'example-stem'}
+    rule = {'StructuralRoleId': 'file_name_stem', 'Value': 'example-stem'}
     with pytest.raises(ValueError, match='ALG-LIB-NAM-ERR-00004'):
         AIcNameConventionCatalog(_catalog(_profile(rule), _profile(rule)))
     with pytest.raises(ValueError, match='ALG-LIB-NAM-ERR-00004'):
-        AIcNameConventionCatalog(_catalog(_profile(rule, {'kind': 'file_name_stem', 'Value': 'other-stem'})))
+        AIcNameConventionCatalog(_catalog(_profile(rule, {'StructuralRoleId': 'file_name_stem', 'Value': 'other-stem'})))

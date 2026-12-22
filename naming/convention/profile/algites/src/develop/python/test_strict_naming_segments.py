@@ -103,8 +103,9 @@ def test_xml_xsd_enforces_exclusive_structure():
 
     def valid_segment(name: str, contents: str) -> bool:
         entry = 'NameFragment' if name == 'NameFragments' else 'NameComposition'
+        key = 'name' if entry == 'NameFragment' else 'NameCompositionId'
         value = (f'<Document xmlns="https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/naming/convention/common-naming-conventions_1.xsd">'
-                 f'<{name} xmlns=""><{entry} name="sample"><Segments>'
+                 f'<{name} xmlns=""><{entry} {key}="sample"><Segments>'
                  f'{contents}</Segments></{entry}></{name}></Document>')
         return validator.validate(etree.fromstring(value.encode()))
 

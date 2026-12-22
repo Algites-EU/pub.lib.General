@@ -24,7 +24,7 @@ NameFragments:
                 Convention: lower_snake_case_1
 NameCompositions:
   NameComposition:
-    - name: example-input-stem_1
+    - NameCompositionId: example-input-stem_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: schema-identifier_1
@@ -65,9 +65,9 @@ SourceStructureNameConventions:
         ContainerStructureType: object
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: example-input-stem_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: example-input-stem_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: input-schema-suffix_1

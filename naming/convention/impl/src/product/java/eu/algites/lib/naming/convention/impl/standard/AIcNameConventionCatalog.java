@@ -1,6 +1,7 @@
 package eu.algites.lib.naming.convention.impl.standard;
 
 import eu.algites.lib.naming.convention.AIiNameComponentValue;
+import eu.algites.lib.naming.convention.AIcdNameParseResult;
 import eu.algites.lib.naming.convention.AIcNamingException;
 import static eu.algites.lib.naming.convention.AIsNamingDiagnosticIds.*;
 import static eu.algites.lib.naming.convention.AIsNamingDiagnostics.*;
@@ -42,7 +43,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     private final Map<String, JsonNode> profiles = new LinkedHashMap<>();
     private final Map<String, JsonNode> variableConventions = new LinkedHashMap<>();
 
-    private final Map<String, String> roleBindings;
+    private final Map<String, String> applicationRoleBindings;
     private final String generatedMethodProfile;
 
     /**
@@ -65,7 +66,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         Map<String, String> locCollections = Map.of(
                 "VariableConventions", "VariableConvention",
                 "NameFragments", "NameFragment", "NameCompositions", "NameComposition");
-        locCollections.forEach((section, entry) -> normalizeCollection(locDoc, section, entry, "name"));
+        locCollections.forEach((section, entry) -> normalizeCollection(locDoc, section, entry, section.equals("NameCompositions") ? "NameCompositionId" : "name"));
         locDoc.fields().forEachRemaining(family -> {
             if (family.getKey().equals("NameConventions")) return;
             if (!(family.getValue() instanceof com.fasterxml.jackson.databind.node.ObjectNode locFamily)) return;
@@ -75,7 +76,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             locProfiles.fields().forEachRemaining(profile -> {
                 if (!(profile.getValue() instanceof com.fasterxml.jackson.databind.node.ObjectNode locProfile))
                     return;
-                normalizeCollection(locProfile, "StructureNaming", "Rule", "kind");
+                normalizeCollection(locProfile, "StructureNaming", "Rule", "StructuralRoleId");
                 normalizeCollection(locProfile, "SchemaMetadataNaming", "Rule", "kind");
                 for (String section : List.of("StructureNaming", "SchemaMetadataNaming")) {
                     JsonNode locRoles = locProfile.get(section);
@@ -426,10 +427,12 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 String location = locSection + "/" + locEntry.getKey();
                 if (definition.has("Choice")) {
                     JsonNode choices = definition.path("Choice");
-                    if (!locSection.equals("NameCompositions") || definition.size() != 1
+                    if (!locSection.equals("NameCompositions") || definition.size() != (definition.has("ChoiceResolutionKind") ? 2 : 1)
+                            || (definition.has("ChoiceResolutionKind") &&
+                                !Set.of("unique_match", "first_match").contains(definition.path("ChoiceResolutionKind").asText()))
                             || !choices.isArray() || choices.size() < 2)
                         throw error(INVALID_CHOICE_DEFINITION, "compositionId", locEntry.getKey(), "location", location,
-                                "reason", "expected Choice with at least two references, without Segments or Content");
+                                "reason", "expected Choice with at least two references and optional valid ChoiceResolutionKind, without Segments or Content");
                     Set<String> seen = new java.util.HashSet<>();
                     int index = 0;
                     for (JsonNode choice : choices) {
@@ -458,7 +461,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
 
     private AIcNameConventionCatalog(JsonNode aDocument, JsonNode aStandard, String aCatalogSource, boolean aResolve) {
         catalogSource = aCatalogSource;
-        roleBindings = Map.of();
+        applicationRoleBindings = Map.of();
         generatedMethodProfile = null;
         aDocument = normalizedDocument(aDocument);
         aStandard = normalizedDocument(aStandard);
@@ -515,7 +518,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         });
     }
 
-    private AIcNameConventionCatalog(AIcNameConventionCatalog aSource, Map<String, String> aRoles) {
+    private AIcNameConventionCatalog(AIcNameConventionCatalog aSource, Map<String, String> aApplicationRoles) {
         document = aSource.document;
         catalogSource = aSource.catalogSource;
         profileFamilies.putAll(aSource.profileFamilies);
@@ -523,11 +526,11 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         generatedMethodProfiles.putAll(aSource.generatedMethodProfiles);
         profiles.putAll(aSource.profiles);
         variableConventions.putAll(aSource.variableConventions);
-        roleBindings = Map.copyOf(aRoles);
+        applicationRoleBindings = Map.copyOf(aApplicationRoles);
         generatedMethodProfile = aSource.generatedMethodProfile;
-        for (String locName : roleBindings.values()) {
+        for (String locName : applicationRoleBindings.values()) {
             if (!filePatterns.containsKey(locName))
-                throw error(INVALID_ROLE_PROFILE_BINDING, "role", roleBindings.entrySet().stream().filter(e -> e.getValue().equals(locName)).map(Map.Entry::getKey).findFirst().orElse("<unknown>"), "profileId", locName, "expectedProfileKind", "filename profile");
+                throw error(INVALID_ROLE_PROFILE_BINDING, "role", applicationRoleBindings.entrySet().stream().filter(e -> e.getValue().equals(locName)).map(Map.Entry::getKey).findFirst().orElse("<unknown>"), "profileId", locName, "expectedProfileKind", "filename profile");
         }
     }
 
@@ -539,7 +542,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         generatedMethodProfiles.putAll(aSource.generatedMethodProfiles);
         profiles.putAll(aSource.profiles);
         variableConventions.putAll(aSource.variableConventions);
-        roleBindings = aSource.roleBindings;
+        applicationRoleBindings = aSource.applicationRoleBindings;
         if (!generatedMethodProfiles.containsKey(aMethodProfile))
             throw error(UNKNOWN_NAMING_PROFILE, "profileId", aMethodProfile, "profileFamily", "generated method");
         generatedMethodProfile = aMethodProfile;
@@ -611,7 +614,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                     throw error(MISSING_SOURCE_SCHEMA_METADATA_MAPPING, "profileId", aCommonId, "dataRole", "data_source_schema_" + locSuffix, "requiredSourceRole", "schema_source_schema_" + locSuffix);
             }
         }
-        AIcNameConventionCatalog locSelected = new AIcNameConventionCatalog(this, Map.copyOf(roleBindings));
+        AIcNameConventionCatalog locSelected = new AIcNameConventionCatalog(this, Map.copyOf(applicationRoleBindings));
         locSelected.generatedMethodProfiles.put(aSpecificId, locMerged);
         locSelected.profiles.put(aSpecificId, locMerged);
         return new AIcNameConventionCatalog(locSelected, aSpecificId);
@@ -638,16 +641,16 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     /**
      * Return the configured literal generated-method name; no fallback is applied.
      *
-     * @param role method naming role to resolve
+     * @param aStructuralRole method naming role to resolve
      * @return the literal method name or an empty string when unconfigured
      * @throws IllegalArgumentException if a configured role is not a Java identifier
      */
     @Override
-    public String generatedMethodLiteral(String role) {
-        String name = generatedMethodReference(role);
+    public String generatedMethodLiteral(String aStructuralRole) {
+        String name = generatedMethodReference(aStructuralRole);
         if (name == null) return "";
         if (!name.matches("[A-Za-z_][A-Za-z0-9_]*"))
-            throw error(INVALID_GENERATED_METHOD_NAME, "profileId", generatedMethodProfile, "role", role, "methodName", name, "expectedPattern", "[A-Za-z_][A-Za-z0-9_]*");
+            throw error(INVALID_GENERATED_METHOD_NAME, "profileId", generatedMethodProfile, "role", aStructuralRole, "methodName", name, "expectedPattern", "[A-Za-z_][A-Za-z0-9_]*");
         return name;
     }
 
@@ -656,54 +659,54 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
      * An absent or blank value explicitly disables that method and must not be
      * replaced by a generator-specific default. The selected profile must exist.
      *
-     * @param aRole generated method role, such as {@code raw_getter}
+     * @param aStructuralRole generated method role, such as {@code raw_getter}
      * @return the composition ID or {@code null} when the role is disabled or no
      *         generated-method profile is selected
      */
     @Override
-    public String generatedMethodReference(String aRole) {
+    public String generatedMethodReference(String aStructuralRole) {
         if (generatedMethodProfile == null) return null;
         JsonNode locValue = generatedMethodProfiles.get(generatedMethodProfile)
-                .path("StructureNaming").path(aRole);
+                .path("StructureNaming").path(aStructuralRole);
         return locValue.isTextual() && !locValue.asText().isBlank() ? locValue.asText() : null;
     }
 
     /**
      * Binds semantic generation roles to exact identifiers without altering their definitions.
-     * @param aRoles role-to-convention mapping; an absent role stays disabled
+     * @param aApplicationRoles role-to-convention mapping; an absent role stays disabled
      * @return a catalog view carrying the requested role bindings
      */
-    public AIcNameConventionCatalog withRoles(Map<String, String> aRoles) {
-        return new AIcNameConventionCatalog(this, aRoles);
+    public AIcNameConventionCatalog withApplicationRoles(Map<String, String> aApplicationRoles) {
+        return new AIcNameConventionCatalog(this, aApplicationRoles);
     }
 
     /**
      * Resolves a semantic codegen role using its configured naming identifier.
-     * @param aRole semantic role, such as {@code xmldefs_type}
+     * @param aApplicationRole semantic role, such as {@code xmldefs_type}
      * @return selected naming convention identifier
      * @throws IllegalArgumentException if this role is not configured
      */
     @Override
-    public String selectedRole(String aRole) {
-        String locSelected = roleBindings.get(aRole);
+    public String selectedApplicationRole(String aApplicationRole) {
+        String locSelected = applicationRoleBindings.get(aApplicationRole);
         if (locSelected == null)
-            throw error(UNCONFIGURED_NAMING_ROLE, "profileId", "<role bindings>", "role", aRole);
+            throw error(UNCONFIGURED_NAMING_ROLE, "profileId", "<role bindings>", "role", aApplicationRole);
         return locSelected;
     }
 
     /**
      * Reports the lexical convention of the first identifier in a configured structure.
-     * @param aRole exact naming profile identifier
-     * @param aStructure structural name to inspect
+     * @param aProfile exact naming profile identifier
+     * @param aStructuralRole structural name to inspect
      * @return identifier convention ID, or {@code null} for a custom regexp / no identifier
      */
-    public String identifierConvention(String aRole, String aStructure) {
-        return variableConvention(aRole, aStructure, "identifier");
+    public String identifierConvention(String aProfile, String aStructuralRole) {
+        return variableConvention(aProfile, aStructuralRole, "identifier");
     }
 
-    public String variableConvention(String aRole, String aStructure, String aName) {
+    public String variableConvention(String aProfile, String aStructuralRole, String aName) {
         Set<String> conventions = new java.util.HashSet<>();
-        for (Branch branch : structureBranches(aRole, aStructure)) {
+        for (Branch branch : structureBranches(aProfile, aStructuralRole)) {
             String convention = null;
             for (JsonNode segment : flat(branch.segments())) {
                 if (segment.path("Kind").asText().equals("variable") && aName.equals(segment.path("Name").asText())) {
@@ -714,7 +717,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             conventions.add(convention);
         }
         if (conventions.size() > 1)
-            throw error(CHOICE_REQUIRES_BRANCH_SELECTION, "compositionId", aRole + "/" + aStructure,
+            throw error(CHOICE_REQUIRES_BRANCH_SELECTION, "compositionId", aProfile + "/" + aStructuralRole,
                     "operation", "variable convention for " + aName);
         return conventions.iterator().next();
     }
@@ -744,26 +747,6 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         return profile(aProfile).path("ContainerStructureType").asText();
     }
 
-    /**
-     * Returns the schema metadata field name configured for a source naming profile.
-     * An empty result disables extraction or emission of that metadata field.
-     *
-     * @param aProfile source naming profile identifier
-     * @param aSide either {@code schema_source} or {@code data_source}
-     * @param aKind one of {@code url}, {@code identifier}, or {@code version}
-     * @return configured field name, or an empty string when disabled
-     * @throws IllegalArgumentException if a side or kind is unsupported
-     */
-    @Override
-    @Deprecated
-    public String schemaMetadataField(String aProfile, String aSide, String aKind) {
-        if (!(aSide.equals("schema_source") || aSide.equals("data_source")) ||
-                !(aKind.equals("url") || aKind.equals("identifier") || aKind.equals("version")))
-            throw error(UNSUPPORTED_SCHEMA_METADATA_FIELD, "profileId", aProfile, "side", aSide, "kind", aKind);
-        JsonNode locProfile = profile(aProfile);
-        String locSection = locProfile.has("SchemaMetadataNaming") ? "SchemaMetadataNaming" : "";
-        return profileValue(aProfile, locSection, aSide + "_schema_" + aKind);
-    }
 
     /**
      * Returns a value in a named profile section without interpreting its role.
@@ -790,24 +773,35 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     /** Returns all registered profile names, including non-file-naming profile families. */
     public Set<String> profileNames() { return Collections.unmodifiableSet(profiles.keySet()); }
 
-    /** Resolves a declared structure role without assigning domain meaning to it. */
-    public String compositionReference(String aProfile, String aRole) {
-        return profileValue(aProfile, "StructureNaming", aRole);
+    /** Resolves a declared structural role without assigning domain meaning to it. */
+    public String compositionReference(String aProfile, String aStructuralRole) {
+        return profileValue(aProfile, "StructureNaming", aStructuralRole);
     }
 
-    /** One linear composition and its ordered choice decisions. */
-    private record Branch(List<JsonNode> segments, List<String> decisions) {
+    /** One selected alternative at a particular position in branch traversal. */
+    private record ChoiceDecision(String composition, String reference, boolean firstMatch) {
+        @Override public String toString() { return composition + " -> " + reference; }
+    }
+
+    /** One linear composition and its ordered choice decisions and referenced compositions. */
+    private record Branch(List<JsonNode> segments, List<ChoiceDecision> decisions, List<String> compositions) {
+        private Branch(List<JsonNode> aSegments, List<ChoiceDecision> aDecisions) {
+            this(aSegments, aDecisions, List.of());
+        }
         private Branch {
             segments = List.copyOf(segments);
             decisions = List.copyOf(decisions);
+            compositions = List.copyOf(compositions);
         }
 
-        Branch then(Branch other) {
-            var combined = new ArrayList<>(segments);
-            combined.addAll(other.segments);
-            var path = new ArrayList<>(decisions);
-            path.addAll(other.decisions);
-            return new Branch(combined, path);
+        Branch then(Branch aOther) {
+            var locCombined = new ArrayList<>(segments);
+            locCombined.addAll(aOther.segments);
+            var locPath = new ArrayList<>(decisions);
+            locPath.addAll(aOther.decisions);
+            var locCompositions = new ArrayList<>(compositions);
+            locCompositions.addAll(aOther.compositions);
+            return new Branch(locCombined, locPath, locCompositions);
         }
     }
 
@@ -842,15 +836,19 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                     throw error(UNRESOLVED_COMPOSITION_REFERENCE, "reference", ref,
                             "referenceChain", String.join(" -> ", path) + " -> " + ref, "catalogSource", catalogSource);
                 for (Branch branch : expand(ref, path)) {
-                    var decisions = new ArrayList<String>();
-                    decisions.add(aName + " -> " + ref);
-                    decisions.addAll(branch.decisions());
-                    alternatives.add(new Branch(branch.segments(), decisions));
+                    var locDecisions = new ArrayList<ChoiceDecision>();
+                    locDecisions.add(new ChoiceDecision(aName, ref,
+                            "first_match".equals(locDefinition.path("ChoiceResolutionKind").asText())));
+                    locDecisions.addAll(branch.decisions());
+                    var locCompositions = new ArrayList<String>();
+                    locCompositions.add(aName);
+                    locCompositions.addAll(branch.compositions());
+                    alternatives.add(new Branch(branch.segments(), locDecisions, locCompositions));
                 }
             }
             return List.copyOf(alternatives);
         }
-        List<Branch> result = List.of(new Branch(List.of(), List.of()));
+        List<Branch> result = List.of(new Branch(List.of(), List.of(), List.of(aName)));
         for (JsonNode locSegment : locDefinition.path("Segments")) {
             List<Branch> bodies;
             if (locSegment.has("Ref")) {
@@ -875,7 +873,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 var locOccurrences = locBlock.putArray("Repeat");
                 locBody.forEach(locOccurrences::add);
                 locBlock.set("MultiValueContent", locSegment.get("MultiValueContent").deepCopy());
-                bodies = List.of(new Branch(List.of(locBlock), List.of()));
+                bodies = List.of(new Branch(List.of(locBlock), List.of(), bodies.getFirst().compositions()));
             }
             // Keep every path, even if two alternatives expand to identical segments.
             List<Branch> combined = new ArrayList<>();
@@ -886,33 +884,15 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         return List.copyOf(result);
     }
 
-    /** Temporary API bridge for pre-migration generators; remove after the tool upgrade. */
-    @Deprecated
-    private static String legacyGeneratedMethodRole(String aStructure) {
-        return switch (aStructure) {
-            case "getter_method_name" -> "standard_getter";
-            case "setter_method_name" -> "standard_setter";
-            default -> null;
-        };
-    }
 
-    private List<Branch> structureBranches(String aProfile, String aStructure) {
-        String locProfile = aProfile;
-        String locStructure = aStructure;
-        if (generatedMethodProfile != null) {
-            String locLegacyRole = legacyGeneratedMethodRole(aStructure);
-            if (locLegacyRole != null) {
-                locProfile = generatedMethodProfile;
-                locStructure = locLegacyRole;
-            }
-        }
-        JsonNode locValue = profile(locProfile).path("StructureNaming").path(locStructure);
-        if (!locValue.isTextual() || locValue.asText().isBlank()) throw error(UNCONFIGURED_NAMING_ROLE, "profileId", locProfile, "role", locStructure);
+    private List<Branch> structureBranches(String aProfile, String aStructuralRole) {
+        JsonNode locValue = profile(aProfile).path("StructureNaming").path(aStructuralRole);
+        if (!locValue.isTextual() || locValue.asText().isBlank()) throw error(UNCONFIGURED_NAMING_ROLE, "profileId", aProfile, "role", aStructuralRole);
         return branches(locValue.asText());
     }
 
-    private List<JsonNode> structureSegments(String aProfile, String aStructure) {
-        return linear(structureBranches(aProfile, aStructure), aProfile + "/" + aStructure);
+    private List<JsonNode> structureSegments(String aProfile, String aStructuralRole) {
+        return linear(structureBranches(aProfile, aStructuralRole), aProfile + "/" + aStructuralRole);
     }
 
     private String expression(JsonNode aSegment) {
@@ -1075,8 +1055,8 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     }
 
     /** Returns fully expanded immutable YAML segments for reuse by compatibility adapters. */
-    public List<JsonNode> expandedSegments(String aProfile, String aStructure) {
-        return List.copyOf(structureSegments(aProfile, aStructure));
+    public List<JsonNode> expandedSegments(String aProfile, String aStructuralRole) {
+        return List.copyOf(structureSegments(aProfile, aStructuralRole));
     }
 
     private List<CompiledBranch> compileBranches(List<Branch> aBranches, String aComposition) {
@@ -1085,37 +1065,65 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 .toList();
     }
 
-    private List<CompiledBranch> structurePatterns(String aProfile, String aStructure) {
-        return compileBranches(structureBranches(aProfile, aStructure), aProfile + "/" + aStructure);
+    private List<CompiledBranch> structurePatterns(String aProfile, String aStructuralRole) {
+        return compileBranches(structureBranches(aProfile, aStructuralRole), aProfile + "/" + aStructuralRole);
     }
 
-    /** Test complete branch patterns independently; declaration order never selects the result. */
-    private static SelectedBranch selectBranch(List<CompiledBranch> alternatives, String composition, String name) {
-        List<SelectedBranch> matches = new ArrayList<>();
-        for (CompiledBranch alternative : alternatives) {
-            Matcher match = alternative.pattern().matcher(name);
-            if (match.matches()) matches.add(new SelectedBranch(alternative, match));
+    /** Match complete branches, then resolve each Choice locally in traversal order. */
+    private static SelectedBranch selectBranch(List<CompiledBranch> aAlternatives, String aComposition, String aName) {
+        List<SelectedBranch> locMatches = new ArrayList<>();
+        for (CompiledBranch locAlternative : aAlternatives) {
+            Matcher locMatch = locAlternative.pattern().matcher(aName);
+            if (locMatch.matches()) locMatches.add(new SelectedBranch(locAlternative, locMatch));
         }
-        if (matches.size() > 1)
-            throw error(AMBIGUOUS_CHOICE_PARSE, "compositionId", composition, "inputName", name,
-                    "matchingAlternatives", matches.stream().map(match -> match.compiled().branch().decisions()).toList());
-        return matches.isEmpty() ? null : matches.getFirst();
+        for (int locDepth = 0; locMatches.size() > 1; locDepth++) {
+            var locDecisions = locMatches.getFirst().compiled().branch().decisions();
+            if (locDepth >= locDecisions.size()) break;
+            var locFirst = locDecisions.get(locDepth);
+            final int locIndex = locDepth;
+            if (locMatches.stream().anyMatch(aMatch -> aMatch.compiled().branch().decisions().size() <= locIndex
+                    || !aMatch.compiled().branch().decisions().get(locIndex).composition().equals(locFirst.composition()))) break;
+            boolean locDifferent = locMatches.stream().anyMatch(aMatch ->
+                    !aMatch.compiled().branch().decisions().get(locIndex).equals(locFirst));
+            if (locDifferent) {
+                if (!locFirst.firstMatch()) break;
+                locMatches.removeIf(aMatch -> !aMatch.compiled().branch().decisions().get(locIndex).equals(locFirst));
+            }
+        }
+        if (locMatches.size() > 1)
+            throw error(AMBIGUOUS_CHOICE_PARSE, "compositionId", aComposition, "inputName", aName,
+                    "matchingAlternatives", locMatches.stream().map(aMatch -> aMatch.compiled().branch().decisions()).toList());
+        return locMatches.isEmpty() ? null : locMatches.getFirst();
     }
 
-    /** Matches exactly one complete branch for a selected structure role. */
-    public boolean matches(String aProfile, String aStructure, String aName) {
-        return selectBranch(structurePatterns(aProfile, aStructure), aProfile + "/" + aStructure, aName) != null;
+    /** Matches exactly one complete branch for a selected structural role. */
+    public boolean matches(String aProfile, String aStructuralRole, String aName) {
+        return selectBranch(structurePatterns(aProfile, aStructuralRole), aProfile + "/" + aStructuralRole, aName) != null;
     }
 
-    /** Parses the named capture variables of the uniquely matching complete branch. */
-    public Map<String, AIiNameComponentValue> parse(String aProfile, String aStructure, String aName) {
-        String composition = aProfile + "/" + aStructure;
-        List<CompiledBranch> alternatives = structurePatterns(aProfile, aStructure);
-        SelectedBranch selected = selectBranch(alternatives, composition, aName);
-        if (selected == null)
-            throw error(NAME_DOES_NOT_MATCH, "profileId", aProfile, "structureRole", aStructure, "inputName", aName,
-                    "expression", String.join(" | ", alternatives.stream().map(item -> item.pattern().pattern()).toList()));
-        return captureRepeated(selected.compiled().branch().segments(), selected.compiled().pattern(), selected.match(), composition);
+    /** Parses the named capture variables of the selected complete branch. */
+    public Map<String, AIiNameComponentValue> parse(String aProfile, String aStructuralRole, String aName) {
+        return new LinkedHashMap<>(parseWithConventions(aProfile, aStructuralRole, aName).components());
+    }
+
+    @Override
+    public AIcdNameParseResult parseWithConventions(String aProfile, String aStructuralRole, String aName) {
+        String locComposition = aProfile + "/" + aStructuralRole;
+        List<CompiledBranch> locAlternatives = structurePatterns(aProfile, aStructuralRole);
+        SelectedBranch locSelected = selectBranch(locAlternatives, locComposition, aName);
+        if (locSelected == null)
+            throw error(NAME_DOES_NOT_MATCH, "profileId", aProfile, "structureRole", aStructuralRole, "inputName", aName,
+                    "expression", String.join(" | ", locAlternatives.stream().map(aItem -> aItem.pattern().pattern()).toList()));
+        var locBranch = locSelected.compiled().branch();
+        var locComponents = captureRepeated(locBranch.segments(), locSelected.compiled().pattern(), locSelected.match(), locComposition);
+        var locIds = new java.util.LinkedHashSet<String>();
+        locIds.add(aProfile);
+        for (String locReference : locBranch.compositions()) {
+            profiles.entrySet().stream()
+                    .filter(aEntry -> locReference.equals(aEntry.getValue().path("StructureNaming").path(aStructuralRole).asText()))
+                    .map(Map.Entry::getKey).sorted().forEach(locIds::add);
+        }
+        return new AIcdNameParseResult(locComponents, List.copyOf(locIds));
     }
 
     private List<CompiledBranch> filenamePattern(String aProfile) {
@@ -1178,17 +1186,17 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
     }
 
     /** Formats values through a composition; validates each interpolated value against its regex. */
-    public String format(String aProfile, String aStructure, Map<String, AIiNameComponentValue> aValues, String aSourceIdentifierConvention) {
-        return formatWithConventions(aProfile, aStructure, aValues,
+    public String format(String aProfile, String aStructuralRole, Map<String, AIiNameComponentValue> aValues, String aSourceIdentifierConvention) {
+        return formatWithConventions(aProfile, aStructuralRole, aValues,
                 aSourceIdentifierConvention == null ? Map.of() : Map.of("identifier", aSourceIdentifierConvention));
     }
 
-    public String formatWithConventions(String aProfile, String aStructure,
+    public String formatWithConventions(String aProfile, String aStructuralRole,
             Map<String, AIiNameComponentValue> aValues, Map<String, String> aSourceConventions) {
-        List<Branch> branches = structureBranches(aProfile, aStructure);
+        List<Branch> branches = structureBranches(aProfile, aStructuralRole);
         if (branches.size() == 1)
-            return formatSegments(branches.get(0).segments(), aProfile, aStructure, aValues, aSourceConventions);
-        String composition = aProfile + "/" + aStructure;
+            return formatSegments(branches.get(0).segments(), aProfile, aStructuralRole, aValues, aSourceConventions);
+        String composition = aProfile + "/" + aStructuralRole;
         List<String> failures = new ArrayList<>();
         List<String> best = new ArrayList<>();
         int bestScore = -1;
@@ -1196,7 +1204,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         for (Branch branch : branches) {
             String candidate;
             try {
-                candidate = formatSegments(branch.segments(), aProfile, aStructure, aValues, aSourceConventions);
+                candidate = formatSegments(branch.segments(), aProfile, aStructuralRole, aValues, aSourceConventions);
             } catch (AIcNamingException ex) {
                 if (!Set.of(MISSING_NAMING_VARIABLE, INVALID_COMPONENT_VALUE_KIND,
                         INVALID_NAMING_VARIABLE_VALUE, REPETITION_CARDINALITY_VIOLATION,
@@ -1220,7 +1228,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         return result;
     }
 
-    private String formatSegments(List<JsonNode> locSegments, String aProfile, String aStructure,
+    private String formatSegments(List<JsonNode> locSegments, String aProfile, String aStructuralRole,
             Map<String, AIiNameComponentValue> aValues, Map<String, String> aSourceConventions) {
         StringBuilder locResult = new StringBuilder();
         for (JsonNode locSegment : locSegments) {
@@ -1238,7 +1246,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                     collections.put(name, multiple.values());
                     lengths.put(name, multiple.values().size());
                 }
-                String composition = aProfile + "/" + aStructure;
+                String composition = aProfile + "/" + aStructuralRole;
                 if (lengths.values().stream().distinct().count() != 1)
                     throw error(INCONSISTENT_PARALLEL_COLLECTION_LENGTHS, "compositionId", composition, "variableLengths", lengths);
                 int count = lengths.values().iterator().next();
@@ -1248,7 +1256,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                 for (int i = 0; i < count; i++) {
                     Map<String, AIiNameComponentValue> occurrence = new LinkedHashMap<>();
                     for (var entry : collections.entrySet()) occurrence.put(entry.getKey(), new AIcdSingleNameComponentValue(entry.getValue().get(i)));
-                    locResult.append(formatSegments(body, aProfile, aStructure, occurrence, aSourceConventions));
+                    locResult.append(formatSegments(body, aProfile, aStructuralRole, occurrence, aSourceConventions));
                 }
                 continue;
             }
@@ -1263,7 +1271,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             if (locOrigin != null && locSegment.has("Convention"))
                 locValue = convertVariableByDeclaredStyle(locValue, locOrigin, locSegment.get("Convention").asText());
             if (!Pattern.compile("\\A(?:" + expression(locSegment) + ")\\z").matcher(locValue).matches())
-                throw error(INVALID_NAMING_VARIABLE_VALUE, "profileId", aProfile, "structureRole", aStructure, "variableName", locName, "actualValue", locValue, "expression", expression(locSegment));
+                throw error(INVALID_NAMING_VARIABLE_VALUE, "profileId", aProfile, "structureRole", aStructuralRole, "variableName", locName, "actualValue", locValue, "expression", expression(locSegment));
             locResult.append(locValue);
         }
         return locResult.toString();
@@ -1325,23 +1333,23 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
 
     /** Convert named captures between independently loaded catalogs. */
     public String convert(String aValue, String aSourceProfile, AIcNameConventionCatalog aTarget,
-            String aTargetProfile, String aStructure) {
-        return convert(aValue, aSourceProfile, aTarget, aTargetProfile, aStructure, aStructure, Map.of());
+            String aTargetProfile, String aStructuralRole) {
+        return convert(aValue, aSourceProfile, aTarget, aTargetProfile, aStructuralRole, aStructuralRole, Map.of());
     }
 
     public String convert(String aValue, String aSourceProfile, AIcNameConventionCatalog aTarget,
-            String aTargetProfile, String aStructure, Map<String, AIiNameComponentValue> aTargetConventionComponentValues) {
-        return convert(aValue, aSourceProfile, aTarget, aTargetProfile, aStructure, aStructure, aTargetConventionComponentValues);
+            String aTargetProfile, String aStructuralRole, Map<String, AIiNameComponentValue> aTargetConventionComponentValues) {
+        return convert(aValue, aSourceProfile, aTarget, aTargetProfile, aStructuralRole, aStructuralRole, aTargetConventionComponentValues);
     }
 
     public String convert(String aValue, String aSourceProfile, AIcNameConventionCatalog aTarget,
-            String aTargetProfile, String aStructure, String aSourceStructure,
+            String aTargetProfile, String aStructuralRole, String aSourceStructuralRole,
             Map<String, AIiNameComponentValue> aTargetConventionComponentValues) {
-        String locComposition = aSourceProfile + "/" + aSourceStructure;
-        List<CompiledBranch> locAlternatives = structurePatterns(aSourceProfile, aSourceStructure);
+        String locComposition = aSourceProfile + "/" + aSourceStructuralRole;
+        List<CompiledBranch> locAlternatives = structurePatterns(aSourceProfile, aSourceStructuralRole);
         SelectedBranch locSelected = selectBranch(locAlternatives, locComposition, aValue);
         if (locSelected == null)
-            throw error(NAME_DOES_NOT_MATCH, "profileId", aSourceProfile, "structureRole", aSourceStructure, "inputName", aValue,
+            throw error(NAME_DOES_NOT_MATCH, "profileId", aSourceProfile, "structureRole", aSourceStructuralRole, "inputName", aValue,
                     "expression", String.join(" | ", locAlternatives.stream().map(item -> item.pattern().pattern()).toList()));
         Map<String, AIiNameComponentValue> locValues = captureRepeated(locSelected.compiled().branch().segments(), locSelected.compiled().pattern(), locSelected.match(), locComposition);
         Map<String, String> locOrigins = new LinkedHashMap<>();
@@ -1349,7 +1357,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             if (locSegment.path("Kind").asText().equals("variable") && locSegment.has("Convention"))
                 locOrigins.put(locSegment.path("Name").asText(), locSegment.path("Convention").asText());
         }
-        List<Branch> locBranches = aTarget.structureBranches(aTargetProfile, aStructure);
+        List<Branch> locBranches = aTarget.structureBranches(aTargetProfile, aStructuralRole);
         List<String> locFailures = new ArrayList<>(), locBest = new ArrayList<>();
         int locBestScore = -1;
         String locResult = null;
@@ -1371,7 +1379,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
                     else locCandidate.put(locName, new AIcdSingleNameComponentValue(convertIdentifierStyle(
                             AIiNameComponentValue.requireSingleValue(locValues, locName), locOriginStyle, locTargetStyle)));
                 }
-                locRendered = aTarget.formatSegments(locBranch.segments(), aTargetProfile, aStructure, locCandidate, Map.of());
+                locRendered = aTarget.formatSegments(locBranch.segments(), aTargetProfile, aStructuralRole, locCandidate, Map.of());
             } catch (AIcNamingException locException) {
                 if (locBranches.size() == 1 || !Set.of(MISSING_NAMING_VARIABLE, INVALID_COMPONENT_VALUE_KIND,
                         INVALID_NAMING_VARIABLE_VALUE, REPETITION_CARDINALITY_VIOLATION,
@@ -1389,7 +1397,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             }
             if (locScore == locBestScore) locBest.add(locBranch.decisions().toString());
         }
-        String locTargetComposition = aTargetProfile + "/" + aStructure;
+        String locTargetComposition = aTargetProfile + "/" + aStructuralRole;
         if (locBest.isEmpty()) throw error(NO_CONVERTIBLE_CHOICE_VARIANT, "sourceCompositionId", locComposition, "targetCompositionId", locTargetComposition, "inputName", aValue, "alternativeFailures", locFailures);
         if (locBest.size() != 1) throw error(AMBIGUOUS_CHOICE_CONVERSION, "sourceCompositionId", locComposition, "targetCompositionId", locTargetComposition, "inputName", aValue, "matchingAlternatives", locBest);
         return locResult;

@@ -256,7 +256,7 @@ NameFragments:
               Value: g
 NameCompositions:
   NameComposition:
-    - name: standard-postfix-java-intf-file-name_1
+    - NameCompositionId: standard-postfix-java-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -268,7 +268,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Intf
-    - name: standard-postfix-java-intf-file_1
+    - NameCompositionId: standard-postfix-java-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -280,29 +280,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Intf
-    - name: standard-postfix-java-intf-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _Intf
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-intf-versioned-file_1
+    - NameCompositionId: standard-postfix-java-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -324,7 +302,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-data-intf-file-name_1
+    - NameCompositionId: standard-postfix-java-intf-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _Intf
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -336,7 +336,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _DataIntf
-    - name: standard-postfix-java-data-intf-file_1
+    - NameCompositionId: standard-postfix-java-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -348,29 +348,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _DataIntf
-    - name: standard-postfix-java-data-intf-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _DataIntf
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-data-intf-versioned-file_1
+    - NameCompositionId: standard-postfix-java-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -392,7 +370,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-intf-file-name_1
+    - NameCompositionId: standard-postfix-java-data-intf-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _DataIntf
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -404,7 +404,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenIntf
-    - name: standard-postfix-java-gen-intf-file_1
+    - NameCompositionId: standard-postfix-java-gen-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -416,29 +416,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenIntf
-    - name: standard-postfix-java-gen-intf-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenIntf
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-intf-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -460,7 +438,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-intf-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-intf-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenIntf
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-data-intf-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -472,7 +472,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenDataIntf
-    - name: standard-postfix-java-gen-data-intf-file_1
+    - NameCompositionId: standard-postfix-java-gen-data-intf-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -484,29 +484,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenDataIntf
-    - name: standard-postfix-java-gen-data-intf-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenDataIntf
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-intf-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-data-intf-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -528,7 +506,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-class-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-data-intf-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenDataIntf
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -540,7 +540,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Impl
-    - name: standard-postfix-java-class-file_1
+    - NameCompositionId: standard-postfix-java-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -552,29 +552,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Impl
-    - name: standard-postfix-java-class-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _Impl
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-class-versioned-file_1
+    - NameCompositionId: standard-postfix-java-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -596,7 +574,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-data-class-file-name_1
+    - NameCompositionId: standard-postfix-java-class-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _Impl
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -608,7 +608,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _DataImpl
-    - name: standard-postfix-java-data-class-file_1
+    - NameCompositionId: standard-postfix-java-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -620,29 +620,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _DataImpl
-    - name: standard-postfix-java-data-class-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _DataImpl
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-data-class-versioned-file_1
+    - NameCompositionId: standard-postfix-java-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -664,7 +642,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-class-file-name_1
+    - NameCompositionId: standard-postfix-java-data-class-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _DataImpl
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -676,7 +676,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenImpl
-    - name: standard-postfix-java-gen-class-file_1
+    - NameCompositionId: standard-postfix-java-gen-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -688,29 +688,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenImpl
-    - name: standard-postfix-java-gen-class-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenImpl
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-class-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -732,7 +710,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-class-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-class-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenImpl
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-data-class-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -744,7 +744,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenDataImpl
-    - name: standard-postfix-java-gen-data-class-file_1
+    - NameCompositionId: standard-postfix-java-gen-data-class-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -756,29 +756,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenDataImpl
-    - name: standard-postfix-java-gen-data-class-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenDataImpl
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-data-class-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-data-class-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -800,7 +778,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-enum-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-data-class-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenDataImpl
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -812,7 +812,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Enum
-    - name: standard-postfix-java-enum-file_1
+    - NameCompositionId: standard-postfix-java-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -824,29 +824,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Enum
-    - name: standard-postfix-java-enum-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _Enum
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-enum-versioned-file_1
+    - NameCompositionId: standard-postfix-java-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -868,7 +846,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-enum-file-name_1
+    - NameCompositionId: standard-postfix-java-enum-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _Enum
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-enum-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -880,7 +880,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenEnum
-    - name: standard-postfix-java-gen-enum-file_1
+    - NameCompositionId: standard-postfix-java-gen-enum-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -892,29 +892,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenEnum
-    - name: standard-postfix-java-gen-enum-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenEnum
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-enum-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-enum-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -936,7 +914,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-ann-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-enum-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenEnum
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -948,7 +948,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Annotation
-    - name: standard-postfix-java-ann-file_1
+    - NameCompositionId: standard-postfix-java-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -960,29 +960,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Annotation
-    - name: standard-postfix-java-ann-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _Annotation
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-ann-versioned-file_1
+    - NameCompositionId: standard-postfix-java-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1004,7 +982,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-ann-file-name_1
+    - NameCompositionId: standard-postfix-java-ann-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _Annotation
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-ann-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1016,7 +1016,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenAnnotation
-    - name: standard-postfix-java-gen-ann-file_1
+    - NameCompositionId: standard-postfix-java-gen-ann-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1028,29 +1028,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenAnnotation
-    - name: standard-postfix-java-gen-ann-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenAnnotation
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-ann-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-ann-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1072,7 +1050,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-exc-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-ann-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenAnnotation
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1084,7 +1084,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Exception
-    - name: standard-postfix-java-exc-file_1
+    - NameCompositionId: standard-postfix-java-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1096,29 +1096,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _Exception
-    - name: standard-postfix-java-exc-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _Exception
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-exc-versioned-file_1
+    - NameCompositionId: standard-postfix-java-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1140,7 +1118,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-exc-file-name_1
+    - NameCompositionId: standard-postfix-java-exc-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _Exception
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-gen-exc-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1152,7 +1152,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenException
-    - name: standard-postfix-java-gen-exc-file_1
+    - NameCompositionId: standard-postfix-java-gen-exc-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1164,29 +1164,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenException
-    - name: standard-postfix-java-gen-exc-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenException
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-exc-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-exc-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1208,7 +1186,29 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-rb-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-exc-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenException
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: standard-postfix-java-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1220,7 +1220,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _ResourceBundle
-    - name: standard-postfix-java-rb-file_1
+    - NameCompositionId: standard-postfix-java-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1232,7 +1232,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _ResourceBundle
-    - name: standard-postfix-java-rb-versioned-file-name_1
+    - NameCompositionId: standard-postfix-java-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1254,7 +1254,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-rb-versioned-file_1
+    - NameCompositionId: standard-postfix-java-rb-versioned-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1276,7 +1276,7 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: standard-postfix-java-gen-rb-file-name_1
+    - NameCompositionId: standard-postfix-java-gen-rb-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1288,7 +1288,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenResourceBundle
-    - name: standard-postfix-java-gen-rb-file_1
+    - NameCompositionId: standard-postfix-java-gen-rb-file_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1300,29 +1300,7 @@ NameCompositions:
             Kind: constant_string
             Content:
               Value: _GenResourceBundle
-    - name: standard-postfix-java-gen-rb-versioned-file-name_1
-      Segments:
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: identifier
-                Convention: upper_camel_case_1
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _GenResourceBundle
-        - NameFragmentsSegmentValue:
-            Kind: constant_string
-            Content:
-              Value: _
-        - NameFragmentsSegmentValue:
-            Kind: variable
-            Content:
-              NameConvention:
-                Name: version
-                Convention: positive_integer_1
-    - name: standard-postfix-java-gen-rb-versioned-file_1
+    - NameCompositionId: standard-postfix-java-gen-rb-versioned-file-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1344,13 +1322,35 @@ NameCompositions:
               NameConvention:
                 Name: version
                 Convention: positive_integer_1
-    - name: java-source-extension_1
+    - NameCompositionId: standard-postfix-java-gen-rb-versioned-file_1
+      Segments:
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: identifier
+                Convention: upper_camel_case_1
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _GenResourceBundle
+        - NameFragmentsSegmentValue:
+            Kind: constant_string
+            Content:
+              Value: _
+        - NameFragmentsSegmentValue:
+            Kind: variable
+            Content:
+              NameConvention:
+                Name: version
+                Convention: positive_integer_1
+    - NameCompositionId: java-source-extension_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
             Content:
               Value: .java
-    - name: java-field-name_1
+    - NameCompositionId: java-field-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1358,7 +1358,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_camel_case_1
-    - name: java-method-name_1
+    - NameCompositionId: java-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1366,7 +1366,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_camel_case_1
-    - name: java-getter-method-name_1
+    - NameCompositionId: java-getter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1378,7 +1378,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-setter-method-name_1
+    - NameCompositionId: java-setter-method-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: constant_string
@@ -1390,7 +1390,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-parameter-name_1
+    - NameCompositionId: java-parameter-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-method-parameter-prefix_1
@@ -1400,7 +1400,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: java-local-variable-name_1
+    - NameCompositionId: java-local-variable-name_1
       Segments:
         - NameFragmentsSegmentReference:
             Ref: java-local-variable-prefix_1
@@ -1410,7 +1410,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_camel_case_1
-    - name: package-segment-name_1
+    - NameCompositionId: package-segment-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1418,7 +1418,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: lower_snake_case_1
-    - name: enum-item-name_1
+    - NameCompositionId: enum-item-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1426,7 +1426,7 @@ NameCompositions:
               NameConvention:
                 Name: identifier
                 Convention: upper_snake_case_1
-    - name: constant-name_1
+    - NameCompositionId: constant-name_1
       Segments:
         - NameFragmentsSegmentValue:
             Kind: variable
@@ -1441,959 +1441,959 @@ SourceStructureNameConventions:
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-data-intf-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-data-intf-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-data-intf-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-data-intf-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-data-intf-versioned-file-name_1
         ContainerStructureType: interface
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-data-intf-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-data-intf-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-data-intf-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-data-class-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-data-class-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-data-class-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-data-class-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-data-class-versioned-file-name_1
         ContainerStructureType: class
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-data-class-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-data-class-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-data-class-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-enum-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-enum-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-enum-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-enum-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-enum-versioned-file-name_1
         ContainerStructureType: enum
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-enum-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-enum-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-enum-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-ann-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-ann-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-ann-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-ann-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-ann-versioned-file-name_1
         ContainerStructureType: annotation
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-ann-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-ann-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-ann-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-exc-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-exc-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-exc-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-exc-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-exc-versioned-file-name_1
         ContainerStructureType: exception
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-exc-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-exc-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-exc-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-rb-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-rb-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-rb-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-rb-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1
       - name: standard-postfix-java-gen-rb-versioned-file-name_1
         ContainerStructureType: resource_bundle
         StructureNaming:
           Rule:
-            - kind: type_name
+            - StructuralRoleId: type_name
               Value: standard-postfix-java-gen-rb-versioned-file-name_1
-            - kind: sub_container_name
+            - StructuralRoleId: sub_container_name
               Value: standard-postfix-java-gen-rb-versioned-file-name_1
-            - kind: file_name_stem
+            - StructuralRoleId: file_name_stem
               Value: standard-postfix-java-gen-rb-versioned-file_1
-            - kind: file_name_suffix
+            - StructuralRoleId: file_name_suffix
               Value: java-source-extension_1
-            - kind: field_name
+            - StructuralRoleId: field_name
               Value: java-field-name_1
-            - kind: method_name
+            - StructuralRoleId: method_name
               Value: java-method-name_1
-            - kind: getter_method_name
+            - StructuralRoleId: getter_method_name
               Value: java-getter-method-name_1
-            - kind: setter_method_name
+            - StructuralRoleId: setter_method_name
               Value: java-setter-method-name_1
-            - kind: method_parameter_name
+            - StructuralRoleId: method_parameter_name
               Value: java-parameter-name_1
-            - kind: local_variable_name
+            - StructuralRoleId: local_variable_name
               Value: java-local-variable-name_1
-            - kind: package_segment_name
+            - StructuralRoleId: package_segment_name
               Value: package-segment-name_1
-            - kind: enum_item_name
+            - StructuralRoleId: enum_item_name
               Value: enum-item-name_1
-            - kind: constant_name
+            - StructuralRoleId: constant_name
               Value: constant-name_1

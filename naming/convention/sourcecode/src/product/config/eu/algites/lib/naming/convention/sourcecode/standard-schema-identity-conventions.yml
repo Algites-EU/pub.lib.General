@@ -2,7 +2,7 @@ $schema: https://defs.dev.algites.eu/api/yamldefs/eu/algites/lib/naming/conventi
 StandardConventionsFile: standard-conventions.yml
 NameCompositions:
   NameComposition:
-  - name: standard-uri-path-component_1
+  - NameCompositionId: standard-uri-path-component_1
     Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
@@ -14,7 +14,7 @@ NameCompositions:
         Kind: constant_string
         Content:
           Value: /
-  - name: standard-urn-path-component_1
+  - NameCompositionId: standard-urn-path-component_1
     Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
@@ -28,43 +28,434 @@ NameCompositions:
           NameRegexp:
             Name: schemaPathSeparator
             Regexp: '[:.]'
-  - name: standard-url-schema-identity_1-composition
+  - NameCompositionId: standard-https-schema-identity-prefix_1
     Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: uriScheme
-            Regexp: '(?![uU][rR][nN]:)[a-zA-Z][a-zA-Z0-9+.-]*'
+            Regexp: (?i:https)
     - NameFragmentsSegmentValue:
         Kind: constant_string
         Content:
-          Value: '://'
+          Value: ://
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: uriEmptyAuthoritySeparator
-            Regexp: '/?'
+            Regexp: /?
     - NameFragmentsSegmentReference:
         Ref: standard-uri-path-component_1
         MultiValueContent:
           MinOccurrences: 0
           MaxOccurrences: unbounded
+  - NameCompositionId: standard-uri-versioned-v-path-schema-identity-tail_1
+    Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: schemaName
             Regexp: '[^/?#\s]+'
-  - name: standard-urn-schema-identity_1-composition
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: /v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-https-versioned-v-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-path-schema-identity-tail_1
+  - NameCompositionId: standard-uri-versioned-v-prefix-path-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: /
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+  - NameCompositionId: standard-https-versioned-v-prefix-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-prefix-path-schema-identity-tail_1
+  - NameCompositionId: standard-uri-versioned-v-suffix-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: -v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-https-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-uri-versioned-underscore-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: _
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-https-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-uri-versioned-hyphen-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: '-'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-https-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-uri-versioned-path-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: /
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-https-versioned-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-path-schema-identity-tail_1
+  - NameCompositionId: standard-uri-unversioned-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^/?#\s]+'
+  - NameCompositionId: standard-https-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-https-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-https-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
+    Choice:
+    - Ref: standard-https-versioned-v-path-schema-identity_1-composition
+    - Ref: standard-https-versioned-v-prefix-path-schema-identity_1-composition
+    - Ref: standard-https-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-https-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-https-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-https-versioned-path-schema-identity_1-composition
+    - Ref: standard-https-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-http-schema-identity-prefix_1
     Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: uriScheme
-            Regexp: '[uU][rR][nN]'
+            Regexp: (?i:http)
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ://
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriEmptyAuthoritySeparator
+            Regexp: /?
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-path-component_1
+        MultiValueContent:
+          MinOccurrences: 0
+          MaxOccurrences: unbounded
+  - NameCompositionId: standard-http-versioned-v-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-path-schema-identity-tail_1
+  - NameCompositionId: standard-http-versioned-v-prefix-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-prefix-path-schema-identity-tail_1
+  - NameCompositionId: standard-http-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-http-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-http-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-http-versioned-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-path-schema-identity-tail_1
+  - NameCompositionId: standard-http-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-http-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-http-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
+    Choice:
+    - Ref: standard-http-versioned-v-path-schema-identity_1-composition
+    - Ref: standard-http-versioned-v-prefix-path-schema-identity_1-composition
+    - Ref: standard-http-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-http-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-http-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-http-versioned-path-schema-identity_1-composition
+    - Ref: standard-http-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-file-schema-identity-prefix_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriScheme
+            Regexp: (?i:file)
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ://
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriEmptyAuthoritySeparator
+            Regexp: /?
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-path-component_1
+        MultiValueContent:
+          MinOccurrences: 0
+          MaxOccurrences: unbounded
+  - NameCompositionId: standard-file-versioned-v-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-path-schema-identity-tail_1
+  - NameCompositionId: standard-file-versioned-v-prefix-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-prefix-path-schema-identity-tail_1
+  - NameCompositionId: standard-file-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-file-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-file-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-file-versioned-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-path-schema-identity-tail_1
+  - NameCompositionId: standard-file-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-file-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-file-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
+    Choice:
+    - Ref: standard-file-versioned-v-path-schema-identity_1-composition
+    - Ref: standard-file-versioned-v-prefix-path-schema-identity_1-composition
+    - Ref: standard-file-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-file-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-file-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-file-versioned-path-schema-identity_1-composition
+    - Ref: standard-file-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-url-schema-identity-prefix_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriScheme
+            Regexp: (?!(?i:http|https|file|urn)(?![a-zA-Z0-9+.-]))[a-zA-Z][a-zA-Z0-9+.-]*
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ://
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriEmptyAuthoritySeparator
+            Regexp: /?
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-path-component_1
+        MultiValueContent:
+          MinOccurrences: 0
+          MaxOccurrences: unbounded
+  - NameCompositionId: standard-url-versioned-v-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-path-schema-identity-tail_1
+  - NameCompositionId: standard-url-versioned-v-prefix-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-prefix-path-schema-identity-tail_1
+  - NameCompositionId: standard-url-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-url-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-url-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-url-versioned-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-versioned-path-schema-identity-tail_1
+  - NameCompositionId: standard-url-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-url-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-uri-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-url-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
+    Choice:
+    - Ref: standard-url-versioned-v-path-schema-identity_1-composition
+    - Ref: standard-url-versioned-v-prefix-path-schema-identity_1-composition
+    - Ref: standard-url-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-url-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-url-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-url-versioned-path-schema-identity_1-composition
+    - Ref: standard-url-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-urn-schema-identity-prefix_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: uriScheme
+            Regexp: (?i:urn)
     - NameFragmentsSegmentValue:
         Kind: constant_string
         Content:
@@ -74,13 +465,179 @@ NameCompositions:
         MultiValueContent:
           MinOccurrences: 0
           MaxOccurrences: unbounded
+  - NameCompositionId: standard-urn-versioned-v-path-schema-identity-tail_1
+    Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: schemaName
             Regexp: '[^:.?#/\s]+'
-  - name: standard-plain-schema-identity_1-composition
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: :v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-urn-versioned-v-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-v-path-schema-identity-tail_1
+  - NameCompositionId: standard-urn-versioned-v-prefix-path-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ':'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+  - NameCompositionId: standard-urn-versioned-v-prefix-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-v-prefix-path-schema-identity-tail_1
+  - NameCompositionId: standard-urn-versioned-v-suffix-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: -v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-urn-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-urn-versioned-underscore-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: _
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-urn-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-urn-versioned-hyphen-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: '-'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-urn-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-urn-versioned-path-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: ':'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-urn-versioned-path-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-versioned-path-schema-identity-tail_1
+  - NameCompositionId: standard-urn-unversioned-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:.?#/\s]+'
+  - NameCompositionId: standard-urn-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-urn-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-urn-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
+    Choice:
+    - Ref: standard-urn-versioned-v-path-schema-identity_1-composition
+    - Ref: standard-urn-versioned-v-prefix-path-schema-identity_1-composition
+    - Ref: standard-urn-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-urn-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-urn-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-urn-versioned-path-schema-identity_1-composition
+    - Ref: standard-urn-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-plain-schema-identity-prefix_1
     Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
@@ -91,41 +648,383 @@ NameCompositions:
             MultiValueContent:
               MinOccurrences: 0
               MaxOccurrences: 0
+  - NameCompositionId: standard-plain-versioned-v-suffix-schema-identity-tail_1
+    Segments:
     - NameFragmentsSegmentValue:
         Kind: variable
         Content:
           NameRegexp:
             Name: schemaName
             Regexp: '[^:/?#\s]+'
-  - name: standard-schema-identity_1-composition
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: -v
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-plain-versioned-v-suffix-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-versioned-v-suffix-schema-identity-tail_1
+  - NameCompositionId: standard-plain-versioned-underscore-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: _
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-plain-versioned-underscore-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-versioned-underscore-schema-identity-tail_1
+  - NameCompositionId: standard-plain-versioned-hyphen-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:/?#\s]+'
+    - NameFragmentsSegmentValue:
+        Kind: constant_string
+        Content:
+          Value: '-'
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaVersion
+            Regexp: '[0-9]+(?:\.[0-9]+)*'
+  - NameCompositionId: standard-plain-versioned-hyphen-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-versioned-hyphen-schema-identity-tail_1
+  - NameCompositionId: standard-plain-unversioned-schema-identity-tail_1
+    Segments:
+    - NameFragmentsSegmentValue:
+        Kind: variable
+        Content:
+          NameRegexp:
+            Name: schemaName
+            Regexp: '[^:/?#\s]+'
+  - NameCompositionId: standard-plain-unversioned-schema-identity_1-composition
+    Segments:
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-schema-identity-prefix_1
+    - NameFragmentsSegmentReference:
+        Ref: standard-plain-unversioned-schema-identity-tail_1
+  - NameCompositionId: standard-plain-schema-identity_1-composition
+    ChoiceResolutionKind: first_match
     Choice:
+    - Ref: standard-plain-versioned-v-suffix-schema-identity_1-composition
+    - Ref: standard-plain-versioned-underscore-schema-identity_1-composition
+    - Ref: standard-plain-versioned-hyphen-schema-identity_1-composition
+    - Ref: standard-plain-unversioned-schema-identity_1-composition
+  - NameCompositionId: standard-schema-identity_1-composition
+    Choice:
+    - Ref: standard-https-schema-identity_1-composition
+    - Ref: standard-http-schema-identity_1-composition
+    - Ref: standard-file-schema-identity_1-composition
     - Ref: standard-url-schema-identity_1-composition
     - Ref: standard-urn-schema-identity_1-composition
     - Ref: standard-plain-schema-identity_1-composition
 SourceStructureNameConventions:
   NameConventions:
     NameConvention:
+    - name: standard-https-versioned-v-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-v-path-schema-identity_1-composition
+    - name: standard-https-versioned-v-prefix-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-v-prefix-path-schema-identity_1-composition
+    - name: standard-https-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-https-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-underscore-schema-identity_1-composition
+    - name: standard-https-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-hyphen-schema-identity_1-composition
+    - name: standard-https-versioned-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-versioned-path-schema-identity_1-composition
+    - name: standard-https-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-unversioned-schema-identity_1-composition
+    - name: standard-https-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-https-schema-identity_1-composition
+    - name: standard-http-versioned-v-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-v-path-schema-identity_1-composition
+    - name: standard-http-versioned-v-prefix-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-v-prefix-path-schema-identity_1-composition
+    - name: standard-http-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-http-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-underscore-schema-identity_1-composition
+    - name: standard-http-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-hyphen-schema-identity_1-composition
+    - name: standard-http-versioned-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-versioned-path-schema-identity_1-composition
+    - name: standard-http-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-unversioned-schema-identity_1-composition
+    - name: standard-http-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-http-schema-identity_1-composition
+    - name: standard-file-versioned-v-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-v-path-schema-identity_1-composition
+    - name: standard-file-versioned-v-prefix-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-v-prefix-path-schema-identity_1-composition
+    - name: standard-file-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-file-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-underscore-schema-identity_1-composition
+    - name: standard-file-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-hyphen-schema-identity_1-composition
+    - name: standard-file-versioned-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-versioned-path-schema-identity_1-composition
+    - name: standard-file-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-unversioned-schema-identity_1-composition
+    - name: standard-file-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-file-schema-identity_1-composition
+    - name: standard-url-versioned-v-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-v-path-schema-identity_1-composition
+    - name: standard-url-versioned-v-prefix-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-v-prefix-path-schema-identity_1-composition
+    - name: standard-url-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-url-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-underscore-schema-identity_1-composition
+    - name: standard-url-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-hyphen-schema-identity_1-composition
+    - name: standard-url-versioned-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-versioned-path-schema-identity_1-composition
+    - name: standard-url-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-url-unversioned-schema-identity_1-composition
     - name: standard-url-schema-identity_1
       ContainerStructureType: object
       StructureNaming:
         Rule:
-        - kind: schema_identity
+        - StructuralRoleId: schema_identity
           Value: standard-url-schema-identity_1-composition
+    - name: standard-urn-versioned-v-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-v-path-schema-identity_1-composition
+    - name: standard-urn-versioned-v-prefix-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-v-prefix-path-schema-identity_1-composition
+    - name: standard-urn-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-urn-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-underscore-schema-identity_1-composition
+    - name: standard-urn-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-hyphen-schema-identity_1-composition
+    - name: standard-urn-versioned-path-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-versioned-path-schema-identity_1-composition
+    - name: standard-urn-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-urn-unversioned-schema-identity_1-composition
     - name: standard-urn-schema-identity_1
       ContainerStructureType: object
       StructureNaming:
         Rule:
-        - kind: schema_identity
+        - StructuralRoleId: schema_identity
           Value: standard-urn-schema-identity_1-composition
+    - name: standard-plain-versioned-v-suffix-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-plain-versioned-v-suffix-schema-identity_1-composition
+    - name: standard-plain-versioned-underscore-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-plain-versioned-underscore-schema-identity_1-composition
+    - name: standard-plain-versioned-hyphen-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-plain-versioned-hyphen-schema-identity_1-composition
+    - name: standard-plain-unversioned-schema-identity_1
+      ContainerStructureType: object
+      StructureNaming:
+        Rule:
+        - StructuralRoleId: schema_identity
+          Value: standard-plain-unversioned-schema-identity_1-composition
     - name: standard-plain-schema-identity_1
       ContainerStructureType: object
       StructureNaming:
         Rule:
-        - kind: schema_identity
+        - StructuralRoleId: schema_identity
           Value: standard-plain-schema-identity_1-composition
     - name: standard-schema-identity_1
       ContainerStructureType: object
       StructureNaming:
         Rule:
-        - kind: schema_identity
+        - StructuralRoleId: schema_identity
           Value: standard-schema-identity_1-composition

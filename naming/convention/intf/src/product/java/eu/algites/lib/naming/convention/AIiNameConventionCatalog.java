@@ -4,63 +4,141 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Independent API for declarative, YAML-backed named compositions.
+ * Catalog of declarative naming conventions and their named compositions.
+ *
+ * <p>A convention ID (profile) identifies a registered definition. Within a
+ * profile, a structural role is a key in StructureNaming that refers to a named
+ * composition. A composition expands references, constants, variables and
+ * repetitions into complete alternatives. Variable conventions describe lexical
+ * patterns and, where declared, conversion styles.
+ *
+ * <p>Application role bindings are a separate mapping from caller-defined
+ * semantic roles to convention IDs. selectedApplicationRole resolves that mapping; its
+ * result can be passed as a profile to naming operations. A structural role is
+ * not an application role. The selected generated-method profile is another
+ * explicit selection, whose StructureNaming keys describe method roles.
+ * Naming operations use the supplied profile and structure directly.
+ *
+ * <p>Serialized catalog documents use named collections in YAML, JSON and XML.
+ * The YAML loader indexes these collections into internal maps:
+ * <ul>
+ * <li>SourceStructureNameConventions/NameConventions/NameConvention: source
+ * profiles identified by name; ContainerStructureType describes the container.
+ * StructureNaming/Rule maps StructuralRoleId to Value, normally a composition ID.</li>
+ * <li>NameCompositions/NameComposition: definitions keyed by NameCompositionId;
+ * Segments concatenate parts, Choice selects alternative compositions, and
+ * ChoiceResolutionKind controls ambiguity resolution.</li>
+ * <li>NameFragments/NameFragment: reusable segment sequences keyed by name.
+ * Ref references a fragment or composition; MultiValueContent specifies repetition.</li>
+ * <li>VariableConventions/VariableConvention: named lexical patterns and conversion
+ * styles referenced by variable segments. Inline NameRegexp is also supported.</li>
+ * <li>StandardConventionsFile: optional YAML filename resolved beside the catalog
+ * or in shared library resources; its VariableConventions are merged with local ones.</li>
+ * <li>Specialized profile families (DataObject, SmartDataObject, common codegen,
+ * DefsCodegen, SdoCodegen and generated method conventions) use the same named
+ * profile structure. SchemaMetadataNaming maps metadata keys (kind) to literal
+ * field names; IndexesStartingFrom and CommonNamingConvention are profile settings.</li>
+ * </ul>
+ * <p>Application role bindings are supplied programmatically, not by these files.
+ * The catalog loader reads YAML; the other schema dialects describe the same model.
  *
  * @author linhart1
  */
 public interface AIiNameConventionCatalog {
-    /** Recognized convention IDs. */
+    /**
+     * Lists profiles participating in filename recognition.
+     *
+     * @return recognized filename convention IDs
+     */
     Set<String> names();
 
-    /** Renders a structural name with captured variables and an optional source lexical convention. */
-    String format(String aProfile, String aStructure, Map<String, AIiNameComponentValue> aValues, String aSourceIdentifierConvention);
+    /**
+     * Expands the selected structure composition and renders its constants and supplied variables, converting the identifier when a source convention is supplied. Alternatives are ranked by the number of supplied variables used; a tie or no renderable alternative is an error.
+     *
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key within that profile
+     * @param aValues variable names mapped to scalar or repeated component values
+     * @param aSourceIdentifierConvention source lexical convention for identifier, or null for no conversion
+     * @return rendered complete name
+     */
+    String format(String aProfile, String aStructuralRole, Map<String, AIiNameComponentValue> aValues, String aSourceIdentifierConvention);
 
-    /** Render named variables with independent source lexical conventions. */
-    default String formatWithConventions(String aProfile, String aStructure,
+    /**
+     * Renders a complete structure as format does, with independent lexical conversion for each named variable.
+     *
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key
+     * @param aValues supplied component values by variable name
+     * @param aSourceConventions source lexical convention IDs by variable name
+     * @return rendered complete name
+     */
+    default String formatWithConventions(String aProfile, String aStructuralRole,
             Map<String, AIiNameComponentValue> aValues, Map<String, String> aSourceConventions) {
         if (aSourceConventions.keySet().stream().anyMatch(name -> !name.equals("identifier")))
             throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION, "operation", "formatWithConventions", "implementationType", getClass().getName());
-        return format(aProfile, aStructure, aValues, aSourceConventions.get("identifier"));
+        return format(aProfile, aStructuralRole, aValues, aSourceConventions.get("identifier"));
     }
 
-    /** Return the declared convention for an arbitrary named variable. */
-    default String variableConvention(String aProfile, String aStructure, String aName) {
-        return "identifier".equals(aName) ? identifierConvention(aProfile, aStructure) : null;
+    /**
+     * Inspects the expanded alternatives for the first occurrence of the named variable. All alternatives must agree on its declared lexical convention.
+     *
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key
+     * @param aName variable name to inspect
+     * @return convention ID, or null for an absent variable or custom regexp
+     * @throws IllegalArgumentException if alternatives disagree
+     */
+    default String variableConvention(String aProfile, String aStructuralRole, String aName) {
+        return "identifier".equals(aName) ? identifierConvention(aProfile, aStructuralRole) : null;
     }
 
-    /** Convert a value using its declared lexical conventions. */
+    /**
+     * Converts a lexical value using the conversion styles declared by the source and target variable conventions.
+     *
+     * @param aValue source lexical value
+     * @param aSource source convention ID
+     * @param aTarget target convention ID
+     * @return converted value
+     */
     default String convertVariableByDeclaredStyle(String aValue, String aSource, String aTarget) {
         return convertIdentifierByDeclaredStyle(aValue, aSource, aTarget);
     }
 
-    /** Parses the uniquely matching complete branch of a structural composition. */
-    Map<String, AIiNameComponentValue> parse(String aProfile, String aStructure, String aName);
+    /**
+     * Expands the specified structure and matches the entire input against its alternatives. Choice resolution follows unique_match or first_match as configured. Extracts named scalar and repeated captures from the selected branch.
+     *
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key
+     * @param aName complete input name
+     * @return captured components by variable name
+     * @throws IllegalArgumentException if no branch matches or selection is ambiguous
+     */
+    Map<String, AIiNameComponentValue> parse(String aProfile, String aStructuralRole, String aName);
 
     /**
-     * Resolves a configurable schema metadata property name for a source profile.
-     * Empty means that the particular metadata field is deliberately not mapped.
-     * Implementations that do not support schema-source metadata can retain this default;
-     * a configured data-source writer must not infer metadata that lacks a source mapping.
+     * Parses as parse does and additionally reports the requested convention and registered conventions for selected compositions in traversal order. Referenced conventions need not describe the entire input; aliases are reported in lexical order.
      *
-     * @param aProfile source-structure naming profile identifier
-     * @param aSide {@code schema_source} (schema definition) or {@code data_source} (instance document)
-     * @param aKind {@code url}, {@code identifier}, or {@code version}
-     * @return configured property name or empty string if not provided
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key
+     * @param aName complete input name
+     * @return captured components and selected convention IDs
      */
-    default String schemaMetadataField(String aProfile, String aSide, String aKind) {
-        return "";
+    default AIcdNameParseResult parseWithConventions(String aProfile, String aStructuralRole, String aName) {
+        throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION,
+                "operation", "parseWithConventions", "implementationType", getClass().getName());
     }
+
 
     /**
      * Resolves a literal generated method name from a selected method naming profile.
      * Unlike a structural composition identifier, the result is the actual name of
      * the generated accessor. This includes the synthetic map entry getters.
      *
-     * @param role non-null generated-method role identifier
+     * @param aStructuralRole non-null generated-method role identifier
      * @return literal method name, or an empty string if no role is selected
      * @throws IllegalArgumentException if the role identifier is invalid
      */
-    default String generatedMethodLiteral(String role) {
+    default String generatedMethodLiteral(String aStructuralRole) {
         return "";
     }
 
@@ -81,20 +159,21 @@ public interface AIiNameConventionCatalog {
      * Return the identifier convention configured for a structural name role.
      *
      * @param aProfile exact source naming profile
-     * @param aStructure exact structure role, such as {@code type_name}
+     * @param aStructuralRole exact structural role, such as {@code type_name}
      * @return declared identifier convention, or {@code null} if none is present
      */
-    default String identifierConvention(String aProfile, String aStructure) {
+    default String identifierConvention(String aProfile, String aStructuralRole) {
         throw AIsNamingDiagnostics.unsupported(AIsNamingDiagnosticIds.UNSUPPORTED_CATALOG_OPERATION, "operation", "identifierConvention", "implementationType", getClass().getName());
     }
 
     /**
-     * Returns the naming profile bound to a semantic DataObject generation role.
+     * Resolves a caller-defined application role through the configured role-to-convention-ID mapping, independently of StructureNaming.
      *
-     * @param aRole non-null semantic role identifier; must be defined by the caller's naming configuration
-     * @return selected naming profile identifier, or {@code null} when the role is not bound
+     * @param aApplicationRole application role key
+     * @return bound convention ID
+     * @throws IllegalArgumentException if the role is not bound
      */
-    String selectedRole(String aRole);
+    String selectedApplicationRole(String aApplicationRole);
 
     /**
      * Returns the selected generated-method naming profile.
@@ -109,14 +188,22 @@ public interface AIiNameConventionCatalog {
      * or blank mapping disables the optional accessor; callers must not silently
      * substitute a default method name.
      *
-     * @param aRole generated-method role, for example {@code raw_getter},
+     * @param aStructuralRole generated-method role, for example {@code raw_getter},
      *              {@code raw_presence_checker_method}, or {@code raw_unsetter}
      * @return configured composition identifier, or {@code null} if there is no
      *         selected generated-method profile or the role has no mapping
      */
-    String generatedMethodReference(String aRole);
+    String generatedMethodReference(String aStructuralRole);
 
-    /** Checks a name against the complete structural naming pattern; ambiguity is an error. */
-    boolean matches(String aProfile, String aStructure, String aName);
+    /**
+     * Expands the composition referenced by the profile structural role and tests the entire input against its alternatives. Applies each Choice resolution strategy: unique_match rejects ambiguity and first_match selects the first matching alternative. Does not extract component values.
+     *
+     * @param aProfile registered convention ID
+     * @param aStructuralRole StructureNaming key within that profile
+     * @param aName complete input name to match
+     * @return true if a branch is selected, false if none matches
+     * @throws IllegalArgumentException for invalid configuration or ambiguous selection
+     */
+    boolean matches(String aProfile, String aStructuralRole, String aName);
 
 }

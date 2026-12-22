@@ -58,6 +58,13 @@ Dependencies:
           Minimum: {"Version": "7.0.0", "Inclusive": true}
           Maximum: {"Version": "8.0.0", "Inclusive": false}
           MaximumStrict: true
+      - GroupId: com.networknt
+        ArtifactId: json-schema-validator
+        Usages: [develop_implementation]
+        VersionRequirement:
+          Minimum: {"Version": "1.5.0", "Inclusive": true}
+          Maximum: {"Version": "1.6.0", "Inclusive": false}
+          MaximumStrict: true
   - DependencyKind: python
     Items:
       - ArtifactId: pytest

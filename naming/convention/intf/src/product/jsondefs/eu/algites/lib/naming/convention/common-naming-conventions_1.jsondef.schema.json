@@ -167,10 +167,10 @@
           "items": {
             "$ref": "#/$defs/NameComposition"
           },
-          "description": "Ordered XSD NameComposition elements; name is an identity attribute.",
+          "description": "Ordered XSD NameComposition elements; NameCompositionId is an identity attribute.",
           "x-algites-defscodegen-key": {
             "id": "UniqueNameCompositionNames",
-            "field-name": "name"
+            "field-name": "NameCompositionId"
           }
         }
       }
@@ -205,7 +205,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "name": {
+        "NameCompositionId": {
           "type": "string",
           "minLength": 1,
           "description": "Required XSD identity attribute."
@@ -219,6 +219,9 @@
           },
           "description": "Ordered segments using the same reference-or-value grammar as a name fragment."
         },
+        "ChoiceResolutionKind": {
+          "$ref": "#/$defs/ChoiceResolutionKind"
+        },
         "Choice": {
           "type": "array",
           "minItems": 2,
@@ -228,7 +231,7 @@
         }
       },
       "required": [
-        "name"
+        "NameCompositionId"
       ],
       "title": "Additional Properties",
       "description": "Definition of one named name composition.",
@@ -236,7 +239,12 @@
         {
           "required": [
             "Segments"
-          ]
+          ],
+          "not": {
+            "required": [
+              "ChoiceResolutionKind"
+            ]
+          }
         },
         {
           "required": [
@@ -253,6 +261,14 @@
           "MinOccurs": 1
         }
       }
+    },
+    "ChoiceResolutionKind": {
+      "type": "string",
+      "enum": [
+        "unique_match",
+        "first_match"
+      ],
+      "description": "Resolution policy for complete matching Choice alternatives; absence means unique_match."
     },
     "NameFragmentsSegmentValueKind": {
       "type": "string",

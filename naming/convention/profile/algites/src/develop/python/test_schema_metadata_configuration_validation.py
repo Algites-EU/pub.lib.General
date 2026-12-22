@@ -22,7 +22,10 @@ def test_source_schema_profiles_do_not_redefine_dataobject_metadata():
     """Metadata is owned by DataObject, not SourceStructureNameConventions."""
     path = Path(__file__).resolve().parents[3] / 'src/product/config/eu/algites/lib/naming/convention/sourcecode/algites-jsondef-name-conventions.yml'
     catalog = AIcNameConventionCatalog.load(path)
-    fields = catalog.schema_metadata_fields('algites-jsondef-schema-versioned-file-name_1')
+    fields = {key: catalog.profile_value('algites-jsondef-schema-versioned-file-name_1', 'SchemaMetadataNaming', key)
+              for key in ('schema_source_schema_url', 'schema_source_schema_identifier',
+                          'schema_source_schema_version', 'data_source_schema_url',
+                          'data_source_schema_identifier', 'data_source_schema_version')}
     assert not any(fields.values()), fields
 
 
@@ -35,7 +38,10 @@ def test_empty_target_is_valid_and_suppresses_instance_metadata():
             'data_source_schema_url': '$schema',
             'data_source_schema_identifier': '',
             'data_source_schema_version': ''}}}}}
-    fields = AIcNameConventionCatalog(config).schema_metadata_fields('example_1')
+    fields = {key: AIcNameConventionCatalog(config).profile_value('example_1', 'SchemaMetadataNaming', key)
+              for key in ('schema_source_schema_url', 'schema_source_schema_identifier',
+                          'schema_source_schema_version', 'data_source_schema_url',
+                          'data_source_schema_identifier', 'data_source_schema_version')}
     assert fields['schema_source_schema_identifier'] == 'x-algites-schema-id'
     assert fields['schema_source_schema_version'] == 'x-algites-schema-version'
     assert fields['data_source_schema_url'] == '$schema'
@@ -59,7 +65,10 @@ def test_generated_metadata_namespace_is_independent_of_source_profiles(tmp_path
     file = tmp_path / 'generated-methods.yml'
     file.write_text(yaml.safe_dump(data), encoding='utf-8')
     catalog = AIcNameConventionCatalog.load(file)
-    fields = catalog.schema_metadata_fields('example_1')
+    fields = {key: catalog.profile_value('example_1', 'SchemaMetadataNaming', key)
+              for key in ('schema_source_schema_url', 'schema_source_schema_identifier',
+                          'schema_source_schema_version', 'data_source_schema_url',
+                          'data_source_schema_identifier', 'data_source_schema_version')}
     assert fields['schema_source_schema_url'] == '$id'
     assert fields['data_source_schema_url'] == '$schema'
     assert fields['data_source_schema_version'] == ''

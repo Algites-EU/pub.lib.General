@@ -35,7 +35,7 @@ def configuration(definitions, roles=None):
     return {
         # The same public wire form as the new schemas (no Content wrapper).
         'NameCompositions': {'NameComposition': [
-            {'name': name, **body} for name, body in definitions.items()
+            {'NameCompositionId': name, **body} for name, body in definitions.items()
         ]},
         'NameConventions': {'profile': {'StructureNaming': roles or {'type_name': 'root'}}},
     }
@@ -223,3 +223,50 @@ def test_nested_choice_conversion_of_parallel_components():
     assert c.convert('abc', 'profile', c, 'profile', 'target', 'type_name') == '[abc]'
     assert c.convert('src:FirstName=1;', 'profile', c, 'profile', 'target', 'type_name', {'key': Multiple(['custom_key'])}) == '[dst:custom_key=1;]'
     rejects(D.NO_CONVERTIBLE_CHOICE_VARIANT, lambda: c.convert('src:FirstName=1;', 'profile', c, 'profile', 'target', 'type_name', {'key': Multiple([])}))
+
+
+def test_first_match_is_local_and_reports_registered_conventions():
+    defs = {'a': sequence(variable('value', '[a-z]+')),
+            'b': sequence(variable('value', '[a-z0-9]+')),
+            'inner': {**choice('a', 'b'), 'ChoiceResolutionKind': 'first_match'},
+            'other': sequence(literal('!')),
+            'root': choice('inner', 'other')}
+    config = configuration(defs)
+    config['NameConventions'].update({
+        name: {'StructureNaming': {'type_name': name}} for name in ('a', 'b', 'inner')})
+    c = AIcNameConventionCatalog(config)
+    result = c.parse_with_conventions('profile', 'type_name', 'abc')
+    assert result.components == {'value': Single('abc')}
+    assert result.matched_convention_ids == ('profile', 'inner', 'a')
+    assert c.parse_with_conventions('profile', 'type_name', 'abc0').matched_convention_ids == ('profile', 'inner', 'b')
+    rejects(D.AMBIGUOUS_CHOICE_FORMAT, lambda: c.format('profile', 'type_name', {'value': Single('abc')}))
+    rejects(D.INVALID_CHOICE_DEFINITION, lambda: catalog({**defs, 'root': {**choice('inner', 'other'), 'ChoiceResolutionKind': 'unknown'}}))
+    rejects(D.INVALID_COMPOSITION_DEFINITION, lambda: catalog({**defs, 'root': {**sequence(literal('!')), 'ChoiceResolutionKind': 'first_match'}}))
+    # Outer first-match cannot hide ambiguity within the selected inner unique choice.
+    defs['root'] = {**choice('inner', 'other'), 'ChoiceResolutionKind': 'first_match'}
+    defs['inner'] = choice('a', 'b')
+    rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: catalog(defs).parse('profile', 'type_name', 'abc'))
+
+
+def test_standard_versioned_schema_identity_conventions():
+    c = AIcNameConventionCatalog.load_resource('standard-schema-identity-conventions.yml')
+    root, role = 'standard-schema-identity_1', 'schema_identity'
+    for raw, protocol, variant, version in (
+            ('HTTPS://example.org/a/model_1.2', 'https', 'versioned-underscore', '1.2'),
+            ('http://example.org/model-v2', 'http', 'versioned-v-suffix', '2'),
+            ('file:///a/model/2.1', 'file', 'versioned-path', '2.1'),
+            ('git+ssh://server/v2/model', 'url', 'versioned-v-prefix-path', '2'),
+            ('https://example.org/model/v2', 'https', 'versioned-v-path', '2'),
+            ('URN:example:model:2.1', 'urn', 'versioned-path', '2.1'),
+            ('model-2', 'plain', 'versioned-hyphen', '2'),
+            ('model', 'plain', 'unversioned', None)):
+        result = c.parse_with_conventions(root, role, raw)
+        assert result.components['schemaName'] == Single('model')
+        assert result.components.get('schemaVersion') == (Single(version) if version else None)
+        assert result.matched_convention_ids == (
+            root, f'standard-{protocol}-schema-identity_1',
+            f'standard-{protocol}-{variant}-schema-identity_1')
+        assert c.format(result.matched_convention_ids[-1], role, result.components) == raw
+        assert c.parse(root, role, raw) == result.components
+        if protocol not in ('url', 'plain'):
+            assert not c.matches('standard-url-schema-identity_1', role, raw)
