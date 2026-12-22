@@ -82,11 +82,12 @@ public interface AIigDiagnosticInformationDefinition_1 extends eu.algites.lib.da
     eu.algites.lib.common.list.AIiBoundedList<? extends AIigDiagnosticInformationParameterDefinition_1> getParametersList();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DocumentationUrl", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DocumentationUrl", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DocumentationUrl", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false)
     /** Value of schema field DocumentationUrl. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
      */
-    String getDocumentationUrl();
+    @eu.algites.lib.data.dataobject.AIaDataObjectFieldStringConstraints(format = "uri")
+    java.net.URI getDocumentationUrl();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "LifecycleStatus", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
     @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "LifecycleStatus", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.REQUIRED, allowsNull = false, order = 5, minItemCount = 1, maxItemCount = 1, isEmptyAllowed = false)

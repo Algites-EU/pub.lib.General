@@ -33,7 +33,7 @@ public final class AIcFieldDefaultCollectionValueFactory implements AIiFieldDefa
             locItemType = locWildcard.getUpperBounds()[0];
         }
         if (!(locItemType instanceof Class<?> locClass)
-                || !(locClass.isEnum() || java.util.Set.of(String.class, Boolean.class, boolean.class,
+                || !(locClass.isEnum() || java.util.Set.of(String.class, java.net.URI.class, Boolean.class, boolean.class,
                         Byte.class, byte.class, Short.class, short.class, Integer.class, int.class,
                         Long.class, long.class, Float.class, float.class, Double.class, double.class,
                         Character.class, char.class, java.math.BigInteger.class, java.math.BigDecimal.class).contains(locClass)))

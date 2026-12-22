@@ -3,6 +3,7 @@ from eu.algites.lib.data.dataobject.aic_field_default_value_factory_context impo
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.set.aic_bounded_set import AIcBoundedSet
 from typing import get_args, get_origin
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from decimal import Decimal
 from enum import Enum
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
@@ -26,7 +27,7 @@ class AIcFieldDefaultCollectionValueFactory(AIiFieldDefaultCollectionValueFactor
         if get_origin(typ) not in (AIiBoundedList, AIiBoundedSet) or len(get_args(typ)) != 1:
             raise ValueError(f'Expected a typed bounded list: {typ}')
         item_type = get_args(typ)[0]
-        if not isinstance(item_type, type) or not (item_type in (str, bool, int, float, Decimal) or issubclass(item_type, Enum)):
+        if not isinstance(item_type, type) or not (item_type in (str, bool, int, float, Decimal, AIcUri) or issubclass(item_type, Enum)):
             raise ValueError(f'Expected scalar or enum list item: {item_type}')
         scalar = AIcFieldDefaultScalarValueFactory()
         result = AIcBoundedSet() if get_origin(typ) is AIiBoundedSet else AIcBoundedList()

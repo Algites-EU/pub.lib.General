@@ -193,7 +193,8 @@ public final class AIsSmartDataObjectDataTree {
             var locFields = convert(sdo, registry, visiting);
             return visiting instanceof GraphVisit locGraph ? locGraph.memo.get(input) : variantEnvelope(sdo, locFields);
         }
-        if (input instanceof AIiEnumItem<?> enumItem) return enumItem.code();
+        if (input instanceof java.net.URI locUri) return locUri.toString();
+        if (input instanceof AIiEnumItem<?> enumItem) return enumItem.code() instanceof java.net.URI locUri ? locUri.toString() : enumItem.code();
         if (input instanceof Enum<?> enumValue)
             throw new IllegalArgumentException("Externally serialized enum must implement AIiEnumItem: "
                     + enumValue.getDeclaringClass().getName());

@@ -189,7 +189,7 @@ public final class AIcJsonSdoStringRenderer implements AIiSdoStringRenderer {
             }
             if (value instanceof AIiEnumItem<?> enumItem) return scalar(enumItem.code());
             if (value instanceof Enum<?> e) return e.name();
-            if (value instanceof Character || value instanceof java.util.UUID
+            if (value instanceof Character || value instanceof java.net.URI || value instanceof java.util.UUID
                     || value instanceof java.time.temporal.TemporalAccessor) return value.toString();
             throw new IllegalArgumentException("Unsupported SDO JSON scalar: " + value.getClass());
         }

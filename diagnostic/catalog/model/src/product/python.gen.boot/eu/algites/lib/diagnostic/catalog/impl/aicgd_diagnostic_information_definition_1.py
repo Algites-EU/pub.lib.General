@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigDiagnosticInformationDefinition_1."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.diagnostic.catalog.aiig_diagnostic_information_parameter_definition_1 import AIigDiagnosticInformationParameterDefinition_1
 from eu.algites.lib.diagnostic.catalog.aing_lifecycle_status_1 import AIngLifecycleStatus_1
 from typing import TYPE_CHECKING
@@ -100,7 +101,7 @@ class AIcgdDiagnosticInformationDefinition_1(AIcTypedSmartDataObject, AIigdDiagn
     def _unset_ParametersList(self) -> None:
         self.unset_Field('ParametersList')
 
-    def getDocumentationUrl(self) -> str:
+    def getDocumentationUrl(self) -> AIcUri:
         return self.get_EffectiveField('DocumentationUrl')
 
     def setDocumentationUrl(self, a_value: object) -> None:
@@ -284,7 +285,7 @@ class AIcgdDiagnosticInformationDefinition_1(AIcTypedSmartDataObject, AIigdDiagn
             """Return a non-mutating read-only view of ParametersList."""
             return self._getReadOnlyCollectionField('ParametersList', False)
 
-        def getDocumentationUrl(self) -> str:
+        def getDocumentationUrl(self) -> AIcUri:
             """Return a non-mutating read-only view of DocumentationUrl."""
             return self._getReadOnlyEffectiveField('DocumentationUrl')
 

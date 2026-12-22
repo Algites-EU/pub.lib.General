@@ -89,7 +89,7 @@ public final class AIcDiagnosticCatalog implements AIiDiagnosticCatalog {
             render(locMessage, locDummy);
             render(locHint, locDummy);
             locDefinitions.put(locId, locCopy.getReadOnlyProxy());
-            locItems.put(locId, new Item(locMessage, locHint, locItem.getDocumentationUrl(), Map.copyOf(locTypes)));
+            locItems.put(locId, new Item(locMessage, locHint, locItem.getDocumentationUrl() == null ? null : locItem.getDocumentationUrl().toString(), Map.copyOf(locTypes)));
         }
         items = Map.copyOf(locItems);
         definitionsById = Map.copyOf(locDefinitions);

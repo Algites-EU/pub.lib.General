@@ -102,7 +102,7 @@ public final class AIcXmlSdoStringRenderer implements AIiSdoStringRenderer {
         if (value == null) return "<sdo:value type=\"null\"/>";
         String type;
         String lexeme;
-        if (value instanceof String || value instanceof Character || value instanceof java.util.UUID
+        if (value instanceof String || value instanceof Character || value instanceof java.net.URI || value instanceof java.util.UUID
                 || value instanceof java.time.temporal.TemporalAccessor) {
             type = "string"; lexeme = value.toString();
         } else if (value instanceof Boolean bool) {

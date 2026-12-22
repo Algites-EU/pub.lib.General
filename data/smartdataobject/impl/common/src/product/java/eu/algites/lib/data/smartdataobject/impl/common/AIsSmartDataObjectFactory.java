@@ -332,6 +332,7 @@ public final class AIsSmartDataObjectFactory {
         // nodes already arrive as Number. Apply the same strict conversion for
         // either representation without lossy implicit rounding.
         if (value instanceof String text) {
+            if (cls == java.net.URI.class) return java.net.URI.create(text);
             if (cls == Boolean.class || cls == boolean.class) {
                 if (text.equals("true") || text.equals("1")) return true;
                 if (text.equals("false") || text.equals("0")) return false;

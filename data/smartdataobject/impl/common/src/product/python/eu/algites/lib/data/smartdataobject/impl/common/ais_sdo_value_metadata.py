@@ -1,4 +1,5 @@
 """Resolve actual value metadata without retaining observed structures."""
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from dataclasses import dataclass
 from enum import Enum
 from decimal import Decimal
@@ -39,7 +40,7 @@ def resolve(aValue):
     from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
     if isinstance(aValue, AIiVariantValue): return resolve(aValue.value)
     if isinstance(aValue, AIiVariantScalar): return resolve(aValue.toWireValue())
-    if isinstance(aValue, (str, int, float, bool, Decimal, Enum)):
+    if isinstance(aValue, (str, int, float, bool, Decimal, Enum, AIcUri)):
         return ValueMetadata(Kind.SCALAR, type(aValue))
     if isinstance(aValue, Mapping): return ValueMetadata(Kind.MAP, type(aValue))
     if isinstance(aValue, (Sequence, Set)): return ValueMetadata(Kind.COLLECTION, type(aValue))

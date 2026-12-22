@@ -19,12 +19,12 @@ public interface AIigdDiagnosticInformationDefinition_1<TParametersListItem exte
     void _setEmpty_DeprecatedInVersion();
     boolean _isEmpty_DeprecatedInVersion();
     /** Typed writable access to field DocumentationUrl under the published setter policy. */
-    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DocumentationUrl", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = true, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
+    @eu.algites.lib.data.dataobject.AIaDataObjectField(dataFieldName = "DocumentationUrl", presence = eu.algites.lib.data.dataobject.AInFieldPresenceKind.ALLOWED, allowsNull = false, order = 4, minItemCount = 0, maxItemCount = 1, isEmptyAllowed = false, setterInheritancePolicy = eu.algites.lib.data.dataobject.AInFieldSetterInheritancePolicy.INHERIT_AS_GENERIC_PARAMETER)
         @eu.algites.lib.common.object.props.labels.AIaFieldLabel(label = "Documentation url")
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd", namespaceLocalName = "DocumentationUrl", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT, embedded = false, collectionItemElementName = "", collectionItemElementNamespace = "")
-            @Override java.lang.String getDocumentationUrl();
-    void setDocumentationUrl(java.lang.String aDocumentationUrl);
-    java.lang.String _getRaw_DocumentationUrl();
+            @Override java.net.URI getDocumentationUrl();
+    void setDocumentationUrl(java.net.URI aDocumentationUrl);
+    java.net.URI _getRaw_DocumentationUrl();
     boolean _isPresent_DocumentationUrl();
     void _unset_DocumentationUrl();
     void _setEmpty_DocumentationUrl();

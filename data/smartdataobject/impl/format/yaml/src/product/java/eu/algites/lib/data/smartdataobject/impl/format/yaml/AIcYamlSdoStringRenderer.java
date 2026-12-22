@@ -116,7 +116,7 @@ public final class AIcYamlSdoStringRenderer implements AIiSdoStringRenderer {
         }
         if (source instanceof AIiEnumItem<?> item) return scalar(item.code());
         if (source instanceof Enum<?> item) return quoted(item.name());
-        if (source instanceof java.util.UUID || source instanceof java.time.temporal.TemporalAccessor)
+        if (source instanceof java.net.URI || source instanceof java.util.UUID || source instanceof java.time.temporal.TemporalAccessor)
             return quoted(source.toString());
         throw new IllegalArgumentException("Unsupported YAML scalar: " + source.getClass());
     }

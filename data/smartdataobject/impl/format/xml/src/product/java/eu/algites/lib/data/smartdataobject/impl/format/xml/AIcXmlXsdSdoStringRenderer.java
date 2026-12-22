@@ -211,7 +211,7 @@ public final class AIcXmlXsdSdoStringRenderer implements AIiSdoStringRenderer {
             throw new IllegalArgumentException("Non-finite XML number");
         if (value == null) throw new IllegalArgumentException("Null XML scalar");
         if (value instanceof CharSequence || value instanceof Character || value instanceof Number
-                || value instanceof java.util.UUID || value instanceof java.time.temporal.TemporalAccessor) {
+                || value instanceof java.net.URI || value instanceof java.util.UUID || value instanceof java.time.temporal.TemporalAccessor) {
             String text = value.toString();
             xmlCharacters(text);
             return text;

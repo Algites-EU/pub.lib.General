@@ -5,6 +5,7 @@ implementations or their generated concrete-type maps. Nested implementation
 selection belongs to the purpose-scoped SDO binding registry.
 """
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
 from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
@@ -320,7 +321,7 @@ def _scalar(value: Any) -> str:
         value = value.code()
     if isinstance(value, bool):
         return 'true' if value else 'false'
-    if isinstance(value, (str, int, float, Decimal)):
+    if isinstance(value, (str, int, float, Decimal, AIcUri)):
         return str(value)
     raise TypeError('Unsupported XML scalar: ' + repr(type(value)))
 

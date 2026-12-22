@@ -5,6 +5,7 @@ third-party serializer dependency. YAML anchors, not JSON $id/$ref objects,
 represent object identity. This is a renderer, not a schema-aware wire codec.
 """
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 
 import json
 import math
@@ -117,8 +118,8 @@ class AIcYamlSdoStringRenderer(AIiSdoStringRenderer):
                 return 'true'
             if value is False:
                 return 'false'
-            if isinstance(value, str):
-                return json.dumps(value, ensure_ascii=False)
+            if isinstance(value, (str, AIcUri)):
+                return json.dumps(str(value), ensure_ascii=False)
             if isinstance(value, int):
                 return str(value)
             if isinstance(value, Decimal):

@@ -34,6 +34,7 @@ public final class AIcFieldDefaultScalarValueFactory implements AIiFieldDefaultS
         String value = arguments[0];
         try {
             if (type == String.class) return Optional.of(value);
+            if (type == java.net.URI.class) return Optional.of(java.net.URI.create(value));
             if (type == Boolean.class || type == boolean.class)
                 return Optional.of(parseBoolean(value));
             if (type == Byte.class || type == byte.class) return Optional.of(Byte.valueOf(value));

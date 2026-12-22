@@ -42,6 +42,32 @@ public final class AItcNamingCatalogIntegrityTest {
         Assert.assertTrue(locRoleError.getMessage().contains("ALG-LIB-NAM-ERR-00004"));
     }
 
+    @Test
+    public void testStandardConventionsUri() throws Exception {
+        Path locDirectory = Files.createTempDirectory("naming-uri-test-");
+        Path locStandard = locDirectory.resolve("shared grammar.yml");
+        Path locSpecific = Files.createDirectory(locDirectory.resolve("specific"));
+        Path locCatalog = locSpecific.resolve("catalog.yml");
+        try {
+            try (var locInput = getClass().getClassLoader().getResourceAsStream(
+                    "eu/algites/lib/naming/convention/standard-conventions.yml")) {
+                Assert.assertNotNull(locInput);
+                Files.copy(locInput, locStandard);
+            }
+            for (String locReference : new String[]{"../shared%20grammar.yml", locStandard.toUri().toString()}) {
+                Files.writeString(locCatalog, "StandardConventionsFile: \"" + locReference + "\"\n");
+                Assert.assertEquals(AIcNameConventionCatalog.load(locCatalog)
+                        .convertIdentifierByDeclaredStyle("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
+                        "customeraddress");
+            }
+        } finally {
+            Files.deleteIfExists(locCatalog);
+            Files.deleteIfExists(locSpecific);
+            Files.deleteIfExists(locStandard);
+            Files.deleteIfExists(locDirectory);
+        }
+    }
+
     private static AIcNameConventionCatalog load(String aYaml) throws Exception {
         Path locDirectory = Files.createTempDirectory("naming-catalog-test-");
         Path locFile = locDirectory.resolve("catalog.yml");

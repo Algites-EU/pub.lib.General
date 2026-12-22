@@ -1,5 +1,6 @@
 """Format-independent typed SmartDataObject to ordered data-tree conversion."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from .wire_format import current_format
 from collections.abc import Mapping
 from enum import Enum
@@ -92,7 +93,9 @@ class AIsSmartDataObjectDataTree:
             if isinstance(node, Enum):
                 if not callable(getattr(node, 'code', None)):
                     raise ValueError('Externally serialized enum must implement code(): ' + repr(type(node)))
-                return node.code()
+                return str(node.code()) if isinstance(node.code(), AIcUri) else node.code()
+            if isinstance(node, AIcUri):
+                return str(node)
             if node is None or isinstance(node, (str, int, float, bool, Decimal)):
                 return node
             if not root and _preserve is not None and isinstance(node, AIcSmartDataObject) and _preserve(node):

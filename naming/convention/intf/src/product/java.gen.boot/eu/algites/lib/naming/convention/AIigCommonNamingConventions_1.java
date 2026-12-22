@@ -44,7 +44,7 @@ public interface AIigCommonNamingConventions_1 extends eu.algites.lib.data.datao
     /** Optional reference to standard identifier/version definitions. Field is optional; cardinality 0..1.
      * @return field value in its canonical representation
      */
-    String getStandardConventionsFile();
+    java.net.URI getStandardConventionsFile();
 
     @eu.algites.lib.data.dataobject.xmldefs.AIaDataObjectFieldXmlSchema(namespace = "", namespaceLocalName = "IdentifierConventions", valueKind = eu.algites.lib.data.dataobject.xmldefs.AInXmlValueKind.ELEMENT)
     @eu.algites.lib.data.dataobject.AIaDataObjectListKeyDefinition(name = CONST.KEY_ID___UNIQUE_IDENTIFIER_CONVENTION_NAMES, selector = "IdentifierConvention", fields = {CONST.DATA_FIELD_NAME___NAME}, required = true)

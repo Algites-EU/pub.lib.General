@@ -32,3 +32,16 @@ def test_duplicate_profile_and_structure_role_are_rejected():
         AIcNameConventionCatalog(_catalog(_profile(rule), _profile(rule)))
     with pytest.raises(ValueError, match='ALG-LIB-NAM-ERR-00004'):
         AIcNameConventionCatalog(_catalog(_profile(rule, {'StructuralRoleId': 'file_name_stem', 'Value': 'other-stem'})))
+
+
+@pytest.mark.parametrize('absolute', [False, True])
+def test_standard_conventions_uri(tmp_path: Path, absolute: bool):
+    standard = tmp_path / 'shared grammar.yml'
+    standard.write_text(AIcNameConventionCatalog._read_standard_resource('standard-conventions.yml'), encoding='utf-8')
+    directory = tmp_path / 'specific'
+    directory.mkdir()
+    catalog = directory / 'catalog.yml'
+    reference = standard.as_uri() if absolute else '../shared%20grammar.yml'
+    catalog.write_text(f'StandardConventionsFile: "{reference}"\n', encoding='utf-8')
+    assert AIcNameConventionCatalog.load(catalog).convert_identifier_by_declared_style(
+        'CustomerAddress', 'upper_camel_case_1', 'all_lower_1') == 'customeraddress'

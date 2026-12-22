@@ -24,9 +24,9 @@ public class AIcgdDiagnosticInformationDefinition_1 extends eu.algites.lib.data.
     @Override public void _unset_DeprecatedInVersion() { unset_Field("DeprecatedInVersion"); }
     @Override public void _setEmpty_DeprecatedInVersion() { set_EmptyField("DeprecatedInVersion"); }
     @Override public boolean _isEmpty_DeprecatedInVersion() { return isEmpty_Field("DeprecatedInVersion"); }
-    @Override public java.lang.String getDocumentationUrl() { return (java.lang.String) get_EffectiveField("DocumentationUrl"); }
-    @Override public void setDocumentationUrl(java.lang.String aDocumentationUrl) { set_RawField("DocumentationUrl", aDocumentationUrl); }
-    @Override public java.lang.String _getRaw_DocumentationUrl() { return (java.lang.String) get_RawField("DocumentationUrl"); }
+    @Override public java.net.URI getDocumentationUrl() { return (java.net.URI) get_EffectiveField("DocumentationUrl"); }
+    @Override public void setDocumentationUrl(java.net.URI aDocumentationUrl) { set_RawField("DocumentationUrl", aDocumentationUrl); }
+    @Override public java.net.URI _getRaw_DocumentationUrl() { return (java.net.URI) get_RawField("DocumentationUrl"); }
     @Override public boolean _isPresent_DocumentationUrl() { return isPresent_Field("DocumentationUrl"); }
     @Override public void _unset_DocumentationUrl() { unset_Field("DocumentationUrl"); }
     @Override public void _setEmpty_DocumentationUrl() { set_EmptyField("DocumentationUrl"); }
@@ -106,7 +106,7 @@ public class AIcgdDiagnosticInformationDefinition_1 extends eu.algites.lib.data.
         /** Read DocumentationUrl without exposing mutable SDOs or materializing unset fields.
          * @return read-only view of the schema field
          */
-        @Override @SuppressWarnings("unchecked") public java.lang.String getDocumentationUrl() { return (java.lang.String) getReadOnlyEffectiveField("DocumentationUrl"); }
+        @Override @SuppressWarnings("unchecked") public java.net.URI getDocumentationUrl() { return (java.net.URI) getReadOnlyEffectiveField("DocumentationUrl"); }
         /** Read Hint without exposing mutable SDOs or materializing unset fields.
          * @return read-only view of the schema field
          */

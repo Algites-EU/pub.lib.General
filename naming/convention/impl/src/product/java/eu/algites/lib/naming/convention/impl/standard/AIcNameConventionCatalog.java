@@ -17,6 +17,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -161,18 +163,7 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
         JsonNode locDocument = readDocument(locPath);
         JsonNode locStandard = MAPPER.createObjectNode();
         if (locDocument.has("StandardConventionsFile")) {
-            String locName = locDocument.path("StandardConventionsFile").asText();
-            if (!locName.matches("[A-Za-z0-9][A-Za-z0-9_.-]*\\.yml"))
-                throw io(INVALID_CATALOG_RESOURCE_NAME, null, "resourceName", locName, "resourceKind", "standard convention", "expectedPattern", "[A-Za-z0-9][A-Za-z0-9_.-]*[.]yml");
-            Path locSibling = locPath.resolveSibling(locName);
-            if (Files.isRegularFile(locSibling)) locStandard = readDocument(locSibling);
-            else {
-                String locShared = "eu/algites/lib/naming/convention/" + locName;
-                try (var locStream = AIcNameConventionCatalog.class.getClassLoader().getResourceAsStream(locShared)) {
-                    if (locStream == null) throw io(STANDARD_CONVENTIONS_NOT_FOUND, null, "catalogSource", locPath, "resourceName", locName, "searchedLocations", locSibling + ", " + locShared);
-                    locStandard = readDocument(locStream, locName);
-                }
-            }
+            locStandard = readStandardDocument(locDocument, locPath.toUri().toURL());
         }
         return new AIcNameConventionCatalog(locDocument, locStandard, locPath.toString(), aResolve);
     }
@@ -190,21 +181,37 @@ public final class AIcNameConventionCatalog implements AIiNameConventionCatalog 
             throw error(INVALID_CATALOG_RESOURCE_NAME, "resourceName", aFilename, "resourceKind", "naming catalog", "expectedPattern", "[A-Za-z0-9][A-Za-z0-9_.-]*[.]yml");
         String locDirectory = "eu/algites/lib/naming/convention/sourcecode/";
         ClassLoader locLoader = AIcNameConventionCatalog.class.getClassLoader();
-        try (var locCatalog = locLoader.getResourceAsStream(locDirectory + aFilename)) {
-            if (locCatalog == null) throw io(CATALOG_NOT_FOUND, null, "catalogSource", aFilename, "searchedLocations", locDirectory);
+        URL locSource = locLoader.getResource(locDirectory + aFilename);
+        if (locSource == null) throw io(CATALOG_NOT_FOUND, null, "catalogSource", aFilename, "searchedLocations", locDirectory);
+        try (var locCatalog = locSource.openStream()) {
             JsonNode locDocument = readDocument(locCatalog, aFilename);
-            JsonNode locStandard = MAPPER.createObjectNode();
-            if (locDocument.has("StandardConventionsFile")) {
-                String locSibling = locDocument.path("StandardConventionsFile").asText();
-                if (!locSibling.matches("[A-Za-z0-9][A-Za-z0-9_.-]*\\.yml"))
-                    throw io(INVALID_CATALOG_RESOURCE_NAME, null, "resourceName", locSibling, "resourceKind", "standard convention", "expectedPattern", "[A-Za-z0-9][A-Za-z0-9_.-]*[.]yml");
-                try (var locStream = locLoader.getResourceAsStream("eu/algites/lib/naming/convention/" + locSibling)) {
-                    if (locStream == null) throw io(STANDARD_CONVENTIONS_NOT_FOUND, null, "catalogSource", aFilename, "resourceName", locSibling, "searchedLocations", "eu/algites/lib/naming/convention/");
-                    locStandard = readDocument(locStream, locSibling);
-                }
-            }
+            JsonNode locStandard = locDocument.has("StandardConventionsFile")
+                    ? readStandardDocument(locDocument, locSource) : MAPPER.createObjectNode();
             return new AIcNameConventionCatalog(locDocument, locStandard, aFilename, aResolve);
         }
+    }
+
+    /** Resolves URI references against the containing document, including JAR resources. */
+    private static JsonNode readStandardDocument(JsonNode aDocument, URL aSource) throws IOException {
+        JsonNode locValue = aDocument.path("StandardConventionsFile");
+        URI locReference;
+        try {
+            if (!locValue.isTextual()) throw new IllegalArgumentException("Expected URI reference");
+            locReference = URI.create(locValue.asText());
+        } catch (IllegalArgumentException locException) {
+            throw io(INVALID_CATALOG_RESOURCE_NAME, locException, "resourceName", locValue.asText(), "resourceKind", "standard convention", "expectedPattern", "URI reference");
+        }
+        URL locResolved = new URL(aSource, locReference.toString());
+        java.io.InputStream locStream;
+        try {
+            locStream = locResolved.openStream();
+        } catch (java.io.FileNotFoundException locException) {
+            String locName = locReference.toString();
+            if (!locName.matches("[A-Za-z0-9][A-Za-z0-9_.-]*[.]yml")) throw locException;
+            locStream = AIcNameConventionCatalog.class.getClassLoader().getResourceAsStream("eu/algites/lib/naming/convention/" + locName);
+            if (locStream == null) throw io(STANDARD_CONVENTIONS_NOT_FOUND, locException, "catalogSource", aSource, "resourceName", locName, "searchedLocations", locResolved);
+        }
+        try (var locInput = locStream) { return readDocument(locInput, locResolved.toString()); }
     }
 
     /**

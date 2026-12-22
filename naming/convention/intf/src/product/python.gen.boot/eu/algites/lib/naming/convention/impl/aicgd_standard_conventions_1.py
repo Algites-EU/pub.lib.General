@@ -1,5 +1,6 @@
 """Generated SmartDataObject implementation for AIigStandardConventions_1."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.naming.convention.aiig_identifier_conventions_1 import AIigIdentifierConventions_1
 from eu.algites.lib.naming.convention.aiig_name_compositions_1 import AIigNameCompositions_1
 from eu.algites.lib.naming.convention.aiig_name_fragments_1 import AIigNameFragments_1
@@ -30,13 +31,13 @@ from eu.algites.lib.naming.convention.impl.aicgd_common_naming_conventions_1 imp
 class AIcgdStandardConventions_1(AIcTypedSmartDataObject, AIigdStandardConventions_1['AIigdIdentifierConventions_1', 'AIigdVersionConventions_1', 'AIigdNameFragments_1', 'AIigdNameCompositions_1']):
     """Generated implementation; inherited fields use parent behavior."""
 
-    def getStandardConventionsFile(self) -> str:
+    def getStandardConventionsFile(self) -> AIcUri:
         return self.get_EffectiveField('StandardConventionsFile')
 
-    def setStandardConventionsFile(self, a_value: object) -> None:
+    def setStandardConventionsFile(self, a_value: AIcUri) -> None:
         self.set_RawField('StandardConventionsFile', a_value)
 
-    def _getRaw_StandardConventionsFile(self) -> object:
+    def _getRaw_StandardConventionsFile(self) -> AIcUri:
         return self.get_RawField('StandardConventionsFile')
 
     def _isPresent_StandardConventionsFile(self) -> bool:
@@ -126,7 +127,7 @@ class AIcgdStandardConventions_1(AIcTypedSmartDataObject, AIigdStandardConventio
             """Retain the parent SDO; never examine an incomplete object."""
             super().__init__(aOwner)
 
-        def getStandardConventionsFile(self) -> str:
+        def getStandardConventionsFile(self) -> AIcUri:
             """Return a non-mutating read-only view of StandardConventionsFile."""
             return self._getReadOnlyEffectiveField('StandardConventionsFile')
 

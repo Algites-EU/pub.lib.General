@@ -5,9 +5,9 @@
   </xs:annotation>
   <xs:complexType name="CommonNamingConventions">
     <xs:sequence>
-      <xs:element name="StandardConventionsFile" minOccurs="0" type="xs:string">
+      <xs:element name="StandardConventionsFile" minOccurs="0" type="xs:anyURI">
         <xs:annotation>
-          <xs:documentation>Optional reference to standard identifier/version definitions.</xs:documentation>
+          <xs:documentation>URI reference to shared naming conventions, resolved relative to the containing catalog.</xs:documentation>
         </xs:annotation>
       </xs:element>
       <xs:element name="VariableConventions" minOccurs="0" type="tns:VariableConventions">

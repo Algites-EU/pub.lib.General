@@ -12,6 +12,9 @@ from importlib import resources
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 import re
 from typing import Any, Callable, Mapping
 import yaml
@@ -383,11 +386,22 @@ class AIcNameConventionCatalog(AIiNameConventionCatalog):
         config = _normalize_naming_document(config)
         if 'StandardConventionsFile' in config:
             standard_name = config['StandardConventionsFile']
-            if not isinstance(standard_name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.yml', standard_name):
-                raise error(D.INVALID_CATALOG_RESOURCE_NAME, resourceName=standard_name, resourceKind='standard convention', expectedPattern='[A-Za-z0-9][A-Za-z0-9_.-]*[.]yml')
             try:
-                standard_text = read_text(standard_name)
+                reference = AIcUri(standard_name)
+            except (TypeError, ValueError) as exc:
+                raise error(D.INVALID_CATALOG_RESOURCE_NAME, resourceName=standard_name, resourceKind='standard convention', expectedPattern='URI reference') from exc
+            try:
+                if reference.isAbsolute():
+                    with urlopen(str(reference)) as stream:
+                        standard_text = stream.read().decode('utf-8')
+                else:
+                    parts = urlsplit(str(reference))
+                    if parts.netloc or parts.query or parts.fragment:
+                        raise ValueError('Unsupported relative catalog URI authority, query or fragment')
+                    standard_text = read_text(unquote(parts.path))
             except FileNotFoundError:
+                if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.yml', standard_name):
+                    raise
                 try:
                     standard_text = cls._read_standard_resource(standard_name)
                 except FileNotFoundError as exc:

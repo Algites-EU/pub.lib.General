@@ -6,6 +6,7 @@ the existing field-order annotation and inherited TYPE/ELEMENT contracts control
 ordering and polymorphic output. Incomplete SDOs may still produce XSD-incomplete XML.
 """
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_xml_schema import AIaDataObjectXmlSchema
 from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 from eu.algites.lib.data.dataobject.xmldefs.aia_data_object_field_xml_schema import AIaDataObjectFieldXmlSchema
@@ -124,7 +125,7 @@ def _scalar(value) -> str:
         # XML Schema dateTime uses the ISO-8601 'T' separator, as in Java's
         # java.time lexical representation, not Python datetime.__str__.
         return _check_xml(value.isoformat())
-    if isinstance(value, (str, int, float, Decimal, UUID)):
+    if isinstance(value, (str, int, float, Decimal, UUID, AIcUri)):
         return _check_xml(str(value))
     raise TypeError('Unsupported XML_XSD scalar: ' + repr(type(value)))
 

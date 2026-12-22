@@ -95,7 +95,7 @@ class AIcDiagnosticCatalog(AIiDiagnosticCatalog):
             _render(locMessage, locDummy)
             _render(locHint, locDummy)
             locDefinitions[locId] = locCopy.getReadOnlyProxy()
-            self._items[locId] = (locMessage, locHint, locItem.getDocumentationUrl(), locTypes)
+            self._items[locId] = (locMessage, locHint, str(locItem.getDocumentationUrl()) if locItem.getDocumentationUrl() is not None else None, locTypes)
 
         self._definitions_by_id = MappingProxyType(locDefinitions)
         self._definitions = tuple(locDefinitions.values())

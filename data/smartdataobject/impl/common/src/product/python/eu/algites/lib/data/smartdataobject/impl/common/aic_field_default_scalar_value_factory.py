@@ -1,4 +1,5 @@
 """Standard scalar default factory registered with CPDiscovery."""
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from decimal import Decimal
 from enum import Enum
 from eu.algites.lib.data.dataobject.aii_field_default_scalar_value_factory import AIiFieldDefaultScalarValueFactory
@@ -34,6 +35,7 @@ class AIcFieldDefaultScalarValueFactory(AIiFieldDefaultScalarValueFactory):
         text = context.getDefaultArguments()[0]
         typ = context.getExpectedType()
         if typ is str: result = text
+        elif typ is AIcUri: result = AIcUri(text)
         elif typ is bool: result = _parse_boolean(text)
         elif typ is int: result = int(text)
         elif typ is float: result = float(text)

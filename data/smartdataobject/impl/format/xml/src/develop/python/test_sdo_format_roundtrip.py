@@ -277,3 +277,45 @@ def test_ordered_set_roundtrip_and_duplicate_rejection(provider_class, duplicate
     assert list(restored.getTags()) == ['b', 'a']
     with pytest.raises(ValueError, match='Duplicate set items'):
         provider.createUnmarshaller().unmarshal(duplicate, Tags, registry)
+
+
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
+from eu.algites.lib.data.dataobject.aia_data_object_field_string_constraints import AIaDataObjectFieldStringConstraints
+
+
+class UriDocument(AIiDataObject):
+    @AIaDataObjectField(dataFieldName='uri')
+    @AIaDataObjectFieldStringConstraints(format='uri')
+    def getUri(self) -> AIcUri: ...
+
+
+@AIaDataObjectJsonSchema(schema_id="test.roundtrip.uri", schema_version=1)
+@AIaDataObjectYamlSchema(schema_id="test.roundtrip.uri", schema_version=1)
+@AIaSmartDataObjectImplementationBinding(readContracts=(UriDocument,))
+@AIaDataObjectXmlSchema(definition_kind=AInXmlObjectDefinitionKind.ELEMENT,
+                         namespace='urn:uri-test', namespace_local_name='UriDocument')
+class UriDocumentSDO(AIcTypedSmartDataObject, UriDocument):
+    def __init__(self, aMapping=None):
+        super().__init__(aMapping)
+
+    @AIaDataObjectFieldXmlSchema(namespace='urn:uri-test', namespace_local_name='Uri')
+    def getUri(self) -> AIcUri:
+        return self.get_EffectiveField('Uri')
+
+
+@pytest.mark.parametrize('provider_class', (AIcJsonFormatBindingProvider,
+                         AIcYamlFormatBindingProvider, AIcXmlFormatBindingProvider))
+def test_uri_scalar_roundtrip(provider_class):
+    """Preserve the nominal value and lexical spelling through each wire format."""
+    _registry()
+    registry = AIcSmartDataObjectBindingRegistry.builder().register(UriDocumentSDO).build()
+    value = UriDocumentSDO()
+    uri = AIcUri('https://example.org/a%20b?q=x#section')
+    value.set_RawField('Uri', uri)
+    provider = provider_class()
+    encoded = provider.createMarshaller().marshal(value, registry)
+    restored = provider.createUnmarshaller().unmarshal(encoded, UriDocument, registry)
+    assert type(restored.getUri()) is AIcUri
+    assert str(restored.getUri()) == str(uri)
+    with pytest.raises(ValueError):
+        value.set_RawField('Uri', AIcUri('../relative'))

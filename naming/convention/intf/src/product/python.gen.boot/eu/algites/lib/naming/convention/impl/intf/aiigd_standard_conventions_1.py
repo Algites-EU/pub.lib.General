@@ -1,5 +1,6 @@
 """Generated mutable contract for AIigStandardConventions_1."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from typing import TypeVar, Generic
 from abc import abstractmethod
 from typing import TYPE_CHECKING
@@ -41,10 +42,10 @@ class AIigdStandardConventions_1(AIigStandardConventions_1, AIigdCommonNamingCon
     }
 
     @abstractmethod
-    def setStandardConventionsFile(self, a_value: object) -> None: ...
+    def setStandardConventionsFile(self, a_value: AIcUri) -> None: ...
 
     @abstractmethod
-    def _getRaw_StandardConventionsFile(self) -> object: ...
+    def _getRaw_StandardConventionsFile(self) -> AIcUri: ...
 
     @abstractmethod
     def _isPresent_StandardConventionsFile(self) -> bool: ...

@@ -934,7 +934,10 @@ public abstract class AIcSmartDataObject<
     private static void validateConstraints(AIiSmartDataObjectFieldMetadata field, Object value) {
         if (value == null) return;
         var string = field.getStringConstraints();
-        if (value instanceof String text && string != null) {
+        if ((value instanceof String || value instanceof java.net.URI) && string != null) {
+            String text = value.toString();
+            if (value instanceof java.net.URI locUri && "uri".equals(string.format()) && !locUri.isAbsolute())
+                throw new IllegalArgumentException("Absolute URI required: " + field.getSemanticFieldName());
             int length = text.codePointCount(0, text.length());
             if (string.minLength() >= 0 && length < string.minLength() ||
                 string.maxLength() >= 0 && length > string.maxLength() ||

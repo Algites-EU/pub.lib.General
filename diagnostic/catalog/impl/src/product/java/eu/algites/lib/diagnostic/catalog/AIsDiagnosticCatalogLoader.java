@@ -52,7 +52,7 @@ public final class AIsDiagnosticCatalogLoader {
                 if (locNode.has("SymbolicName")) locDefinition.setSymbolicName(text(locNode, "SymbolicName", true));
                 if (locNode.has("Notice")) locDefinition.setNotice(text(locNode, "Notice", true));
                 if (locNode.has("Hint")) locDefinition.setHint(text(locNode, "Hint", true));
-                if (locNode.has("DocumentationUrl")) locDefinition.setDocumentationUrl(text(locNode, "DocumentationUrl", true));
+                if (locNode.has("DocumentationUrl")) locDefinition.setDocumentationUrl(java.net.URI.create(text(locNode, "DocumentationUrl", true)));
                 for (var locParam : array(locNode, "Parameters")) {
                     fields(locParam, Set.of("Id", "Type", "Description"));
                     var locParameter = new AIcgdDiagnosticInformationParameterDefinition_1();

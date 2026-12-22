@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
@@ -74,9 +75,9 @@ class AIigCommonNamingConventions_1(AIiDataObject, metaclass=AIcAbstractInterfac
     }
 
     @AIaDataObjectFieldXmlSchema(namespace='', namespace_local_name='StandardConventionsFile', value_kind=AInXmlValueKind.ELEMENT)
-    @AIaDataObjectField(dataFieldName='StandardConventionsFile', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=str, order=0, min_item_count=0, max_item_count=1, is_empty_allowed=True)
+    @AIaDataObjectField(dataFieldName='StandardConventionsFile', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=AIcUri, order=0, min_item_count=0, max_item_count=1, is_empty_allowed=True)
     @abstractmethod
-    def getStandardConventionsFile(self) -> str:
+    def getStandardConventionsFile(self) -> AIcUri:
         """Return Optional reference to standard identifier/version definitions. (optional, cardinality 0..1)."""
         raise NotImplementedError
 

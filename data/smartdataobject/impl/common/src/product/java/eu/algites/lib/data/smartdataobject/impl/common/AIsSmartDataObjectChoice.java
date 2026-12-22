@@ -78,12 +78,18 @@ public final class AIsSmartDataObjectChoice {
         var locMatches = variants(aContract).stream().filter(aVariant -> AInSmartDataObjectWireFormat.current().isEmbedded(aVariant))
                 .filter(aVariant -> {
                     Class<?> locType = transparentField(aVariant).getter().getReturnType();
-                    return aValue instanceof String && (locType == String.class || locType == Character.class || locType == char.class || locType.isEnum())
+                    return aValue instanceof String locText && locType == java.net.URI.class && isUri(locText)
+                            || aValue instanceof String && (locType == String.class || locType == Character.class || locType == char.class || locType.isEnum())
                             || aValue instanceof Boolean && (locType == Boolean.class || locType == boolean.class)
                             || aValue instanceof Number && (Number.class.isAssignableFrom(locType) || locType.isPrimitive() && locType != boolean.class && locType != char.class);
                 }).toList();
         if (locMatches.size() != 1) throw new IllegalArgumentException("Expected exactly one transparent CHOICE alternative: " + aContract);
         return locMatches.get(0);
+    }
+
+    private static boolean isUri(String aValue) {
+        try { java.net.URI.create(aValue); return true; }
+        catch (IllegalArgumentException aError) { return false; }
     }
 
     static Class<?> selectVariant(Class<?> aContract, Map<?, ?> aData) {

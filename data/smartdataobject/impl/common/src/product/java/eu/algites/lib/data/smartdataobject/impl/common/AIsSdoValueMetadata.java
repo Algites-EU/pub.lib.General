@@ -24,7 +24,7 @@ public final class AIsSdoValueMetadata {
         if (aValue instanceof eu.algites.lib.data.dataobject.AIiVariantValue.ObjectValue locValue) return resolve(locValue.value());
         if (aValue instanceof eu.algites.lib.data.dataobject.AIiVariantValue.ListValue locValue) return resolve(locValue.value());
         if (aValue instanceof eu.algites.lib.common.scalar.AIiVariantScalar locScalar) return resolve(locScalar.toWireValue());
-        if (aValue instanceof String || aValue instanceof Number || aValue instanceof Boolean ||
+        if (aValue instanceof java.net.URI || aValue instanceof String || aValue instanceof Number || aValue instanceof Boolean ||
                 aValue instanceof Character || aValue instanceof Enum<?>)
             return new Scalar(AIiSdoValueMetadata.Kind.SCALAR, aValue.getClass());
         throw new IllegalArgumentException("Unsupported variant value: " + aValue.getClass().getName());

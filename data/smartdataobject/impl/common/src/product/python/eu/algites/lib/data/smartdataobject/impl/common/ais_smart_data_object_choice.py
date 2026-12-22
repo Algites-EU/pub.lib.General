@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from typing import get_type_hints, get_args
 from decimal import Decimal
 from enum import Enum
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from .wire_format import current_format
 
 from eu.algites.lib.data.dataobject.ain_field_presence_kind import AInFieldPresenceKind
@@ -80,6 +81,14 @@ def transparent_field(aVariant):
     return locFields[0]
 
 
+def _is_uri(aValue):
+    try:
+        AIcUri(aValue)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def select_transparent_variant(aContract, aValue):
     locMatches = []
     for locVariant in choice_variants(aContract):
@@ -89,6 +98,7 @@ def select_transparent_variant(aContract, aValue):
         typ = variant_return_type(locVariant, getter)
         types = get_args(typ) or (typ,)
         if any((type(aValue) is str and (t is str or isinstance(t, type) and issubclass(t, Enum)))
+               or (type(aValue) is str and t is AIcUri and _is_uri(aValue))
                or (type(aValue) is bool and t is bool)
                or (type(aValue) in (int, float, Decimal) and t in (int, float, Decimal))
                for t in types):

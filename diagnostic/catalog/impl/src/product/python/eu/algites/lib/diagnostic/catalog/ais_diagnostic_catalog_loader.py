@@ -1,4 +1,5 @@
 """Shared YAML catalog loader for explicitly selected product resources."""
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from importlib import resources
 from importlib.metadata import distribution, PackageNotFoundError
 from pathlib import Path
@@ -88,7 +89,7 @@ class AIsDiagnosticCatalogLoader:
                 if 'Hint' in locNode:
                     locDefinition.setHint(_text(locNode, 'Hint'))
                 if 'DocumentationUrl' in locNode:
-                    locDefinition.setDocumentationUrl(_text(locNode, 'DocumentationUrl'))
+                    locDefinition.setDocumentationUrl(AIcUri(_text(locNode, 'DocumentationUrl')))
                 for locParam in _array(locNode, 'Parameters'):
                     _fields(locParam, ('Id', 'Type', 'Description'))
                     locParameter = AIcgdDiagnosticInformationParameterDefinition_1()

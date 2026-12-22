@@ -175,4 +175,39 @@ public final class AItcSmartDataObjectFormatRoundtripTest {
                 .unmarshal(encoded, SpecializedPerson.class, registry);
         org.testng.Assert.assertEquals(again.getAddress().getCity(), "Brno");
     }
+
+    @AIaDataObjectJsonSchema(schemaId="test.roundtrip.uri")
+    @AIaDataObjectXmlSchema(namespace="urn:uri-test", namespaceLocalName="UriDocument")
+    interface UriDocument extends AIiDataObject {
+        @AIaDataObjectField(dataFieldName="uri")
+        @AIaDataObjectFieldStringConstraints(format="uri")
+        @AIaDataObjectFieldXmlSchema(namespace="urn:uri-test", namespaceLocalName="Uri")
+        java.net.URI getUri();
+    }
+
+    @AIaSmartDataObjectImplementationBinding(readContracts={UriDocument.class})
+    public static class UriDocumentSDO extends AIcTypedSmartDataObject implements UriDocument {
+        @Override public java.net.URI getUri() {
+            return (java.net.URI) get_EffectiveField("Uri");
+        }
+        public void setUri(java.net.URI aUri) { set_RawField("Uri", aUri); }
+    }
+
+    /** Preserve URI type and lexical representation in each format. */
+    @Test
+    public void uriScalarRoundtrip() {
+        var locRegistry = AIcSmartDataObjectBindingRegistry.builder().register(UriDocumentSDO.class).build();
+        var locValue = new UriDocumentSDO();
+        var locUri = java.net.URI.create("https://example.org/a%20b?q=x#section");
+        locValue.setUri(locUri);
+        for (var locProvider : java.util.List.of(new AIcJsonFormatBindingProvider(),
+                new AIcYamlFormatBindingProvider(), new AIcXmlFormatBindingProvider())) {
+            String locEncoded = locProvider.createMarshaller().marshal(locValue, locRegistry);
+            UriDocument locRestored = (UriDocument) locProvider.createUnmarshaller()
+                    .unmarshal(locEncoded, UriDocument.class, locRegistry);
+            org.testng.Assert.assertEquals(locRestored.getUri().toString(), locUri.toString());
+        }
+        org.testng.Assert.expectThrows(IllegalArgumentException.class,
+                () -> locValue.setUri(java.net.URI.create("../relative")));
+    }
 }

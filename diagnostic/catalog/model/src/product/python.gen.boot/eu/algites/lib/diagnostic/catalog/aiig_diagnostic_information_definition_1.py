@@ -1,4 +1,6 @@
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
+from eu.algites.lib.data.dataobject.aia_data_object_field_string_constraints import AIaDataObjectFieldStringConstraints
 from eu.algites.lib.common.techbase.aic_abstract_interface_meta import AIcAbstractInterfaceMeta
 from typing import Any
 
@@ -102,9 +104,10 @@ class AIigDiagnosticInformationDefinition_1(AIiDataObject, metaclass=AIcAbstract
         raise NotImplementedError
 
     @AIaDataObjectFieldXmlSchema(namespace='https://defs.dev.algites.eu/api/xmldefs/eu/algites/lib/diagnostic/catalog/diagnostic-catalog_1.xsd', namespace_local_name='DocumentationUrl', value_kind=AInXmlValueKind.ELEMENT)
-    @AIaDataObjectField(dataFieldName='DocumentationUrl', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=str, order=4, min_item_count=0, max_item_count=1, is_empty_allowed=True)
+    @AIaDataObjectField(dataFieldName='DocumentationUrl', presence=AInFieldPresenceKind.ALLOWED, allows_null=False, expected_type=AIcUri, order=4, min_item_count=0, max_item_count=1, is_empty_allowed=False)
     @abstractmethod
-    def getDocumentationUrl(self) -> str:
+    @AIaDataObjectFieldStringConstraints(format="uri")
+    def getDocumentationUrl(self) -> AIcUri:
         """Return Canonical field DocumentationUrl. (optional, cardinality 0..1)."""
         raise NotImplementedError
 

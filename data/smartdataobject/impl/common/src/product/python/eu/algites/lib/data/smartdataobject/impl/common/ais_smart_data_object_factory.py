@@ -1,5 +1,6 @@
 """Format-neutral SDO factory, selecting implementations only from binding registry."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.common.techbase.annotation.ais_annotation_registry import AIsAnnotationRegistry
 from eu.algites.lib.data.dataobject.aia_data_object_field_list_constraints import AIaDataObjectFieldListConstraints
 from .wire_format import current_format
@@ -375,6 +376,8 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
                                    owner, field, registry, visited)
         return result
     if isinstance(requested, type):
+        if requested is AIcUri and isinstance(value, str):
+            return AIcUri(value)
         from eu.algites.lib.data.dataobject.aii_data_object import AIiDataObject
         from eu.algites.lib.data.dataobject.aii_variant_data_object import AIiVariantDataObject
         from eu.algites.lib.data.smartdataobject.aii_variant_smart_data_object import AIiVariantSmartDataObject
@@ -387,7 +390,7 @@ def _convert(value: Any, requested: Any, owner, field: str, registry, visited):
             if any(not callable(getattr(member, 'code', None)) for member in requested):
                 raise ValueError('Externally serialized enum must implement code(): ' + repr(requested))
             for member in requested:
-                if member.code() == value: return member
+                if member.code() == value or isinstance(member.code(), AIcUri) and str(member.code()) == value: return member
             raise ValueError('Unknown enumeration code: ' + value)
         if requested is bool:
             if type(value) is bool: return value

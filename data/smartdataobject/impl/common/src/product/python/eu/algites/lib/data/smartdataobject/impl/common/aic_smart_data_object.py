@@ -1,5 +1,6 @@
 """Format-independent mutable SmartDataObject runtime, separate from deprecated runtime."""
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 from eu.algites.lib.common.list.aix_duplicate_unique_key_exception import AIxDuplicateUniqueKeyException
 from eu.algites.lib.common.list.aix_missing_required_key_exception import AIxMissingRequiredKeyException
 from eu.algites.lib.common.set.aix_duplicate_set_item_exception import AIxDuplicateSetItemException
@@ -357,7 +358,10 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
                     definition.max_item_count >= 0 and len(value) > definition.max_item_count):
                 raise ValueError('Collection cardinality constraint violated: ' + field.getSemanticFieldName())
         string = field.getStringConstraints()
-        if isinstance(value, str) and string is not None:
+        if isinstance(value, (str, AIcUri)) and string is not None:
+            if isinstance(value, AIcUri) and string.format == "uri" and not value.isAbsolute():
+                raise ValueError("Absolute URI required: " + field.getSemanticFieldName())
+            value = str(value)
             if (string.min_length >= 0 and len(value) < string.min_length or
                     string.max_length >= 0 and len(value) > string.max_length):
                 raise ValueError('String length constraint violated: ' + field.getSemanticFieldName())

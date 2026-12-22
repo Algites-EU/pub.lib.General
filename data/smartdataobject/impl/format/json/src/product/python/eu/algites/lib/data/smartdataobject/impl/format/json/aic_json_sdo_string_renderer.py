@@ -5,6 +5,7 @@ representation is self-describing and wraps field containers to avoid clashing
 with user-defined semantic field names (including ``$id`` and ``$ref``).
 """
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 
 import json
 import math
@@ -122,6 +123,8 @@ class AIcJsonSdoStringRenderer(AIiSdoStringRenderer):
         def convert(value):
             value, kind = self._node_kind(value)
             if kind is None:
+                if isinstance(value, AIcUri):
+                    return str(value)
                 if value is None or isinstance(value, (str, bool, int)):
                     return value
                 if isinstance(value, float):

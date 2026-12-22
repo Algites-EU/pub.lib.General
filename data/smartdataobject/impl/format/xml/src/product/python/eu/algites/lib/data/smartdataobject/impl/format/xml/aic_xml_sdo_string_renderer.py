@@ -5,6 +5,7 @@ wire marshalling. XML_XSD requires schema-binding metadata and is deliberately
 not registered by this common-runtime factory.
 """
 from __future__ import annotations
+from eu.algites.lib.common.techbase.scalar.aic_uri import AIcUri
 
 import math
 import xml.etree.ElementTree as ET
@@ -131,8 +132,8 @@ class AIcXmlSdoStringRenderer(AIiSdoStringRenderer):
                 return 'null', None
             if isinstance(value, bool):
                 return 'boolean', 'true' if value else 'false'
-            if isinstance(value, str):
-                return 'string', _valid_xml_characters(value)
+            if isinstance(value, (str, AIcUri)):
+                return 'string', _valid_xml_characters(str(value))
             if isinstance(value, int):
                 return 'integer', str(value)
             if isinstance(value, Decimal):
