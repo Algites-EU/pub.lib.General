@@ -2,7 +2,7 @@
   "$schema": "https://defs.dev.algites.eu/api/jsonmetadefs/eu/algites/lib/common/defs/2020-12/dialect_1.jsonmetadef.schema.json",
   "$id": "https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/common/object/merging/list-merge-strategy_1.jsondef.schema.json",
   "title": "List merge strategy",
-  "description": "Controls membership of a list when merging incoming items.",
+  "description": "Controls membership of a list when merging incoming items. Every resulting managed collection must satisfy its declared required and unique key constraints.",
   "x-algites-schema-id": "eu.algites.lib.common.object.merging.list-merge-strategy",
   "x-algites-schema-version": 1,
   "type": "string",
@@ -10,8 +10,10 @@
     "replace_reference",
     "assign_items",
     "append_all_items",
+    "append_fail_on_items_matching_by_key",
     "append_distinct_items",
     "prepend_all_items",
+    "prepend_fail_on_items_matching_by_key",
     "prepend_distinct_items",
     "merge_items_matching_key_preserve_missing",
     "merge_items_matching_key_remove_missing",
@@ -41,6 +43,11 @@
       "description": "Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D]."
     },
     {
+      "const": "append_fail_on_items_matching_by_key",
+      "title": "Append fail on items matching by key",
+      "description": "Append all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced."
+    },
+    {
       "const": "append_distinct_items",
       "title": "Append distinct items",
       "description": "Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D]."
@@ -49,6 +56,11 @@
       "const": "prepend_all_items",
       "title": "Prepend all items",
       "description": "Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C]."
+    },
+    {
+      "const": "prepend_fail_on_items_matching_by_key",
+      "title": "Prepend fail on items matching by key",
+      "description": "Prepend all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced."
     },
     {
       "const": "prepend_distinct_items",

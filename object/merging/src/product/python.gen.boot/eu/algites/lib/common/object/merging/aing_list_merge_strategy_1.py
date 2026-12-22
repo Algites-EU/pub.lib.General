@@ -14,10 +14,14 @@ class CONST:
     ENUM_ITEM_CODE___ASSIGN_ITEMS = 'assign_items'
     # Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D].
     ENUM_ITEM_CODE___APPEND_ALL_ITEMS = 'append_all_items'
+    # Append all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced.
+    ENUM_ITEM_CODE___APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY = 'append_fail_on_items_matching_by_key'
     # Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D].
     ENUM_ITEM_CODE___APPEND_DISTINCT_ITEMS = 'append_distinct_items'
     # Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C].
     ENUM_ITEM_CODE___PREPEND_ALL_ITEMS = 'prepend_all_items'
+    # Prepend all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced.
+    ENUM_ITEM_CODE___PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY = 'prepend_fail_on_items_matching_by_key'
     # Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C].
     ENUM_ITEM_CODE___PREPEND_DISTINCT_ITEMS = 'prepend_distinct_items'
     # Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new].
@@ -43,7 +47,7 @@ class CONST:
 
 
 class AIngListMergeStrategy_1(AIiEnumItem, str, Enum, metaclass=AIcAbstractEnumMeta):
-    """Controls membership of a list when merging incoming items.
+    """Controls membership of a list when merging incoming items. Every resulting managed collection must satisfy its declared required and unique key constraints.
 
     Canonical identity: eu.algites.lib.common.object.merging.list-merge-strategy; version: 1.
     Equivalent schema identity: https://defs.dev.algites.eu/api/jsondefs/eu/algites/lib/common/object/merging/list-merge-strategy_1.jsondef.schema.json; version: 1.
@@ -56,10 +60,14 @@ class AIngListMergeStrategy_1(AIiEnumItem, str, Enum, metaclass=AIcAbstractEnumM
     ASSIGN_ITEMS = CONST.ENUM_ITEM_CODE___ASSIGN_ITEMS
     # Append every source item in source order, including duplicates, retaining all current items. Current [A,B,C]; source [B,D,D]; result [A,B,C,B,D,D].
     APPEND_ALL_ITEMS = CONST.ENUM_ITEM_CODE___APPEND_ALL_ITEMS
+    # Append all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced.
+    APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY = CONST.ENUM_ITEM_CODE___APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY
     # Append only items not equal to any item already in the result; retain existing duplicates and source order. Current [A,B,C]; source [B,D,D]; result [A,B,C,D].
     APPEND_DISTINCT_ITEMS = CONST.ENUM_ITEM_CODE___APPEND_DISTINCT_ITEMS
     # Insert all source items before the current items in source order, including duplicates. Current [A,B,C]; source [B,D,D]; result [B,D,D,A,B,C].
     PREPEND_ALL_ITEMS = CONST.ENUM_ITEM_CODE___PREPEND_ALL_ITEMS
+    # Prepend all source items in their original order, rejecting any non-null selected key occurring in both current and source items. The selected key need not be unique; repeated keys within one side are allowed unless prohibited by a declared constraint. All declared key constraints remain enforced.
+    PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY = CONST.ENUM_ITEM_CODE___PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY
     # Insert only source items not equal to an existing or previously accepted item, in source order before the current items. Current [A,B,C]; source [B,D,D]; result [D,A,B,C].
     PREPEND_DISTINCT_ITEMS = CONST.ENUM_ITEM_CODE___PREPEND_DISTINCT_ITEMS
     # Match using the selected required unique key; merge matched items using the object policy, retain unmatched current items and append unmatched source items. Current [a:old,b:old]; source [b:new,c:new]; result [a:old,b:merged,c:new].

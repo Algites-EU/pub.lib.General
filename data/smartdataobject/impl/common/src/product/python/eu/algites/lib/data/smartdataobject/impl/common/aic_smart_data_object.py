@@ -1,5 +1,8 @@
 """Format-independent mutable SmartDataObject runtime, separate from deprecated runtime."""
 from __future__ import annotations
+from eu.algites.lib.common.list.aix_duplicate_unique_key_exception import AIxDuplicateUniqueKeyException
+from eu.algites.lib.common.list.aix_missing_required_key_exception import AIxMissingRequiredKeyException
+from eu.algites.lib.common.set.aix_duplicate_set_item_exception import AIxDuplicateSetItemException
 from eu.algites.lib.common.set.aii_bounded_set import AIiBoundedSet
 from eu.algites.lib.common.list.aii_bounded_list import AIiBoundedList
 from collections.abc import Mapping
@@ -219,13 +222,48 @@ class AIcSmartDataObject(AIiSmartDataObject, AIiDeeplyCloneable["AIcSmartDataObj
 
     def mergeReferencesFrom(self, source: AIiSdoValueSource,
                             policy: AIiSdoMergePolicy | None = None) -> None:
+        """Merge explicitly present source fields after validating the full projected change.
+
+        Unexpected commit and post-commit notification failures propagate separately;
+        no rollback of committed writes is promised.
+
+        Args:
+            source: Source of explicitly present field values.
+            policy: Value, collection and key selection policy; None uses the standard policy.
+
+        Raises:
+            AIxSdoMergeKeyConflictException: Selected keys overlap or a declared unique key would be duplicated.
+            AIxSdoMergeMissingKeyValueException: A required key is absent.
+            AIxSdoMergeKeySelectionException: No unambiguous suitable merge key was selected.
+            AIxSdoMergeDuplicateItemException: The result would contain duplicate set members.
+            AIxSdoMergeSharedTargetConflictException: A shared target has different incoming nodes.
+            AIxSdoMergeIncompatibleStrategyException: The policy provides an inapplicable strategy.
+            AIxSdoMergeUnsupportedCollectionException: The collection cannot support the chosen policy.
+            AIxSdoMergeExecutionException: Unexpected preparation or validation failure before commit.
+        """
         from .aic_sdo_assignment_and_merge import merge
         merge(self, source, policy or AIiSdoMergePolicy.standard())
 
     def mergeFromDeepCloneOf(self, source: AIiSdoValueSource,
                              policy: AIiSdoMergePolicy | None = None) -> None:
-        from .aic_sdo_assignment_and_merge import clone_source
-        self.mergeReferencesFrom(clone_source(source), policy)
+        """Deeply clone the source once, then merge its explicit fields.
+
+        Args:
+            source: Source of explicitly present field values.
+            policy: Value, collection and key selection policy; None uses the standard policy.
+
+        Raises:
+            AIxSdoMergeKeyConflictException: Selected keys overlap or a declared unique key would be duplicated.
+            AIxSdoMergeMissingKeyValueException: A required key is absent.
+            AIxSdoMergeKeySelectionException: No unambiguous suitable merge key was selected.
+            AIxSdoMergeDuplicateItemException: The result would contain duplicate set members.
+            AIxSdoMergeSharedTargetConflictException: A shared target has different incoming nodes.
+            AIxSdoMergeIncompatibleStrategyException: The policy provides an inapplicable strategy.
+            AIxSdoMergeUnsupportedCollectionException: The collection cannot support the chosen policy.
+            AIxSdoMergeExecutionException: Unexpected preparation or validation failure before commit.
+        """
+        from .aic_sdo_assignment_and_merge import clone_merge_source
+        self.mergeReferencesFrom(clone_merge_source(source), policy)
 
     def getRawValues(self) -> dict[str, Any]:
         """Copy raw, explicitly present semantic field values."""
@@ -775,7 +813,7 @@ class _SdoItemSubscription(AIiChangeListener[AIiSdoChangeEvent]):
                 continue
             prospective = definition.extract_key(self.item) if active() else definition.prospective_key(self.item, event)
             if prospective is None and definition.required:
-                raise ValueError('Missing required indexed key: ' + definition.id)
+                raise AIxMissingRequiredKeyException(definition.id)
             if prospective is None or not definition.unique:
                 continue
             seen_self = False
@@ -784,7 +822,7 @@ class _SdoItemSubscription(AIiChangeListener[AIiSdoChangeEvent]):
                     seen_self = True
                     continue
                 if definition.extract_key(other) == prospective:
-                    raise ValueError('Duplicate unique index ' + definition.id + ': ' + str(prospective))
+                    raise AIxDuplicateUniqueKeyException(definition.id, prospective)
 
     def _propagate(self, event, before):
         sub = self.list_subscription
@@ -808,9 +846,9 @@ class _SdoItemSubscription(AIiChangeListener[AIiSdoChangeEvent]):
             from .ais_smart_data_object_graph_values import equivalent_after_change
             from .aic_sdo_change_plan_context import members
             items = list(members(self.list_subscription.storage))
-            if any(equivalent_after_change(item, other, event)
-                   for i, item in enumerate(items) for other in items[:i]):
-                raise ValueError("SDO member change would create duplicate set items")
+            for i, item in enumerate(items):
+                if any(equivalent_after_change(item, other, event) for other in items[:i]):
+                    raise AIxDuplicateSetItemException(item, "SDO member change would create duplicate set items")
         self._validate_indexes(event)
         from .aic_sdo_change_plan_context import defer_index_refresh
         from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList

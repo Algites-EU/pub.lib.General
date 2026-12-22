@@ -9,6 +9,17 @@ import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.object.change.AIxChangeNotificationException;
 import eu.algites.lib.common.object.change.AIxChangeRejectedException;
 import eu.algites.lib.data.smartdataobject.AIxSdoMergeConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeyConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeMissingKeyValueException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeySelectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeDuplicateItemException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeSharedTargetConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeIncompatibleStrategyException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeUnsupportedCollectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeExecutionException;
+import eu.algites.lib.common.list.AIxDuplicateUniqueKeyException;
+import eu.algites.lib.common.list.AIxMissingRequiredKeyException;
+import eu.algites.lib.common.set.AIxDuplicateSetItemException;
 import eu.algites.lib.data.smartdataobject.AIxSdoIncompatibleSourceException;
 import eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy;
 import eu.algites.lib.data.smartdataobject.AIiSdoValueSource;
@@ -32,6 +43,24 @@ import java.util.Objects;
 final class AIcSdoAssignmentAndMerge {
     private AIcSdoAssignmentAndMerge() { }
 
+    /** Classify preparation failures without inferring their meaning from diagnostic text. */
+    private static RuntimeException preflightFailure(String aPath, RuntimeException aError) {
+        if (aError instanceof AIxSdoMergeConflictException || aError instanceof AIxSdoIncompatibleSourceException)
+            return aError;
+        Throwable locCause = aError;
+        if (aError instanceof AIxChangeRejectedException && aError.getCause() != null)
+            locCause = aError.getCause();
+        if (locCause instanceof AIxDuplicateUniqueKeyException locKey)
+            return new AIxSdoMergeKeyConflictException(aPath, locKey.getKeyId(), locKey.getKeyValue(),
+                    locKey.getMessage(), aError);
+        if (locCause instanceof AIxMissingRequiredKeyException locKey)
+            return new AIxSdoMergeMissingKeyValueException(aPath, locKey.getKeyId(), locKey.getMessage(), aError);
+        if (locCause instanceof AIxDuplicateSetItemException locDuplicate)
+            return new AIxSdoMergeDuplicateItemException(aPath, locDuplicate.getItem(), locCause.getMessage(), aError);
+        if (aError instanceof AIxChangeRejectedException) return aError;
+        return new AIxSdoMergeExecutionException(aPath, aError.getMessage(), aError);
+    }
+
     private static AIcSmartDataObject<?, ?> backing(AIiSdoValueSource source) {
         Objects.requireNonNull(source, "source");
         if (source instanceof AIcSmartDataObject<?, ?> sdo) return sdo.storageOwner();
@@ -42,6 +71,11 @@ final class AIcSdoAssignmentAndMerge {
 
     static AIcSmartDataObject<?, ?> cloneSource(AIiSdoValueSource source) {
         return backing(source).deepClone();
+    }
+
+    static AIcSmartDataObject<?, ?> cloneMergeSource(AIiSdoValueSource aSource) {
+        try { return cloneSource(aSource); }
+        catch (RuntimeException locError) { throw preflightFailure("", locError); }
     }
 
     private static Map<String, Object> sourceFields(AIiSdoValueSource source) {
@@ -92,14 +126,20 @@ final class AIcSdoAssignmentAndMerge {
      * fail on VM errors or unexpected collection implementations: not ACID. */
     private static void execute(List<AIiPreparedChange> changes,
             IdentityHashMap<Object, Map<String, Object>> projected) {
-        execute(changes, projected, new IdentityHashMap<>());
+        execute(changes, projected, new IdentityHashMap<>(), null);
     }
 
     private static void execute(List<AIiPreparedChange> changes, IdentityHashMap<Object, Map<String, Object>> projected,
-            IdentityHashMap<Object, List<?>> collections) {
+            IdentityHashMap<Object, List<?>> collections, Map<AIiPreparedChange, String> aPaths) {
         var locRefresh = new IdentityHashMap<Object, Runnable>();
         try (var scope = AIcSdoChangePlanContext.activate(projected, collections, locRefresh)) {
-            for (AIiPreparedChange change : changes) change.beforeChange();
+            for (AIiPreparedChange locChange : changes) {
+                try { locChange.beforeChange(); }
+                catch (RuntimeException locError) {
+                    if (aPaths == null) throw locError;
+                    throw preflightFailure(aPaths.getOrDefault(locChange, ""), locError);
+                }
+            }
         }
         int attempted = 0;
         Throwable commitFailure = null;
@@ -153,13 +193,15 @@ final class AIcSdoAssignmentAndMerge {
         AIcSmartDataObject<?, ?> src = backing(source);
         Objects.requireNonNull(policy, "policy");
         Operation operation = new Operation(policy);
-        operation.mergeNode(target, src, "");
+        try { operation.mergeNode(target, src, ""); }
+        catch (RuntimeException locError) { throw preflightFailure("", locError); }
         operation.finish();
     }
 
     private static final class Operation {
         private final AIiSdoMergePolicy policy;
         private final List<AIiPreparedChange> changes = new ArrayList<>();
+        private final Map<AIiPreparedChange, String> paths = new IdentityHashMap<>();
         private final IdentityHashMap<Object, Map<String, Object>> projected = new IdentityHashMap<>();
         private final IdentityHashMap<Object, Object> visited = new IdentityHashMap<>();
         private final IdentityHashMap<Object, List<?>> collections = new IdentityHashMap<>();
@@ -172,18 +214,19 @@ final class AIcSdoAssignmentAndMerge {
 
         private void stageField(AIcSmartDataObject<?, ?> aTarget, String aName, Object aIncoming, String aPath) {
             try {
-                changes.add(aTarget.prepareRawAssignment(aName, aIncoming));
+                AIiPreparedChange locChange = aTarget.prepareRawAssignment(aName, aIncoming);
+                changes.add(locChange);
+                paths.put(locChange, aPath);
                 projected.computeIfAbsent(aTarget, ignored -> new LinkedHashMap<>()).put(aName, aIncoming);
             }
-            catch (AIxChangeRejectedException error) { throw error; }
-            catch (RuntimeException error) { throw new AIxSdoMergeConflictException(aPath, error.getMessage(), error); }
+            catch (RuntimeException locError) { throw preflightFailure(aPath, locError); }
         }
 
         private boolean mark(Object aTarget, Object aSource, String aPath) {
             Object locPrevious = visited.get(aTarget);
             if (locPrevious == aSource) return false;
             if (locPrevious != null)
-                throw new AIxSdoMergeConflictException(aPath, "Shared target has different incoming nodes", null);
+                throw new AIxSdoMergeSharedTargetConflictException(aPath, "Shared target has different incoming nodes", null);
             visited.put(aTarget, aSource);
             return true;
         }
@@ -195,7 +238,9 @@ final class AIcSdoAssignmentAndMerge {
 
         @SuppressWarnings({"rawtypes", "unchecked"})
         void finish() {
-            while (!pending.isEmpty()) pending.removeFirst().run();
+            try {
+                while (!pending.isEmpty()) pending.removeFirst().run();
+            } catch (RuntimeException locError) { throw preflightFailure("", locError); }
             try (var locScope = AIcSdoChangePlanContext.activate(projected, collections)) {
                 for (Candidate locCandidate : candidates) {
                     Object locTarget = locCandidate.target();
@@ -211,13 +256,13 @@ final class AIcSdoAssignmentAndMerge {
                         boolean locChanged = locOriginal.size() != locValues.size();
                         for (int locI = 0; !locChanged && locI < locOriginal.size(); locI++)
                             locChanged = locOriginal.get(locI) != locValues.get(locI);
-                        if (locChanged) changes.add(locChange);
+                        if (locChanged) { changes.add(locChange); paths.put(locChange, locCandidate.path()); }
                     } catch (RuntimeException aError) {
-                        throw new AIxSdoMergeConflictException(locCandidate.path(), aError.getMessage(), aError);
+                        throw preflightFailure(locCandidate.path(), aError);
                     }
                 }
             }
-            execute(changes, projected, collections);
+            execute(changes, projected, collections, paths);
         }
 
         void mergeNode(AIcSmartDataObject<?, ?> aTarget, AIcSmartDataObject<?, ?> aSource,
@@ -242,9 +287,16 @@ final class AIcSdoAssignmentAndMerge {
             }
         }
 
+        private AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) {
+            var locMode = policy.listStrategy(aPath, aMapped);
+            if (locMode == null)
+                throw new AIxSdoMergeIncompatibleStrategyException(aPath, "Missing list strategy", null);
+            return locMode;
+        }
+
         private Object mergeValue(Object aOld, Object aIncoming, String aPath,
                 AIngValueMergeStrategy_1 aStrategy, boolean aImmutableComponent) {
-            Objects.requireNonNull(aStrategy, "value strategy");
+            if (aStrategy == null) throw new AIxSdoMergeIncompatibleStrategyException(aPath, "Missing value strategy", null);
             if (aOld == aIncoming) return aOld;
             if (aStrategy == AIngValueMergeStrategy_1.REPLACE_VALUE || aIncoming == null ||
                     AIcSmartDataObject.isRawEmptySentinel(aIncoming)) return aIncoming;
@@ -254,7 +306,7 @@ final class AIcSdoAssignmentAndMerge {
                 return aOld;
             }
             if (aOld instanceof AIcBoundedSet<?> locSet && aIncoming instanceof Set<?> locSource) {
-                var locMode = Objects.requireNonNull(policy.listStrategy(aPath, locSet instanceof AIcMultiMappedSet<?>));
+                var locMode = listStrategy(aPath, locSet instanceof AIcMultiMappedSet<?>);
                 if (locMode == AIngListMergeStrategy_1.REPLACE_REFERENCE) return aIncoming;
                 pending.addLast(() -> mergeSet(locSet, locSource, aPath, locMode));
                 return aOld;
@@ -262,7 +314,7 @@ final class AIcSdoAssignmentAndMerge {
             if ((aOld instanceof AIcBoundedList<?> || aOld instanceof AIcMultiMappedList<?>) &&
                     aIncoming instanceof List<?> locSource) {
                 boolean locMapped = aOld instanceof AIcMultiMappedList<?>;
-                var locMode = Objects.requireNonNull(policy.listStrategy(aPath, locMapped));
+                var locMode = listStrategy(aPath, locMapped);
                 if (locMode == AIngListMergeStrategy_1.REPLACE_REFERENCE) return aIncoming;
                 pending.addLast(() -> mergeList((List<?>) aOld, locSource, aPath, locMapped, locMode));
                 return aOld;
@@ -287,20 +339,19 @@ final class AIcSdoAssignmentAndMerge {
             var locPrevious = immutableResults.get(aOld);
             if (locPrevious != null) {
                 if (locPrevious.source() != aIncoming)
-                    throw new AIxSdoMergeConflictException(aPath, "Shared target CHOICE has different incoming nodes", null);
+                    throw new AIxSdoMergeSharedTargetConflictException(aPath, "Shared target CHOICE has different incoming nodes", null);
                 return locPrevious.result();
             }
             try {
                 Object locResult = aBuild.get();
                 immutableResults.put(aOld, new ImmutableResult(aIncoming, locResult));
                 return locResult;
-            } catch (AIxChangeRejectedException aError) { throw aError; }
-              catch (RuntimeException aError) { throw new AIxSdoMergeConflictException(aPath, aError.getMessage(), aError); }
+            } catch (RuntimeException locError) { throw preflightFailure(aPath, locError); }
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object mergeVariantList(AIiVariantValue.ListValue aOld, AIiVariantValue.ListValue aIncoming, String aPath) {
-            var locMode = Objects.requireNonNull(policy.listStrategy(aPath, false));
+            var locMode = listStrategy(aPath, false);
             if (locMode == AIngListMergeStrategy_1.REPLACE_REFERENCE) return aIncoming;
             List locWork = new ArrayList<>(aOld.value());
             update(locWork, aIncoming.value(), locMode, null, aPath);
@@ -324,7 +375,7 @@ final class AIcSdoAssignmentAndMerge {
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object mergeImmutableCollection(Collection<?> aOld, Collection<?> aIncoming, String aPath) {
-            var locMode = Objects.requireNonNull(policy.listStrategy(aPath, false));
+            var locMode = listStrategy(aPath, false);
             if (locMode == AIngListMergeStrategy_1.REPLACE_REFERENCE) return aIncoming;
             if (locMode == AIngListMergeStrategy_1.PRESERVE_EXISTING_ITEMS) return aOld;
             List locWork = new ArrayList<>(aOld);
@@ -332,13 +383,19 @@ final class AIcSdoAssignmentAndMerge {
             if (aOld instanceof Set<?>) {
                 // A normal hash set cannot safely keep graph members with mutable hashes.
                 for (Object locItem : aOld) if (AIsSmartDataObjectGraphValues.isGraphNode(locItem))
-                    throw new AIxSdoMergeConflictException(aPath, "Graph members require a managed set", null);
+                    throw new AIxSdoMergeUnsupportedCollectionException(aPath, "Graph members require a managed set", null);
                 for (Object locItem : aIncoming) if (AIsSmartDataObjectGraphValues.isGraphNode(locItem))
-                    throw new AIxSdoMergeConflictException(aPath, "Graph members require a managed set", null);
+                    throw new AIxSdoMergeUnsupportedCollectionException(aPath, "Graph members require a managed set", null);
                 if (locMode == AIngListMergeStrategy_1.APPEND_ALL_ITEMS || locMode == AIngListMergeStrategy_1.PREPEND_ALL_ITEMS)
                     locWork = distinct(locWork);
-                else if (distinct(locWork).size() != locWork.size())
-                    throw new AIxSdoMergeConflictException(aPath, "Duplicate set item", null);
+                else {
+                    List<Object> locSeen = new ArrayList<>();
+                    for (Object locItem : locWork) {
+                        if (contains(locSeen, locItem))
+                            throw new AIxSdoMergeDuplicateItemException(aPath, locItem, "Duplicate set item", null);
+                        locSeen.add(locItem);
+                    }
+                }
             }
             if (sameItems(new ArrayList<>(aOld), locWork)) return aOld;
             if (aOld instanceof Set<?>) return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(locWork));
@@ -369,38 +426,31 @@ final class AIcSdoAssignmentAndMerge {
             AIngListMergeStrategy_1 mode = aMode;
             if (mode == AIngListMergeStrategy_1.PRESERVE_EXISTING_ITEMS) return;
             if (mode == AIngListMergeStrategy_1.REPLACE_REFERENCE)
-                throw new IllegalArgumentException("REPLACE must be handled at the SDO field level: " + aPath);
+                throw new AIxSdoMergeIncompatibleStrategyException(aPath, "Reference replacement requires an SDO field", null);
             if (aMapped) {
                 AIcMultiMappedList list = (AIcMultiMappedList) aTarget;
                 AIiKeyDefinition key = requiresKey(mode)
-                        ? chooseKey(list, aPath) : null;
+                        ? chooseKey(list.getKeyDefinitions(), aPath, mode) : null;
                 try {
                     List work = new ArrayList(list);
                     update(work, aSource, mode, key, aPath);
                     stageCollection(list, work, aPath);
-                } catch (AIxChangeRejectedException rejected) { throw rejected; }
-                  catch (RuntimeException failure) {
-                    throw new AIxSdoMergeConflictException(aPath, failure.getMessage(), failure);
+                } catch (RuntimeException locFailure) {
+                    throw preflightFailure(aPath, locFailure);
                 }
             } else {
                 if (requiresKey(mode))
-                    throw new AIxSdoMergeConflictException(aPath,
-                            "MERGE_BY_KEY requires a MultiMappedList", null);
+                    throw new AIxSdoMergeUnsupportedCollectionException(aPath,
+                            "Key strategy requires a multi-mapped collection", null);
                 try {
                     AIcBoundedList list = (AIcBoundedList) aTarget;
                     List work = new ArrayList(list);
                     update(work, aSource, mode, null, aPath);
                     stageCollection(list, work, aPath);
-                } catch (AIxChangeRejectedException rejected) { throw rejected; }
-                  catch (RuntimeException failure) {
-                    throw new AIxSdoMergeConflictException(aPath, failure.getMessage(), failure);
+                } catch (RuntimeException locFailure) {
+                    throw preflightFailure(aPath, locFailure);
                 }
             }
-        }
-
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        private AIiKeyDefinition chooseKey(AIcMultiMappedList<?> aList, String aPath) {
-            return chooseKey(aList.getKeyDefinitions(), aPath);
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -410,8 +460,8 @@ final class AIcSdoAssignmentAndMerge {
                 AIiKeyDefinition locKey = null;
                 if (requiresKey(aMode)) {
                     if (!(aTarget instanceof AIcMultiMappedSet locMapped))
-                        throw new IllegalArgumentException("Key strategy requires a MultiMappedSet");
-                    locKey = chooseKey(locMapped.getKeyDefinitions(), aPath);
+                        throw new AIxSdoMergeUnsupportedCollectionException(aPath, "Key strategy requires a multi-mapped collection", null);
+                    locKey = chooseKey(locMapped.getKeyDefinitions(), aPath, aMode);
                 }
                 List locWork = new ArrayList(aTarget);
                 update(locWork, new ArrayList<>(aSource), aMode, locKey, aPath);
@@ -419,35 +469,64 @@ final class AIcSdoAssignmentAndMerge {
                     locWork = distinct(locWork);
                 }
                 stageCollection(aTarget, locWork, aPath);
-            } catch (AIxChangeRejectedException aRejected) { throw aRejected; }
-            catch (RuntimeException aFailure) {
-                throw new AIxSdoMergeConflictException(aPath, aFailure.getMessage(), aFailure);
+            } catch (RuntimeException locFailure) {
+                throw preflightFailure(aPath, locFailure);
             }
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        private AIiKeyDefinition chooseKey(List<?> aDefinitions, String aPath) {
+        private AIiKeyDefinition chooseKey(List<?> aDefinitions, String aPath, AIngListMergeStrategy_1 aMode) {
             String requested = policy.mergeKeyId(aPath);
             List<AIiKeyDefinition> candidates = new ArrayList<>();
             for (Object value : aDefinitions) {
                 AIiKeyDefinition definition = (AIiKeyDefinition) value;
-                if (definition.isUnique() && definition.isRequired()) {
+                if (rejectsKeyOverlap(aMode) || (definition.isUnique() && definition.isRequired())) {
                     if (requested == null || requested.equals(definition.getId())) candidates.add(definition);
                 }
             }
             if (candidates.size() != 1)
-                throw new AIxSdoMergeConflictException(aPath,
-                        "Ambiguous or missing required unique merge key; select mergeKeyId or another list strategy", null);
+                throw new AIxSdoMergeKeySelectionException(aPath, requested,
+                        "Ambiguous or missing suitable merge key; select mergeKeyId or another list strategy", null);
             return candidates.get(0);
         }
 
         private static boolean requiresKey(AIngListMergeStrategy_1 aMode) {
             return switch (aMode) {
-                case MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
+                case APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY, PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY,
+                     MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
                      MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, REMOVE_MATCHING_ITEMS_BY_KEY,
                      RETAIN_MATCHING_ITEMS_BY_KEY -> true;
                 default -> false;
             };
+        }
+
+        private static boolean rejectsKeyOverlap(AIngListMergeStrategy_1 aMode) {
+            return aMode == AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY ||
+                    aMode == AIngListMergeStrategy_1.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY;
+        }
+
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        private static Object extractMergeKey(AIiKeyDefinition aKey, Object aItem, String aPath) {
+            Object locKey = aKey.extractKey(aItem);
+            if (locKey == null && aKey.isRequired())
+                throw new AIxSdoMergeMissingKeyValueException(aPath, aKey.getId(),
+                        "Required merge key missing for " + aKey.getId(), null);
+            return locKey;
+        }
+
+        @SuppressWarnings("rawtypes")
+        private static void rejectKeyOverlap(List<?> aCurrent, List<?> aSource, AIiKeyDefinition aKey, String aPath) {
+            Set<Object> locCurrentKeys = new java.util.HashSet<>();
+            for (Object locItem : aCurrent) {
+                Object locKey = extractMergeKey(aKey, locItem, aPath);
+                if (locKey != null) locCurrentKeys.add(locKey);
+            }
+            for (Object locItem : aSource) {
+                Object locKey = extractMergeKey(aKey, locItem, aPath);
+                if (locKey != null && locCurrentKeys.contains(locKey))
+                    throw new AIxSdoMergeKeyConflictException(aPath, aKey.getId(), locKey,
+                            "Merge key occurs in both current and source items: " + locKey, null);
+            }
         }
 
         private Object mergeItem(Object aCurrent, Object aIncoming, String aPath) {
@@ -490,15 +569,20 @@ final class AIcSdoAssignmentAndMerge {
                     return;
                 }
                 case PRESERVE_EXISTING_ITEMS -> { return; }
-                case REPLACE_REFERENCE -> throw new IllegalArgumentException("Reference replacement requires a field");
+                case REPLACE_REFERENCE -> throw new AIxSdoMergeIncompatibleStrategyException(aPath, "Reference replacement requires a field", null);
                 default -> { }
             }
-            if (aKey == null) throw new IllegalArgumentException("Key strategy requires a multi-mapped collection");
+            if (aKey == null) throw new AIxSdoMergeUnsupportedCollectionException(aPath, "Key strategy requires a multi-mapped collection", null);
+            if (rejectsKeyOverlap(aMode)) {
+                rejectKeyOverlap(aWork, source, aKey, aPath);
+                aWork.addAll(aMode == AIngListMergeStrategy_1.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY ? 0 : aWork.size(), source);
+                return;
+            }
             List<Object> incomingKeys = new ArrayList<>();
             for (Object item : source) {
-                Object key = aKey.extractKey(item);
-                if (key == null) throw new IllegalArgumentException("Required merge key missing for " + aPath);
-                if (incomingKeys.contains(key)) throw new IllegalArgumentException("Duplicate incoming merge key: " + key);
+                Object key = extractMergeKey(aKey, item, aPath);
+                if (incomingKeys.contains(key)) throw new AIxSdoMergeKeyConflictException(aPath, aKey.getId(), key,
+                        "Duplicate incoming merge key: " + key, null);
                 incomingKeys.add(key);
             }
             if (aMode == AIngListMergeStrategy_1.REMOVE_MATCHING_ITEMS_BY_KEY) {
@@ -513,7 +597,7 @@ final class AIcSdoAssignmentAndMerge {
                 int matched = -1;
                 for (int i = 0; i < aWork.size(); i++) {
                     if (Objects.equals(incomingKey, aKey.extractKey(aWork.get(i)))) {
-                        if (matched >= 0) throw new IllegalArgumentException("Ambiguous merge key: " + incomingKey);
+                        if (matched >= 0) throw new AIxSdoMergeKeyConflictException(aPath, aKey.getId(), incomingKey, "Ambiguous merge key: " + incomingKey, null);
                         matched = i;
                     }
                 }

@@ -84,7 +84,7 @@ public class AIcBoundedSet<T> extends AbstractSet<T> implements AIiBoundedSet<T>
         for (int locIndex = 0; locIndex < aValues.size(); locIndex++)
             for (int locOther = 0; locOther < locIndex; locOther++)
                 if (aEquivalent.test(aValues.get(locIndex), aValues.get(locOther)))
-                    throw new IllegalArgumentException("Duplicate set item");
+                    throw new AIxDuplicateSetItemException(aValues.get(locIndex), "Duplicate set item");
         if (delegate instanceof AIcMultiMappedList<?> locMapped)
             return ((AIcMultiMappedList<T>) locMapped).prepareAtomicReplacement(aValues);
         return ((AIcBoundedList<T>) delegate).prepareAtomicReplacement(aValues);

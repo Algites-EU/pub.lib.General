@@ -1,6 +1,6 @@
 """Graph-aware merge of explicit SDO state, with indexed list candidate transactions."""
 from __future__ import annotations
-from typing import Any
+from typing import Any, NoReturn
 from collections import deque
 from collections.abc import Set
 from eu.algites.lib.data.dataobject.aii_variant_value import AIiVariantValue
@@ -9,6 +9,17 @@ from .ais_smart_data_object_graph_values import equivalent
 from eu.algites.lib.common.object.change.aix_change_notification_exception import AIxChangeNotificationException
 from eu.algites.lib.common.object.change.aix_change_rejected_exception import AIxChangeRejectedException
 from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_key_conflict_exception import AIxSdoMergeKeyConflictException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_missing_key_value_exception import AIxSdoMergeMissingKeyValueException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_key_selection_exception import AIxSdoMergeKeySelectionException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_duplicate_item_exception import AIxSdoMergeDuplicateItemException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_shared_target_conflict_exception import AIxSdoMergeSharedTargetConflictException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_incompatible_strategy_exception import AIxSdoMergeIncompatibleStrategyException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_unsupported_collection_exception import AIxSdoMergeUnsupportedCollectionException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_execution_exception import AIxSdoMergeExecutionException
+from eu.algites.lib.common.list.aix_duplicate_unique_key_exception import AIxDuplicateUniqueKeyException
+from eu.algites.lib.common.list.aix_missing_required_key_exception import AIxMissingRequiredKeyException
+from eu.algites.lib.common.set.aix_duplicate_set_item_exception import AIxDuplicateSetItemException
 from eu.algites.lib.data.smartdataobject.aix_sdo_incompatible_source_exception import AIxSdoIncompatibleSourceException
 from .aic_smart_data_object import AIcSmartDataObject, _EMPTY
 from .aic_smart_data_object_proxy import AIcSmartDataObjectProxy
@@ -18,6 +29,29 @@ from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
 from eu.algites.lib.data.smartdataobject.aii_sdo_merge_policy import (
     AIiSdoMergePolicy, AIngListMergeStrategy_1, AIngValueMergeStrategy_1)
+
+
+def _preflight_failure(path: str, error: Exception) -> Exception:
+    """Map typed collection failures, including those wrapped by a listener."""
+    if isinstance(error, (AIxSdoMergeConflictException, AIxSdoIncompatibleSourceException)):
+        return error
+    cause = error.__cause__ if isinstance(error, AIxChangeRejectedException) and error.__cause__ is not None else error
+    if isinstance(cause, AIxDuplicateUniqueKeyException):
+        return AIxSdoMergeKeyConflictException(path, cause.key_id, cause.key_value, str(cause))
+    if isinstance(cause, AIxMissingRequiredKeyException):
+        return AIxSdoMergeMissingKeyValueException(path, cause.key_id, str(cause))
+    if isinstance(cause, AIxDuplicateSetItemException):
+        return AIxSdoMergeDuplicateItemException(path, cause.item, str(cause))
+    if isinstance(error, AIxChangeRejectedException):
+        return error
+    return AIxSdoMergeExecutionException(path, str(error))
+
+
+def _raise_preflight(path: str, error: Exception) -> NoReturn:
+    failure = _preflight_failure(path, error)
+    if failure is error:
+        raise error
+    raise failure from error
 
 
 def backing(source: Any) -> AIcSmartDataObject:
@@ -32,6 +66,13 @@ def backing(source: Any) -> AIcSmartDataObject:
 
 def clone_source(source: Any) -> AIcSmartDataObject:
     return backing(source).deepClone()
+
+
+def clone_merge_source(source: Any) -> AIcSmartDataObject:
+    try:
+        return clone_source(source)
+    except Exception as error:
+        _raise_preflight('', error)
 
 
 def compatible(target: AIcSmartDataObject, source: AIcSmartDataObject, fields: dict[str, Any]) -> None:
@@ -59,13 +100,18 @@ def compatible(target: AIcSmartDataObject, source: AIcSmartDataObject, fields: d
             raise AIxSdoIncompatibleSourceException(f'Incompatible SDO field: {name}')
 
 
-def _execute(changes, projected=None, collections=None) -> None:
+def _execute(changes, projected=None, collections=None, paths=None) -> None:
     # Full preflight against the staged field projection: no live mutation yet.
     from .aic_sdo_change_plan_context import activate
     refresh = {}
     with activate(projected or {}, collections, refresh):
         for change in changes:
-            change.beforeChange()
+            try:
+                change.beforeChange()
+            except Exception as error:
+                if paths is None:
+                    raise
+                _raise_preflight(paths.get(id(change), ''), error)
     committed = []
     commit_error = None
     try:
@@ -115,7 +161,10 @@ def merge(target: AIcSmartDataObject, source: Any, policy: AIiSdoMergePolicy) ->
     target = backing(target)
     src = backing(source)
     operation = _Operation(policy)
-    operation.merge_node(target, src, '')
+    try:
+        operation.merge_node(target, src, '')
+    except Exception as error:
+        _raise_preflight('', error)
     operation.finish()
 
 
@@ -123,6 +172,7 @@ class _Operation:
     def __init__(self, policy: AIiSdoMergePolicy):
         self.policy = policy
         self.changes = []
+        self.paths: dict[int, str] = {}
         self.projected: dict[int, dict[str, Any]] = {}
         self.visited: dict[int, Any] = {}
         self.collections = {}
@@ -135,13 +185,16 @@ class _Operation:
         if previous is source:
             return False
         if previous is not None:
-            raise AIxSdoMergeConflictException(path, 'Shared target has different incoming nodes')
+            raise AIxSdoMergeSharedTargetConflictException(path, 'Shared target has different incoming nodes')
         self.visited[id(target)] = source
         return True
 
     def finish(self):
-        while self.pending:
-            self.pending.popleft()()
+        try:
+            while self.pending:
+                self.pending.popleft()()
+        except Exception as error:
+            _raise_preflight('', error)
         from .aic_sdo_change_plan_context import activate
         from .ais_smart_data_object_graph_values import equivalent_projected
         with activate(self.projected, self.collections):
@@ -153,19 +206,20 @@ class _Operation:
                         change = target.prepareAtomicReplacement(work)
                     if len(target) != len(work) or any(a is not b for a, b in zip(target, work)):
                         self.changes.append(change)
-                except (ValueError, RuntimeError, TypeError) as error:
-                    raise AIxSdoMergeConflictException(path, str(error)) from error
-        _execute(self.changes, self.projected, self.collections)
+                        self.paths[id(change)] = path
+                except Exception as error:
+                    _raise_preflight(path, error)
+        _execute(self.changes, self.projected, self.collections, self.paths)
 
 
     def _stage_field(self, target: AIcSmartDataObject, name: str, incoming: Any, path: str) -> None:
         try:
-            self.changes.append(target._prepareRawAssignment(name, incoming))
+            change = target._prepareRawAssignment(name, incoming)
+            self.changes.append(change)
+            self.paths[id(change)] = path
             self.projected.setdefault(id(target), {})[name] = incoming
-        except AIxChangeRejectedException:
-            raise
-        except (ValueError, RuntimeError, TypeError) as error:
-            raise AIxSdoMergeConflictException(path, str(error)) from error
+        except Exception as error:
+            _raise_preflight(path, error)
 
     def merge_node(self, target: AIcSmartDataObject, source: AIcSmartDataObject, prefix: str) -> None:
         target, source = backing(target), backing(source)
@@ -185,7 +239,7 @@ class _Operation:
 
     def _merge_value(self, old, incoming, path, strategy, immutable_component=False):
         if strategy not in (AIngValueMergeStrategy_1.REPLACE_VALUE, AIngValueMergeStrategy_1.MERGE_VALUE):
-            raise AIxSdoMergeConflictException(path, 'Unknown value strategy')
+            raise AIxSdoMergeIncompatibleStrategyException(path, 'Unknown value strategy')
         if old is incoming:
             return old
         if strategy is AIngValueMergeStrategy_1.REPLACE_VALUE or incoming is None or incoming is _EMPTY:
@@ -198,7 +252,7 @@ class _Operation:
                 and isinstance(incoming, (list, tuple, AIcBoundedList, AIcMultiMappedList))):
             mode = self.policy.listStrategy(path, isinstance(old, (AIcMultiMappedList, AIcMultiMappedSet)))
             if not isinstance(mode, AIngListMergeStrategy_1):
-                raise AIxSdoMergeConflictException(path, 'Unknown list strategy')
+                raise AIxSdoMergeIncompatibleStrategyException(path, 'Unknown list strategy')
             if mode is AIngListMergeStrategy_1.REPLACE_REFERENCE:
                 return incoming
             self.pending.append(lambda: self.merge_list(old, incoming, path, mode))
@@ -219,16 +273,14 @@ class _Operation:
         previous = self.immutable_results.get(id(old))
         if previous is not None:
             if previous[0] is not incoming:
-                raise AIxSdoMergeConflictException(path, 'Shared target CHOICE has different incoming nodes')
+                raise AIxSdoMergeSharedTargetConflictException(path, 'Shared target CHOICE has different incoming nodes')
             return previous[1]
         # Mutable descendants are queued, so a back reference cannot re-enter
         # an immutable alternative before its replacement has been memoized.
         try:
             result = build()
-        except AIxChangeRejectedException:
-            raise
-        except (ValueError, RuntimeError, TypeError) as error:
-            raise AIxSdoMergeConflictException(path, str(error)) from error
+        except Exception as error:
+            _raise_preflight(path, error)
         self.immutable_results[id(old)] = (incoming, result)
         return result
 
@@ -272,11 +324,13 @@ class _Operation:
             # A normal hash set cannot retain a member whose structural hash is
             # changed by a graph merge. Require managed sets for graph members.
             if any(_kind(_normalize(item)) is not None for item in (*old, *incoming)):
-                raise AIxSdoMergeConflictException(path, 'Graph members require a managed set')
+                raise AIxSdoMergeUnsupportedCollectionException(path, 'Graph members require a managed set')
             if mode in (AIngListMergeStrategy_1.APPEND_ALL_ITEMS, AIngListMergeStrategy_1.PREPEND_ALL_ITEMS):
                 work = self._distinct(work)
-            elif len(self._distinct(work)) != len(work):
-                raise AIxSdoMergeConflictException(path, 'Duplicate set item')
+            else:
+                for i, item in enumerate(work):
+                    if self._contains(work[:i], item):
+                        raise AIxSdoMergeDuplicateItemException(path, item, 'Duplicate set item')
         return old if self._same_items(old, work) else type(old)(work)
 
     def _merge_item(self, aCurrent, aIncoming, aPath):
@@ -303,13 +357,14 @@ class _Operation:
         definition = None
         if aMode in (S.MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
                      S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, S.REMOVE_MATCHING_ITEMS_BY_KEY,
-                     S.RETAIN_MATCHING_ITEMS_BY_KEY):
+                     S.RETAIN_MATCHING_ITEMS_BY_KEY, S.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY,
+                     S.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY):
             if not isinstance(aTarget, (AIcMultiMappedList, AIcMultiMappedSet)):
-                raise AIxSdoMergeConflictException(aPath, 'Key strategy requires a MultiMappedList')
+                raise AIxSdoMergeUnsupportedCollectionException(aPath, 'Key strategy requires a multi-mapped collection')
             requested = self.policy.mergeKeyId(aPath)
-            definitions = [d for d in (aTarget.getKeyDefinitions() if isinstance(aTarget, AIcMultiMappedSet) else aTarget._definitions) if d.unique and d.required and (requested is None or d.id == requested)]
+            definitions = [d for d in (aTarget.getKeyDefinitions() if isinstance(aTarget, AIcMultiMappedSet) else aTarget._definitions) if (self._rejects_key_overlap(aMode) or (d.unique and d.required)) and (requested is None or d.id == requested)]
             if len(definitions) != 1:
-                raise AIxSdoMergeConflictException(aPath, 'Ambiguous or missing unique merge key')
+                raise AIxSdoMergeKeySelectionException(aPath, requested, 'Ambiguous or missing suitable merge key')
             definition = definitions[0]
         try:
             work = self._update(list(aTarget), list(aSource), aPath, aMode, definition)
@@ -317,10 +372,29 @@ class _Operation:
                 work = self._distinct(work)
             self.collections[id(aTarget)] = work
             self.candidates.append((aTarget, work, aPath))
-        except AIxChangeRejectedException:
-            raise
-        except (ValueError, RuntimeError, TypeError) as error:
-            raise AIxSdoMergeConflictException(aPath, str(error)) from error
+        except Exception as error:
+            _raise_preflight(aPath, error)
+
+    @staticmethod
+    def _rejects_key_overlap(mode):
+        S = AIngListMergeStrategy_1
+        return mode in (S.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY, S.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY)
+
+    @staticmethod
+    def _extract_merge_key(definition, item, path):
+        key = definition.extract_key(item)
+        if key is None and definition.required:
+            raise AIxSdoMergeMissingKeyValueException(path, definition.id,
+                                                      'Required merge key missing for ' + definition.id)
+        return key
+
+    def _reject_key_overlap(self, work, source, definition, path):
+        current_keys = {self._extract_merge_key(definition, item, path) for item in work}
+        for item in source:
+            key = self._extract_merge_key(definition, item, path)
+            if key is not None and key in current_keys:
+                raise AIxSdoMergeKeyConflictException(path, definition.id, key,
+                                                      'Merge key occurs in both current and source items: ' + str(key))
 
     def _update(self, work, source, aPath, aMode, definition):
         S = AIngListMergeStrategy_1
@@ -357,12 +431,16 @@ class _Operation:
                         used.add(i)
                         work[i] = self._merge_item(work[i], item, aPath)
                         break
+        elif self._rejects_key_overlap(aMode):
+            if definition is None:
+                raise AIxSdoMergeUnsupportedCollectionException(aPath, 'Key strategy requires a multi-mapped collection')
+            self._reject_key_overlap(work, source, definition, aPath)
+            work = source + work if aMode is S.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY else work + source
         elif definition is not None:
-            keys = [definition.extract_key(item) for item in source]
-            if None in keys:
-                raise ValueError('Required merge key missing for ' + aPath)
-            if any(key in keys[:i] for i, key in enumerate(keys)):
-                raise ValueError('Duplicate incoming merge key at ' + aPath)
+            keys = [self._extract_merge_key(definition, item, aPath) for item in source]
+            for i, key in enumerate(keys):
+                if key in keys[:i]:
+                    raise AIxSdoMergeKeyConflictException(aPath, definition.id, key, 'Duplicate incoming merge key: ' + str(key))
             if aMode is S.REMOVE_MATCHING_ITEMS_BY_KEY:
                 work = [item for item in work if definition.extract_key(item) not in keys]
             else:
@@ -372,12 +450,16 @@ class _Operation:
                     for item, key in zip(source, keys):
                         matches = [i for i, current in enumerate(work) if definition.extract_key(current) == key]
                         if len(matches) > 1:
-                            raise ValueError('Ambiguous merge key: ' + str(key))
+                            raise AIxSdoMergeKeyConflictException(aPath, definition.id, key, 'Ambiguous merge key: ' + str(key))
                         if matches:
                             i = matches[0]
                             work[i] = self._merge_item(work[i], item, aPath)
                         elif aMode is not S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND:
                             work.append(item)
         else:
-            raise ValueError('Unsupported list strategy: ' + str(aMode))
+            if aMode in (S.MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING, S.MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING,
+                         S.MERGE_ITEMS_MATCHING_KEY_ONLY_WITHOUT_APPEND, S.REMOVE_MATCHING_ITEMS_BY_KEY,
+                         S.RETAIN_MATCHING_ITEMS_BY_KEY):
+                raise AIxSdoMergeUnsupportedCollectionException(aPath, 'Key strategy requires a multi-mapped collection')
+            raise AIxSdoMergeIncompatibleStrategyException(aPath, 'Unsupported list strategy: ' + str(aMode))
         return work

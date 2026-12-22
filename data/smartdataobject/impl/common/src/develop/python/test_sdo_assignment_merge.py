@@ -1,5 +1,7 @@
 """Python parity checks for assignment, proxy sources and indexed graph merge."""
 import pytest
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_key_conflict_exception import AIxSdoMergeKeyConflictException
+from eu.algites.lib.data.smartdataobject.aix_sdo_merge_key_selection_exception import AIxSdoMergeKeySelectionException
 from eu.algites.lib.common.object.merging.aing_list_merge_strategy_1 import AIngListMergeStrategy_1
 from eu.algites.lib.common.list.aic_bounded_list import AIcBoundedList
 from eu.algites.lib.common.list.aic_multi_mapped_list import AIcMultiMappedList
@@ -75,7 +77,7 @@ def test_multi_index_conflict_preserves_candidate_and_live_views():
     class ById(AIiSdoMergePolicy):
         def mergeKeyId(self, aPath: str) -> str | None: return 'ById'
 
-    with pytest.raises(ValueError, match='Duplicate unique'):
+    with pytest.raises(AIxSdoMergeKeyConflictException, match='Duplicate unique'):
         target.mergeReferencesFrom(AIcSmartDataObjectProxy(source), ById())
     assert target_list[0] is original[0]
     assert view_id['node-0'] == (original[0],)
@@ -93,13 +95,12 @@ def test_ambiguous_merge_key_requires_policy():
                                   dynamic_key_defs=False)
     incoming.append(original[2].deepClone())
     source.setPayload(incoming)
-    with pytest.raises(ValueError, match='Ambiguous'):
+    with pytest.raises(AIxSdoMergeKeySelectionException, match='Ambiguous'):
         target.mergeReferencesFrom(source)
     assert len(target_list) == 2
 
 
 def test_merge_failure_in_last_field_does_not_commit_earlier_field():
-    from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
     original = make_complex_graph()
     target, source = node('original-id'), node('new-id')
     original_list = make_dual_indexed_list(original)
@@ -116,7 +117,7 @@ def test_merge_failure_in_last_field_does_not_commit_earlier_field():
     class ById(AIiSdoMergePolicy):
         def mergeKeyId(self, aPath: str) -> str | None: return 'ById'
 
-    with pytest.raises(AIxSdoMergeConflictException, match='Duplicate unique'):
+    with pytest.raises(AIxSdoMergeKeyConflictException, match='Duplicate unique'):
         target.mergeReferencesFrom(source, ById())
     assert target.getId() == 'original-id'
     assert target.getPayload() is original_list
@@ -393,13 +394,13 @@ def test_graph_merge_mapped_items_swap_keys_and_keep_identity():
 
 
 def test_graph_merge_rejects_divergent_source_for_shared_target():
-    from eu.algites.lib.data.smartdataobject.aix_sdo_merge_conflict_exception import AIxSdoMergeConflictException
+    from eu.algites.lib.data.smartdataobject.aix_sdo_merge_shared_target_conflict_exception import AIxSdoMergeSharedTargetConflictException
     target, source, shared = node('target'), node('source'), node('old')
     target.setNext(shared)
     target.setAlias(shared)
     source.setNext(node('one'))
     source.setAlias(node('two'))
-    with pytest.raises(AIxSdoMergeConflictException, match='Shared target'):
+    with pytest.raises(AIxSdoMergeSharedTargetConflictException, match='Shared target'):
         target.mergeReferencesFrom(source)
     assert target.getId() == 'target' and shared.getId() == 'old'
 

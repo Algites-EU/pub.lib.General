@@ -1,4 +1,5 @@
 from __future__ import annotations
+from eu.algites.lib.common.set.aix_duplicate_set_item_exception import AIxDuplicateSetItemException
 from typing import Self
 from collections.abc import Set
 from eu.algites.lib.common.object.change.aic_change_listeners_manager import AIcChangeListenersManager
@@ -106,8 +107,9 @@ class AIcBoundedSet(AIiBoundedSet[T], AIiDeeplyCloneable["AIcBoundedSet[T]"]):
     def prepareAtomicReplacement(self, values, equivalent=None):
         values = list(values)
         equal = equivalent or (lambda left, right: left == right)
-        if any(equal(value, other) for i, value in enumerate(values) for other in values[:i]):
-            raise ValueError("Duplicate set item")
+        for i, value in enumerate(values):
+            if any(equal(value, other) for other in values[:i]):
+                raise AIxDuplicateSetItemException(value)
         return self._delegate.prepareAtomicReplacement(values)
     def clone(self) -> Self:
         cloned = object.__new__(type(self))

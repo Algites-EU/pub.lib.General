@@ -501,12 +501,10 @@ public final class AIcMultiMappedList<V> extends AbstractList<V> implements AIiM
         for (Entry<V> entry : candidate) {
             Object key = index.definition.extractKey(entry.value);
             if (key == null && index.definition.isRequired())
-                throw new IllegalArgumentException("Missing required key from "
-                        + index.definition.getId());
+                throw new AIxMissingRequiredKeyException(index.definition.getId());
             List<Entry<V>> group = groups.computeIfAbsent(key, ignored -> new ArrayList<>());
             if (key != null && index.definition.isUnique() && !group.isEmpty())
-                throw new IllegalArgumentException("Duplicate unique key for "
-                        + index.definition.getId() + ": " + key);
+                throw new AIxDuplicateUniqueKeyException(index.definition.getId(), key);
             group.add(entry);
         }
         return groups;

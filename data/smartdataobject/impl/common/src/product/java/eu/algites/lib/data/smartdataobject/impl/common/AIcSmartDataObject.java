@@ -1,5 +1,17 @@
 package eu.algites.lib.data.smartdataobject.impl.common;
 
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeyConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeMissingKeyValueException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeySelectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeDuplicateItemException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeSharedTargetConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeIncompatibleStrategyException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeUnsupportedCollectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeExecutionException;
+import eu.algites.lib.common.list.AIxDuplicateUniqueKeyException;
+import eu.algites.lib.common.list.AIxMissingRequiredKeyException;
+import eu.algites.lib.common.set.AIxDuplicateSetItemException;
+
 import eu.algites.lib.common.object.change.AIiChangeListener;
 import eu.algites.lib.common.object.change.AIiPreparedChange;
 import eu.algites.lib.common.list.AIcBoundedList;
@@ -202,14 +214,13 @@ public abstract class AIcSmartDataObject<
                     if (locFinal.stream().noneMatch(aItem -> aItem == child)) continue;
                     Object proposed = AIcSdoChangePlanContext.active() ? key.extractKey(child) : key.prospectiveKey(child, aEvent);
                     if (proposed == null && key.isRequired())
-                        throw new IllegalArgumentException("Missing required index key: " + key.getId());
+                        throw new AIxMissingRequiredKeyException(key.getId());
                     if (proposed == null || !key.isUnique()) continue;
                     int selfSeen = 0;
                     for (Object other : locFinal) {
                         if (other == child && ++selfSeen == 1) continue;
                         if (Objects.equals(proposed, key.extractKey(other)))
-                            throw new IllegalArgumentException("Duplicate unique key for "
-                                    + key.getId() + ": " + proposed);
+                            throw new AIxDuplicateUniqueKeyException(key.getId(), proposed);
                     }
                 }
             }
@@ -235,7 +246,7 @@ public abstract class AIcSmartDataObject<
                     for (int locI = 0; locI < locItems.size(); locI++)
                         for (int locJ = locI + 1; locJ < locItems.size(); locJ++)
                             if (AIsSmartDataObjectGraphValues.equivalentAfterChange(locItems.get(locI), locItems.get(locJ), aEvent))
-                                throw new IllegalArgumentException("SDO member change would create duplicate set items");
+                                throw new AIxDuplicateSetItemException(locItems.get(locJ), "SDO member change would create duplicate set items");
                 }
                 validateIndexes(aEvent);
                 if (storage instanceof AIcMultiMappedList<?> locList)
@@ -483,23 +494,85 @@ public abstract class AIcSmartDataObject<
         assignReferencesFrom(AIcSdoAssignmentAndMerge.cloneSource(source));
     }
 
-    /** Recursively merge explicitly present fields using the supplied SDO policy. */
+    /**
+     * Recursively merge explicitly present source fields using the supplied SDO policy.
+     * Collection changes and projected index constraints are validated before any merge writes.
+     * Unexpected commit or post-commit notification failures are not rollback-safe and propagate separately.
+     * @param aSource source of explicitly present field values
+     * @param aPolicy value, collection and key selection policy
+     * @throws AIxSdoMergeKeyConflictException selected keys overlap or a declared unique key would be duplicated
+     * @throws AIxSdoMergeMissingKeyValueException a required key is absent
+     * @throws AIxSdoMergeKeySelectionException no unambiguous suitable merge key was selected
+     * @throws AIxSdoMergeDuplicateItemException the result would contain duplicate set members
+     * @throws AIxSdoMergeSharedTargetConflictException a shared target has different incoming nodes
+     * @throws AIxSdoMergeIncompatibleStrategyException the policy provides an inapplicable strategy
+     * @throws AIxSdoMergeUnsupportedCollectionException the collection cannot support the chosen policy
+     * @throws AIxSdoMergeExecutionException unexpected preparation/validation failure, before commit
+     */
     @Override public final void mergeReferencesFrom(
-            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source,
-            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy policy) {
-        AIcSdoAssignmentAndMerge.merge(storageOwner(), source, java.util.Objects.requireNonNull(policy, "policy"));
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource aSource,
+            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy aPolicy)
+            throws AIxSdoMergeKeyConflictException,
+            AIxSdoMergeMissingKeyValueException,
+            AIxSdoMergeKeySelectionException,
+            AIxSdoMergeDuplicateItemException,
+            AIxSdoMergeSharedTargetConflictException,
+            AIxSdoMergeIncompatibleStrategyException,
+            AIxSdoMergeUnsupportedCollectionException,
+            AIxSdoMergeExecutionException {
+        AIcSdoAssignmentAndMerge.merge(storageOwner(), aSource, java.util.Objects.requireNonNull(aPolicy, "policy"));
     }
 
-    /** Merge from a full deep clone of the source. */
+    /**
+     * Deeply clone the source once, then merge its explicitly present fields.
+     * The same preflight conflict contract applies as for reference merging.
+     * @param aSource source to clone before merging
+     * @param aPolicy value, collection and key selection policy
+     * @throws AIxSdoMergeKeyConflictException selected keys overlap or a declared unique key would be duplicated
+     * @throws AIxSdoMergeMissingKeyValueException a required key is absent
+     * @throws AIxSdoMergeKeySelectionException no unambiguous suitable merge key was selected
+     * @throws AIxSdoMergeDuplicateItemException the result would contain duplicate set members
+     * @throws AIxSdoMergeSharedTargetConflictException a shared target has different incoming nodes
+     * @throws AIxSdoMergeIncompatibleStrategyException the policy provides an inapplicable strategy
+     * @throws AIxSdoMergeUnsupportedCollectionException the collection cannot support the chosen policy
+     * @throws AIxSdoMergeExecutionException unexpected preparation/validation failure, before commit
+     */
     @Override public final void mergeFromDeepCloneOf(
-            eu.algites.lib.data.smartdataobject.AIiSdoValueSource source,
-            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy policy) {
-        mergeReferencesFrom(AIcSdoAssignmentAndMerge.cloneSource(source), policy);
+            eu.algites.lib.data.smartdataobject.AIiSdoValueSource aSource,
+            eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy aPolicy)
+            throws AIxSdoMergeKeyConflictException,
+            AIxSdoMergeMissingKeyValueException,
+            AIxSdoMergeKeySelectionException,
+            AIxSdoMergeDuplicateItemException,
+            AIxSdoMergeSharedTargetConflictException,
+            AIxSdoMergeIncompatibleStrategyException,
+            AIxSdoMergeUnsupportedCollectionException,
+            AIxSdoMergeExecutionException {
+        mergeReferencesFrom(AIcSdoAssignmentAndMerge.cloneMergeSource(aSource), aPolicy);
     }
 
-    /** Convenience overload using the standard schema-oriented merge policy. */
-    public final void mergeReferencesFrom(eu.algites.lib.data.smartdataobject.AIiSdoValueSource source) {
-        mergeReferencesFrom(source, eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy.standard());
+    /**
+     * Merge using the standard schema-oriented policy.
+     * @param aSource source of explicitly present field values
+     * @throws AIxSdoMergeKeyConflictException selected keys overlap or a declared unique key would be duplicated
+     * @throws AIxSdoMergeMissingKeyValueException a required key is absent
+     * @throws AIxSdoMergeKeySelectionException no unambiguous suitable merge key was selected
+     * @throws AIxSdoMergeDuplicateItemException the result would contain duplicate set members
+     * @throws AIxSdoMergeSharedTargetConflictException a shared target has different incoming nodes
+     * @throws AIxSdoMergeIncompatibleStrategyException the policy provides an inapplicable strategy
+     * @throws AIxSdoMergeUnsupportedCollectionException the collection cannot support the chosen policy
+     * @throws AIxSdoMergeExecutionException unexpected preparation/validation failure, before commit
+     */
+    public final void mergeReferencesFrom(eu.algites.lib.data.smartdataobject.AIiSdoValueSource aSource)
+            throws AIxSdoMergeKeyConflictException,
+            AIxSdoMergeMissingKeyValueException,
+            AIxSdoMergeKeySelectionException,
+            AIxSdoMergeDuplicateItemException,
+            AIxSdoMergeSharedTargetConflictException,
+            AIxSdoMergeIncompatibleStrategyException,
+            AIxSdoMergeUnsupportedCollectionException,
+            AIxSdoMergeExecutionException {
+        mergeReferencesFrom(aSource, eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy.standard());
     }
 
     /**

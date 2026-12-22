@@ -4,7 +4,9 @@ import eu.algites.lib.common.list.AIcBoundedList;
 import eu.algites.lib.common.list.AIcMultiMappedList;
 import eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy;
 import eu.algites.lib.data.smartdataobject.AIiSdoChangeEvent;
-import eu.algites.lib.data.smartdataobject.AIxSdoMergeConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeyConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeySelectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeSharedTargetConflictException;
 import eu.algites.lib.common.object.change.AIiChangeListener;
 import eu.algites.lib.common.object.change.AIxChangeRejectedException;
 import eu.algites.lib.common.object.change.AIxChangeNotificationException;
@@ -88,7 +90,7 @@ public final class AItcSdoAssignmentMergeTest {
         var policy = new AIiSdoMergePolicy() {
             @Override public String mergeKeyId(String path) { return "ById"; }
         };
-        Assert.expectThrows(AIxSdoMergeConflictException.class,
+        Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
                 () -> target.mergeReferencesFrom(source.getReadOnlyProxy(), policy));
         Assert.assertSame(targetList.get(0), nodes.get(0));
         Assert.assertEquals(byId.get("node-0"), List.of(nodes.get(0)));
@@ -107,7 +109,7 @@ public final class AItcSdoAssignmentMergeTest {
                         new AIcSdoResolvedKeyDefinition("ByAliasId", new String[]{"Alias.Id"}, true)));
         sourceList.add(nodes.get(2).deepClone());
         source.setPayload(sourceList);
-        Assert.expectThrows(IllegalArgumentException.class,
+        Assert.expectThrows(AIxSdoMergeKeySelectionException.class,
                 () -> target.mergeReferencesFrom(source, AIiSdoMergePolicy.standard()));
         Assert.assertEquals(targetList.size(), 2);
     }
@@ -129,7 +131,7 @@ public final class AItcSdoAssignmentMergeTest {
         var policy = new AIiSdoMergePolicy() {
             @Override public String mergeKeyId(String path) { return "ById"; }
         };
-        Assert.expectThrows(AIxSdoMergeConflictException.class,
+        Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
                 () -> target.mergeReferencesFrom(source, policy));
         Assert.assertEquals(target.getId(), "OLD");
         Assert.assertSame(target.getPayload(), indexed);
@@ -409,7 +411,7 @@ public final class AItcSdoAssignmentMergeTest {
         locTarget.setAlias(locShared);
         locSource.setNext(newNode("one"));
         locSource.setAlias(newNode("two"));
-        Assert.expectThrows(AIxSdoMergeConflictException.class, () -> locTarget.mergeReferencesFrom(locSource));
+        Assert.expectThrows(AIxSdoMergeSharedTargetConflictException.class, () -> locTarget.mergeReferencesFrom(locSource));
         Assert.assertEquals(locTarget.getId(), "target");
         Assert.assertEquals(locShared.getId(), "old");
     }

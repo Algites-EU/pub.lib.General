@@ -10,7 +10,14 @@ import eu.algites.lib.data.dataobject.AIaDataObjectField;
 import eu.algites.lib.data.dataobject.AIiDataObject;
 import eu.algites.lib.data.dataobject.AIiVariantValue;
 import eu.algites.lib.data.smartdataobject.AIiSdoMergePolicy;
-import eu.algites.lib.data.smartdataobject.AIxSdoMergeConflictException;
+import eu.algites.lib.common.list.AIcKeyDefinition;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeyConflictException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeMissingKeyValueException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeKeySelectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeDuplicateItemException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeIncompatibleStrategyException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeUnsupportedCollectionException;
+import eu.algites.lib.data.smartdataobject.AIxSdoMergeExecutionException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -59,6 +66,8 @@ public final class AItcSdoGraphMergePoliciesTest {
                 for (var locMode : AIngListMergeStrategy_1.values()) {
                     String locExpected = switch (locMode) {
                         case REPLACE_REFERENCE, ASSIGN_ITEMS, MERGE_ITEMS_MATCHING_KEY_REMOVE_MISSING -> "BD";
+                        case APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY -> "ABCBD";
+                        case PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY -> "BDABC";
                         case APPEND_ALL_ITEMS -> locSet ? "ABCD" : "ABCBD";
                         case PREPEND_ALL_ITEMS -> locSet ? "BDAC" : "BDABC";
                         case APPEND_DISTINCT_ITEMS, MERGE_ITEMS_MATCHING_KEY_PRESERVE_MISSING -> "ABCD";
@@ -76,10 +85,16 @@ public final class AItcSdoGraphMergePoliciesTest {
                     var locIncoming = collection(locMapped, locSet, locNew);
                     locTarget.setPayload(locCurrent);
                     locSource.setPayload(locIncoming);
-                    if ((!locMapped && locKeyModes.contains(locMode)) || (locMapped && !locSet &&
+                    if (locMode == AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY ||
+                            locMode == AIngListMergeStrategy_1.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY ||
+                            (!locMapped && locKeyModes.contains(locMode)) || (locMapped && !locSet &&
                             (locMode == AIngListMergeStrategy_1.APPEND_ALL_ITEMS || locMode == AIngListMergeStrategy_1.PREPEND_ALL_ITEMS))) {
-                        Assert.expectThrows(AIxSdoMergeConflictException.class,
-                                () -> locTarget.mergeReferencesFrom(locSource, new Policy(locMode)));
+                        if (!locMapped)
+                            Assert.expectThrows(AIxSdoMergeUnsupportedCollectionException.class,
+                                    () -> locTarget.mergeReferencesFrom(locSource, new Policy(locMode)));
+                        else
+                            Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
+                                    () -> locTarget.mergeReferencesFrom(locSource, new Policy(locMode)));
                         Assert.assertEquals(locTarget.getId(), "target");
                         Assert.assertEquals(ids(locCurrent), "ABC");
                         continue;
@@ -98,6 +113,140 @@ public final class AItcSdoGraphMergePoliciesTest {
                         Assert.assertSame(locResult.stream().filter(aItem -> ((AIcSdoComplexChangeGraphFixture.Node) aItem).getId().equals("B"))
                                 .findFirst().orElseThrow(), locOld.get(1));
                 }
+    }
+
+    @Test public void keyOverlapStrategiesRespectOrderAndAllowRepeatedKeysWithinEachSide() {
+        var locDefinition = new AIcKeyDefinition<Object, String>("Group",
+                aItem -> ((String) aItem).substring(0, 1), false);
+        for (boolean locSet : new boolean[]{false, true}) {
+            for (var locMode : List.of(AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY,
+                    AIngListMergeStrategy_1.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY)) {
+                Collection<Object> locCurrent = locSet ? new AIcMultiMappedSet<Object>(false, List.of(locDefinition))
+                        : new AIcMultiMappedList<Object>(false, List.of(locDefinition));
+                Collection<Object> locIncoming = locSet ? new AIcMultiMappedSet<Object>(false, List.of(locDefinition))
+                        : new AIcMultiMappedList<Object>(false, List.of(locDefinition));
+                locCurrent.addAll(List.of("a1", "a2"));
+                locIncoming.addAll(List.of("b1", "b2"));
+                var locTarget = node("old");
+                var locSource = node("new");
+                locTarget.setPayload(locCurrent);
+                locSource.setPayload(locIncoming);
+                locTarget.mergeReferencesFrom(locSource, new Policy(locMode));
+                var locExpected = locMode == AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY
+                        ? List.of("a1", "a2", "b1", "b2") : List.of("b1", "b2", "a1", "a2");
+                Assert.assertEquals(new ArrayList<>(locCurrent), locExpected);
+                Assert.assertSame(locTarget.getPayload(), locCurrent);
+                Assert.assertEquals(new ArrayList<>(locIncoming), List.of("b1", "b2"));
+
+                locSource.setId("rejected");
+                locIncoming.clear();
+                locIncoming.add("a3");
+                var locError = Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
+                        () -> locTarget.mergeReferencesFrom(locSource, new Policy(locMode)));
+                Assert.assertEquals(locError.getPath(), "Payload");
+                Assert.assertEquals(locError.getKeyId(), "Group");
+                Assert.assertEquals(locError.getKeyValue(), "a");
+                Assert.assertEquals(locTarget.getId(), "new");
+                Assert.assertEquals(new ArrayList<>(locCurrent), locExpected);
+            }
+        }
+    }
+
+    @Test public void everyAppendAndPrependChecksAllDeclaredUniqueKeys() {
+        var locGroup = new AIcKeyDefinition<Object, String>("Group",
+                aItem -> ((String) aItem).substring(0, 1), false);
+        var locUnique = new AIcKeyDefinition<Object, String>("Unique",
+                aItem -> ((String) aItem).substring(1), true);
+        for (boolean locSet : new boolean[]{false, true}) {
+            for (var locMode : List.of(AIngListMergeStrategy_1.APPEND_ALL_ITEMS,
+                    AIngListMergeStrategy_1.PREPEND_ALL_ITEMS, AIngListMergeStrategy_1.APPEND_DISTINCT_ITEMS,
+                    AIngListMergeStrategy_1.PREPEND_DISTINCT_ITEMS,
+                    AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY,
+                    AIngListMergeStrategy_1.PREPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY)) {
+                Collection<Object> locCurrent = locSet
+                        ? new AIcMultiMappedSet<Object>(false, List.of(locGroup, locUnique))
+                        : new AIcMultiMappedList<Object>(false, List.of(locGroup, locUnique));
+                locCurrent.add("a1");
+                var locIncoming = new AIcBoundedList<Object>();
+                locIncoming.add("b1");
+                Collection<Object> locSourceCollection = locSet ? new AIcBoundedSet<>() : locIncoming;
+                if (locSet) locSourceCollection.add("b1");
+                var locTarget = node("old");
+                var locSource = node("new");
+                locTarget.setPayload(locCurrent);
+                locSource.setPayload(locSourceCollection);
+                var locPolicy = new AIiSdoMergePolicy() {
+                    @Override public AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) { return locMode; }
+                    @Override public String mergeKeyId(String aPath) { return "Group"; }
+                };
+                var locError = Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
+                        () -> locTarget.mergeReferencesFrom(locSource, locPolicy));
+                Assert.assertEquals(locError.getKeyId(), "Unique");
+                Assert.assertEquals(locError.getKeyValue(), "1");
+                Assert.assertEquals(new ArrayList<>(locCurrent), List.of("a1"));
+                Assert.assertEquals(locTarget.getId(), "old");
+            }
+        }
+    }
+
+    @Test public void optionalKeysAndMissingRequiredKeysAreDistinguished() {
+        var locOptional = new AIcKeyDefinition<Object, String>("Optional",
+                aItem -> null, false, false);
+        var locRequired = new AIcKeyDefinition<Object, String>("Required",
+                aItem -> "missing".equals(aItem) ? null : aItem.toString(), true);
+        var locTarget = node("old");
+        var locSource = node("new");
+        var locCurrent = new AIcMultiMappedList<Object>(false, List.of(locOptional, locRequired));
+        locCurrent.add("a");
+        var locIncoming = new AIcBoundedList<Object>();
+        locIncoming.add("b");
+        locTarget.setPayload(locCurrent);
+        locSource.setPayload(locIncoming);
+        var locPolicy = new AIiSdoMergePolicy() {
+            @Override public AIngListMergeStrategy_1 listStrategy(String aPath, boolean aMapped) {
+                return AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY;
+            }
+            @Override public String mergeKeyId(String aPath) { return "Optional"; }
+        };
+        locTarget.mergeReferencesFrom(locSource, locPolicy);
+        Assert.assertEquals(new ArrayList<>(locCurrent), List.of("a", "b"));
+        locIncoming.clear();
+        locIncoming.add("missing");
+        var locError = Assert.expectThrows(AIxSdoMergeMissingKeyValueException.class,
+                () -> locTarget.mergeReferencesFrom(locSource, locPolicy));
+        Assert.assertEquals(locError.getKeyId(), "Required");
+        Assert.assertEquals(new ArrayList<>(locCurrent), List.of("a", "b"));
+        Assert.expectThrows(AIxSdoMergeKeySelectionException.class, () -> locTarget.mergeReferencesFrom(locSource,
+                new Policy(AIngListMergeStrategy_1.APPEND_FAIL_ON_ITEMS_MATCHING_BY_KEY)));
+        Assert.expectThrows(AIxSdoMergeIncompatibleStrategyException.class, () -> locTarget.mergeReferencesFrom(locSource,
+                new Policy(null)));
+        var locFailure = new IllegalStateException("unexpected policy failure");
+        var locExecutionError = Assert.expectThrows(AIxSdoMergeExecutionException.class,
+                () -> locTarget.mergeReferencesFrom(locSource, new AIiSdoMergePolicy() {
+                    @Override public AIngValueMergeStrategy_1 valueStrategy(String aPath) { throw locFailure; }
+                }));
+        Assert.assertSame(locExecutionError.getCause(), locFailure);
+    }
+
+    @Test public void indirectKeyChangeIsRejectedBeforeCommitWithoutChangingCollection() {
+        var locTarget = node("old");
+        var locSource = node("new");
+        var locA = node("A");
+        var locB = node("B");
+        var locCurrent = new AIcMultiMappedList<Object>(false,
+                List.of(new AIcSdoResolvedKeyDefinition("ById", new String[]{"Id"}, true)));
+        locCurrent.addAll(List.of(locA, locB));
+        var locView = locCurrent.<String>mapByKeyId("ById");
+        locTarget.setPayload(locCurrent);
+        locTarget.setNext(locA);
+        locSource.setNext(node("B"));
+        var locError = Assert.expectThrows(AIxSdoMergeKeyConflictException.class,
+                () -> locTarget.mergeReferencesFrom(locSource));
+        Assert.assertEquals(locError.getKeyId(), "ById");
+        Assert.assertEquals(locError.getKeyValue(), "B");
+        Assert.assertEquals(locTarget.getId(), "old");
+        Assert.assertEquals(locA.getId(), "A");
+        Assert.assertEquals(locView.get("A"), List.of(locA));
     }
 
     @Test public void valueReplacementOverridesCollectionPolicyAndMatchedReplacement() {
@@ -219,7 +368,7 @@ public final class AItcSdoGraphMergePoliciesTest {
         locTarget.setAlias(locB);
         locSource.setNext(node("C"));
         locSource.setAlias(node("C"));
-        Assert.expectThrows(eu.algites.lib.common.object.change.AIxChangeRejectedException.class,
+        Assert.expectThrows(AIxSdoMergeDuplicateItemException.class,
                 () -> locTarget.mergeReferencesFrom(locSource));
         Assert.assertEquals(locTarget.getId(), "target");
         Assert.assertEquals(locA.getId(), "A");

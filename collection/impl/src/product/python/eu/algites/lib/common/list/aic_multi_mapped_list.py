@@ -8,6 +8,8 @@ Neither this implementation nor its Java counterpart is thread-safe.
 """
 
 from __future__ import annotations
+from eu.algites.lib.common.list.aix_duplicate_unique_key_exception import AIxDuplicateUniqueKeyException
+from eu.algites.lib.common.list.aix_missing_required_key_exception import AIxMissingRequiredKeyException
 from typing import Self
 
 import weakref
@@ -393,10 +395,10 @@ class AIcMultiMappedList(AIiMultiMappedList[V], AIiDeeplyCloneable["AIcMultiMapp
             for entry in candidate:
                 key = definition.extract_key(entry.value)
                 if key is None and definition.required:
-                    raise ValueError(f"Missing required key from {definition.id}")
+                    raise AIxMissingRequiredKeyException(definition.id)
                 group = groups[key]
                 if key is not None and definition.unique and group:
-                    raise ValueError(f"Duplicate unique key for {definition.id}: {key!r}")
+                    raise AIxDuplicateUniqueKeyException(definition.id, key)
                 group.append(entry)
             result[id(definition)] = dict(groups)
         return result
