@@ -54,12 +54,12 @@ def versions():
 def test_choice_with_shared_capture_names_and_mismatch():
     c = catalog(versions())
     for name in ('v123', '123'):
-        assert c.parse('profile', 'type_name', name) == {'version': Single('123')}
-        assert c.matches('profile', 'type_name', name)
+        assert c.extract_variable_values('profile', 'type_name', name) == {'version': Single('123')}
+        assert c.is_name_value_matching_convention('profile', 'type_name', name)
         assert c.pattern('profile', 'type_name').fullmatch(name).group('version') == '123'
-    assert not c.matches('profile', 'type_name', 'v')
-    rejects(D.NAME_DOES_NOT_MATCH, lambda: c.parse('profile', 'type_name', 'v'))
-    rejects(D.AMBIGUOUS_CHOICE_FORMAT, lambda: c.format('profile', 'type_name', {'version': Single('123')}))
+    assert not c.is_name_value_matching_convention('profile', 'type_name', 'v')
+    rejects(D.NAME_DOES_NOT_MATCH, lambda: c.extract_variable_values('profile', 'type_name', 'v'))
+    rejects(D.AMBIGUOUS_CHOICE_FORMAT, lambda: c.compose_name_value('profile', 'type_name', {'version': Single('123')}))
 
 
 def test_nested_choices_in_surrounding_sequence_with_parallel_values():
@@ -76,12 +76,12 @@ def test_nested_choices_in_surrounding_sequence_with_parallel_values():
         'root': sequence(reference('opening'), reference('outer'), literal(']')),
     }
     c = catalog(defs)
-    assert c.parse('profile', 'type_name', '[id:7]') == {'personId': Single('7')}
-    assert c.parse('profile', 'type_name', '<user:bob]') == {'userName': Single('bob')}
-    assert c.parse('profile', 'type_name', '[pairs:x=1;y=2;]') == {
+    assert c.extract_variable_values('profile', 'type_name', '[id:7]') == {'personId': Single('7')}
+    assert c.extract_variable_values('profile', 'type_name', '<user:bob]') == {'userName': Single('bob')}
+    assert c.extract_variable_values('profile', 'type_name', '[pairs:x=1;y=2;]') == {
         'key': Multiple(['x', 'y']), 'value': Multiple(['1', '2'])}
-    assert c.parse('profile', 'type_name', '<pairs:]') == {'key': Multiple([]), 'value': Multiple([])}
-    assert not c.matches('profile', 'type_name', '[id:7')
+    assert c.extract_variable_values('profile', 'type_name', '<pairs:]') == {'key': Multiple([]), 'value': Multiple([])}
+    assert not c.is_name_value_matching_convention('profile', 'type_name', '[id:7')
 
 
 def test_overlapping_alternatives_never_select_first_even_for_same_captures():
@@ -90,14 +90,14 @@ def test_overlapping_alternatives_never_select_first_even_for_same_captures():
             'root': choice('a', 'b')}
     for order in (('a', 'b'), ('b', 'a')):
         c = catalog({**defs, 'root': choice(*order)})
-        assert c.parse('profile', 'type_name', 'abc0') == {'value': Single('abc0')}
-        for action in (c.parse, c.matches):
+        assert c.extract_variable_values('profile', 'type_name', 'abc0') == {'value': Single('abc0')}
+        for action in (c.extract_variable_values, c.is_name_value_matching_convention):
             exc = rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: action('profile', 'type_name', 'abc'),
                           {'compositionId': 'profile/type_name', 'inputName': 'abc'})
             assert 'root -> a' in exc.diagnostic.parameters['matchingAlternatives']
             assert 'root -> b' in exc.diagnostic.parameters['matchingAlternatives']
     c = catalog({'a': sequence(literal('a')), 'b': sequence(literal('a')), 'root': choice('a', 'b')})
-    rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: c.matches('profile', 'type_name', 'a'))
+    rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: c.is_name_value_matching_convention('profile', 'type_name', 'a'))
 
 
 def test_filename_recognition_across_stem_and_suffix_choices():
@@ -151,7 +151,7 @@ def test_merge_resolves_choice_references_against_complete_catalog():
         rejects(D.UNRESOLVED_COMPOSITION_REFERENCE, lambda: AIcNameConventionCatalog.load(first))
         for paths in ([first, second], [second, first]):
             c = AIcNameConventionCatalog.load_many(paths)
-            assert c.parse('profile', 'type_name', 'v7') == {'version': Single('7')}
+            assert c.extract_variable_values('profile', 'type_name', 'v7') == {'version': Single('7')}
         rejects(D.UNRESOLVED_COMPOSITION_REFERENCE, lambda: AIcNameConventionCatalog.load_many([first]))
 
 
@@ -159,17 +159,17 @@ def test_format_choice_selects_most_components_and_validates_values():
     c = catalog({'plain': sequence(variable('name', '[a-z]+')),
                  'qualified': sequence(variable('prefix', '[0-9]+'), literal(':'), variable('name', '[a-z]+')),
                  'root': choice('plain', 'qualified')})
-    assert c.format('profile', 'type_name', {'name': Single('abc')}) == 'abc'
-    assert c.format('profile', 'type_name', {'name': Single('abc'), 'prefix': Single('7')}) == '7:abc'
-    rejects(D.NO_FORMATTABLE_CHOICE_VARIANT, lambda: c.format('profile', 'type_name', {}))
+    assert c.compose_name_value('profile', 'type_name', {'name': Single('abc')}) == 'abc'
+    assert c.compose_name_value('profile', 'type_name', {'name': Single('abc'), 'prefix': Single('7')}) == '7:abc'
+    rejects(D.NO_FORMATTABLE_CHOICE_VARIANT, lambda: c.compose_name_value('profile', 'type_name', {}))
 
 
 def test_standard_identity_choice_roundtrip():
     c = AIcNameConventionCatalog.load_resource('standard-schema-identity-conventions.yml')
     for value in ('https://example.org/a/b', 'http://example.org/a/b', 'file:///a/b',
                   'file://server/a/b', 'git+ssh://server/a/b', 'urn:example:a.b', 'urnicefalus.a.b'):
-        components = c.parse('standard-schema-identity_1', 'schema_identity', value)
-        assert c.format('standard-schema-identity_1', 'schema_identity', components) == value
+        components = c.extract_variable_values('standard-schema-identity_1', 'schema_identity', value)
+        assert c.compose_name_value('standard-schema-identity_1', 'schema_identity', components) == value
 
 
 def test_conversion_choice_and_explicit_target_values():
@@ -235,17 +235,17 @@ def test_first_match_is_local_and_reports_registered_conventions():
     config['NameConventions'].update({
         name: {'StructureNaming': {'type_name': name}} for name in ('a', 'b', 'inner')})
     c = AIcNameConventionCatalog(config)
-    result = c.parse_with_conventions('profile', 'type_name', 'abc')
+    result = c.extract_variable_values_with_conventions('profile', 'type_name', 'abc')
     assert result.components == {'value': Single('abc')}
     assert result.matched_convention_ids == ('profile', 'inner', 'a')
-    assert c.parse_with_conventions('profile', 'type_name', 'abc0').matched_convention_ids == ('profile', 'inner', 'b')
-    rejects(D.AMBIGUOUS_CHOICE_FORMAT, lambda: c.format('profile', 'type_name', {'value': Single('abc')}))
+    assert c.extract_variable_values_with_conventions('profile', 'type_name', 'abc0').matched_convention_ids == ('profile', 'inner', 'b')
+    rejects(D.AMBIGUOUS_CHOICE_FORMAT, lambda: c.compose_name_value('profile', 'type_name', {'value': Single('abc')}))
     rejects(D.INVALID_CHOICE_DEFINITION, lambda: catalog({**defs, 'root': {**choice('inner', 'other'), 'ChoiceResolutionKind': 'unknown'}}))
     rejects(D.INVALID_COMPOSITION_DEFINITION, lambda: catalog({**defs, 'root': {**sequence(literal('!')), 'ChoiceResolutionKind': 'first_match'}}))
     # Outer first-match cannot hide ambiguity within the selected inner unique choice.
     defs['root'] = {**choice('inner', 'other'), 'ChoiceResolutionKind': 'first_match'}
     defs['inner'] = choice('a', 'b')
-    rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: catalog(defs).parse('profile', 'type_name', 'abc'))
+    rejects(D.AMBIGUOUS_CHOICE_PARSE, lambda: catalog(defs).extract_variable_values('profile', 'type_name', 'abc'))
 
 
 def test_standard_versioned_schema_identity_conventions():
@@ -260,13 +260,13 @@ def test_standard_versioned_schema_identity_conventions():
             ('URN:example:model:2.1', 'urn', 'versioned-path', '2.1'),
             ('model-2', 'plain', 'versioned-hyphen', '2'),
             ('model', 'plain', 'unversioned', None)):
-        result = c.parse_with_conventions(root, role, raw)
+        result = c.extract_variable_values_with_conventions(root, role, raw)
         assert result.components['schemaName'] == Single('model')
         assert result.components.get('schemaVersion') == (Single(version) if version else None)
         assert result.matched_convention_ids == (
             root, f'standard-{protocol}-schema-identity_1',
             f'standard-{protocol}-{variant}-schema-identity_1')
-        assert c.format(result.matched_convention_ids[-1], role, result.components) == raw
-        assert c.parse(root, role, raw) == result.components
+        assert c.compose_name_value(result.matched_convention_ids[-1], role, result.components) == raw
+        assert c.extract_variable_values(root, role, raw) == result.components
         if protocol not in ('url', 'plain'):
-            assert not c.matches('standard-url-schema-identity_1', role, raw)
+            assert not c.is_name_value_matching_convention('standard-url-schema-identity_1', role, raw)

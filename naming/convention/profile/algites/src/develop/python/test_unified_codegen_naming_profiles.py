@@ -30,25 +30,25 @@ def test_output_catalog_has_only_format_neutral_roles(profile, prefix, language)
     doc = yaml.safe_load(path.read_text(encoding='utf-8'))
     assert doc['StandardConventionsFile'] == 'standard-conventions.yml'
     catalog = AIcNameConventionCatalog.load(path)
-    assert len(catalog.names) == 32
+    assert len(catalog.get_name_convention_ids({'file_name_stem', 'file_name_suffix'})) == 32
     for section, key in (('NameFragments', 'NameFragment'),
                          ('NameCompositions', 'NameComposition')):
         entries = doc[section][key]
         assert all(not FORMAT_SPECIFIC.search(item['NameCompositionId' if 'NameCompositionId' in item else 'name']) for item in entries)
-    assert all(not FORMAT_SPECIFIC.search(name) for name in catalog.names)
-    assert all(f'{prefix}-{language}-{role}' in catalog.names for role in ROLES)
-    rendered = [catalog.format(f'{prefix}-{language}-{role}', 'type_name',
+    assert all(not FORMAT_SPECIFIC.search(name) for name in catalog.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}))
+    assert all(f'{prefix}-{language}-{role}' in catalog.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}) for role in ROLES)
+    rendered = [catalog.compose_name_value(f'{prefix}-{language}-{role}', 'type_name',
                                AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
-                               'upper_camel_case_1') for role in ROLES]
+                               {'identifier': 'upper_camel_case_1'}) for role in ROLES]
     assert len(set(rendered)) == len(ROLES), (profile, language, rendered)
     for role, type_name in zip(ROLES, rendered):
         convention = f'{prefix}-{language}-{role}'
-        stem = catalog.format(convention, 'file_name_stem',
+        stem = catalog.compose_name_value(convention, 'file_name_stem',
                               AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
-                              'upper_camel_case_1')
-        extension = catalog.format(convention, 'file_name_suffix',
+                              {'identifier': 'upper_camel_case_1'})
+        extension = catalog.compose_name_value(convention, 'file_name_suffix',
                                    AIiNameComponentValue.single_values({'identifier': 'Customer', 'version': '2'}),
-                                   'upper_camel_case_1')
+                                   {'identifier': 'upper_camel_case_1'})
         assert extension == ('.java' if language == 'java' else '.py')
         assert stem == type_name or language == 'python'
         assert catalog.recognize_filename(stem + extension).convention_name == convention
@@ -63,4 +63,4 @@ def test_schema_input_catalogs_remain_separate_and_unchanged(profile, prefix):
         path = root / f'{prefix}-{kind}-name-conventions.yml'
         assert path.is_file()
         catalog = AIcNameConventionCatalog.load(path)
-        assert len(catalog.names) == 2
+        assert len(catalog.get_name_convention_ids({'file_name_stem', 'file_name_suffix'})) == 2

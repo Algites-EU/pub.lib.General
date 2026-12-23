@@ -1,0 +1,2 @@
+[project.entry-points."eu.algites.lib.factory.cpdiscovery.factories"]
+standardpostfix_naming_catalog = "eu.algites.lib.naming.convention.profile.standardpostfix.aic_standard_postfix_name_convention_catalog_provider_factory:AIcStandardPostfixNameConventionCatalogProviderFactory"

@@ -23,7 +23,7 @@ public final class AItcNamingCatalogIntegrityTest {
     @Test
     public void testSharedGrammarConvertsToFlatLowercase() throws Exception {
         Assert.assertEquals(load("StandardConventionsFile: standard-conventions.yml\n")
-                .convertIdentifierByDeclaredStyle("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
+                .convertVariableValueBetweenConventions("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
                 "customeraddress");
     }
 
@@ -57,7 +57,7 @@ public final class AItcNamingCatalogIntegrityTest {
             for (String locReference : new String[]{"../shared%20grammar.yml", locStandard.toUri().toString()}) {
                 Files.writeString(locCatalog, "StandardConventionsFile: \"" + locReference + "\"\n");
                 Assert.assertEquals(AIcNameConventionCatalog.load(locCatalog)
-                        .convertIdentifierByDeclaredStyle("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
+                        .convertVariableValueBetweenConventions("CustomerAddress", "upper_camel_case_1", "all_lower_1"),
                         "customeraddress");
             }
         } finally {

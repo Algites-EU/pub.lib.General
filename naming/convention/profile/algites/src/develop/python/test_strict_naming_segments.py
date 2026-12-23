@@ -85,10 +85,10 @@ def test_custom_regexp_parses_and_formats():
     c = AIcNameConventionCatalog({'NameCompositions': {
         'example': {'Segments': [{'Kind': 'variable', 'Name': 'identifier', 'Regexp': r'[a-z]+'}]}
     }, 'NameConventions': {'profile': {'StructureNaming': {'type_name': 'example'}}}})
-    assert c.parse('profile', 'type_name', 'customer') == AIiNameComponentValue.single_values({'identifier': 'customer'})
-    assert c.format('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'customer'})) == 'customer'
+    assert c.extract_variable_values('profile', 'type_name', 'customer') == AIiNameComponentValue.single_values({'identifier': 'customer'})
+    assert c.compose_name_value('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'customer'})) == 'customer'
     with pytest.raises(ValueError):
-        c.format('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'Customer'}))
+        c.compose_name_value('profile', 'type_name', AIiNameComponentValue.single_values({'identifier': 'Customer'}))
 
 
 def test_xml_xsd_enforces_exclusive_structure():

@@ -12,194 +12,119 @@ from typing import Mapping
 
 
 class AIiNameConventionCatalog(ABC, metaclass=AIcAbstractInterfaceMeta, abstract=True):
-    """Resolve naming profiles, compositions and generated-method roles.
+    """Catalog of declarative naming conventions.
 
-    A catalog instance is an immutable selection of naming conventions; selecting
-    an optional generated-method profile produces a new catalog instance.
-    A profile ID identifies a registered convention. A structural role is a key
-    in its StructureNaming mapping, referring to a named composition. Compositions
-    expand references, constants, variables and repetitions into alternatives.
-    Variable conventions define lexical patterns and optional conversion styles.
-    The generated-method profile is a separate explicit selection; its method
-    roles are StructureNaming keys. Naming operations use the supplied profile
-    and structural role directly. Optional disabled methods return None.
+    Term | Definition | Example
+    --- | --- | ---
+    Naming profile | Group of related conventions | algites
+    Name convention ID | Identifier of one convention | algites-java-gen-intf-versioned-file-name_1
+    Structural role ID | Role selecting a composition within a convention | type_name
+    Name composition ID | Recipe of constants, variables, references and alternatives | interface_name (illustrative)
+    Variable name | Name declared by a variable segment | identifier, version
+    Variable convention ID | Lexical pattern and optional conversion style | upper_camel_case_1
+    Name value | Complete concrete name | AIigPerson_1
+    Variable value | Value of one variable | Person
 
-    Serialized catalog documents use named collections in YAML, JSON and XML.
-    The YAML loader indexes them into internal maps:
-
-    - SourceStructureNameConventions/NameConventions/NameConvention: profiles
-      keyed by name, with ContainerStructureType and StructureNaming/Rule.
-      Each StructuralRoleId selects Value, normally a composition ID.
-    - NameCompositions/NameComposition: definitions keyed by NameCompositionId.
-      Segments concatenate parts; Choice selects alternatives and
-      ChoiceResolutionKind controls ambiguity resolution.
-    - NameFragments/NameFragment: reusable sequences keyed by name. Ref refers
-      to a fragment or composition; MultiValueContent specifies repetition.
-    - VariableConventions/VariableConvention: named lexical patterns and
-      conversion styles. Variable segments may also use inline NameRegexp.
-    - StandardConventionsFile: optional YAML filename resolved beside the
-      catalog or in shared library resources; its VariableConventions are merged.
-    - Specialized DataObject, SmartDataObject, common codegen, DefsCodegen,
-      SdoCodegen and generated method profile families use the same profile
-      structure. SchemaMetadataNaming maps StructuralRoleId to literal metadata field names;
-      IndexesStartingFrom and CommonNamingConvention are profile settings.
-
-    The loader reads YAML; JSON and XML schemas describe the same model.
-    Java application role bindings are programmatic, not serialized; this Python
-    interface does not expose that selection mechanism.
+    For instance, the type_name structural role selects the composition used
+    to compose AIigPerson_1 from identifier=Person and version=1. Extraction
+    reverses this operation subject to alternative resolution and conversion.
     """
 
-    @property
-    @abstractmethod
-    def generated_method_profile(self) -> str | None:
-        """Return the selected generated-method profile or ``None`` when unset."""
+    def create_new_catalog_by_apply_of(self, catalog: AIiNameConventionCatalog) -> AIiNameConventionCatalog:
+        """Return a new catalog with the supplied definitions applied to this one.
+
+        Matching IDs in the same section are replaced completely; other definitions
+        are preserved or added. Resolve references against the combined catalog.
+        Neither input is modified, including on failure. The supplied catalog may
+        refer to definitions in this catalog. Raise a naming error for invalid
+        definitions or NotImplementedError for unsupported implementations.
+        """
+        raise NotImplementedError('Catalog application is not supported')
 
     @abstractmethod
-    def generated_method_reference(self, structural_role: str) -> str | None:
-        """Resolve a generated-method structural role to a configured reference.
+    def get_name_convention_ids(self, required_structural_role_ids: set[str] | None = None) -> tuple[str, ...]:
+        """Return registered convention IDs with every required nonblank structural role.
 
-        Args:
-            structural_role: Role key within the selected generated-method profile.
-
-        Returns:
-            Configured reference, or ``None`` if no profile/role is enabled.
-
-        Raises:
-            KeyError: If the selected profile is missing from the catalog.
+        Without required roles, return all conventions in declaration order.
         """
 
     @abstractmethod
-    def with_generated_method_profile(self, profile: str) -> AIiNameConventionCatalog:
-        """Return a separate catalog with ``profile`` selected.
+    def has_structural_role(self, name_convention_id: str, structural_role_id: str) -> bool:
+        """Return whether the registered convention has a nonblank rule for the role.
 
-        Args:
-            profile: Registered generated-method profile ID.
-
-        Returns:
-            Catalog with the requested selection.
-
-        Raises:
-            ValueError: If ``profile`` is not a configured method profile.
+        The role is a StructureNaming key (for example type_name). Unknown
+        convention IDs raise a lookup error.
         """
 
     @abstractmethod
-    def parse(self, profile_name: str, structural_role: str, value: str) -> dict[str, AIiNameComponentValue]:
-        """Match the entire input against expanded alternatives and extract named scalar and repeated captures. Apply each configured Choice resolution strategy.
+    def resolve_variable_convention_id(self, name_convention_id: str, structural_role_id: str,
+                                       variable_name: str) -> str | None:
+        """Resolve the lexical convention of the variable in the role's composition.
 
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            value: Complete input name.
-
-        Returns:
-            Captured components by variable name.
+        Inspect the first occurrence in each expanded alternative. For example,
+        identifier may use upper_camel_case_1. Return None if absent or defined
+        by an inline regexp; conflicting alternatives raise a naming error.
         """
 
-    def parse_with_conventions(self, profile_name: str, structural_role: str, value: str) -> AIcdNameParseResult:
-        """Parse as parse does and report the requested and selected registered convention IDs in traversal order.
+    @abstractmethod
+    def convert_variable_value_between_conventions(self, variable_value: str,
+                                                   source_convention_id: str, target_convention_id: str) -> str:
+        """Convert a validated variable value, e.g. person_address to PersonAddress.
 
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            value: Complete input name.
-
-        Returns:
-            Components and selected convention IDs.
+        Source and target are lexical variable convention IDs, not name
+        compositions. Conversion uses their declared styles; missing or
+        unsupported styles raise a naming error.
         """
-        raise unsupported(D.UNSUPPORTED_CATALOG_OPERATION, operation='parse_with_conventions',
+
+    @abstractmethod
+    def extract_variable_values(self, name_convention_id: str, structural_role_id: str,
+                                name_value: str) -> dict[str, AIiNameComponentValue]:
+        """Extract named captures from the entire name using the selected role.
+
+        For AIigPerson_1, the result can contain identifier=Person and version=1.
+        Values are scalar or ordered repeated components. The structural role
+        selects a composition within the convention. Unknown roles, nonmatching
+        names and ambiguous alternatives raise naming errors.
+        """
+
+    def extract_variable_values_with_conventions(self, name_convention_id: str, structural_role_id: str,
+                                                name_value: str) -> AIcdNameParseResult:
+        """Extract components and selected convention IDs in traversal order.
+
+        Referenced conventions need not match the entire name independently.
+        Aliases are reported in lexical order.
+        """
+        raise unsupported(D.UNSUPPORTED_CATALOG_OPERATION, operation='extract_variable_values_with_conventions',
                           implementationType=type(self).__name__)
 
     @abstractmethod
-    def identifier_convention(self, profile_name: str, structural_role: str) -> str | None:
-        """Inspect the lexical convention of the identifier variable as variable_convention does.
+    def compose_name_value(self, name_convention_id: str, structural_role_id: str,
+                           variable_values: Mapping[str, AIiNameComponentValue],
+                           source_variable_convention_ids: Mapping[str, str] | None = None) -> str:
+        """Compose a complete name, e.g. AIigPerson_1, from the supplied variables.
 
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-
-        Returns:
-            Declared convention ID or None.
+        The convention and structural role select a composition. Each variable
+        may have an independent source lexical convention; omitted entries
+        imply no conversion. Select the renderable alternative using the most
+        supplied variables. Ties and non-renderable inputs raise naming errors.
         """
 
     @abstractmethod
-    def format(self, profile_name: str, structural_role: str, variables: Mapping[str, AIiNameComponentValue],
-               source_convention: str | None = None) -> str:
-        """Render constants and supplied variables, optionally converting the identifier. Select the renderable alternative using the most supplied variables; ties and no renderable alternative are errors.
+    def is_name_value_matching_convention(self, name_convention_id: str, structural_role_id: str,
+                                          name_value: str) -> bool:
+        """Test the complete input against the role's composition without extraction.
 
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            variables: Component values by variable name.
-            source_convention: Source identifier lexical convention, or None.
-
-        Returns:
-            Complete rendered name.
-        """
-
-    def variable_convention(self, profile_name: str, structural_role: str, name: str) -> str | None:
-        """Inspect the first occurrence of the variable in each expanded alternative; differing conventions are an error.
-
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            name: Variable name.
-
-        Returns:
-            Declared lexical convention ID or None for absent/custom-regexp variables.
-        """
-        return self.identifier_convention(profile_name, structural_role) if name == 'identifier' else None
-
-    def format_with_conventions(self, profile_name: str, structural_role: str,
-                                variables: Mapping[str, AIiNameComponentValue],
-                                source_conventions: Mapping[str, str]) -> str:
-        """Render as format does with independent lexical conversions.
-
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            variables: Component values by variable name.
-            source_conventions: Source lexical convention IDs by variable name.
-
-        Returns:
-            Complete rendered name.
-        """
-        if set(source_conventions) - {'identifier'}:
-            raise unsupported(D.UNSUPPORTED_CATALOG_OPERATION, operation='format_with_conventions', implementationType=type(self).__name__)
-        return self.format(profile_name, structural_role, variables, source_conventions.get('identifier'))
-
-    @abstractmethod
-    def matches(self, profile_name: str, structural_role: str, value: str) -> bool:
-        """Match the entire input against the expanded composition without extracting captures. unique_match rejects ambiguity; first_match selects the first matching alternative.
-
-        Args:
-            profile_name: Registered convention ID.
-            structural_role: StructureNaming key.
-            value: Complete input name.
-
-        Returns:
-            True if a branch is selected; False if none matches. Invalid configuration or ambiguity raises a naming error.
-        """
-
-    @staticmethod
-    @abstractmethod
-    def convert_identifier(value: str, source: str, target: str) -> str:
-        """Convert identifier spelling using the named lexical styles.
-
-        Args:
-            value: Source identifier.
-            source: Source convention ID.
-            target: Target convention ID.
-
-        Returns:
-            Converted identifier.
+        Return False for no match; invalid configuration and ambiguous branches
+        raise naming errors. The structural role selects the naming recipe,
+        e.g. type_name rather than file_name_suffix.
         """
 
     @abstractmethod
-    def profile_value(self, name: str, section: str, key: str) -> str:
+    def profile_value(self, name_convention_id: str, section: str, key: str) -> str:
         """Look up a profile section value without interpreting its domain meaning.
 
         Args:
-            name: Registered profile ID.
+            name_convention_id: Registered name convention ID.
             section: Section name, or empty string for profile root.
             key: Exact mapping key.
 
@@ -208,12 +133,12 @@ class AIiNameConventionCatalog(ABC, metaclass=AIcAbstractInterfaceMeta, abstract
         """
 
     @abstractmethod
-    def composition_reference(self, profile: str, structural_role: str) -> str:
+    def composition_reference(self, name_convention_id: str, structural_role_id: str) -> str:
         """Look up a structural role in the profile StructureNaming mapping without expanding the composition.
 
         Args:
-            profile: Registered profile ID.
-            structural_role: StructureNaming key.
+            name_convention_id: Registered name convention ID.
+            structural_role_id: StructureNaming key.
 
         Returns:
             Composition reference or empty string if absent.

@@ -9,7 +9,7 @@ def test_shared_grammar_converts_to_flat_lowercase(tmp_path: Path):
     catalog.write_text('StandardConventionsFile: standard-conventions.yml\n', encoding='utf-8')
     # No sibling standard file: the real installed intf resource must be used.
     engine = AIcNameConventionCatalog.load(catalog)
-    assert engine.convert_identifier_by_declared_style(
+    assert engine.convert_variable_value_between_conventions(
         'CustomerAddress', 'upper_camel_case_1', 'all_lower_1') == 'customeraddress'
 
 
@@ -43,5 +43,5 @@ def test_standard_conventions_uri(tmp_path: Path, absolute: bool):
     catalog = directory / 'catalog.yml'
     reference = standard.as_uri() if absolute else '../shared%20grammar.yml'
     catalog.write_text(f'StandardConventionsFile: "{reference}"\n', encoding='utf-8')
-    assert AIcNameConventionCatalog.load(catalog).convert_identifier_by_declared_style(
+    assert AIcNameConventionCatalog.load(catalog).convert_variable_value_between_conventions(
         'CustomerAddress', 'upper_camel_case_1', 'all_lower_1') == 'customeraddress'

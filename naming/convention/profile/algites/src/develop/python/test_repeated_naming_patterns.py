@@ -46,14 +46,14 @@ def test_direct_repetition():
     for segment in (variable('letter', '[a-z]', cardinality(1, 3)),
                     variable('letter', 'letter', cardinality(1, 3), reference=True)):
         c = catalog({'root': [segment]})
-        assert c.matches('profile', 'type_name', 'a')
-        assert c.matches('profile', 'type_name', 'abc')
-        assert not c.matches('profile', 'type_name', '')
-        assert not c.matches('profile', 'type_name', 'abcd')
-        assert not c.matches('profile', 'type_name', 'A')
-        assert c.parse('profile', 'type_name', 'abc') == {'letter': Multiple(['a', 'b', 'c'])}
-        assert c.format('profile', 'type_name', {'letter': Multiple(['a', 'b', 'c'])}) == 'abc'
-        rejects(lambda: c.format('profile', 'type_name', {}))
+        assert c.is_name_value_matching_convention('profile', 'type_name', 'a')
+        assert c.is_name_value_matching_convention('profile', 'type_name', 'abc')
+        assert not c.is_name_value_matching_convention('profile', 'type_name', '')
+        assert not c.is_name_value_matching_convention('profile', 'type_name', 'abcd')
+        assert not c.is_name_value_matching_convention('profile', 'type_name', 'A')
+        assert c.extract_variable_values('profile', 'type_name', 'abc') == {'letter': Multiple(['a', 'b', 'c'])}
+        assert c.compose_name_value('profile', 'type_name', {'letter': Multiple(['a', 'b', 'c'])}) == 'abc'
+        rejects(lambda: c.compose_name_value('profile', 'type_name', {}))
 
 
 def test_repeated_composition_retains_entire_region():
@@ -64,19 +64,19 @@ def test_repeated_composition_retains_entire_region():
     })
     m = c.pattern('profile', 'type_name').fullmatch('[width=100;height=200;]')
     assert m is not None and m.group('RepeatBlock1') == 'width=100;height=200;'
-    assert c.matches('profile', 'type_name', '[]')
-    assert not c.matches('profile', 'type_name', '[width=100;height=200]')
+    assert c.is_name_value_matching_convention('profile', 'type_name', '[]')
+    assert not c.is_name_value_matching_convention('profile', 'type_name', '[width=100;height=200]')
     assert len(c.segments('profile', 'type_name')[1]['Repeat']) == 4
 
 
 def test_repetition_path_and_zero_cardinality():
     defs = {'path': [variable('schemaPath', '[^/]+'), literal('/')]}
     c = catalog({**defs, 'root': [ref('path', cardinality())]})
-    assert c.matches('profile', 'type_name', 'eu/algites/example/')
-    assert not c.matches('profile', 'type_name', 'eu/algites/example')
+    assert c.is_name_value_matching_convention('profile', 'type_name', 'eu/algites/example/')
+    assert not c.is_name_value_matching_convention('profile', 'type_name', 'eu/algites/example')
     c = catalog({**defs, 'root': [ref('path', cardinality(0, 0))]})
-    assert c.matches('profile', 'type_name', '')
-    assert not c.matches('profile', 'type_name', 'eu/')
+    assert c.is_name_value_matching_convention('profile', 'type_name', '')
+    assert not c.is_name_value_matching_convention('profile', 'type_name', 'eu/')
 
 
 def test_invalid_repetition_rejected_at_loading():
@@ -109,9 +109,9 @@ def test_filename_recognition_does_not_return_last_capture():
 def test_parallel_values_roundtrip():
     c = catalog({'pair': [variable('key', '[a-z]+'), literal('='), variable('value', '[0-9]+'), literal(';')], 'root': [ref('pair', cardinality())]})
     values = {'key': Multiple(['width', 'height', 'width']), 'value': Multiple(['100', '200', '100'])}
-    assert c.parse('profile', 'type_name', 'width=100;height=200;width=100;') == values
-    assert c.format('profile', 'type_name', values) == 'width=100;height=200;width=100;'
-    assert c.parse('profile', 'type_name', '') == {'key': Multiple([]), 'value': Multiple([])}
-    rejects(lambda: c.format('profile', 'type_name', {'key': Multiple(['x']), 'value': Multiple([])}))
+    assert c.extract_variable_values('profile', 'type_name', 'width=100;height=200;width=100;') == values
+    assert c.compose_name_value('profile', 'type_name', values) == 'width=100;height=200;width=100;'
+    assert c.extract_variable_values('profile', 'type_name', '') == {'key': Multiple([]), 'value': Multiple([])}
+    rejects(lambda: c.compose_name_value('profile', 'type_name', {'key': Multiple(['x']), 'value': Multiple([])}))
     c = catalog({'root': [variable('x', '[a-z]+', cardinality())]})
-    rejects(lambda: c.parse('profile', 'type_name', 'abc'))
+    rejects(lambda: c.extract_variable_values('profile', 'type_name', 'abc'))

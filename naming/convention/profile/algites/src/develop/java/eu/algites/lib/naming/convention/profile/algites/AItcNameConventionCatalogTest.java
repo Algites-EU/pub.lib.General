@@ -18,11 +18,11 @@ public final class AItcNameConventionCatalogTest {
     @Test
     public void AIcAllJavaProfilesAndAmbiguities() throws Exception {
         AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.loadResource("algites-java-name-conventions.yml");
-        Assert.assertEquals(locCatalog.names().size(), 32);
-        for (String locName : locCatalog.names()) {
+        Assert.assertEquals(locCatalog.getNameConventionIds(Set.of("file_name_stem", "file_name_suffix")).size(), 32);
+        for (String locName : locCatalog.getNameConventionIds(Set.of("file_name_stem", "file_name_suffix"))) {
             Map<String, AIiNameComponentValue> locVars = AIiNameComponentValue.singleValues(Map.of("identifier", "Customer", "version", "2"));
-            String locFilename = locCatalog.format(locName, "file_name_stem", locVars, null)
-                    + locCatalog.format(locName, "file_name_suffix", locVars, null);
+            String locFilename = locCatalog.composeNameValue(locName, "file_name_stem", locVars)
+                    + locCatalog.composeNameValue(locName, "file_name_suffix", locVars);
             Assert.assertEquals(locCatalog.recognizeFilename(locFilename, null).conventionName(), locName);
         }
         Assert.assertEquals(locCatalog.recognizeFilename("AIigCustomer_1.java", null).conventionName(),
@@ -38,7 +38,7 @@ public final class AItcNameConventionCatalogTest {
     @Test
     public void AIcPythonCatalogOnJava() throws Exception {
         AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.loadResource("algites-python-name-conventions.yml");
-        Assert.assertEquals(locCatalog.names().size(), 32);
+        Assert.assertEquals(locCatalog.getNameConventionIds(Set.of("file_name_stem", "file_name_suffix")).size(), 32);
         Assert.assertEquals(locCatalog.recognizeFilename("aiig_customer_1.py", null).conventionName(),
                 "algites-python-gen-intf-versioned-file-name_1");
         Assert.assertNull(locCatalog.recognizeFilename("aiig__payment_1.py", null));
@@ -71,12 +71,12 @@ public final class AItcNameConventionCatalogTest {
     public void AIcNativeRenderingUsesYaml() throws Exception {
         AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.loadResource("algites-java-name-conventions.yml");
         Map<String, AIiNameComponentValue> locValues = AIiNameComponentValue.singleValues(Map.of("identifier", "customer", "version", "1"));
-        Assert.assertEquals(locCatalog.format("algites-java-gen-intf-versioned-file-name_1", "type_name",
-                locValues, "lower_kebab_case_1"), "AIigCustomer_1");
-        Assert.assertEquals(locCatalog.format("algites-java-gen-data-class-versioned-file-name_1", "type_name",
-                locValues, "lower_kebab_case_1"), "AIcgdCustomer_1");
-        Assert.assertEquals(locCatalog.format("algites-java-gen-enum-versioned-file-name_1", "type_name",
-                locValues, "lower_kebab_case_1"), "AIngCustomer_1");
+        Assert.assertEquals(locCatalog.composeNameValue("algites-java-gen-intf-versioned-file-name_1", "type_name",
+                locValues, java.util.Collections.singletonMap("identifier", "lower_kebab_case_1")), "AIigCustomer_1");
+        Assert.assertEquals(locCatalog.composeNameValue("algites-java-gen-data-class-versioned-file-name_1", "type_name",
+                locValues, java.util.Collections.singletonMap("identifier", "lower_kebab_case_1")), "AIcgdCustomer_1");
+        Assert.assertEquals(locCatalog.composeNameValue("algites-java-gen-enum-versioned-file-name_1", "type_name",
+                locValues, java.util.Collections.singletonMap("identifier", "lower_kebab_case_1")), "AIngCustomer_1");
     }
 
     /** Complete filenames have exactly one suffix and all profiles share parameter/local rules. */
@@ -90,17 +90,15 @@ public final class AItcNameConventionCatalogTest {
             String locLocal = locJava ? "locCustomerAddress" : "loc_customer_address";
             String locSourceConvention = locJava ? "upper_camel_case_1" : "lower_snake_case_1";
             String locExtension = locJava ? ".java" : ".py";
-            for (String locRole : locCatalog.names()) {
+            for (String locRole : locCatalog.getNameConventionIds(Set.of("file_name_stem", "file_name_suffix"))) {
                 Map<String, AIiNameComponentValue> locNames = AIiNameComponentValue.singleValues(Map.of("identifier", locIdentifier, "version", "12"));
-                Assert.assertEquals(locCatalog.format(locRole, "method_parameter_name", locNames,
-                        locSourceConvention), locParameter);
-                Assert.assertEquals(locCatalog.format(locRole, "local_variable_name", locNames,
-                        locSourceConvention), locLocal);
-                Assert.assertTrue(locCatalog.matches(locRole, "method_parameter_name", locParameter));
-                Assert.assertTrue(locCatalog.matches(locRole, "local_variable_name", locLocal));
-                Assert.assertFalse(locCatalog.matches(locRole, "method_parameter_name", locIdentifier));
-                String locStem = locCatalog.format(locRole, "file_name_stem", locNames, locSourceConvention);
-                String locSuffix = locCatalog.format(locRole, "file_name_suffix", locNames, locSourceConvention);
+                Assert.assertEquals(locCatalog.composeNameValue(locRole, "method_parameter_name", locNames, java.util.Collections.singletonMap("identifier", locSourceConvention)), locParameter);
+                Assert.assertEquals(locCatalog.composeNameValue(locRole, "local_variable_name", locNames, java.util.Collections.singletonMap("identifier", locSourceConvention)), locLocal);
+                Assert.assertTrue(locCatalog.isNameValueMatchingConvention(locRole, "method_parameter_name", locParameter));
+                Assert.assertTrue(locCatalog.isNameValueMatchingConvention(locRole, "local_variable_name", locLocal));
+                Assert.assertFalse(locCatalog.isNameValueMatchingConvention(locRole, "method_parameter_name", locIdentifier));
+                String locStem = locCatalog.composeNameValue(locRole, "file_name_stem", locNames, java.util.Collections.singletonMap("identifier", locSourceConvention));
+                String locSuffix = locCatalog.composeNameValue(locRole, "file_name_suffix", locNames, java.util.Collections.singletonMap("identifier", locSourceConvention));
                 Assert.assertEquals(locSuffix, locExtension);
                 Assert.assertFalse(locStem.endsWith(locExtension));
                 Assert.assertEquals(locCatalog.recognizeFilename(locStem + locSuffix, null).conventionName(),
@@ -113,8 +111,8 @@ public final class AItcNameConventionCatalogTest {
     /** Standard runtime catalogs are loadable from the compiled artifact classpath. */
     @Test
     public void AIcStandardCatalogResourceAvailable() throws Exception {
-        Assert.assertEquals(AIcNameConventionCatalog.loadResource("algites-java-name-conventions.yml").names().size(), 32);
-        Assert.assertEquals(AIcNameConventionCatalog.loadResource("algites-python-name-conventions.yml").names().size(), 32);
+        Assert.assertEquals(AIcNameConventionCatalog.loadResource("algites-java-name-conventions.yml").getNameConventionIds(Set.of("file_name_stem", "file_name_suffix")).size(), 32);
+        Assert.assertEquals(AIcNameConventionCatalog.loadResource("algites-python-name-conventions.yml").getNameConventionIds(Set.of("file_name_stem", "file_name_suffix")).size(), 32);
     }
 
     /** User-defined captures are extracted and reordered entirely through the example YAML catalogs. */
@@ -133,8 +131,8 @@ public final class AItcNameConventionCatalogTest {
         Assert.assertEquals(locMatch.variables().get("minor"), new AIcdSingleNameComponentValue("7"));
         String locOutputStem = locSource.convert(locInput.substring(0, locInput.length() - ".demo.schema".length()),
                 "example-input-file-name_1", locTarget, "example-output-file-name_1", "file_name_stem");
-        String locOutput = locOutputStem + locTarget.format("example-output-file-name_1", "file_name_suffix",
-                locMatch.variables(), null);
+        String locOutput = locOutputStem + locTarget.composeNameValue("example-output-file-name_1", "file_name_suffix",
+                locMatch.variables());
         Assert.assertEquals(locOutput, "AIigCustomerAddress__beta__7-2__eu_west.java");
         Assert.assertEquals(locTarget.recognizeFilename(locOutput, null).variables().get("region"), new AIcdSingleNameComponentValue("eu_west"));
         Assert.assertNull(locTarget.recognizeFilename(locOutput + ".java", null));
@@ -272,7 +270,7 @@ public final class AItcNameConventionCatalogTest {
                     + "        StructureNaming:\n          Rule:\n"
                     + "            - StructuralRoleId: type_name\n              Value: segment\n");
             AIcNameConventionCatalog locCatalog = AIcNameConventionCatalog.load(locFile);
-            Assert.assertEquals(locCatalog.parse("profile", "type_name", "customer")
+            Assert.assertEquals(locCatalog.extractVariableValues("profile", "type_name", "customer")
                     .get("identifier"), new AIcdSingleNameComponentValue("customer"));
         } finally {
             Files.deleteIfExists(locFile);
@@ -285,13 +283,13 @@ public final class AItcNameConventionCatalogTest {
             var locCatalog = AIcNameConventionCatalog.loadResource("algites-" + locLanguage + "-name-conventions.yml");
             String locProfile = "algites-" + locLanguage + "-schema-versioned-file-name_1";
             for (String locCode : new String[]{"ready", "java:kotlin_compilation", "java:gradle:plugin_development"}) {
-                Assert.assertEquals(locCatalog.parse(locProfile, "enum_item_name", locCode).get("identifier"), new AIcdSingleNameComponentValue(locCode));
-                Assert.assertEquals(locCatalog.convertIdentifierByDeclaredStyle(locCode,
+                Assert.assertEquals(locCatalog.extractVariableValues(locProfile, "enum_item_name", locCode).get("identifier"), new AIcdSingleNameComponentValue(locCode));
+                Assert.assertEquals(locCatalog.convertVariableValueBetweenConventions(locCode,
                         "optionally_qualified_lower_snake_case_1", "upper_snake_case_1"),
                         locCode.replace(":", "__").toUpperCase(java.util.Locale.ROOT));
             }
-            Assert.expectThrows(IllegalArgumentException.class, () -> locCatalog.format(locProfile,
-                    "enum_item_name", AIiNameComponentValue.singleValues(Map.of("identifier", "java::compile")), null));
+            Assert.expectThrows(IllegalArgumentException.class, () -> locCatalog.composeNameValue(locProfile,
+                    "enum_item_name", AIiNameComponentValue.singleValues(Map.of("identifier", "java::compile"))));
         }
     }
 
@@ -302,12 +300,12 @@ public final class AItcNameConventionCatalogTest {
         String locProfile = "algites-java-gen-intf-versioned-file-name_1";
         var locMatch = locCatalog.recognizeFilename("AIigCustomer_2.java", Set.of(locProfile));
         Assert.assertNotNull(locMatch);
-        var locValues = locCatalog.parse(locProfile, "type_name", "AIigCustomer_2");
+        var locValues = locCatalog.extractVariableValues(locProfile, "type_name", "AIigCustomer_2");
         Assert.assertEquals(locValues, locMatch.variables());
         Assert.assertEquals(locValues.get("identifier"), new AIcdSingleNameComponentValue("Customer"));
         Assert.assertEquals(AIiNameComponentValue.requireSingleValue(locValues, "version"), "2");
         Assert.assertNull(AIiNameComponentValue.singleValueOrNull(locValues, "absent"));
-        Assert.assertEquals(locCatalog.format(locProfile, "type_name", locValues, null), "AIigCustomer_2");
+        Assert.assertEquals(locCatalog.composeNameValue(locProfile, "type_name", locValues), "AIigCustomer_2");
         Assert.expectThrows(IllegalArgumentException.class,
                 () -> AIiNameComponentValue.requireSingleValue(locValues, "absent"));
 
@@ -321,13 +319,13 @@ public final class AItcNameConventionCatalogTest {
 
         var locExtended = new java.util.HashMap<>(locValues);
         locExtended.put("unused", locMultiple);
-        Assert.assertEquals(locCatalog.format(locProfile, "type_name", locExtended, null), "AIigCustomer_2");
+        Assert.assertEquals(locCatalog.composeNameValue(locProfile, "type_name", locExtended), "AIigCustomer_2");
         Assert.assertSame(locExtended.get("unused"), locMultiple);
         for (var locItems : java.util.List.of(java.util.List.<String>of(),
                 java.util.List.of("Customer"), java.util.List.of("Customer", "Address"))) {
             locExtended.put("identifier", new AIcdMultipleNameComponentValue(locItems));
             var locError = Assert.expectThrows(IllegalArgumentException.class,
-                    () -> locCatalog.format(locProfile, "type_name", locExtended, null));
+                    () -> locCatalog.composeNameValue(locProfile, "type_name", locExtended));
             Assert.assertTrue(locError.getMessage().contains("identifier"));
         }
         Assert.expectThrows(UnsupportedOperationException.class,
@@ -375,9 +373,9 @@ public final class AItcNameConventionCatalogTest {
                               Value: pair
                 """);
             var locCatalog = AIcNameConventionCatalog.load(locFile);
-            var locValues = locCatalog.parse("pair", "type_name", "europe/account");
-            Assert.assertEquals(locCatalog.variableConvention("pair", "type_name", "region"), "word");
-            Assert.assertEquals(locCatalog.formatWithConventions("pair", "type_name", locValues, Map.of()), "europe/account");
+            var locValues = locCatalog.extractVariableValues("pair", "type_name", "europe/account");
+            Assert.assertEquals(locCatalog.resolveVariableConventionId("pair", "type_name", "region"), "word");
+            Assert.assertEquals(locCatalog.composeNameValue("pair", "type_name", locValues, Map.of()), "europe/account");
             Assert.assertEquals(locValues.get("category"), new AIcdSingleNameComponentValue("account"));
         } finally {
             Files.deleteIfExists(locFile);

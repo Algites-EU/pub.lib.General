@@ -42,16 +42,16 @@ public final class AItcRepeatedNamingPatternsTest {
                               Kind: variable
                               Content:
                     """ + "            " + locPayload + "\n");
-            Assert.assertTrue(locCatalog.matches("profile", "type_name", "a"));
-            Assert.assertTrue(locCatalog.matches("profile", "type_name", "abc"));
-            Assert.assertFalse(locCatalog.matches("profile", "type_name", ""));
-            Assert.assertFalse(locCatalog.matches("profile", "type_name", "abcd"));
-            Assert.assertFalse(locCatalog.matches("profile", "type_name", "A"));
+            Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", "a"));
+            Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", "abc"));
+            Assert.assertFalse(locCatalog.isNameValueMatchingConvention("profile", "type_name", ""));
+            Assert.assertFalse(locCatalog.isNameValueMatchingConvention("profile", "type_name", "abcd"));
+            Assert.assertFalse(locCatalog.isNameValueMatchingConvention("profile", "type_name", "A"));
             var values = Map.<String, eu.algites.lib.naming.convention.AIiNameComponentValue>of("letter", new eu.algites.lib.naming.convention.AIcdMultipleNameComponentValue(java.util.List.of("a", "b", "c")));
-            Assert.assertEquals(locCatalog.parse("profile", "type_name", "abc"), values);
-            Assert.assertEquals(locCatalog.format("profile", "type_name", values, null), "abc");
+            Assert.assertEquals(locCatalog.extractVariableValues("profile", "type_name", "abc"), values);
+            Assert.assertEquals(locCatalog.composeNameValue("profile", "type_name", values), "abc");
             Assert.expectThrows(IllegalArgumentException.class,
-                    () -> locCatalog.format("profile", "type_name", Map.of(), null));
+                    () -> locCatalog.composeNameValue("profile", "type_name", Map.of()));
         }
     }
 
@@ -75,13 +75,13 @@ public final class AItcRepeatedNamingPatternsTest {
                           MultiValueContent: {MinOccurrences: 0, MaxOccurrences: unbounded}
                       - {Kind: constant_string, Value: ']'}
                 """);
-        Assert.assertTrue(locCatalog.matches("profile", "type_name", "[width=100;height=200;]"));
-        Assert.assertTrue(locCatalog.matches("profile", "type_name", "[]"));
-        var values = locCatalog.parse("profile", "type_name", "[width=100;height=200;]");
+        Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", "[width=100;height=200;]"));
+        Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", "[]"));
+        var values = locCatalog.extractVariableValues("profile", "type_name", "[width=100;height=200;]");
         Assert.assertEquals(values.get("key"), new eu.algites.lib.naming.convention.AIcdMultipleNameComponentValue(java.util.List.of("width", "height")));
         Assert.assertEquals(values.get("value"), new eu.algites.lib.naming.convention.AIcdMultipleNameComponentValue(java.util.List.of("100", "200")));
-        Assert.assertEquals(locCatalog.format("profile", "type_name", values, null), "[width=100;height=200;]");
-        Assert.assertFalse(locCatalog.matches("profile", "type_name", "[width=100;height=200]"));
+        Assert.assertEquals(locCatalog.composeNameValue("profile", "type_name", values), "[width=100;height=200;]");
+        Assert.assertFalse(locCatalog.isNameValueMatchingConvention("profile", "type_name", "[width=100;height=200]"));
         Assert.assertEquals(locCatalog.expandedSegments("profile", "type_name").get(1).path("Repeat").size(), 4);
     }
 
@@ -96,9 +96,9 @@ public final class AItcRepeatedNamingPatternsTest {
                     Segments:
                       - {Ref: path, MultiValueContent: {MinOccurrences: 0, MaxOccurrences: unbounded}}
                 """);
-        Assert.assertTrue(locCatalog.matches("profile", "type_name", "eu/algites/example/"));
-        Assert.assertFalse(locCatalog.matches("profile", "type_name", "eu/algites/example"));
-        Assert.assertTrue(locCatalog.matches("profile", "type_name", ""));
+        Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", "eu/algites/example/"));
+        Assert.assertFalse(locCatalog.isNameValueMatchingConvention("profile", "type_name", "eu/algites/example"));
+        Assert.assertTrue(locCatalog.isNameValueMatchingConvention("profile", "type_name", ""));
     }
 
     @Test

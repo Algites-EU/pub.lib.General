@@ -32,9 +32,9 @@ def test_name_match_is_in_its_own_public_type_module():
 
 def test_all_java_combinations_and_distinct_filename_classification():
     cat = catalog('java')
-    for name in cat.names:
+    for name in cat.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
         fields = {'identifier': 'Customer', 'version': '2'}
-        value = cat.format(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.format(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
+        value = cat.compose_name_value(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.compose_name_value(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
         found = cat.recognize_filename(value)
         assert found is not None and found.convention_name == name, (name, value, found)
     assert cat.recognize_filename('AIcgdCustomer_2.java').convention_name == 'algites-java-gen-data-class-versioned-file-name_1'
@@ -44,9 +44,9 @@ def test_all_java_combinations_and_distinct_filename_classification():
 
 def test_all_python_combinations_and_distinct_filename_classification():
     cat = catalog('python')
-    for name in cat.names:
+    for name in cat.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
         fields = {'identifier': 'customer', 'version': '2'}
-        value = cat.format(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.format(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
+        value = cat.compose_name_value(name, 'file_name_stem', AIiNameComponentValue.single_values(fields)) + cat.compose_name_value(name, 'file_name_suffix', AIiNameComponentValue.single_values(fields))
         found = cat.recognize_filename(value)
         assert found is not None and found.convention_name == name, (name, value, found)
     assert cat.recognize_filename('aiig_customer_2.py').convention_name == 'algites-python-gen-intf-versioned-file-name_1'
@@ -67,11 +67,11 @@ def test_generic_constant_naming_has_no_schema_field_specific_prefix(language):
     assert names.composition('constant-name_1') == (
         {'Kind': 'variable', 'Name': 'identifier', 'Convention': 'upper_snake_case_1'},)
     profile = f'algites-{language}-gen-intf-versioned-file-name_1'
-    assert names.format(profile, 'constant_name',
-                        AIiNameComponentValue.single_values({'identifier': 'customer_id'}), 'lower_snake_case_1') == 'CUSTOMER_ID'
+    assert names.compose_name_value(profile, 'constant_name',
+                        AIiNameComponentValue.single_values({'identifier': 'customer_id'}), {'identifier': 'lower_snake_case_1'}) == 'CUSTOMER_ID'
     for value in ('JAVA__KOTLIN_COMPILATION', 'ENUM_ITEM_CODE___JAVA__KOTLIN_COMPILATION'):
-        assert names.format(profile, 'constant_name', AIiNameComponentValue.single_values({'identifier': value})) == value
-        assert names.parse(profile, 'constant_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
+        assert names.compose_name_value(profile, 'constant_name', AIiNameComponentValue.single_values({'identifier': value})) == value
+        assert names.extract_variable_values(profile, 'constant_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
 
 
 def test_conversion():
@@ -162,28 +162,28 @@ def test_all_naming_catalogs_exist_under_product_config():
 ])
 def test_common_method_and_local_naming_for_all_profiles(language, expected_parameter, expected_local):
     cat = catalog(language)
-    for profile in cat.names:
+    for profile in cat.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
         source = 'upper_camel_case_1' if language == 'java' else 'lower_snake_case_1'
         identifier = 'CustomerAddress' if language == 'java' else 'customer_address'
         values = {'identifier': identifier}
         for structure, expected in (('method_parameter_name', expected_parameter),
                                      ('local_variable_name', expected_local)):
-            actual = cat.format(profile, structure, AIiNameComponentValue.single_values(values), source)
+            actual = cat.compose_name_value(profile, structure, AIiNameComponentValue.single_values(values), {'identifier': source})
             assert actual == expected, (profile, structure, actual)
-            assert cat.matches(profile, structure, expected)
-            assert cat.parse(profile, structure, expected)['identifier'] == AIcdSingleNameComponentValue(identifier)
-        assert not cat.matches(profile, 'method_parameter_name', identifier)
-        assert not cat.matches(profile, 'local_variable_name', identifier)
+            assert cat.is_name_value_matching_convention(profile, structure, expected)
+            assert cat.extract_variable_values(profile, structure, expected)['identifier'] == AIcdSingleNameComponentValue(identifier)
+        assert not cat.is_name_value_matching_convention(profile, 'method_parameter_name', identifier)
+        assert not cat.is_name_value_matching_convention(profile, 'local_variable_name', identifier)
 
 
 @pytest.mark.parametrize('language,extension', [('java', '.java'), ('python', '.py')])
 def test_all_filename_stems_require_exactly_one_full_suffix(language, extension):
     cat = catalog(language)
     identifier = 'Customer' if language == 'java' else 'customer'
-    for profile in cat.names:
+    for profile in cat.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
         values = {'identifier': identifier, 'version': '12'}
-        stem = cat.format(profile, 'file_name_stem', AIiNameComponentValue.single_values(values))
-        suffix = cat.format(profile, 'file_name_suffix', AIiNameComponentValue.single_values(values))
+        stem = cat.compose_name_value(profile, 'file_name_stem', AIiNameComponentValue.single_values(values))
+        suffix = cat.compose_name_value(profile, 'file_name_suffix', AIiNameComponentValue.single_values(values))
         assert suffix == extension, (profile, suffix)
         assert not stem.endswith(extension), (profile, stem)
         name = stem + suffix
@@ -209,7 +209,7 @@ def test_yaml_example_reorders_user_variables_and_major_minor_versions():
     })
     output_stem = source.convert(input_filename.removesuffix('.demo.schema'),
         'example-input-file-name_1', target, 'example-output-file-name_1', 'file_name_stem')
-    output_filename = output_stem + target.format('example-output-file-name_1', 'file_name_suffix', input_match.variables)
+    output_filename = output_stem + target.compose_name_value('example-output-file-name_1', 'file_name_suffix', input_match.variables)
     assert output_filename == 'AIigCustomerAddress__beta__7-2__eu_west.java'
     output_match = target.recognize_filename(output_filename)
     assert output_match is not None
@@ -289,7 +289,7 @@ def test_format_specific_output_names_are_retired_but_common_names_remain():
         'algites-java-gen-intf-versioned-file-name_1')
     assert python.recognize_filename('aiig_xe_payment_1.py').convention_name == (
         'algites-python-gen-intf-versioned-file-name_1')
-    for language, entries in (('java', java.names), ('python', python.names)):
+    for language, entries in (('java', java.get_name_convention_ids({'file_name_stem', 'file_name_suffix'})), ('python', python.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}))):
         assert not any(('-xml-' in name or '-json-' in name or '-yaml-' in name)
                        for name in entries)
         for role in ('gen-intf-versioned-file-name_1', 'gen-data-intf-versioned-file-name_1',
@@ -306,26 +306,26 @@ def test_all_profiles_have_independently_composed_getters_and_setters(language, 
     from copy import deepcopy
 
     original = catalog(language)
-    for profile in original.names:
-        getter = original.format(profile, 'getter_method_name',
-                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style)
-        setter = original.format(profile, 'setter_method_name',
-                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style)
+    for profile in original.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
+        getter = original.compose_name_value(profile, 'getter_method_name',
+                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), {'identifier': source_style})
+        setter = original.compose_name_value(profile, 'setter_method_name',
+                                 AIiNameComponentValue.single_values({'identifier': source_identifier}), {'identifier': source_style})
         assert getter == 'getCustomerAddress', (language, profile, getter)
         assert setter == 'setCustomerAddress', (language, profile, setter)
-        assert original.matches(profile, 'getter_method_name', getter)
-        assert original.matches(profile, 'setter_method_name', setter)
+        assert original.is_name_value_matching_convention(profile, 'getter_method_name', getter)
+        assert original.is_name_value_matching_convention(profile, 'setter_method_name', setter)
 
     # A custom profile may change both method syntaxes without touching codegen.
     modified = deepcopy(original._config)
     modified['NameCompositions'][f'{language}-getter-method-name_1']['Segments'][0]['Value'] = 'read'
     modified['NameCompositions'][f'{language}-setter-method-name_1']['Segments'][0]['Value'] = 'write'
     custom = AIcNameConventionCatalog(modified)
-    for profile in custom.names:
-        assert custom.format(profile, 'getter_method_name',
-                             AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style) == 'readCustomerAddress'
-        assert custom.format(profile, 'setter_method_name',
-                             AIiNameComponentValue.single_values({'identifier': source_identifier}), source_style) == 'writeCustomerAddress'
+    for profile in custom.get_name_convention_ids({'file_name_stem', 'file_name_suffix'}):
+        assert custom.compose_name_value(profile, 'getter_method_name',
+                             AIiNameComponentValue.single_values({'identifier': source_identifier}), {'identifier': source_style}) == 'readCustomerAddress'
+        assert custom.compose_name_value(profile, 'setter_method_name',
+                             AIiNameComponentValue.single_values({'identifier': source_identifier}), {'identifier': source_style}) == 'writeCustomerAddress'
 
 
 @pytest.mark.parametrize('language', ['jsondef', 'yamldef', 'xmldef'])
@@ -333,28 +333,28 @@ def test_all_profiles_have_independently_composed_getters_and_setters(language, 
 def test_optionally_qualified_enum_codes(language, value):
     cat = catalog(language)
     profile = f'algites-{language}-schema-versioned-file-name_1'
-    assert cat.parse(profile, 'enum_item_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
-    assert cat.format(profile, 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value})) == value
-    assert cat.convert_identifier_by_declared_style(value,
+    assert cat.extract_variable_values(profile, 'enum_item_name', value)['identifier'] == AIcdSingleNameComponentValue(value)
+    assert cat.compose_name_value(profile, 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value})) == value
+    assert cat.convert_variable_value_between_conventions(value,
         'optionally_qualified_lower_snake_case_1', 'upper_snake_case_1') == value.replace(':', '__').upper()
 
 
 @pytest.mark.parametrize('value', ['java:', ':java', 'java::compilation', 'java:Upper', 'java:_compile'])
 def test_invalid_qualified_enum_codes(value):
     with pytest.raises(ValueError):
-        catalog('jsondef').format('algites-jsondef-schema-versioned-file-name_1', 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value}))
+        catalog('jsondef').compose_name_value('algites-jsondef-schema-versioned-file-name_1', 'enum_item_name', AIiNameComponentValue.single_values({'identifier': value}))
 
 def test_typed_name_components():
     cat = catalog('java')
     profile = 'algites-java-gen-intf-versioned-file-name_1'
     match = cat.recognize_filename('AIigCustomer_2.java', {profile})
     assert match is not None
-    values = cat.parse(profile, 'type_name', 'AIigCustomer_2')
+    values = cat.extract_variable_values(profile, 'type_name', 'AIigCustomer_2')
     assert values == match.variables
     assert values['identifier'] == AIcdSingleNameComponentValue('Customer')
     assert AIiNameComponentValue.require_single_value(values, 'version') == '2'
     assert AIiNameComponentValue.single_value_or_none(values, 'absent') is None
-    assert cat.format(profile, 'type_name', values) == 'AIigCustomer_2'
+    assert cat.compose_name_value(profile, 'type_name', values) == 'AIigCustomer_2'
     with pytest.raises(ValueError, match='absent'):
         AIiNameComponentValue.require_single_value(values, 'absent')
 
@@ -381,13 +381,13 @@ def test_typed_name_components():
             pass
 
     extended = {**values, 'unused': multiple}
-    assert cat.format(profile, 'type_name', extended) == 'AIigCustomer_2'
+    assert cat.compose_name_value(profile, 'type_name', extended) == 'AIigCustomer_2'
     assert extended['unused'] is multiple
     for items in ((), ('Customer',), ('Customer', 'Address')):
         with pytest.raises(ValueError, match='identifier'):
-            cat.format(profile, 'type_name',
+            cat.compose_name_value(profile, 'type_name',
                        {**extended, 'identifier': AIcdMultipleNameComponentValue(items)})
     with pytest.raises(ValueError, match='identifier'):
-        cat.format(profile, 'type_name', {**values, 'identifier': 'Customer'})
+        cat.compose_name_value(profile, 'type_name', {**values, 'identifier': 'Customer'})
     with pytest.raises(TypeError):
         match.variables['extra'] = multiple

@@ -59,14 +59,14 @@ public final class AItcNamingChoicesTest {
     public void testSharedCaptureNamesAndMismatch() throws Exception {
         var c = catalog(VERSIONS + TYPE_PROFILE);
         for (String name : List.of("v123", "123")) {
-            Assert.assertEquals(c.parse("profile", "type_name", name),
+            Assert.assertEquals(c.extractVariableValues("profile", "type_name", name),
                     Map.of("version", new AIcdSingleNameComponentValue("123")));
-            Assert.assertTrue(c.matches("profile", "type_name", name));
+            Assert.assertTrue(c.isNameValueMatchingConvention("profile", "type_name", name));
         }
-        Assert.assertFalse(c.matches("profile", "type_name", "v"));
-        rejects(NAME_DOES_NOT_MATCH, () -> c.parse("profile", "type_name", "v"));
-        rejects(AMBIGUOUS_CHOICE_FORMAT, () -> c.format("profile", "type_name",
-                Map.of("version", new AIcdSingleNameComponentValue("123")), null));
+        Assert.assertFalse(c.isNameValueMatchingConvention("profile", "type_name", "v"));
+        rejects(NAME_DOES_NOT_MATCH, () -> c.extractVariableValues("profile", "type_name", "v"));
+        rejects(AMBIGUOUS_CHOICE_FORMAT, () -> c.composeNameValue("profile", "type_name",
+                Map.of("version", new AIcdSingleNameComponentValue("123"))));
     }
 
     @Test
@@ -108,17 +108,17 @@ public final class AItcNamingChoicesTest {
                     - {Ref: outer}
                     - {Kind: constant_string, Value: ']'}
                 """ + TYPE_PROFILE);
-        Assert.assertEquals(c.parse("profile", "type_name", "[id:7]"),
+        Assert.assertEquals(c.extractVariableValues("profile", "type_name", "[id:7]"),
                 Map.of("personId", new AIcdSingleNameComponentValue("7")));
-        Assert.assertEquals(c.parse("profile", "type_name", "<user:bob]"),
+        Assert.assertEquals(c.extractVariableValues("profile", "type_name", "<user:bob]"),
                 Map.of("userName", new AIcdSingleNameComponentValue("bob")));
-        Assert.assertEquals(c.parse("profile", "type_name", "[pairs:x=1;y=2;]"),
+        Assert.assertEquals(c.extractVariableValues("profile", "type_name", "[pairs:x=1;y=2;]"),
                 Map.of("key", new AIcdMultipleNameComponentValue(List.of("x", "y")),
                         "value", new AIcdMultipleNameComponentValue(List.of("1", "2"))));
-        Assert.assertEquals(c.parse("profile", "type_name", "<pairs:]"),
+        Assert.assertEquals(c.extractVariableValues("profile", "type_name", "<pairs:]"),
                 Map.of("key", new AIcdMultipleNameComponentValue(List.of()),
                         "value", new AIcdMultipleNameComponentValue(List.of())));
-        Assert.assertFalse(c.matches("profile", "type_name", "[id:7"));
+        Assert.assertFalse(c.isNameValueMatchingConvention("profile", "type_name", "[id:7"));
     }
 
     @Test
@@ -134,17 +134,17 @@ public final class AItcNamingChoicesTest {
                 """;
         for (String order : List.of("[{Ref: a}, {Ref: b}]", "[{Ref: b}, {Ref: a}]")) {
             var c = catalog(defs.formatted(order) + TYPE_PROFILE);
-            Assert.assertEquals(c.parse("profile", "type_name", "abc0"),
+            Assert.assertEquals(c.extractVariableValues("profile", "type_name", "abc0"),
                     Map.of("value", new AIcdSingleNameComponentValue("abc0")));
-            var error = rejects(AMBIGUOUS_CHOICE_PARSE, () -> c.parse("profile", "type_name", "abc"));
+            var error = rejects(AMBIGUOUS_CHOICE_PARSE, () -> c.extractVariableValues("profile", "type_name", "abc"));
             Assert.assertEquals(error.getDiagnostic().parameters().get("compositionId"), "profile/type_name");
             String paths = error.getDiagnostic().parameters().get("matchingAlternatives").toString();
             Assert.assertTrue(paths.contains("root -> a") && paths.contains("root -> b"));
-            rejects(AMBIGUOUS_CHOICE_PARSE, () -> c.matches("profile", "type_name", "abc"));
+            rejects(AMBIGUOUS_CHOICE_PARSE, () -> c.isNameValueMatchingConvention("profile", "type_name", "abc"));
         }
         var identical = catalog(defs.replace("[a-z0-9]+", "[a-z]+")
                 .formatted("[{Ref: a}, {Ref: b}]") + TYPE_PROFILE);
-        rejects(AMBIGUOUS_CHOICE_PARSE, () -> identical.matches("profile", "type_name", "abc"));
+        rejects(AMBIGUOUS_CHOICE_PARSE, () -> identical.isNameValueMatchingConvention("profile", "type_name", "abc"));
     }
 
     @Test
@@ -235,7 +235,7 @@ public final class AItcNamingChoicesTest {
             for (List<String> sources : List.of(
                     List.of(first.toString(), second.toString()), List.of(second.toString(), first.toString()))) {
                 var c = AIcNameConventionCatalog.loadAll(sources);
-                Assert.assertEquals(c.parse("profile", "type_name", "v7"),
+                Assert.assertEquals(c.extractVariableValues("profile", "type_name", "v7"),
                         Map.of("version", new AIcdSingleNameComponentValue("7")));
             }
             rejects(UNRESOLVED_COMPOSITION_REFERENCE, () -> AIcNameConventionCatalog.loadAll(List.of(first.toString())));
@@ -333,12 +333,12 @@ public final class AItcNamingChoicesTest {
                   inner:
                     StructureNaming: {type_name: inner}
                 """);
-        var locResult = locCatalog.parseWithConventions("profile", "type_name", "abc");
+        var locResult = locCatalog.extractVariableValuesWithConventions("profile", "type_name", "abc");
         Assert.assertEquals(locResult.components(), Map.of("value", new AIcdSingleNameComponentValue("abc")));
         Assert.assertEquals(locResult.matchedConventionIds(), List.of("profile", "inner", "a"));
-        Assert.assertEquals(locCatalog.parseWithConventions("profile", "type_name", "abc0").matchedConventionIds(),
+        Assert.assertEquals(locCatalog.extractVariableValuesWithConventions("profile", "type_name", "abc0").matchedConventionIds(),
                 List.of("profile", "inner", "b"));
-        rejects(AMBIGUOUS_CHOICE_FORMAT, () -> locCatalog.format("profile", "type_name", locResult.components(), null));
+        rejects(AMBIGUOUS_CHOICE_FORMAT, () -> locCatalog.composeNameValue("profile", "type_name", locResult.components()));
         rejects(INVALID_CHOICE_DEFINITION, () -> catalog(VERSIONS.replace("Choice: [{Ref: prefixed}", "ChoiceResolutionKind: unknown\n    Choice: [{Ref: prefixed}") + TYPE_PROFILE));
     }
 
@@ -356,17 +356,54 @@ public final class AItcNamingChoicesTest {
                 {"URN:example:model:2.1", "urn", "versioned-path", "2.1"},
                 {"model-2", "plain", "versioned-hyphen", "2"},
                 {"model", "plain", "unversioned", null}}) {
-            var locResult = locCatalog.parseWithConventions(locRoot, locRole, locCase[0]);
+            var locResult = locCatalog.extractVariableValuesWithConventions(locRoot, locRole, locCase[0]);
             String locLeaf = "standard-" + locCase[1] + "-" + locCase[2] + "-schema-identity_1";
             Assert.assertEquals(locResult.components().get("schemaName"), new AIcdSingleNameComponentValue("model"));
             Assert.assertEquals(locResult.components().get("schemaVersion"),
                     locCase[3] == null ? null : new AIcdSingleNameComponentValue(locCase[3]));
             Assert.assertEquals(locResult.matchedConventionIds(), List.of(locRoot,
                     "standard-" + locCase[1] + "-schema-identity_1", locLeaf));
-            Assert.assertEquals(locCatalog.format(locLeaf, locRole, locResult.components(), null), locCase[0]);
-            Assert.assertEquals(locCatalog.parse(locRoot, locRole, locCase[0]), locResult.components());
+            Assert.assertEquals(locCatalog.composeNameValue(locLeaf, locRole, locResult.components()), locCase[0]);
+            Assert.assertEquals(locCatalog.extractVariableValues(locRoot, locRole, locCase[0]), locResult.components());
             if (!Set.of("url", "plain").contains(locCase[1]))
-                Assert.assertFalse(locCatalog.matches("standard-url-schema-identity_1", locRole, locCase[0]));
+                Assert.assertFalse(locCatalog.isNameValueMatchingConvention("standard-url-schema-identity_1", locRole, locCase[0]));
         }
+    }
+
+    /** Each variable can use a different input lexical convention, independent of domain. */
+    @Test
+    public void testComposeNameValueWithIndependentVariableConventions() throws Exception {
+        var c = catalog("""
+                VariableConventions:
+                  snake: {Regexp: '[a-z_]+', ConversionStyle: lower_snake}
+                  camel: {Regexp: '[A-Z][A-Za-z]+', ConversionStyle: upper_camel}
+                  kebab: {Regexp: '[a-z-]+', ConversionStyle: lower_kebab}
+                NameCompositions:
+                  pair:
+                    Segments:
+                    - {Kind: variable, Name: region, Convention: camel}
+                    - {Kind: constant_string, Value: '/'}
+                    - {Kind: variable, Name: category, Convention: camel}
+                NameConventions:
+                  pair:
+                    StructureNaming: {qualified_name: pair}
+                  disabled:
+                    StructureNaming: {qualified_name: ''}
+                """);
+        Assert.assertEquals(c.getNameConventionIds(), Set.of("pair", "disabled"));
+        Assert.assertEquals(c.getNameConventionIds(Set.of("qualified_name")), Set.of("pair"));
+        Assert.assertTrue(c.hasStructuralRole("pair", "qualified_name"));
+        Assert.assertFalse(c.hasStructuralRole("disabled", "qualified_name"));
+        Assert.assertEquals(c.resolveVariableConventionId("pair", "qualified_name", "region"), "camel");
+        Assert.assertNull(c.resolveVariableConventionId("pair", "qualified_name", "missing"));
+        String name = c.composeNameValue("pair", "qualified_name",
+                Map.of("region", new AIcdSingleNameComponentValue("central_europe"),
+                        "category", new AIcdSingleNameComponentValue("user-account")),
+                Map.of("region", "snake", "category", "kebab"));
+        Assert.assertEquals(name, "CentralEurope/UserAccount");
+        Assert.assertEquals(c.extractVariableValues("pair", "qualified_name", name),
+                Map.of("region", new AIcdSingleNameComponentValue("CentralEurope"),
+                        "category", new AIcdSingleNameComponentValue("UserAccount")));
+        Assert.assertTrue(c.isNameValueMatchingConvention("pair", "qualified_name", name));
     }
 }

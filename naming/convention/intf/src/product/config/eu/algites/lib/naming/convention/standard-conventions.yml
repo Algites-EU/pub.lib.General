@@ -24,6 +24,9 @@ VariableConventions:
     - name: upper_camel_case_1
       ConversionStyle: upper_camel
       Regexp: '[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)*'
+    - name: upper_camel_value_token_1
+      ConversionStyle: upper_camel
+      Regexp: '[A-Z0-9][a-z0-9]*(?:[A-Z][a-z0-9]*)*'
     - name: lower_kebab_case_1
       ConversionStyle: lower_kebab
       Regexp: '[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*'
